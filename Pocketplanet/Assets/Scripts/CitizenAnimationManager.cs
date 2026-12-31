@@ -9,6 +9,7 @@ public class CitizenAnimationManager : MonoBehaviour {
 	// Use this for initialization
 	void Start () {
 		behaviour = GetComponent<CitizenBehaviour> ();	
+		gameObject.AddComponent<CitizenLife> ();
 	}
 	
 	// Update is called once per frame

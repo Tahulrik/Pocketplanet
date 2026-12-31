@@ -21,6 +21,8 @@ namespace PocketPlanet.Planet
         {
             public GameObject Tree;
             public Transform GrowPivot;
+            public SpriteRenderer Body;
+            public float Flex;
             public SurfaceRow Row;
             public ArcRange Range;
             public float PlantedAt;
@@ -82,6 +84,7 @@ namespace PocketPlanet.Planet
             if (planet == null)
                 return;
             GrowSaplings();
+            SwayTrees();
             if (Time.time >= nextRegrowth)
             {
                 Regrow();
@@ -116,11 +119,14 @@ namespace PocketPlanet.Planet
             var range = RangeAt(placement.Arc);
             if (!planet.Surface.Row(placement.Row).IsFree(range))
                 return;
-            var tree = TreeFactory.Create(transform, sprites[placement.Variant], placement, planet.Frame);
+            var sprite = sprites[placement.Variant];
+            var tree = TreeFactory.Create(transform, sprite, placement, planet.Frame);
             var planted = new PlantedTree
             {
                 Tree = tree,
                 GrowPivot = tree.transform.Find(TreeFactory.GrowPivotName),
+                Body = tree.GetComponentInChildren<SpriteRenderer>(),
+                Flex = Wind.FlexDegrees(sprite.bounds.size),
                 Row = placement.Row,
                 Range = range,
                 PlantedAt = fullyGrown ? float.NegativeInfinity : Time.time
@@ -134,6 +140,14 @@ namespace PocketPlanet.Planet
             foreach (var tree in trees)
                 if (Time.time - tree.PlantedAt < growSeconds + 0.1f)
                     SetGrowth(tree);
+        }
+
+        void SwayTrees()
+        {
+            foreach (var tree in trees)
+                if (tree.Body != null && tree.Body.isVisible)
+                    tree.GrowPivot.localRotation =
+                        Quaternion.Euler(0f, 0f, -tree.Flex * Wind.Lean(tree.Range.Center, Time.time));
         }
 
         void SetGrowth(PlantedTree tree)
