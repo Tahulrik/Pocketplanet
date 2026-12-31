@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -14,6 +15,7 @@ namespace Buildings
 
 		public RoomDamage(int seed) => random = new System.Random(seed);
 
+		public IReadOnlyList<float> Losses => losses;
 		public float LossOf(int room) => losses[room];
 		public DamageStage StageOf(int room) => BuildingDamage.StageFor(capacity - losses[room], capacity);
 
@@ -28,6 +30,15 @@ namespace Buildings
 				Land(missing - recorded);
 			else if (missing < recorded)
 				Heal(missing / recorded);
+		}
+
+		/// <summary>Takes over losses that were saved. Settling afterwards fits them to the building's health.</summary>
+		public void Resume(float[] saved, float maxHealth)
+		{
+			if (saved.Length == 0)
+				return;
+			losses = saved;
+			capacity = maxHealth / saved.Length;
 		}
 
 		void Refit(int rooms, float share)

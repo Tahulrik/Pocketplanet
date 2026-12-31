@@ -61,6 +61,7 @@ public class GameHandler : MonoBehaviour{
 		gameObject.AddComponent<Buildings.WealthGrowth>();
 		gameObject.AddComponent<Buildings.Rehousing>();
 		gameObject.AddComponent<Citizens.Jobs.LabourMarket>();
+		gameObject.AddComponent<Saving.CitySaver>();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 		gameObject.AddComponent<DebugMenu>();
 #endif
@@ -83,6 +84,7 @@ public class GameHandler : MonoBehaviour{
 		Specials = Resources.LoadAll<GameObject>("Buildings/Special");
 	}
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 	void Update()
 	{
 		if(!CityInterior.IsOpen && Input.GetKeyDown(KeyCode.Space))
@@ -90,6 +92,7 @@ public class GameHandler : MonoBehaviour{
 			AddGamePoints (10);
 		}
 	}
+#endif
 
 	void LateUpdate()
 	{
@@ -112,9 +115,19 @@ public class GameHandler : MonoBehaviour{
 		}
 		else
 		{
-			int earned = gamePoints - BottomlessPoints;
-			gamePoints = pointsBeforeUnlimited + earned;
+			gamePoints = pointsBeforeUnlimited + EarnedWhileUnlimited;
 		}
+		ShowPoints();
+	}
+
+	int EarnedWhileUnlimited => gamePoints - BottomlessPoints;
+
+	/// <summary>What the player really has, whatever the debug menu shows.</summary>
+	internal int OwnPoints => UnlimitedFunds ? pointsBeforeUnlimited + EarnedWhileUnlimited : gamePoints;
+
+	internal void RestorePoints(int points)
+	{
+		gamePoints = Mathf.Max(0, points);
 		ShowPoints();
 	}
 

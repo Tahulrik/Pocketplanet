@@ -35,6 +35,8 @@ namespace Citizens.Jobs
 
 		void Update()
 		{
+			if (Saving.CitySaver.IsLoading)
+				return;
 			elapsed += Time.deltaTime;
 			if (elapsed < Interval)
 				return;

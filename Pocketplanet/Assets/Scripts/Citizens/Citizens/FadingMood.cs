@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Citizens
 {
 	// How strongly something is still felt. It fades, and only something stronger than what is left starts it again.
-	internal sealed class FadingMood
+	internal sealed partial class FadingMood
 	{
 		const float Seconds = 180f;
 		int gained;

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Buildings
 {
 	/// <summary>Makes one kind of goods for the shops around it, and its smoke bothers the homes around it.</summary>
-	public sealed class Factory : Building, ILandmark, IGoodsSource
+	public sealed partial class Factory : Building, ILandmark, IGoodsSource
 	{
 		const int MostCustomers = 4;
 		const int BasicStockBonus = 20;

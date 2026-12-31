@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Buildings
 {
-	public sealed class Resort : Building, ILandmark, IShapesItsGround, IPlacementPreview
+	public sealed partial class Resort : Building, ILandmark, IShapesItsGround, IPlacementPreview
 	{
 		const int BasicChairs = 4;
 		static readonly List<Resort> resorts = new();
@@ -95,15 +95,20 @@ namespace Buildings
 		{
 			if (!CanUpgrade || payer == null || payer.gamePoints < Level.Next.Price)
 				return false;
+			payer.SpendGamePoint(Level.Next.Price);
+			Rise();
+			RefreshActions();
+			RefreshCondition();
+			return true;
+		}
+
+		void Rise()
+		{
 			Level = Level.Next;
-			payer.SpendGamePoint(Level.Price);
 			Workplace?.GrowResort(Level, Kind);
 			MaxHealth += ResortLevel.ExtraHealth;
 			Health += ResortLevel.ExtraHealth;
 			ResortFront.Show(this, PictureOf(Level));
-			RefreshActions();
-			RefreshCondition();
-			return true;
 		}
 
 		// Guests spread out over the rooms that are meant for them.

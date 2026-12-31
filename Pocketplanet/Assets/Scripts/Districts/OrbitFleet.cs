@@ -4,7 +4,7 @@ using Citizens;
 using PocketPlanet.Planet;
 using UnityEngine;
 
-internal sealed class OrbitFleet : IRocketLoad
+internal sealed partial class OrbitFleet : IRocketLoad
 {
     readonly PlanetFrame frame;
     readonly List<Satellite> satellites = new();

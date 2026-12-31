@@ -1,0 +1,35 @@
+using System.Linq;
+using PocketPlanet.Planet;
+using Saving;
+
+public partial class Building_PublicService_MissileSilo
+{
+	private protected override void SaveUpgrades(SavedValues to)
+	{
+		to.Set("core", Slots.IsExpanded);
+		to.Set("parts", Slots.Parts.Select(part => (int)part));
+		to.Set("rockets", Enumerable.Range(0, SiloSlots.Capacity).Select(slot => Rockets.ProgressAt(slot) ?? -1f));
+	}
+
+	private protected override void LoadUpgrades(SavedValues from)
+	{
+		if (from.Flag("core"))
+			OpenSecondBay();
+		var parts = from.Wholes("parts");
+		for (int slot = 0; slot < parts.Length; slot++)
+			Restore((SiloPart)parts[slot], slot);
+		var rockets = from.Numbers("rockets");
+		for (int slot = 0; slot < rockets.Length; slot++)
+			if (rockets[slot] >= 0f)
+				Pads.Resume(slot, rockets[slot]);
+	}
+
+	// A spaceplane stands on what was a rocket pad.
+	void Restore(SiloPart part, int slot)
+	{
+		bool plane = part == SiloPart.SpaceplanePad;
+		Install(plane ? SiloPart.RocketPad : part);
+		if (plane)
+			FitSpaceplane(slot);
+	}
+}

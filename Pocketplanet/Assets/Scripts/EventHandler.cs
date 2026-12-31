@@ -50,6 +50,7 @@ public class EventHandler : MonoBehaviour {
 		instance = this;
 	}
 	
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 	// Update is called once per frame
 	void Update () {
         if (CityInterior.IsOpen)
@@ -71,6 +72,7 @@ public class EventHandler : MonoBehaviour {
 			TriggerBlockZilla (EventCategory.Blockzilla,new Vector2(0f, 0f), blockzilla, false);
 		}
     }
+#endif
 
     public static void TriggerMafia()
     {

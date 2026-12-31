@@ -5,7 +5,7 @@ using Citizens.Jobs;
 using UnityEngine;
 
 // A station that sends its own crew. Every station hears a call; only the nearest one with someone free answers.
-public abstract class EmergencyStation : Building_PublicService
+public abstract partial class EmergencyStation : Building_PublicService
 {
 	const float ResponseSpeed = 2f;
 	const float RecheckInterval = 1f;
@@ -15,6 +15,7 @@ public abstract class EmergencyStation : Building_PublicService
 	readonly StationCore core = new();
 	readonly StationFleet fleet = new();
 	UpgradeWork work;
+	StationModule? pendingModule;
 	Vehicle outbound;
 	CrewRoster roster;
 	int crewSize;
@@ -76,9 +77,14 @@ public abstract class EmergencyStation : Building_PublicService
 		if (!CanUpgradeCore || payer == null || payer.gamePoints < StationCore.UpgradeCost)
 			return false;
 		payer.SpendGamePoint(StationCore.UpgradeCost);
+		BeginCoreUpgrade();
+		return true;
+	}
+
+	void BeginCoreUpgrade()
+	{
 		work = UpgradeWork.Begin(this, StationCore.UpgradeSeconds, EndCoreUpgrade);
 		RefreshActions();
-		return true;
 	}
 
 	void EndCoreUpgrade(bool completed)
@@ -95,14 +101,21 @@ public abstract class EmergencyStation : Building_PublicService
 		if (!CanAddModule || payer == null || payer.gamePoints < StationFleet.ModuleCost)
 			return false;
 		payer.SpendGamePoint(StationFleet.ModuleCost);
+		BeginModule(module);
+		return true;
+	}
+
+	void BeginModule(StationModule module)
+	{
+		pendingModule = module;
 		work = UpgradeWork.Begin(this, StationFleet.ModuleSeconds, completed => EndModule(module, completed));
 		RefreshActions();
-		return true;
 	}
 
 	void EndModule(StationModule module, bool completed)
 	{
 		work = null;
+		pendingModule = null;
 		if (completed)
 			fleet.Add(module, StationModules.Build(this, module, fleet.Count));
 		RefreshActions();

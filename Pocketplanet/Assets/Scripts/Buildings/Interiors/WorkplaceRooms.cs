@@ -81,7 +81,7 @@ namespace Buildings
 		}
 	}
 
-	internal sealed class WorkplaceRooms
+	internal sealed partial class WorkplaceRooms
 	{
 		readonly List<WorkplaceRoom> rooms = new();
 		readonly Building building;

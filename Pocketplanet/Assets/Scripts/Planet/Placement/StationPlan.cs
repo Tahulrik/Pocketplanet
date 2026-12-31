@@ -7,7 +7,7 @@ namespace PocketPlanet.Planet
     }
 
     // Which parts the space station has, and which are still on their way. Dock 0 is the core's own place.
-    public sealed class StationPlan
+    public sealed partial class StationPlan
     {
         public const int CoreDock = 0;
         public const int Places = 5;

@@ -19,9 +19,18 @@ namespace Buildings
 		{
 			if (!Yard.TryStart(out int slot))
 				return false;
-			models[slot] = new RocketModel(silo.Facade, silo.GetComponent<RowDepthStyle>(), slot);
+			Raise(slot);
 			return true;
 		}
+
+		public void Resume(int slot, float progress)
+		{
+			if (Yard.TryResume(slot, progress))
+				Raise(slot);
+		}
+
+		void Raise(int slot) =>
+			models[slot] = new RocketModel(silo.Facade, silo.GetComponent<RowDepthStyle>(), slot);
 
 		// Returns true when at least one rocket was finished by this step.
 		public bool Advance(float seconds)

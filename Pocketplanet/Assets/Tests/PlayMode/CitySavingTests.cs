@@ -1,0 +1,182 @@
+#if UNITY_EDITOR
+using System.Collections;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace PocketPlanet.PlayTests
+{
+	/// <summary>Saves a town, opens it in a fresh scene and looks whether it is still the same.</summary>
+	public class CitySavingTests : TownTest
+	{
+		static string Folder => Path.Combine(Application.temporaryCachePath, "city-saving-tests");
+
+		static object NewFile()
+		{
+			Directory.CreateDirectory(Folder);
+			return Make("Saving.CityFile", Path.Combine(Folder, "city.json"));
+		}
+
+		[TearDown]
+		public void ForgetFile()
+		{
+			Call(GameType("Saving.CitySaver"), "Stop", "the test is over");
+			UseFile(null);
+			if (Directory.Exists(Folder))
+				Directory.Delete(Folder, true);
+		}
+
+		static void UseFile(object file) => GameType("Saving.SaveLocation").GetProperty("Trial").SetValue(null, file);
+
+		object Collect() => Call(Make("Saving.CityArchive", Game), "Collect");
+
+		IEnumerator SaveAndOpen(System.Action<object> change = null)
+		{
+			var city = Collect();
+			change?.Invoke(city);
+			var file = NewFile();
+			Call(file, "Write", city);
+			UseFile(file);
+			yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+			yield return Until(() => !Get<bool>(GameType("Saving.CitySaver"), "IsLoading"), 60);
+			Game = (Component)Object.FindAnyObjectByType(GameType("GameHandler"));
+		}
+
+		Component Reopened(string prefab) => Object.FindObjectsByType(GameType("Buildings.Building")).Cast<Component>()
+			.Single(building => building.name.StartsWith(prefab));
+
+		[UnityTest]
+		public IEnumerator TheSavedTownReplacesTheStartingTown()
+		{
+			int buildings = Object.FindObjectsByType(GameType("Buildings.Building")).Length;
+			float arc = ArcOf(Home);
+			yield return SaveAndOpen();
+			yield return null;
+			Assert.AreEqual(buildings, Object.FindObjectsByType(GameType("Buildings.Building")).Length);
+			Assert.AreEqual(arc, ArcOf(Reopened(Get<GameObject[]>(Game, "SmallHouses")[0].name)), .01f);
+		}
+
+		[UnityTest]
+		public IEnumerator ABuildingKeepsItsRoomsHealthAndWealth()
+		{
+			foreach (var room in Get<IEnumerable>(Home, "InteriorRooms"))
+				Call(room, "RaiseTo", 3);
+			Call(Home, "TakeDamage", 20f);
+			Call(Get<object>(Home, "Wealth"), "Grow", 1f);
+			float health = Get<float>(Home, "Health");
+			float most = Get<float>(Home, "MaxHealth");
+			float wealth = Get<float>(Get<object>(Home, "Wealth"), "Value");
+			yield return SaveAndOpen();
+			var home = Reopened(Get<GameObject[]>(Game, "SmallHouses")[0].name);
+			Assert.AreEqual(health, Get<float>(home, "Health"), .01f);
+			Assert.AreEqual(most, Get<float>(home, "MaxHealth"), .01f);
+			Assert.AreEqual(wealth, Get<float>(Get<object>(home, "Wealth"), "Value"), .05f);
+			foreach (var room in Get<IEnumerable>(home, "InteriorRooms"))
+				Assert.AreEqual(3, Get<int>(room, "Level"));
+		}
+
+		[UnityTest]
+		public IEnumerator TheSameResidentsStillLiveThere()
+		{
+			yield return Until(() => People("Citizen_Civilian").Length > 0, 30);
+			var names = People("Citizen_Civilian").Select(person => person.name).OrderBy(name => name).ToArray();
+			Set(Stats(People("Citizen_Civilian")[0]), "MoneyAmount", 4321f);
+			yield return SaveAndOpen();
+			var people = People("Citizen_Civilian");
+			CollectionAssert.AreEqual(names, people.Select(person => person.name).OrderBy(name => name).ToArray());
+			Assert.AreEqual(1, people.Count(person => Mathf.Abs(Get<float>(Stats(person), "MoneyAmount") - 4321f) < 1f));
+			Assert.IsTrue(people.All(person => Get<Component>(person, "HomeBuilding") != null));
+			yield return Until(() => Time.timeSinceLevelLoad > 5f, 30);
+			Assert.AreEqual(names.Length, People("Citizen_Civilian").Length, "Another family moved in");
+		}
+
+		[UnityTest]
+		public IEnumerator ResidentsReturnToAHouseThatWasJustFinished()
+		{
+			yield return Until(() => People("Citizen_Civilian").Length > 0, 30);
+			var names = People("Citizen_Civilian").Select(person => person.name).OrderBy(name => name).ToArray();
+			Assert.IsTrue((bool)Call(Get<object>(Game, "ConstructionHandler"), "UpgradeSelectedBuilding", Home, Get<GameObject[]>(Game, "MediumHouses")[0]));
+			var site = (Component)Object.FindAnyObjectByType(GameType("Buildings.Building_ConstructionSite"));
+			yield return Until(() => Get<bool>(site, "buildingConstructed"), 60);
+			yield return SaveAndOpen();
+			yield return Until(() => People("Citizen_Civilian").All(person => Get<Component>(person, "HomeBuilding") != null), 90);
+			CollectionAssert.IsSubsetOf(names, People("Citizen_Civilian").Select(person => person.name).ToArray());
+			int places = Get<int>(People("Citizen_Civilian").Select(person => Get<Component>(person, "HomeBuilding")).First(), "MaxInhabitants");
+			Assert.LessOrEqual(People("Citizen_Civilian").Length, places);
+		}
+
+		[UnityTest]
+		public IEnumerator BunkersStayFurnishedAndConnected()
+		{
+			var city = Get<object>(GameType("PlanetDistricts"), "Current");
+			var kind = Prefab("Bunker").GetComponent(GameType("BuriedBuilding"));
+			var first = Call(city, "Dig", kind, Middle(Here));
+			var second = Call(city, "Dig", kind, Middle(Here) + 3f);
+			Assert.IsNotNull(first);
+			Assert.IsNotNull(second);
+			Set(first, "<Bunks>k__BackingField", 2);
+			Assert.IsTrue((bool)Call(District("Network"), "Link", first, second));
+			yield return SaveAndOpen();
+			var shelters = Get<IEnumerable>(District("Network"), "Shelters").Cast<object>().ToArray();
+			Assert.AreEqual(2, shelters.Length);
+			Assert.AreEqual(1, shelters.Count(shelter => Get<int>(shelter, "Bunks") == 2));
+			Assert.AreEqual(1, Get<IEnumerable>(District("Network"), "Passages").Cast<object>().Count());
+		}
+
+		[UnityTest]
+		public IEnumerator ABuildingSiteContinuesWhereItStood()
+		{
+			var prefab = Get<GameObject[]>(Game, "SmallHouses")[1];
+			Assert.IsTrue((bool)Call(Get<object>(Game, "ConstructionHandler"), "TryBuildAtRandom", prefab));
+			var site = (Component)Object.FindAnyObjectByType(GameType("Buildings.Building_ConstructionSite"));
+			Set(site, "BuildingProgress", 40f);
+			yield return SaveAndOpen();
+			site = (Component)Object.FindAnyObjectByType(GameType("Buildings.Building_ConstructionSite"));
+			Assert.IsNotNull(site);
+			Assert.AreEqual(40f, Get<float>(site, "BuildingProgress"), 15f);
+			Assert.AreEqual(prefab, Get<GameObject>(site, "buildingPrefab"));
+		}
+
+		[UnityTest]
+		public IEnumerator UnlimitedFundsAreNotSaved()
+		{
+			int own = Get<int>(Game, "gamePoints");
+			Call(Game, "SetUnlimitedFunds", true);
+			yield return SaveAndOpen();
+			Assert.AreEqual(own, Get<int>(Game, "gamePoints"));
+		}
+
+		[UnityTest]
+		public IEnumerator AnUnknownBuildingDoesNotStopTheRest()
+		{
+			LogAssert.ignoreFailingMessages = true;
+			yield return SaveAndOpen(city =>
+			{
+				var section = Call(city, "Find", "Buildings");
+				Call(Call(section, "AddRecord"), "Set", "prefab", "No such building");
+			});
+			LogAssert.ignoreFailingMessages = false;
+			Assert.IsNotNull(Reopened(Get<GameObject[]>(Game, "SmallHouses")[0].name));
+			Assert.IsTrue(File.Exists(Path.Combine(Folder, "city.json.failed")), "The city as it was is kept");
+		}
+
+		[UnityTest]
+		public IEnumerator TwoBuildingsOnOnePlotBothFindLand()
+		{
+			int buildings = Object.FindObjectsByType(GameType("Buildings.Building")).Length;
+			yield return SaveAndOpen(city =>
+			{
+				var records = Get<IList>(Call(city, "Find", "Buildings"), "records");
+				records.Add(records[records.Count - 1]);
+			});
+			yield return null;
+			Assert.AreEqual(buildings + 1, Object.FindObjectsByType(GameType("Buildings.Building")).Length);
+		}
+	}
+}
+#endif

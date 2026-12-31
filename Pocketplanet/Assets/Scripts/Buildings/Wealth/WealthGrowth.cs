@@ -39,12 +39,13 @@ namespace Buildings
 			if (fixedLevel is { } level)
 			{
 				foreach (var building in city.Buildings)
-					building.Wealth.Set(level);
+					building.Wealth.Pretend(level);
 				return;
 			}
 			bool growing = !IsOverBudget(bank);
 			foreach (var building in city.Buildings)
 			{
+				building.Wealth.StopPretending();
 				if (!building.Ready)
 					continue;
 				var wealth = building.Wealth;

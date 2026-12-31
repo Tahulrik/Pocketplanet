@@ -253,6 +253,16 @@ public class ConstructionHandler : MonoBehaviour {
 
 	public Building_ConstructionSite PlaceConstructionSite(GameObject buildingPrefab, GameObject constructionSize, PlacementResult placement)
 	{
+		var site = CreateConstructionSite(buildingPrefab, constructionSize);
+		PlanetOccupant.On(site.gameObject, OccupantKind.ConstructionSite).Settle(placement);
+		return site;
+	}
+
+	internal Building_ConstructionSite CreateConstructionSite(GameObject buildingPrefab) =>
+		CreateConstructionSite(buildingPrefab, GetConstructionSiteSize(buildingPrefab));
+
+	static Building_ConstructionSite CreateConstructionSite(GameObject buildingPrefab, GameObject constructionSize)
+	{
 		var newConstructionSite = Instantiate (constructionSize);
 		var site = newConstructionSite.GetComponent<Building_ConstructionSite>();
 		site.buildingPrefab = buildingPrefab;
@@ -260,7 +270,6 @@ public class ConstructionHandler : MonoBehaviour {
 			newConstructionSite.AddComponent<ShapedGround>();
 		if (buildingPrefab.TryGetComponent<IStandsAcrossLayers>(out _))
 			newConstructionSite.AddComponent<AcrossLayers>();
-		PlanetOccupant.On(newConstructionSite, OccupantKind.ConstructionSite).Settle(placement);
 		return site;
 	}
 

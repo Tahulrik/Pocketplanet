@@ -3,7 +3,7 @@ using Buildings;
 using Citizens;
 using PocketPlanet.Planet;
 
-public class Building_PublicService_MissileSilo : Building_PublicService, IDeepFoundation {
+public partial class Building_PublicService_MissileSilo : Building_PublicService, IDeepFoundation {
 
 	internal const int PartCost = 3;
 	internal const int CoreUpgradeCost = UpgradePrice.SecondLevel;
@@ -90,13 +90,18 @@ public class Building_PublicService_MissileSilo : Building_PublicService, IDeepF
 		if (!CanFitSpaceplane || payer == null || payer.gamePoints < SpaceplaneCost)
 			return false;
 		int slot = Rockets.FreePad;
-		Slots.TryReplace(slot, SiloPart.SpaceplanePad);
 		payer.SpendGamePoint(SpaceplaneCost);
+		FitSpaceplane(slot);
+		RefreshActions();
+		return true;
+	}
+
+	void FitSpaceplane(int slot)
+	{
+		Slots.TryReplace(slot, SiloPart.SpaceplanePad);
 		SiloParts.FitSpaceplane(this, slot);
 		var districts = PlanetDistricts.Current;
 		ports[slot] = new Spaceport(this, districts.Orbit, districts.Planet.Frame, slot);
-		RefreshActions();
-		return true;
 	}
 
 	internal bool TryBuildRocket(GameHandler payer)
@@ -127,30 +132,41 @@ public class Building_PublicService_MissileSilo : Building_PublicService, IDeepF
 	{
 		if (!CanUpgradeCore || payer == null || payer.gamePoints < CoreUpgradeCost)
 			return false;
-		Slots.TryExpand();
 		payer.SpendGamePoint(CoreUpgradeCost);
-		SiloParts.OpenBay(this, SiloSlots.Capacity - 1);
+		OpenSecondBay();
 		RefreshActions();
 		return true;
+	}
+
+	void OpenSecondBay()
+	{
+		Slots.TryExpand();
+		SiloParts.OpenBay(this, SiloSlots.Capacity - 1);
 	}
 
 	internal bool TryInstall(SiloPart part, GameHandler payer)
 	{
 		if (!CanInstall || payer == null || payer.gamePoints < PartCost)
 			return false;
+		payer.SpendGamePoint(PartCost);
+		Install(part);
+		if (part == SiloPart.Missiles)
+			ResumeService();
+		RefreshActions();
+		return true;
+	}
+
+	void Install(SiloPart part)
+	{
 		int slot = Slots.Parts.Count;
 		Slots.TryAdd(part);
-		payer.SpendGamePoint(PartCost);
 		if (part == SiloPart.RocketPad)
 			SiloParts.MountPad(this, slot);
 		else
 		{
 			doors[slot] = SiloParts.MountDoors(this, slot);
 			MaxWorkers += MissilesPerLauncher;
-			ResumeService();
 		}
-		RefreshActions();
-		return true;
 	}
 
 	protected override void ResumeService()

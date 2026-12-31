@@ -5,7 +5,7 @@ using PocketPlanet.Planet;
 using UnityEngine;
 
 /// <summary>A room under the street, placed wherever the ground is free.</summary>
-internal abstract class BuriedBuilding : Damageable, IPlanetOccupant, ILandmark, IBuried
+internal abstract partial class BuriedBuilding : Damageable, IPlanetOccupant, ILandmark, IBuried
 {
     internal const float Width = 1.08f;
     internal const float Depth = .57f;

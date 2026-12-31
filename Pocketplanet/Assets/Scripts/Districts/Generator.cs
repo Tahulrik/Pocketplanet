@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 /// <summary>Powers the buildings around it for a while when the city has lost its power plant.</summary>
-internal sealed class Generator : BuriedBuilding
+internal sealed partial class Generator : BuriedBuilding
 {
     internal const int Price = 2;
     internal const float Reach = 6;

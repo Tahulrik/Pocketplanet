@@ -1,14 +1,22 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class BankEventHandler : MonoBehaviour
 {
+	const float FirstNewsSeconds = 3f;
+	const float NewsSeconds = 4f;
+
 	[SerializeField] int pointsPerDay = 3;
 	[SerializeField] float weeklyUsableAmount = 6000;
 
+	readonly BankNews news = new();
 	BankReplay replay;
 	DateTime loadedDate;
+	PlayedDay played;
+	string pointsNote;
+	float nextNews;
 	bool processing;
 
 	internal BankReplay Current => replay != null && replay.Started ? replay : null;
@@ -17,6 +25,8 @@ public sealed class BankEventHandler : MonoBehaviour
 	public string Outcome { get; private set; }
 	public bool Simulating { get; private set; }
 	public event Action DayChanged;
+
+	bool IsCityInView => isActiveAndEnabled && GameHandler.Instance != null && !CityInterior.IsOpen;
 
 	IEnumerator Start()
 	{
@@ -28,16 +38,19 @@ public sealed class BankEventHandler : MonoBehaviour
 
 		// Shops, houses and the meteor siren register in their Start methods.
 		yield return null;
+		while (Saving.CitySaver.IsLoading)
+			yield return null;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 		if (GameHandler.Instance != null && TryCommandLineDay())
 			yield break;
 #endif
-		var interval = new WaitForSecondsRealtime(1);
+		var interval = new WaitForSecondsRealtime(.5f);
 		while (true)
 		{
-			if (isActiveAndEnabled && GameHandler.Instance != null && !CityInterior.IsOpen &&
-				(loadedDate == default || Application.isFocused))
+			if (IsCityInView && (loadedDate == default || Application.isFocused))
 				LoadToday(DateTime.Today);
+			if (IsCityInView && !news.IsEmpty && Time.time >= nextNews)
+				TellNext();
 			yield return interval;
 		}
 	}
@@ -47,7 +60,61 @@ public sealed class BankEventHandler : MonoBehaviour
 		if (date <= loadedDate)
 			return;
 		loadedDate = date;
-		Apply(PlayedDay.Load(date, DayCount), false);
+		nextNews = Time.time + FirstNewsSeconds;
+		if (played.HasStarted && played.Covers(date))
+			replay.Seek(played.Number);
+		else
+			CatchUp(date);
+		if (Current == null)
+			return;
+		Simulating = false;
+		GameHandler.Instance.Mood.BudgetMorale = replay.Morale;
+		DayChanged?.Invoke();
+	}
+
+	/// <summary>Finds the transactions since the last game. They change the city one after another.</summary>
+	void CatchUp(DateTime date)
+	{
+		var days = new List<(int, BudgetEvent)>();
+		foreach (int day in played.NumbersUntil(date, DayCount))
+			if (replay.Seek(day))
+				days.Add((replay.Points, replay.Event));
+		news.Add(days);
+		played = played.Next(date, DayCount);
+		pointsNote = null;
+		Outcome = BudgetEffects.StatusOf(replay);
+	}
+
+	void TellNext()
+	{
+		nextNews = Time.time + NewsSeconds;
+		var game = GameHandler.Instance;
+		if (news.TakePoints() is var points && points != 0)
+		{
+			pointsNote = BudgetEffects.GivePoints(game, points);
+			Outcome = BudgetEffects.Join(Outcome, pointsNote);
+		}
+		else
+			Outcome = BudgetEffects.Join(BudgetEffects.Start(news.TakeEvent(), game), pointsNote);
+		DayChanged?.Invoke();
+	}
+
+	internal void Save(Saving.SavedValues to)
+	{
+		if (!played.HasStarted)
+			return;
+		played.Save(to);
+		news.Save(to);
+		to.Set("outcome", Outcome);
+		to.Set("pointsNote", pointsNote);
+	}
+
+	internal void Load(Saving.SavedValues from)
+	{
+		played = PlayedDay.Load(from).Believable(DateTime.Today);
+		news.Load(from);
+		Outcome = from.Text("outcome");
+		pointsNote = from.Text("pointsNote");
 	}
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -57,7 +124,7 @@ public sealed class BankEventHandler : MonoBehaviour
 		int index = Array.IndexOf(args, "-simulateDay");
 		if (index < 0)
 			return false;
-		if (index + 1 < args.Length && int.TryParse(args[index + 1], out int day) && Apply(day, true))
+		if (index + 1 < args.Length && int.TryParse(args[index + 1], out int day) && Simulate(day))
 			return true;
 		Debug.LogWarning($"-simulateDay expects a day from 1 to {DayCount}.");
 		return false;
@@ -68,21 +135,23 @@ public sealed class BankEventHandler : MonoBehaviour
 		if (!Application.isPlaying || !isActiveAndEnabled || Current == null || GameHandler.Instance == null ||
 			(CityInterior.IsOpen && !BankDialog.IsOpen))
 			return false;
-		if (!Apply(day, true))
+		if (!Simulate(day))
 			return false;
 		loadedDate = DateTime.Today;
 		return true;
 	}
-#endif
 
-	bool Apply(int day, bool simulation)
+	/// <summary>Everything one day does, at once.</summary>
+	bool Simulate(int day)
 	{
 		if (processing || !replay.Seek(day))
 			return false;
 		processing = true;
 		try
 		{
-			Simulating = simulation;
+			Simulating = true;
+			Saving.CitySaver.Stop("a bank day was simulated");
+			news.Clear();
 			Outcome = BudgetEffects.Apply(GameHandler.Instance, replay);
 			DayChanged?.Invoke();
 			return true;
@@ -92,4 +161,5 @@ public sealed class BankEventHandler : MonoBehaviour
 			processing = false;
 		}
 	}
+#endif
 }

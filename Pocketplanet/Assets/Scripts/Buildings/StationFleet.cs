@@ -18,6 +18,7 @@ namespace Buildings
 		readonly List<Vehicle> vehicles = new();
 
 		public int Count => modules.Count;
+		public IReadOnlyList<StationModule> Modules => modules;
 		public bool HasRoom => modules.Count < Places;
 		public bool Has(StationModule module) => modules.Contains(module);
 

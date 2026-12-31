@@ -2,7 +2,7 @@ namespace Buildings
 {
 	public enum RoomBenefit { Comfort, Happiness, Sales, Reserves, Durability, Protection, Capacity, Chairs, Guests, Stock, CleanAir, Places, Crew, Water }
 
-	public class InteriorRoom
+	public partial class InteriorRoom
 	{
 		public const int Price = 1;
 		public const int MaxLevel = 3;

@@ -3,7 +3,7 @@ using Buildings;
 namespace Citizens.Jobs
 {
 	/// <summary>A place for one employee: who works there, who takes over, and how long the shift has lasted.</summary>
-	internal sealed class JobPost
+	internal sealed partial class JobPost
 	{
 		float worked;
 

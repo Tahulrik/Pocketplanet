@@ -58,6 +58,14 @@ namespace PocketPlanet.Planet
             return true;
         }
 
+        public bool TryResume(int slot, float built)
+        {
+            if (slot < 0 || slot >= slots.Parts.Count || slots.Parts[slot] != SiloPart.RocketPad)
+                return false;
+            progress[slot] = System.Math.Clamp(built, 0f, 1f);
+            return true;
+        }
+
         // Returns true when at least one rocket was finished by this step.
         public bool Advance(float seconds)
         {

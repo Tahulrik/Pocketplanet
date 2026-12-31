@@ -37,6 +37,15 @@ namespace Buildings
 					seeker.Site = site;
 		}
 
+		/// <summary>The site somebody waits for because their new home is built there.</summary>
+		public Building_ConstructionSite AwaitedBy(Citizen_Civilian person) => seekers.Find(seeker => seeker.Person == person)?.Site;
+
+		public void LetWait(Citizen_Civilian person, Building_ConstructionSite site)
+		{
+			Displace(person, null);
+			seekers[^1].Site = site;
+		}
+
 		public void Return(Building_ConstructionSite site, Building_Normal_Residence home)
 		{
 			foreach (var seeker in seekers)

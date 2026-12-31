@@ -1,0 +1,48 @@
+using Saving;
+using UnityEngine;
+
+internal abstract partial class BuriedBuilding
+{
+	internal virtual void Save(SavedValues to)
+	{
+		to.Set("arc", Arc);
+		to.Set("health", Health);
+	}
+
+	internal void Load(SavedValues from)
+	{
+		Health = Mathf.Clamp(from.Number("health", MaxHealth), 0f, MaxHealth);
+		LoadFurnishings(from);
+		Restored?.Invoke();
+	}
+
+	private protected virtual void LoadFurnishings(SavedValues from) { }
+}
+
+internal sealed partial class Bunker
+{
+	internal override void Save(SavedValues to)
+	{
+		base.Save(to);
+		to.Set("bunks", Bunks);
+		to.Set("stores", Stores);
+	}
+
+	private protected override void LoadFurnishings(SavedValues from)
+	{
+		Bunks = Mathf.Clamp(from.Whole("bunks"), 0, MaxLevel);
+		Stores = Mathf.Clamp(from.Whole("stores"), 0, MaxLevel);
+	}
+}
+
+internal sealed partial class Generator
+{
+	internal override void Save(SavedValues to)
+	{
+		base.Save(to);
+		to.Set("fuel", Fuel);
+	}
+
+	private protected override void LoadFurnishings(SavedValues from) =>
+		Fuel = Mathf.Clamp(from.Number("fuel", FullTank), 0f, FullTank);
+}

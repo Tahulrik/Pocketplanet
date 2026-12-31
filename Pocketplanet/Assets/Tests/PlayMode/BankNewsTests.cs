@@ -1,0 +1,84 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace PocketPlanet.PlayTests
+{
+	public class BankNewsTests : TownTest
+	{
+		static readonly DateTime Today = new(2027, 1, 10);
+
+		static object DayPlayed(int index, int date) =>
+			Activator.CreateInstance(GameType("PlayedDay"), BindingFlags.Instance | BindingFlags.NonPublic, null, new object[] { index, date }, null);
+
+		static int[] DaysSince(int index, int date) =>
+			((IEnumerable)Call(DayPlayed(index, date), "NumbersUntil", Today, 411)).Cast<int>().ToArray();
+
+		static string[] Newest(params string[] events)
+		{
+			var type = GameType("BudgetEvent");
+			var all = Array.CreateInstance(type, events.Length);
+			for (int i = 0; i < events.Length; i++)
+				all.SetValue(Enum.Parse(type, events[i]), i);
+			return ((IEnumerable)Call(GameType("BankNews"), "Newest", all)).Cast<object>().Select(happening => happening.ToString()).ToArray();
+		}
+
+		[Test]
+		public void ANewCityBeginsWithTheFirstDay() => CollectionAssert.AreEqual(new[] { 1 }, DaysSince(0, 0));
+
+		[Test]
+		public void EveryMissedDayIsRead() => CollectionAssert.AreEqual(new[] { 10, 11, 12 }, DaysSince(8, 20270107));
+
+		[Test]
+		public void TheSameDayBringsNothingNew() => CollectionAssert.IsEmpty(DaysSince(8, 20270110));
+
+		[Test]
+		public void AfterYearsAwayTheLastDayReadIsTheDayReached()
+		{
+			var days = DaysSince(8, 20250101);
+			Assert.AreEqual(411, days.Length);
+			Assert.AreEqual(Get<int>(Call(DayPlayed(8, 20250101), "Next", Today, 411), "Number"), days[^1]);
+		}
+
+		[Test]
+		public void OnlyTheNewestThreeEventsHappen() => CollectionAssert.AreEqual(new[] { "ShopUpgrade", "Demotion", "Home" },
+			Newest("Home", "ShopUpgrade", "None", "Demotion", "Home"));
+
+		[Test]
+		public void OnlyTheNewestAttackHappens() => CollectionAssert.AreEqual(new[] { "Home", "Meteor", "Demotion" },
+			Newest("Home", "Robber", "Meteor", "Demotion"));
+
+		[UnityTest]
+		public IEnumerator NewsArriveOneAfterAnotherAndOnlyOnce()
+		{
+			var bank = Object.FindAnyObjectByType(GameType("BankEventHandler"));
+			yield return Until(() => Get<int>(bank, "DayNumber") > 0, 60);
+			var news = Get<object>(bank, "news");
+			yield return Until(() => Get<bool>(news, "IsEmpty"), 60);
+			// Without a bank there is room for only a few points.
+			Set(Game, "gamePoints", 0);
+			Set(news, "points", 2);
+			var events = Get<object>(news, "events");
+			Call(events, "Enqueue", Enum.Parse(GameType("BudgetEvent"), "Home"));
+			yield return Until(() => Get<int>(Game, "gamePoints") == 2, 60);
+			Assert.IsFalse(Get<bool>(news, "IsEmpty"), "The event waits for its turn");
+
+			var saved = Make("Saving.SavedValues");
+			Call(bank, "Save", saved);
+			var reopened = Make("BankNews");
+			Call(reopened, "Load", saved);
+			Assert.AreEqual(0, Call(reopened, "TakePoints"));
+			Assert.AreEqual("Home", Call(reopened, "TakeEvent").ToString());
+
+			yield return Until(() => Get<bool>(news, "IsEmpty"), 60);
+			Assert.IsNotNull(Object.FindAnyObjectByType(GameType("Buildings.Building_ConstructionSite")));
+		}
+	}
+}
+#endif

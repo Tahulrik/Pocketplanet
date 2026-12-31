@@ -1,3 +1,4 @@
+using System.Linq;
 using Buildings;
 using Citizens;
 using Citizens.Actions;
@@ -6,27 +7,38 @@ using UnityEngine;
 
 internal static class BudgetEffects
 {
+	/// <summary>Everything one day does, at once.</summary>
 	public static string Apply(GameHandler game, BankReplay replay)
 	{
-		var planet = PlanetHost.Active;
 		game.Mood.BudgetMorale = replay.Morale;
+		string points = GivePoints(game, replay.Points);
+		return Join(replay.Event == BudgetEvent.None ? StatusOf(replay) : Start(replay.Event, game), points);
+	}
 
+	public static string StatusOf(BankReplay replay) =>
+		replay.Today.Count == 0 ? "No transactions" : replay.Remaining < 0 ? "Over budget" : "On budget";
+
+	/// <summary>Adds or takes points, and tells what came of it. Null when nothing changed.</summary>
+	public static string GivePoints(GameHandler game, int points)
+	{
 		int before = game.gamePoints;
 		bool full = false;
-		if (replay.Points > 0)
-			full = game.EarnGamePoints(replay.Points) < replay.Points;
-		else if (replay.Points < 0 && before > 0)
-			game.SpendGamePoint(-replay.Points);
-
+		if (points > 0)
+			full = game.EarnGamePoints(points) < points;
+		else if (points < 0 && before > 0)
+			game.SpendGamePoint(-points);
 		int change = game.gamePoints - before;
-		string effect = Trigger(replay.Event, game, planet);
-		if (effect == null)
-			effect = replay.Today.Count == 0 ? "No transactions" : replay.Remaining < 0 ? "Over budget" : "On budget";
-		if (ChangeWealth(replay.Event) is { } wealth)
-			effect += "  •  " + wealth;
-		if (full)
-			effect += "  •  Vaults full";
-		return change == 0 ? effect : $"{effect}  •  {change:+0;-0} pt";
+		return Join(full ? "Vaults full" : null, change == 0 ? null : $"{change:+0;-0} pt");
+	}
+
+	public static string Start(BudgetEvent happening, GameHandler game) =>
+		Join(Trigger(happening, game, PlanetHost.Active), ChangeWealth(happening));
+
+	/// <summary>Puts the parts that say something behind each other.</summary>
+	public static string Join(params string[] parts)
+	{
+		string text = string.Join("  •  ", parts.Where(part => !string.IsNullOrEmpty(part)));
+		return text == "" ? null : text;
 	}
 
 	static string ChangeWealth(BudgetEvent effect) => effect switch

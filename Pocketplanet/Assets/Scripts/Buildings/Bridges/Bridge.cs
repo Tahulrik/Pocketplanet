@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Buildings
 {
 	/// <summary>Joins two shores for vehicles, and with a walkway for people on foot too.</summary>
-	public sealed class Bridge : Building, ILandmark, IStandsAcrossLayers, IPlacementPreview, IShapedTarget
+	public sealed partial class Bridge : Building, ILandmark, IStandsAcrossLayers, IPlacementPreview, IShapedTarget
 	{
 		internal const int WalkwayCost = 2;
 		// Vehicles are drawn in front of the bridge and ships behind it, all in the same order.

@@ -1,3 +1,4 @@
+using Saving;
 using UnityEngine;
 
 namespace Buildings
@@ -10,6 +11,7 @@ namespace Buildings
 		const float EventSeconds = 30;
 		const int Top = (int)WealthLevel.Wealthy;
 		float? goal;
+		(float Value, float? Goal)? real;
 
 		// The whole part is the level, the rest the way to the next one.
 		public float Value { get; private set; } = (int)WealthLevel.Modest;
@@ -26,6 +28,34 @@ namespace Buildings
 		{
 			Value = (int)level;
 			goal = null;
+		}
+
+		/// <summary>Shows this level for testing and remembers what it really is.</summary>
+		public void Pretend(WealthLevel level)
+		{
+			real ??= (Value, goal);
+			Set(level);
+		}
+
+		public void StopPretending()
+		{
+			if (real is { } own)
+				(Value, goal) = own;
+			real = null;
+		}
+
+		public void Save(SavedValues to)
+		{
+			var (value, aim) = real ?? (Value, goal);
+			to.Set("wealth", value);
+			if (aim.HasValue)
+				to.Set("wealthGoal", aim.Value);
+		}
+
+		public void Load(SavedValues from)
+		{
+			Value = Mathf.Clamp(from.Number("wealth", Value), 0, Top);
+			goal = from.Has("wealthGoal") ? Mathf.Clamp(from.Number("wealthGoal"), 0, Top) : null;
 		}
 
 		public void Grow(float seconds) => Value = Mathf.Min(Value + seconds / GrowthSeconds, Top);

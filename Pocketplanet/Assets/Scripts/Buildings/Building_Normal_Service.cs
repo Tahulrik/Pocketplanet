@@ -4,7 +4,7 @@ using UnityEngine;
 using Buildings;
 using Citizens;
 
-public class Building_Normal_Service : Building_Normal {
+public partial class Building_Normal_Service : Building_Normal {
 
 	public float moneyAmount = 100;
 	internal virtual Goods Products => Goods.None;

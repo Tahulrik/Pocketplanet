@@ -30,8 +30,10 @@ namespace Citizens
 
 		void Update()
 		{
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 			if (!CityInterior.IsOpen && Input.GetKeyDown (KeyCode.Space))
 				TakeDamage (10);
+#endif
 			if (CurrentStatus != Status.Incapacitated)
 				return;
 			fainted += Time.deltaTime;

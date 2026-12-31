@@ -14,8 +14,16 @@ namespace PocketPlanet.PlayTests
 		public static void Switch(bool on) => Type.GetType("Citizens.Jobs.LabourMarket, Assembly-CSharp", true)
 			.GetProperty("StaffNeeded", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, on);
 
-		public void RunStarted(ITest testsToRun) => Switch(false);
-		public void RunFinished(ITestResult testResults) => Switch(true);
+		// An assembly can have only one callback, so this one also keeps tests away from the player's saved city.
+		public void RunStarted(ITest testsToRun) => Prepare(false);
+		public void RunFinished(ITestResult testResults) => Prepare(true);
+
+		static void Prepare(bool playing)
+		{
+			Switch(playing);
+			PlayersCity.Allow(playing);
+		}
+
 		public void TestStarted(ITest test) { }
 		public void TestFinished(ITestResult result) { }
 	}

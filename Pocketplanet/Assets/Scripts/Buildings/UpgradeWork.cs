@@ -16,6 +16,12 @@ namespace Buildings
 
         public float Progress => Mathf.Min(1, worked / seconds);
 
+        /// <summary>Goes on from where the work was when the city was saved.</summary>
+        public void Resume(float progress)
+        {
+            worked = Mathf.Clamp01(progress) * seconds;
+        }
+
         public static float SecondsFor(int points) => points * SecondsPerPoint;
 
         public static UpgradeWork Begin(Building building, float seconds, Action<bool> ended)

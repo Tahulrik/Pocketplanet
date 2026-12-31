@@ -3,7 +3,7 @@ using PocketPlanet.Planet;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-internal sealed class SpaceStation
+internal sealed partial class SpaceStation
 {
     const float Altitude = 7.5f;
     const int CoreHappiness = 3;

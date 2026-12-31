@@ -8,7 +8,7 @@ namespace Citizens
 {
 	[RequireComponent (typeof (HostileCitizenTarget))]
 
-	public class Citizen_Civilian : CitizenBehaviour {
+	public partial class Citizen_Civilian : CitizenBehaviour {
 		
 		HostileCitizenTarget targetScript;
 		public GameObject tempTarget;
@@ -36,6 +36,8 @@ namespace Citizens
 			Needs.Start();
 
 			targetScript.SetValidTarget (true);
+			if (AwaitsSavedState)
+				return;
 
 
 			if (HomeBuilding is Building_Normal_Residence home && home.IsOperational && !home.IsOnFire)

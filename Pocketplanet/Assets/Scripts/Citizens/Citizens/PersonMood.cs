@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Citizens
 {
-	public class PersonMood : MonoBehaviour
+	public partial class PersonMood : MonoBehaviour
 	{
 		HomeRoom currentRoom;
 		public int Comfort => currentRoom?.Benefit == RoomBenefit.Comfort ? currentRoom.Bonus : 0;

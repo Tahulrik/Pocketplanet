@@ -4,10 +4,11 @@ using UnityEngine;
 using PocketPlanet.Planet;
 
 namespace Buildings{
-	public class Building_ConstructionSite : MonoBehaviour {
+	public partial class Building_ConstructionSite : MonoBehaviour {
 
 		const float BuildingCompletionAmount = 100f;
 		public static int ActiveCount { get; private set; }
+		internal static event System.Action Finished;
 
 		void OnEnable() => ActiveCount++;
 		void OnDisable() => ActiveCount--;
@@ -40,6 +41,8 @@ namespace Buildings{
 
 		// Update is called once per frame
 		void Update () {
+			if (Saving.CitySaver.IsLoading)
+				return;
 			BuildingProgress += Time.deltaTime * buildingSpeed;
 
 			//anim.SetFloat ("BuildingProgress", BuildingProgress);
@@ -84,6 +87,7 @@ namespace Buildings{
 		public void Completed()
 		{
 			building.BuildingConstructed ();
+			Finished?.Invoke();
 			AudioManager.Active?.At(Cue.Build, transform.position, .42f);
 			Destroy (gameObject);
 		}

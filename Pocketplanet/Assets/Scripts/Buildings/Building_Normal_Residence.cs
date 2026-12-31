@@ -5,7 +5,7 @@ using UnityEngine;
 using Citizens;
 
 namespace Buildings{
-	public class Building_Normal_Residence : Building_Normal {
+	public partial class Building_Normal_Residence : Building_Normal {
 		internal static readonly List<Building_Normal_Residence> All = new();
 		internal int Vacancies => MaxInhabitants - Inhabitants.Count(person => person != null) -
 			(Rehousing.Current != null ? Rehousing.Current.PromisedPlaces(this) : 0);
@@ -43,7 +43,7 @@ namespace Buildings{
 		protected override void Update ()
 		{
 			base.Update ();
-			if (populated || !IsOperational)
+			if (populated || !IsOperational || Saving.CitySaver.IsLoading)
 				return;
 			populated = true;
 			SpawnCitizens();

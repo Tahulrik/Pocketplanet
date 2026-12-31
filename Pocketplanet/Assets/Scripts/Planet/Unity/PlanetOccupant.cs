@@ -43,6 +43,10 @@ namespace PocketPlanet.Planet
         public bool OnMountain => onMountain;
         public SurfaceRow Row => row;
 
+        /// <summary>The ground it has reserved, or null.</summary>
+        public PlacementResult? Placement => track != null && track.TryGetRange(this, out var range)
+            ? new PlacementResult(PlacementReason.None, row, range, foundation != null, onMountain) : null;
+
         public bool SettleOnNearestValidSpot(Footprint footprint)
         {
             var planet = PlanetHost.Active.Planet;
@@ -90,11 +94,8 @@ namespace PocketPlanet.Planet
 
         public bool TransferTo(PlanetOccupant next)
         {
-            if (track == null || !track.TryGetRange(this, out var range))
+            if (Placement is not { } placement || next == null || next.IsReserved)
                 return false;
-            if (next == null || next.IsReserved)
-                return false;
-            var placement = new PlacementResult(PlacementReason.None, row, range, foundation != null, onMountain);
             Release();
             if (next.Reserve(placement))
                 return true;

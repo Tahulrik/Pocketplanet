@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Buildings
 {
@@ -31,6 +32,12 @@ namespace Buildings
 		public int Cost => IsTrade ? TradeChange : Depth == 1 ? UpgradePrice.SecondLevel : UpgradePrice.ThirdLevel;
 		public float WorkSeconds => Depth * SecondsPerStep;
 		public int Depth => Parent == null ? 0 : Parent.Depth + 1;
+		/// <summary>Its names from below the root down. Two upgrades share the name Car plaza.</summary>
+		public string Path => Parent == null ? "" : Parent.Path + "/" + Name;
+
+		public static ShopUpgrade At(string path) => (path ?? "").Split('/', StringSplitOptions.RemoveEmptyEntries)
+			.Aggregate(Root, (branch, name) => branch.Choices.FirstOrDefault(choice => choice.Name == name) ?? branch);
+
 		bool Specialist => Parent != null && Parent.Products == Products;
 
 		public bool LeadsTo(ShopUpgrade goal)

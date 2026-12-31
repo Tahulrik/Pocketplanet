@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Citizens
 {
-	public sealed class ShoppingNeeds
+	public sealed partial class ShoppingNeeds
 	{
 		const float OverseasAppeal = .2f;
 		float nextMeal;

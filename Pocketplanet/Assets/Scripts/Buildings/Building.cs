@@ -14,7 +14,7 @@ namespace Buildings
 	}
 
 //	[RequireComponent(typeof(BuildingSelectHandler))]
-	public abstract class Building : Damageable {
+	public abstract partial class Building : Damageable {
 
 		public delegate void ConstructedBuilding (GameObject GO);
 		public delegate void DestroyedBuilding (GameObject GO);
@@ -89,6 +89,7 @@ namespace Buildings
 		protected override void Start () 
 	    {
 			base.Start ();
+			plainMaxHealth = MaxHealth;
 
 			anim = GetComponent<Animator> ();
 	        Planet.PlaceObjectOnSurface(gameObject);

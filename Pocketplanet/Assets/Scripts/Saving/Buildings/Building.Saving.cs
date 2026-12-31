@@ -1,0 +1,71 @@
+using Saving;
+using UnityEngine;
+
+namespace Buildings
+{
+	public abstract partial class Building
+	{
+		float plainMaxHealth;
+
+		internal void Save(SavedValues to)
+		{
+			SaveUpgrades(to);
+			InteriorRoom.Save(InteriorRooms, to);
+			SaveHealth(to);
+			Wealth.Save(to);
+			to.Set("repairing", IsUnderRepair);
+			to.Set("burning", IsOnFire);
+			to.Set("abandoned", IsAbandoned);
+		}
+
+		// Before its first frame it is new, so it has nothing to remember yet.
+		void SaveHealth(SavedValues to)
+		{
+			if (plainMaxHealth <= 0f)
+				return;
+			to.Set("extraHealth", MaxHealth - plainMaxHealth);
+			to.Set("health", Health);
+			SettleRooms();
+			to.Set("losses", roomDamage.Losses);
+		}
+
+		/// <summary>For what has to be known before the building first appears.</summary>
+		internal virtual void Prepare(SavedValues from) { }
+
+		/// <summary>For a building that has been placed and has started.</summary>
+		internal void Load(SavedValues from, GameHandler game)
+		{
+			LoadUpgrades(from);
+			InteriorRoom.Load(InteriorRooms, from, game);
+			LoadCondition(from);
+			ResumeWork(from);
+			if (from.Flag("repairing") && Health < MaxHealth)
+				repair = BuildingRepair.Begin(this);
+			if (from.Flag("burning"))
+				StartFire();
+			if (from.Flag("abandoned"))
+				TryAbandon();
+			RefreshActions();
+			RefreshCondition();
+		}
+
+		/// <summary>Everything that makes this building more than its prefab, apart from the levels of its rooms.</summary>
+		private protected virtual void SaveUpgrades(SavedValues to) { }
+		private protected virtual void LoadUpgrades(SavedValues from) { }
+
+		/// <summary>Upgrades that were under way. They are paid already.</summary>
+		private protected virtual void ResumeWork(SavedValues from) { }
+
+		void LoadCondition(SavedValues from)
+		{
+			Wealth.Load(from);
+			MaxHealth = plainMaxHealth + from.Number("extraHealth");
+			Health = Mathf.Clamp(from.Number("health", MaxHealth), 1f, MaxHealth);
+			SettleRooms();
+			roomDamage.Resume(from.Numbers("losses"), MaxHealth);
+			SettleRooms();
+			if (Health < MaxHealth && cracks == null)
+				cracks = FacadeCracks.Follow(this);
+		}
+	}
+}

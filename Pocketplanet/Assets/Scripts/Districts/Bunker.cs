@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-internal sealed class Bunker : BuriedBuilding
+internal sealed partial class Bunker : BuriedBuilding
 {
     const int MaxLevel = 2;
     internal const int Price = 2;
