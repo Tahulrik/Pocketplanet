@@ -5,7 +5,6 @@ using Saving;
 /// <summary>What the bank days since the last game still have to do to the city: points first, then one event at a time.</summary>
 internal sealed class BankNews
 {
-	const int MostEvents = 3;
 	const int MostAttacks = 1;
 
 	readonly Queue<BudgetEvent> events = new();
@@ -13,13 +12,13 @@ internal sealed class BankNews
 
 	public bool IsEmpty => points == 0 && events.Count == 0;
 
-	/// <summary>Counts the points of every day, but keeps only the newest few events, so nobody returns to a ruined city.</summary>
+	/// <summary>Every day counts, but only the newest attack happens, so nobody returns to a ruined city.</summary>
 	public void Add(IReadOnlyList<(int Points, BudgetEvent Event)> days)
 	{
 		points += days.Sum(day => day.Points);
 		var all = events.Concat(days.Select(day => day.Event)).ToArray();
 		events.Clear();
-		foreach (var happening in Newest(all))
+		foreach (var happening in Bearable(all))
 			events.Enqueue(happening);
 	}
 
@@ -52,16 +51,14 @@ internal sealed class BankNews
 			events.Enqueue((BudgetEvent)happening);
 	}
 
-	internal static IReadOnlyList<BudgetEvent> Newest(IReadOnlyList<BudgetEvent> all)
+	internal static IReadOnlyList<BudgetEvent> Bearable(IReadOnlyList<BudgetEvent> all)
 	{
 		var chosen = new List<BudgetEvent>();
 		int attacks = 0;
-		for (int i = all.Count - 1; i >= 0 && chosen.Count < MostEvents; i--)
-		{
-			if (all[i] == BudgetEvent.None || IsAttack(all[i]) && ++attacks > MostAttacks)
-				continue;
-			chosen.Insert(0, all[i]);
-		}
+		foreach (var happening in all.Reverse())
+			if (happening != BudgetEvent.None && (!IsAttack(happening) || ++attacks <= MostAttacks))
+				chosen.Add(happening);
+		chosen.Reverse();
 		return chosen;
 	}
 

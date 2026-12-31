@@ -20,13 +20,13 @@ namespace PocketPlanet.PlayTests
 		static int[] DaysSince(int index, int date) =>
 			((IEnumerable)Call(DayPlayed(index, date), "NumbersUntil", Today, 411)).Cast<int>().ToArray();
 
-		static string[] Newest(params string[] events)
+		static string[] Bearable(params string[] events)
 		{
 			var type = GameType("BudgetEvent");
 			var all = Array.CreateInstance(type, events.Length);
 			for (int i = 0; i < events.Length; i++)
 				all.SetValue(Enum.Parse(type, events[i]), i);
-			return ((IEnumerable)Call(GameType("BankNews"), "Newest", all)).Cast<object>().Select(happening => happening.ToString()).ToArray();
+			return ((IEnumerable)Call(GameType("BankNews"), "Bearable", all)).Cast<object>().Select(happening => happening.ToString()).ToArray();
 		}
 
 		[Test]
@@ -47,12 +47,12 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[Test]
-		public void OnlyTheNewestThreeEventsHappen() => CollectionAssert.AreEqual(new[] { "ShopUpgrade", "Demotion", "Home" },
-			Newest("Home", "ShopUpgrade", "None", "Demotion", "Home"));
+		public void EveryEventHappensInOrder() => CollectionAssert.AreEqual(new[] { "Home", "ShopUpgrade", "Demotion", "Home" },
+			Bearable("Home", "ShopUpgrade", "None", "Demotion", "Home"));
 
 		[Test]
 		public void OnlyTheNewestAttackHappens() => CollectionAssert.AreEqual(new[] { "Home", "Meteor", "Demotion" },
-			Newest("Home", "Robber", "Meteor", "Demotion"));
+			Bearable("Home", "Robber", "Meteor", "Demotion"));
 
 		[UnityTest]
 		public IEnumerator NewsArriveOneAfterAnotherAndOnlyOnce()
