@@ -1,6 +1,6 @@
 # Emergency station upgrades
 
-Status: draft, waiting for Ulrik's answers to the open questions. Nothing here is built. Covers the hospital, police station and fire station, and the core requirement for the silo.
+Status: steps 1 to 3 are built with the numbers below, which are proposals Ulrik has not confirmed. Details: [range](../plans/2026-12-31-station-range.md), [rooms](../plans/2026-12-31-station-rooms.md), [vehicles](../plans/2026-12-31-station-vehicles.md). Covers the hospital, police station and fire station, and the core requirement for the silo.
 
 ## Decided by Ulrik on 2026-12-31
 
@@ -25,14 +25,14 @@ Each is built and seen working before the next.
 
 ## Open questions, with the proposal
 
-1. **Range.** Today one station covers the whole planet. Proposal: a new station reaches a quarter of the planet (6 units each way of 48 around), an upgraded one almost half (10), one with a garage two thirds (16), and one with a helipad everything. Nobody comes to an emergency outside every station's range.
+1. **Range.** Built: a new station reaches 3 units each way on foot, an upgraded one 5, a car 8 by road and a helicopter the whole planet. Nobody comes to an emergency that no crew can reach.
 2. **Outside space.** Proposal: the core upgrade opens two places, filled with garages and helipads in any mix. Garages stand on the ground floor and helipads on the roof, so no extra land is needed.
 3. **Full building.** Proposal: with no free bed or cell the station doesn't answer. Fainted people wake after two minutes and robbers get away. A fire station has no guests, so its room makes the water stronger instead.
 4. **Silo.** Proposal: the hatch slot is open from the start and the roof slot needs the core upgrade. With both locked, a new silo could do nothing.
 
 ## Defaults, to be judged by playing
 
-Core upgrade 6 points, each module 3, each room level 1.
+Core upgrade 25 points, each module 3, each room level 1. The core price follows from Ulrik's vault rule: the bank's own vault holds 20 points, which pays for rooms, and upgrading a building needs another vault.
 
 ## Boundary with the jobs thread
 
@@ -44,7 +44,7 @@ Core upgrade 6 points, each module 3, each room level 1.
 
 - The two current station rooms give damage reduction and building health. They would become the guest room and the crew room, and the core upgrade gives the health instead.
 - Limited range makes today's stations weaker until they are upgraded.
-- The [blocked sea](2026-12-31-blocked-sea-design.md) check and the range check both belong in `EmergencyStation.NearestFreeStation`.
+- The [blocked sea](2026-12-31-blocked-sea-design.md) check and the range check both belong in `CrewRoute`.
 
 ## Agreed with the subway work
 
@@ -82,5 +82,5 @@ The silo session reports its core upgrade as built and tested, uncommitted. The 
 
 ## The subway is in the shared folder
 
-- `EmergencyStation.NearestFreeStation` now requires `Reach.Connected` and ranks same-land stations first with `Reach.Remoteness`. The range check goes on top of that.
+- `EmergencyStation.QuickestStation` compares stations by the seconds of their `CrewRoute`.
 - `PublicServantAction.Passenger` and `OnUnreachable` exist, so don't build them again. `Reach` and `Traveller` in `Citizens/Travel` are the places to add flying. Overview: [subway](../../subway.md).

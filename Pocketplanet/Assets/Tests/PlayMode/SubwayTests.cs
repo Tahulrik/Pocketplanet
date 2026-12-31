@@ -242,10 +242,10 @@ namespace PocketPlanet.PlayTests
 			yield return Build(FireStation, Middle(There) + 3);
 			var overseas = Made;
 			overseas.transform.position = fire.transform.position;
-			Assert.AreSame(overseas, Call(local, "NearestFreeStation", fire.gameObject), "Same land: the nearest one goes");
+			Assert.AreSame(overseas, Call(local, "QuickestStation", fire.gameObject), "Same land: the nearest one goes");
 			overseas.transform.position = Frame.ToWorld(new PlanetCoord(Middle(There), 40));
 			local.transform.position = Frame.ToWorld(new PlanetCoord(Middle(Here), 400));
-			Assert.AreSame(local, Call(local, "NearestFreeStation", fire.gameObject));
+			Assert.AreSame(local, Call(local, "QuickestStation", fire.gameObject));
 		}
 
 		[UnityTest]

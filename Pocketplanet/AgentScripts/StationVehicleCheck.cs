@@ -23,11 +23,31 @@ public static class StationVehicleCheck
         if (!Application.isPlaying)
             return "Needs Play mode";
         System.IO.File.Delete(Result);
+        _ = Pulse();
         _ = Record();
         return "started";
     }
 
     const string Result = "Temp/station-vehicles-result.txt";
+
+    // Tells the shell script that this Play session is still the one it started.
+    static bool crewsOnly;
+
+    /// <summary>Only the police and fire crews, without the ambulances.</summary>
+    public static string RunCrews()
+    {
+        crewsOnly = true;
+        return Run();
+    }
+
+    static async Task Pulse()
+    {
+        while (Application.isPlaying)
+        {
+            System.IO.File.WriteAllText(Result.Replace("result", "pulse"), $"{DateTime.Now:HH:mm:ss} game time {Time.time:0} scale {Time.timeScale} | {string.Join(" | ", report)}");
+            await Task.Delay(1000);
+        }
+    }
 
     static async Task Record()
     {
@@ -62,6 +82,47 @@ public static class StationVehicleCheck
         await Shoot("question");
         Object.FindAnyObjectByType<WorldTapSelector>().Selection.Clear();
         Time.timeScale = 4;
+        if (!crewsOnly)
+            await Ambulances(hospital, overseas);
+        Time.timeScale = 1;
+        var police = Equipped("Special_Building_Politi", arc - 1.4f);
+        var fire = Equipped("Special_Building_BrandStation", arc + 1.4f);
+        await Awaitable.WaitForSecondsAsync(1f);
+        await Shoot("all");
+        BuildRowSelection.Active.PushBack();
+        await Awaitable.WaitForSecondsAsync(2f);
+        await Shoot("layer");
+        BuildRowSelection.Active.PushForward();
+        var robber = (CitizenBehaviour)typeof(Building_Normal_Residence).GetMethod("SpawnRobber", Any).Invoke(Object.FindObjectsByType<Building_Normal_Residence>().First(), null);
+        await Awaitable.NextFrameAsync();
+        robber.transform.position = At(land.Shore(arc - 4f));
+        robber.CurrentAction = new WaitAction(robber, robber.gameObject, 9999);
+        robber.committedCrime = true;
+        await Until("robber fetched by car", () => Count(police) == 1);
+        var shop = Object.Instantiate(Resources.LoadAll<GameObject>("Buildings").First(item => item.name == "Building_Normal_Store_Donut"), At(land.Shore(arc + 3.4f)), Quaternion.identity).GetComponent<Building>();
+        await Awaitable.WaitForSecondsAsync(.5f);
+        shop.StartFire();
+        await Until("fire crew at work", () => Object.FindObjectsByType<Citizen_PublicServant_FireFighter>().Any(one => !one.inBuilding && one.CurrentSubState == SubState.ExecutingAction), 40);
+        GameHandler.Instance.CameraController.FocusOn(shop.transform);
+        await Awaitable.WaitForSecondsAsync(1f);
+        await Shoot("fire");
+        await Until("fire out", () => !shop.IsOnFire);
+        await Until("all vehicles home", () => Vehicles().All(v => (bool)Get(v, "IsFree")));
+        if (crewsOnly)
+            return string.Join(" | ", report);
+        var last = Patient(overseas);
+        await Until("last patient on board", () => last.inBuilding);
+        await Until("over the sea", () => land.IsSea(PlanetHost.Active.Planet.Frame.ToCoord(last.transform.position).Arc));
+        hospital.Kill();
+        await Until("last patient set down", () => !last.inBuilding, 30);
+        float down = PlanetHost.Active.Planet.Frame.ToCoord(last.transform.position).Arc;
+        report.Add($"after demolition: on land {!land.IsSea(down)}, height {Height(last):0.00}, visible {last.transform.GetChild(0).gameObject.activeSelf}, vehicles left {Vehicles().Count()}");
+        Application.logMessageReceived -= Listen;
+        return string.Join(" | ", report);
+    }
+
+    static async Task Ambulances(EmergencyStation hospital, float overseas)
+    {
         foreach (string module in new[] { "Garage", "Helipad" })
         {
             GameHandler.Instance.gamePoints = 50;
@@ -87,37 +148,6 @@ public static class StationVehicleCheck
         report.Add($"far patient {far.stats.CurrentStatus}, height {Height(far):0.00}");
         await Until("far patient released", () => Count(hospital) == 0);
         await Until("helicopter on its pad", () => !Vehicles().Any(v => (bool)Get(v, "IsMoving")) && Vehicles().All(v => (bool)Get(v, "IsFree")));
-        var police = Equipped("Special_Building_Politi", arc - 1.4f);
-        var fire = Equipped("Special_Building_BrandStation", arc + 1.4f);
-        await Awaitable.WaitForSecondsAsync(1f);
-        await Shoot("all");
-        BuildRowSelection.Active.PushBack();
-        await Awaitable.WaitForSecondsAsync(2f);
-        await Shoot("layer");
-        BuildRowSelection.Active.PullForward();
-        var robber = (CitizenBehaviour)typeof(Building_Normal_Residence).GetMethod("SpawnRobber", Any).Invoke(Object.FindObjectsByType<Building_Normal_Residence>().First(), null);
-        await Awaitable.NextFrameAsync();
-        robber.transform.position = At(arc - 4f);
-        robber.committedCrime = true;
-        await Until("robber fetched by car", () => Count(police) == 1);
-        var shop = Object.Instantiate(Resources.LoadAll<GameObject>("Buildings").First(item => item.name == "Building_Normal_Store_Donut"), At(arc + 3.4f), Quaternion.identity).GetComponent<Building>();
-        await Awaitable.WaitForSecondsAsync(.5f);
-        shop.StartFire();
-        await Until("fire crew at work", () => Object.FindObjectsByType<Citizen_PublicServant_FireFighter>().Any(one => !one.inBuilding && one.CurrentSubState == SubState.ExecutingAction), 40);
-        GameHandler.Instance.CameraController.FocusOn(shop.transform);
-        await Awaitable.WaitForSecondsAsync(1f);
-        await Shoot("fire");
-        await Until("fire out", () => !shop.IsOnFire);
-        await Until("all vehicles home", () => Vehicles().All(v => (bool)Get(v, "IsFree")));
-        var last = Patient(overseas);
-        await Until("last patient on board", () => last.inBuilding);
-        await Until("over the sea", () => land.IsSea(PlanetHost.Active.Planet.Frame.ToCoord(last.transform.position).Arc));
-        hospital.Kill();
-        await Until("last patient set down", () => !last.inBuilding, 30);
-        float down = PlanetHost.Active.Planet.Frame.ToCoord(last.transform.position).Arc;
-        report.Add($"after demolition: on land {!land.IsSea(down)}, height {Height(last):0.00}, visible {last.transform.GetChild(0).gameObject.activeSelf}, vehicles left {Vehicles().Count()}");
-        Application.logMessageReceived -= Listen;
-        return string.Join(" | ", report);
     }
 
     static void Listen(string message, string trace, LogType kind)
@@ -143,7 +173,7 @@ public static class StationVehicleCheck
         var frame = PlanetHost.Active.Planet.Frame;
         var lines = Vehicles().Cast<Component>().Select(v => $"{v.name} at {frame.ToCoord(v.transform.position).Arc:0.00}/{Height(v):0.00} moving {Get(v, "IsMoving")} free {Get(v, "IsFree")} exit {Get(v, "ExitArc")}").ToList();
         lines.AddRange(WorldObjects.People.Where(p => p != null).Select(p => $"{p.GetType().Name} at {frame.ToCoord(p.transform.position).Arc:0.00}/{Height(p):0.00} {p.stats.CurrentStatus} {p.stats.Health} in {p.inBuilding} action {p.CurrentAction} stage {(p.CurrentAction == null ? null : p.CurrentAction.GetType().GetField("stage", Any)?.GetValue(p.CurrentAction))} riding {Get(p, "Travel") is { } t && (bool)Get(t, "Riding")} stunned {p.isStunned}"));
-        lines.AddRange(Object.FindObjectsByType<EmergencyStation>().Select(b => $"{b.name} at {frame.ToCoord(b.transform.position).Arc:0.00} health {b.Health} fire {b.IsOnFire} operational {b.IsOperational} beds {Count(b)}/{Places(b)}"));
+        lines.AddRange(Object.FindObjectsByType<EmergencyStation>().Select(b => $"{b.name} at {frame.ToCoord(b.transform.position).Arc:0.00} health {b.Health} fire {b.IsOnFire} operational {b.IsOperational} beds {(Guests(b) == null ? "-" : $"{Count(b)}/{Places(b)}")}"));
         return string.Join("\n", lines);
     }
 
@@ -180,9 +210,10 @@ public static class StationVehicleCheck
     static async Task Until(string step, Func<bool> done, float limit = 90)
     {
         float start = Time.time;
+        float realStart = Time.realtimeSinceStartup;
         while (!done())
         {
-            if (Time.time - start > limit)
+            if (Time.time - start > limit || Time.realtimeSinceStartup - realStart > limit + 30)
                 throw new Exception(string.Join(" | ", report) + $" | STUCK at {step}\n{State()}");
             await Awaitable.NextFrameAsync();
         }

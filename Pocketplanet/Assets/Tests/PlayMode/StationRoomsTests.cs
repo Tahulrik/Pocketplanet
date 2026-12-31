@@ -95,6 +95,9 @@ namespace PocketPlanet.PlayTests
 			yield return Build(Hospital, Middle(Here) + 2);
 			var hospital = Made;
 			Set(Guests(hospital), "<ExtraPlaces>k__BackingField", -2);
+			for (int resident = People("Citizen_Civilian").Length; resident < 2; resident++)
+				Call(Home, "CreatePerson");
+			yield return null;
 			var patients = People("Citizen_Civilian").Take(2).ToArray();
 			foreach (var patient in patients)
 			{
@@ -104,6 +107,9 @@ namespace PocketPlanet.PlayTests
 			}
 			Hurt(patients[0], 1000);
 			Hurt(patients[1], 80);
+			yield return null;
+			Assert.AreEqual("Incapacitated", Status(patients[0]));
+			Assert.AreEqual("Injured", Status(patients[1]));
 			Set(Guests(hospital), "<ExtraPlaces>k__BackingField", -1);
 			yield return Until(() => InBeds(hospital) == 1, 60);
 			Assert.IsTrue(Get<bool>(patients[0], "inBuilding"));

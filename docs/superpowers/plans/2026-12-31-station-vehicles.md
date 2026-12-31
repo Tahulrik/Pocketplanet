@@ -4,36 +4,37 @@ Third part of the [station upgrades](../specs/2026-12-31-emergency-station-upgra
 
 Ulrik, 2026-12-31: "I'd expect external upgrades being car garages, and helipads. It needs to be and upgraded core building to have space for this." and "An upgraded building gives better service range, and helicopters will go across the planet." Numbers and the two-places rule are proposals he has not confirmed. They stay easy to change.
 
+Status: built. Seen in the running game: ambulance, police car, fire engine, a helicopter to an unconnected continent, parking on another layer, and a station demolished while its helicopter was over the sea.
+
 ## Modules
 
-- `StationFleet` (new, plain class held by `EmergencyStation`): two places, open once the core is upgraded. Each takes a garage or a helipad in any mix, 3 points, 18 seconds behind the green scaffold through `UpgradeWork`. A garage holds one car, a helipad one helicopter.
-- The menu's Upgrade entry offers the core first, then "Garage" and "Helipad" with a question and the range preview, until both places are taken. Nothing can be bought during work or a fire.
-- `StationModules` (new, view): a garage door in front of the ground floor, a pad on the roof. They follow the facade, no extra plot. The parked vehicle is visible there while it is home.
+- `StationFleet` holds two places, open once the core is upgraded. Each takes a garage or a helipad in any mix: 3 points, 18 seconds through `UpgradeWork`. A garage holds one car, a helipad one helicopter.
+- Upgrade offers the core first, then "Garage" and "Helipad" with a question. The entry disappears when both places are taken.
+- `StationModules` draws the garage door on the ground floor and the pad on the roof, shaded with the building's layer. A helicopter is visible on its pad while it is home, a car is out of sight.
 
 ## Which way a crew goes
 
-`EmergencyStation.WayTo(target)` picks the first that works, or none:
+`CrewRoute.Find` returns the vehicle and the seconds needed, or no way. It picks the first that works:
 
-1. Free car, and the target is within 8 units by road (`Reach.IsWithinDrive`, crosses bridges).
+1. A free car, with the target within 8 units by road, bridges included.
 2. On foot within the core's range.
-3. Free helicopter: anywhere on the planet.
-4. Train, ship or plane, as today (`Reach.JoinedByRide`).
+3. A free helicopter, anywhere on the planet.
+4. Train, ship or plane (`Reach.JoinedByRide`).
 
-`Serves` becomes "some way exists right now". It replaces today's two checks in `Answer` and `NearestFreeStation`. A crew on the road keeps its vehicle and takes a next job only if that vehicle can do it: `PublicServantAction.IsServed` asks the station with the crew member. The vehicle is free again when its crew is back on the Resting list or gone. That is derived from the crew, so nothing can leak.
+The same value decides whether a station serves a call and which station is quickest. A crew that is already out only takes a next job its own vehicle can reach (`CrewRoute.Allows`). A vehicle is free again once its driver rests or is gone, which `StationFleet.Settle` reads from the crew.
 
 ## Travel
 
-`Traveller` gets a `Vehicle` (none, car, helicopter) set at dispatch and cleared on return.
+A trip by car or helicopter is a ride, like the trains. The vehicle is an object of its own that carries crew and passenger, so hiding, stuns and falling bridges already treat them as riders.
 
-- Car: speed 3 times running. Uses `Reach.Roads` instead of `Reach.Land`. Never boards a train.
-- Helicopter: speed 4 times running, straight over sea, shortest way round. The person's root rises to a cruise height above the tallest buildings and descends in proportion to the distance left, so it lands at the target. `Reach.CanReach` is always true for it.
-- The crew member stays the acting object and the vehicle is a picture parented to them, shown while they travel. At the scene the vehicle waits on the ground while they work.
-- A patient or arrested robber rides inside: hidden and moved along with the vehicle. Whoever ends the trip shows them again, also when the crew member is destroyed on the way.
-- Someone in the air can't be hit or stunned.
-- If the helicopter's crew loses its target over the sea, it flies home. Nobody lands on water: a target that runs into another building or ride is handled as today.
+- `IRide` is what a train ride and a `Vehicle` have in common. `Vehicle` knows nothing about stations, so residents can use it later.
+- `Traveller.Step` starts a trip when the goal is more than .8 away or on other land. Shorter ways are walked.
+- The vehicle follows a moving goal. When the goal is gone or the errand changes, it sets everyone down on the nearest land at height 0. A vehicle whose station is gone still brings its passengers ashore first.
+- `CitizenAction.StandOff` keeps a fire engine 1 unit from the fire.
+- A target in open water counts as unreachable. The game never leaves anyone there.
 
-- Agreed with the bridges session: the vehicle on `Traveller` knows nothing about stations, because residents will drive later. `Travel.Driving` and `Travel.Airborne` tell a falling bridge whom to bring ashore and whom to leave alone. Cars drive at height 0 like `DeliveryVan`, sorting order -1.
+## Checks
 
-## Tests to write
+Tests are in `StationVehicleTests`. `AgentScripts/StationVehicleCheck.cs` plays everything in the open editor (`Run`, or `RunCrews` for police and fire only). The art comes from `Temp/station-vehicle-art.cjs`, which is not in the repository.
 
-A car crew overtakes one on foot and crosses a bridge. A target 7 units away is answered with a garage and not without. A helicopter answers on an unconnected continent and brings the patient home alive. With the only helicopter out, a second overseas call waits. Demolishing the station with a patient on board leaves the patient visible on land. Modules need the core upgrade and are paid once.
+Not tested: a car on a bridge that falls, a second overseas call while the only helicopter is out, and a fire that ends while the crew is on its way.

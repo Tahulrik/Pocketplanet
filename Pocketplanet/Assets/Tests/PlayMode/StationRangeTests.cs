@@ -91,11 +91,16 @@ namespace PocketPlanet.PlayTests
 
 		static object Arch => Get<object>(Object.FindAnyObjectByType(GameType("ArcMenuView")), "arch");
 
-		static void Press(string ring, string label) => Call(Arch, "Press", Get<IEnumerable>(Arch, ring).Cast<object>()
-			.First(button => Get<string>(Get<object>(button, "Action"), "Label") == label));
+		static void Press(string ring, string label)
+		{
+			var buttons = Get<IEnumerable>(Arch, ring).Cast<object>().ToDictionary(button => Get<string>(Get<object>(button, "Action"), "Label"));
+			Assert.IsTrue(buttons.ContainsKey(label), $"No {label} among: {string.Join(", ", buttons.Keys)}");
+			Call(Arch, "Press", buttons[label]);
+		}
 
 		IEnumerator Focus(Component building)
 		{
+			BuildRowSelection.Active.Select(building.GetComponent<RowDepthStyle>().Row);
 			Call(Get<object>(Game, "CameraController"), "FocusOn", building.transform);
 			yield return new WaitForSeconds(2);
 			Call(Get<object>(Object.FindAnyObjectByType(GameType("WorldTapSelector")), "Selection"), "Select", building.gameObject);

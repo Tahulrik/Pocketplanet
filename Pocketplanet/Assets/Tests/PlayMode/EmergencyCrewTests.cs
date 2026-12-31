@@ -68,15 +68,17 @@ namespace PocketPlanet.PlayTests
 		[UnityTest]
 		public IEnumerator OneCrimeSendsOneOfficer_WhateverElseIsBuilt()
 		{
-			yield return Build(Hospital);
-			yield return Build(FireStation);
 			yield return Build(Police);
 			Set(made, "MaxWorkers", 3);
 			yield return Build(Shop);
-			Set(made, "moneyAmount", 200f);
-			var robber = RobShop(made);
+			var shop = made;
+			yield return Build(Hospital);
+			yield return Build(FireStation);
+			Set(shop, "moneyAmount", 200f);
+			var robber = RobShop(shop);
 			yield return Until(() => Get<bool>(robber, "committedCrime"), 60);
-			yield return null;
+			yield return Until(() => People(Officer).Length > 0, 10);
+			yield return new WaitForSeconds(3);
 			Assert.AreEqual(1, People(Officer).Length);
 		}
 
