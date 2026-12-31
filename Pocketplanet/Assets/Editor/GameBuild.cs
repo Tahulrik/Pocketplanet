@@ -34,16 +34,18 @@ public static class GameBuild
 
 	static bool Build(string name, BuildOptions options)
 	{
+		string path = $"Builds/{name}.apk";
 		var summary = BuildPipeline.BuildPlayer(new BuildPlayerOptions
 		{
 			scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray(),
-			locationPathName = $"Builds/{name}.apk",
+			locationPathName = path,
 			target = BuildTarget.Android,
 			targetGroup = BuildTargetGroup.Android,
 			options = options
 		}).summary;
-		Debug.Log($"Build {name}: {summary.result}, v{Application.version}, {summary.totalSize / (1024 * 1024)} MB, " +
+		bool succeeded = summary.result == BuildResult.Succeeded;
+		Debug.Log($"Build {name}: {summary.result}, v{Application.version}, {(succeeded ? new FileInfo(path).Length >> 20 : 0)} MB, " +
 			$"{summary.totalTime.TotalSeconds:0} s, {summary.totalErrors} errors");
-		return summary.result == BuildResult.Succeeded;
+		return succeeded;
 	}
 }

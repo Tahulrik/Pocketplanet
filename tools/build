@@ -48,7 +48,7 @@ rm -f "$dst/Builds/$made" "$log"
 "$unity" -batchmode -nographics -quit -buildTarget Android -projectPath "$(win "$dst")" \
   -executeMethod "GameBuild.$method" -logFile "$(win "$log")" > /dev/null
 status=$?
-grep -aE "error CS|: error|Exception|FAILURE:" "$log" | sort -u | head -20
+grep -aE "error CS|: error|^[A-Za-z.]*Exception:|FAILURE:" "$log" | sort -u | head -20
 grep -aE "^Build Android( Dev)?:" "$log" | tail -1
 [ "$status" = 0 ] && [ -f "$dst/Builds/$made" ] || { echo "No build was made, see $log"; exit 1; }
 mv -f "$dst/Builds/$made" "$out/$name.apk" || exit 1
