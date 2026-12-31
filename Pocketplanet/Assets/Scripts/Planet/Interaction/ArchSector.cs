@@ -25,9 +25,17 @@ namespace PocketPlanet.Planet
             Shape = shape;
         }
 
-        public ArchSector Slice(int index, int count) =>
-            new ArchSector(Mathf.Lerp(Start, End, (float)index / count),
+        // A hanging menu is upside down, so it counts backwards to read from left to right.
+        public ArchSector Slice(int index, int count)
+        {
+            if (Shape == ArchShape.Hanging)
+                index = count - 1 - index;
+            return new ArchSector(Mathf.Lerp(Start, End, (float)index / count),
                 Mathf.Lerp(Start, End, (index + 1f) / count), Shape);
+        }
+
+        // Text hangs down to the outer edge of an upside down menu, so the mark there moves towards the nearest end.
+        public float MarkFraction => Shape != ArchShape.Hanging ? 0.5f : Middle <= 0f ? 0.2f : 0.8f;
 
         public ArchSector Submenu(int count)
         {

@@ -63,7 +63,7 @@ namespace PocketPlanet.Planet.Tests
             foreach (float radius in new[] { 226f, 301f, 376f })
                 foreach (int side in new[] { -1, 1 })
                 {
-                    var wedge = ArchSector.Hanging.Slice(side < 0 ? 0 : 3, 4);
+                    var wedge = ArchSector.Hanging.Slice(side < 0 ? 3 : 0, 4);
                     var angles = wedge.Angles(radius, 0f, planetRadius);
                     float angle = side < 0 ? angles.start : angles.end;
                     Vector2 end = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * radius;

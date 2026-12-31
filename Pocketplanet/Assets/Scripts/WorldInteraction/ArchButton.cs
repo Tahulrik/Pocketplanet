@@ -92,9 +92,9 @@ sealed class ArchButton
 		if (arrow == null)
 			return;
 		arrow.anchorMin = arrow.anchorMax = rect.pivot;
-		var offset = Sector.Point(outer - 17f, 0.5f) - rect.anchoredPosition;
+		var offset = Sector.Point(outer - 17f, Sector.MarkFraction) - rect.anchoredPosition;
 		arrow.anchoredPosition = offset;
-		arrow.localRotation = Quaternion.LookRotation(Vector3.forward, offset);
+		arrow.localRotation = Quaternion.LookRotation(Vector3.forward, Sector.Point(1f, Sector.MarkFraction));
 	}
 
 	public void Remove()

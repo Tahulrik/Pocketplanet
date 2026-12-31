@@ -55,7 +55,7 @@ public static class UndergroundMenuCheck
         var network = Of(City, "Network");
         bool Free(float a) => (bool)Tell(network, "Vacant", a);
         float arc = Enumerable.Range(0, 480).Select(i => i * .1f).First(a => Free(a) && Free(a + 1.4f) && Free(a + 2.8f));
-        var home = Object.FindObjectsByType<Building_Normal_Residence>().First();
+        var home = Object.FindObjectsByType<Building>().First(b => WorldPicker.IsPickable(b.gameObject) && RowDepthStyle.IsInteractiveObject(b.gameObject));
         await Show("house", home.gameObject, home.transform.position);
 
         var bunker = (Component)Tell(network, "Build", arc);

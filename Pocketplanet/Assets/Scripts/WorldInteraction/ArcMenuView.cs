@@ -104,7 +104,7 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 			return;
 		}
 		info.text = text;
-		infoPanel.sizeDelta = new Vector2(InfoWidth, Mathf.Max(InfoMinHeight, info.preferredHeight + InfoMargin));
+		infoPanel.sizeDelta = new Vector2(Mathf.Max(InfoWidth, info.preferredWidth + InfoMargin), Mathf.Max(InfoMinHeight, info.preferredHeight + InfoMargin));
 		infoPanel.gameObject.SetActive(true);
 	}
 
