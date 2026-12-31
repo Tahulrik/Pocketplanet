@@ -16,40 +16,78 @@ namespace PocketPlanet.Planet
         {
             var rng = new System.Random(seed);
             var mountains = new List<MountainFeature>();
+            var snow = Stretches(profile, biomes, SnowTag);
+            var green = Stretches(profile, biomes, GreenTag);
             // Rounded up, so even a little snow gets its mountain when one fits.
-            Add(Mathf.CeilToInt(LandLength(profile, biomes, SnowTag) * settings.MountainsPerLandUnit), SnowTag);
-            Add(Mathf.RoundToInt(LandLength(profile, biomes, GreenTag) * settings.MountainsPerLandUnit), GreenTag);
+            Add(Mathf.CeilToInt(TotalLength(snow) * settings.MountainsPerLandUnit), snow, isSnowy: true);
+            Add(Mathf.RoundToInt(TotalLength(green) * settings.MountainsPerLandUnit), green, isSnowy: false);
             return mountains;
 
-            void Add(int amount, string tag)
+            void Add(int amount, List<ArcRange> land, bool isSnowy)
             {
                 var target = mountains.Count + amount;
                 for (int attempt = 0; attempt < amount * AttemptsPerMountain && mountains.Count < target; attempt++)
                 {
-                    var places = PlacesFor(Range(rng, settings.MountainWidth), tag, profile, biomes);
-                    if (places.Count == 0)
-                        places = PlacesFor(settings.MountainWidth.x, tag, profile, biomes);
-                    if (places.Count == 0)
+                    var place = PlaceOn(land, Range(rng, settings.MountainWidth), rng) ?? PlaceOn(land, settings.MountainWidth.x, rng);
+                    if (place is not { } range)
                         return;
-                    var range = places[rng.Next(places.Count)];
                     var row = SurfaceRows.FrontToBack[rng.Next(SurfaceRows.FrontToBack.Count)];
                     if (!OverlapsInRow(mountains, range, row))
                         mountains.Add(new MountainFeature(mountains.Count, range, row, Range(rng, settings.MountainHeight), PeakShare,
-                            rng.Next(3), isSnowy: tag == SnowTag));
+                            rng.Next(3), isSnowy));
                 }
             }
         }
 
-        static List<ArcRange> PlacesFor(float width, string tag, SurfaceProfile profile, BiomeTable biomes)
+        // Unbroken land of one climate, which may span several biomes.
+        static List<ArcRange> Stretches(SurfaceProfile profile, BiomeTable biomes, string tag)
         {
-            var places = new List<ArcRange>();
-            for (int i = 0; i < profile.SampleCount; i++)
+            var stretches = new List<ArcRange>();
+            var segments = profile.Segments;
+            var first = 0;
+            while (first < segments.Count && biomes[segments[first].Biome].HasTag(tag))
+                first++;
+            if (first == segments.Count)
+                return new List<ArcRange> { new ArcRange(0f, profile.Circumference, profile.Circumference) };
+
+            var length = 0f;
+            for (int step = 1; step <= segments.Count; step++)
             {
-                var range = ArcRange.Centered((i + 0.5f) * profile.Spacing, width, profile.Circumference);
-                if (profile.IsAll(range, s => biomes[s.Biome].HasTag(tag)))
-                    places.Add(range);
+                var segment = segments[(first + step) % segments.Count];
+                if (biomes[segment.Biome].HasTag(tag))
+                {
+                    length += segment.Range.Length;
+                    continue;
+                }
+                if (length > 0f)
+                    stretches.Add(new ArcRange(segment.Range.Start - length, length, profile.Circumference));
+                length = 0f;
             }
-            return places;
+            return stretches;
+        }
+
+        // Every spot where the width fits is equally likely. Null when it fits nowhere.
+        static ArcRange? PlaceOn(List<ArcRange> land, float width, System.Random rng)
+        {
+            var room = 0f;
+            foreach (var stretch in land)
+                room += Mathf.Max(0f, stretch.Length - width);
+            if (room <= 0f)
+                return null;
+
+            var spot = (float)rng.NextDouble() * room;
+            ArcRange? place = null;
+            foreach (var stretch in land)
+            {
+                var spare = stretch.Length - width;
+                if (spare <= 0f)
+                    continue;
+                place = new ArcRange(stretch.Start + Mathf.Min(spot, spare), width, stretch.Circumference);
+                if (spot <= spare)
+                    break;
+                spot -= spare;
+            }
+            return place;
         }
 
         static bool OverlapsInRow(List<MountainFeature> mountains, ArcRange range, SurfaceRow row)
@@ -60,12 +98,11 @@ namespace PocketPlanet.Planet
             return false;
         }
 
-        static float LandLength(SurfaceProfile profile, BiomeTable biomes, string tag)
+        static float TotalLength(List<ArcRange> stretches)
         {
             var total = 0f;
-            foreach (var segment in profile.Segments)
-                if (biomes[segment.Biome].HasTag(tag))
-                    total += segment.Range.Length;
+            foreach (var stretch in stretches)
+                total += stretch.Length;
             return total;
         }
 

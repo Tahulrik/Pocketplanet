@@ -18,7 +18,7 @@ public static class MountainCheck
             var profile = planet.Surface.Profile;
             var snow = profile.Segments.Where(s => planet.Biomes[s.Biome].HasTag("Cold")).Select(s => s.Range.Length.ToString("0.0"));
             var snowy = planet.Surface.Mountains.Count(m => m.IsSnowy);
-            log.AppendLine($"{seed}: snow [{string.Join(" ", snow)}] mountains {planet.Surface.Mountains.Count}, snowy {snowy}");
+            log.AppendLine($"{seed}: snow [{string.Join(" ", snow)}] mountains {planet.Surface.Mountains.Count}, snowy {snowy}{(planet.Surface.Mountains.All(m => profile.IsAll(m.Range, s => planet.Biomes[s.Biome].HasTag(m.IsSnowy ? "Cold" : "Fertile"))) ? "" : " WRONG LAND")}");
         }
         Object.DestroyImmediate(settings);
         return log.ToString();
