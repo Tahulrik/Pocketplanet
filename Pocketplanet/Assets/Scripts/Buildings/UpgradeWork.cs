@@ -20,6 +20,7 @@ namespace Buildings
         public void Resume(float progress)
         {
             worked = Mathf.Clamp01(progress) * seconds;
+            scaffold.CatchUp(worked);
         }
 
         public static float SecondsFor(int points) => points * SecondsPerPoint;
