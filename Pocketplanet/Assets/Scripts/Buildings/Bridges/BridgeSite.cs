@@ -13,6 +13,8 @@ namespace Buildings
 		Sprite bridge;
 		BridgeCurve curve;
 
+		public BridgeKind Kind { get; private set; }
+
 		public static void Dress(Building_ConstructionSite site)
 		{
 			var planet = PlanetHost.Active.Planet;
@@ -21,14 +23,15 @@ namespace Buildings
 			var look = site.gameObject.AddComponent<BridgeSite>();
 			look.site = site;
 			look.curve = BridgeCurve.Across(sea);
-			look.bridge = BridgeArt.Of(look.curve, false);
+			look.Kind = site.PlannedLook ?? BridgeKinds.TakeUpcoming();
+			look.bridge = BridgeArt.Of(look.curve, look.Kind, false);
 			look.picture = site.GetComponentInChildren<SpriteRenderer>();
 			look.LateUpdate();
 			BridgeCover.Raise(look.picture, look.curve, true, false);
 		}
 
 		public bool Covers(Vector2 worldPoint, float margin) =>
-			BridgeDesign.Covers(curve, false, transform.InverseTransformPoint(worldPoint), margin);
+			BridgeDesign.Covers(curve, Kind, false, transform.InverseTransformPoint(worldPoint), margin);
 
 		// The animator keeps choosing the pictures of an ordinary site.
 		void LateUpdate()

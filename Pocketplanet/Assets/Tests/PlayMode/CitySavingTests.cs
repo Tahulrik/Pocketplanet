@@ -3,6 +3,7 @@ using System.Collections;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using PocketPlanet.Planet;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -140,6 +141,44 @@ namespace PocketPlanet.PlayTests
 			Assert.IsNotNull(site);
 			Assert.AreEqual(40f, Get<float>(site, "BuildingProgress"), 15f);
 			Assert.AreEqual(prefab, Get<GameObject>(site, "buildingPrefab"));
+		}
+
+		Vector2 OnTheSea => Frame.ToWorld(new PlanetCoord(ArcRange.Wrap(Shores(Here)[1] + 2f, Frame.Circumference), 0f));
+
+		// The next random look is another one, so a look that was not saved is noticed.
+		static void MakeOtherLookNext(string saved) => GameType("Buildings.BridgeKinds").GetField("upcoming", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)
+			.SetValue(null, System.Enum.Parse(GameType("Buildings.BridgeKind"), saved == "Arch" ? "Beam" : "Arch"));
+
+		[UnityTest]
+		public IEnumerator ABridgeKeepsItsLookAndWalkway([Values("Beam", "Arch", "Suspension")] string look, [Values] bool walkway)
+		{
+			var bridge = Object.Instantiate(Prefab("Bridge"), OnTheSea, Quaternion.identity).GetComponent(GameType("Buildings.Building"));
+			var upgrades = GameType("Buildings.BridgeUpgrade");
+			Call(bridge, "Apply", Call(upgrades, "To", System.Enum.Parse(GameType("Buildings.BridgeKind"), look)));
+			if (walkway)
+				Call(bridge, "Apply", Get<object>(upgrades, "Walkway"));
+			yield return null;
+			yield return null;
+			MakeOtherLookNext(look);
+			yield return SaveAndOpen();
+			yield return null;
+			bridge = Reopened("Bridge");
+			Assert.AreEqual(look, Get<object>(bridge, "Kind").ToString());
+			Assert.AreEqual(walkway, Get<bool>(bridge, "HasWalkway"));
+		}
+
+		[UnityTest]
+		public IEnumerator ABridgeSiteKeepsItsLook()
+		{
+			Assert.IsTrue((bool)Call(Get<object>(Game, "ConstructionHandler"), "TryPlaceConstructionSite", OnTheSea, Prefab("Bridge"), null));
+			yield return null;
+			yield return null;
+			string Look() => Get<object>(((Component)Object.FindAnyObjectByType(GameType("Buildings.BridgeSite"))), "Kind").ToString();
+			string look = Look();
+			MakeOtherLookNext(look);
+			yield return SaveAndOpen();
+			yield return null;
+			Assert.AreEqual(look, Look());
 		}
 
 		[UnityTest]

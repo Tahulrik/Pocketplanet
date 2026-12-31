@@ -8,13 +8,13 @@ public static class BridgeCheck
     const BindingFlags Any = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
     /// <summary>Paints one bridge to Temp, on a sea blue background.</summary>
-    public static string Paint(float span, bool walkway, int damage)
+    public static string Paint(float span, int kind, bool walkway, int damage)
     {
         var game = Assembly.Load("Assembly-CSharp");
         var curve = System.Activator.CreateInstance(game.GetType("Buildings.BridgeCurve"), span, 7.639437f);
         var stage = System.Enum.ToObject(game.GetType("Buildings.DamageStage"), damage);
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        var sprite = (Sprite)game.GetType("Buildings.BridgeArt").GetMethod("Of", Any).Invoke(null, new[] { curve, walkway, stage });
+        var sprite = (Sprite)game.GetType("Buildings.BridgeArt").GetMethod("Of", Any).Invoke(null, new[] { curve, System.Enum.ToObject(game.GetType("Buildings.BridgeKind"), kind), walkway, stage });
         long took = clock.ElapsedMilliseconds;
         var texture = sprite.texture;
         var target = new RenderTexture(texture.width * 2, texture.height * 2, 0);
@@ -27,13 +27,20 @@ public static class BridgeCheck
         for (int i = 0; i < pixels.Length; i++)
             pixels[i] = Color.Lerp(new Color(.36f, .6f, .9f), pixels[i], pixels[i].a);
         copy.SetPixels(pixels);
-        string path = $"Temp/bridge-{span:0.0}-{(walkway ? "walk" : "road")}-{damage}.png".Replace(',', '.');
+        string path = $"Temp/bridge-{span:0.0}-{kind}-{(walkway ? "walk" : "road")}-{damage}.png".Replace(',', '.');
         File.WriteAllBytes(path, copy.EncodeToPNG());
         Object.DestroyImmediate(copy);
         Object.DestroyImmediate(target);
         return $"{path} {texture.width}x{texture.height} in {took} ms";
     }
 
-    public static string PaintAll() => string.Join("\n", Paint(6.15f, false, 0), Paint(6.15f, true, 0), Paint(6.75f, false, 0),
-        Paint(6.75f, true, 1), Paint(7.05f, true, 0), Paint(7.05f, false, 2));
+    /// <summary>Every look on the narrowest and the widest sea.</summary>
+    public static string PaintAll()
+    {
+        var report = "";
+        foreach (float span in new[] { 1.2f, 4.35f, 8.55f })
+            for (int kind = 0; kind < 3; kind++)
+                report += Paint(span, kind, kind == 1, 0) + "\n";
+        return report;
+    }
 }

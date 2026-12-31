@@ -13,6 +13,7 @@ namespace PocketPlanet.PlayTests
 		Component bridge;
 		float acrossArc;
 
+		static object Walkway => Get<object>(GameType("Buildings.BridgeUpgrade"), "Walkway");
 		static LandMap Walkers => Get<LandMap>(GameType("Citizens.Reach"), "Land");
 		static LandMap Vehicles => Get<LandMap>(GameType("Citizens.Reach"), "Roads");
 		bool PeopleCross => Walkers.SameLand(Shores(Here)[1], acrossArc);
@@ -35,7 +36,7 @@ namespace PocketPlanet.PlayTests
 		IEnumerator AddWalkway()
 		{
 			Call(Game, "AddGamePoints", 5);
-			Assert.IsTrue((bool)Call(bridge, "TryAddWalkway", Game));
+			Assert.IsTrue((bool)Call(bridge, "TryUpgrade", Walkway, Game));
 			yield return Until(() => Get<bool>(bridge, "HasWalkway"), 20, "The walkway was never finished");
 			yield return null;
 		}
@@ -72,6 +73,22 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator AnyLook_CanBeBuiltAndKeepsTheWalkway()
+		{
+			yield return BuildBridge();
+			yield return AddWalkway();
+			Call(Game, "AddGamePoints", 5);
+			foreach (var look in System.Enum.GetValues(GameType("Buildings.BridgeKind")))
+			{
+				bool isOther = !look.Equals(Get<object>(bridge, "Kind"));
+				Assert.AreEqual(isOther, (bool)Call(bridge, "TryUpgrade", Call(GameType("Buildings.BridgeUpgrade"), "To", look), Game));
+				yield return Until(() => look.Equals(Get<object>(bridge, "Kind")) && !Get<bool>(bridge, "IsUpgrading"), 20);
+				Assert.IsTrue(Get<bool>(bridge, "HasWalkway"));
+				Assert.IsTrue(PeopleCross);
+			}
+		}
+
+		[UnityTest]
 		public IEnumerator FallingBridge_BringsPeopleAshore()
 		{
 			yield return BuildBridge();
@@ -91,7 +108,7 @@ namespace PocketPlanet.PlayTests
 		{
 			yield return BuildBridge();
 			Call(Game, "AddGamePoints", 5);
-			Assert.IsTrue((bool)Call(bridge, "TryAddWalkway", Game));
+			Assert.IsTrue((bool)Call(bridge, "TryUpgrade", Walkway, Game));
 			yield return null;
 			Call(bridge, "TakeDamage", 1000f);
 			yield return Until(() => !VehiclesCross, 2);

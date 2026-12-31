@@ -23,6 +23,8 @@ namespace Buildings{
 		public HomeRooms InheritedRooms { private get; set; }
 		internal BuildingWealth InheritedWealth { private get; set; }
 		internal bool IsUpgrade { get; set; }
+		/// <summary>The look a bridge gets here, instead of a random one.</summary>
+		internal BridgeKind? PlannedLook { get; set; }
 		internal float Progress => Mathf.Clamp01(BuildingProgress / BuildingCompletionAmount);
 		Building building;
 		bool buildingConstructed = false;
@@ -64,6 +66,8 @@ namespace Buildings{
 				Rehousing.Current.Return(this, home);
 			if (InheritedWealth != null)
 				building.Wealth = InheritedWealth;
+			if (building is Bridge bridge && TryGetComponent<BridgeSite>(out var plan))
+				bridge.Kind = plan.Kind;
 			buildingConstructed = true;
 			building.fromConstruction = true;
 			Planet.RotateObjectToSurface (newBuilding);

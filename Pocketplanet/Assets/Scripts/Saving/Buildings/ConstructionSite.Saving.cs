@@ -10,6 +10,8 @@ namespace Buildings
 		{
 			to.Set("progress", BuildingProgress);
 			to.Set("upgrade", IsUpgrade);
+			if (TryGetComponent<BridgeSite>(out var bridge))
+				to.Set("look", bridge.Kind.ToString());
 			if (InheritedRooms != null)
 				InteriorRoom.Save(InheritedRooms.All, to);
 			InheritedWealth?.Save(to);
@@ -22,6 +24,8 @@ namespace Buildings
 		{
 			BuildingProgress = from.Number("progress");
 			IsUpgrade = from.Flag("upgrade");
+			if (from.Has("look"))
+				PlannedLook = from.Choice("look", BridgeKind.Beam);
 			if (from.Has("rooms"))
 			{
 				InheritedRooms = new HomeRooms();

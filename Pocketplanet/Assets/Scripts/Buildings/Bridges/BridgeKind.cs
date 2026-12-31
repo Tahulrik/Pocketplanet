@@ -4,11 +4,18 @@ namespace Buildings
 
 	internal static class BridgeKinds
 	{
-		const float ArchFrom = 6.5f;
-		const float SuspensionFrom = 7f;
+		public static readonly BridgeKind[] All = { BridgeKind.Beam, BridgeKind.Arch, BridgeKind.Suspension };
+		static BridgeKind? upcoming;
 
-		public static BridgeKind For(float span) =>
-			span >= SuspensionFrom ? BridgeKind.Suspension : span >= ArchFrom ? BridgeKind.Arch : BridgeKind.Beam;
+		/// <summary>The random look of the next bridge, known beforehand so that the held card already shows it.</summary>
+		public static BridgeKind Upcoming => upcoming ??= All[UnityEngine.Random.Range(0, All.Length)];
+
+		public static BridgeKind TakeUpcoming()
+		{
+			var kind = Upcoming;
+			upcoming = null;
+			return kind;
+		}
 
 		public static string NameOf(BridgeKind kind) => kind switch
 		{

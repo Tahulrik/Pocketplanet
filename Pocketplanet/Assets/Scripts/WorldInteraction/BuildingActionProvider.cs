@@ -39,8 +39,8 @@ public class BuildingActionProvider : IContextActionProvider
 
 		if (building is Building_Normal_Service_Store shop && shop.Branch.Choices.Count > 0)
 			yield return ShopChoices(shop);
-		if (building is Bridge { HasWalkway: false } bridge)
-			yield return BridgeActions.Walkway(bridge);
+		if (building is Bridge bridge)
+			yield return BridgeActions.Upgrade(bridge);
 		if (building is Resort { Level: { Next: not null } } resort)
 			yield return ResortActions.Upgrade(resort);
 		if (building is Factory factory)

@@ -70,7 +70,7 @@ sealed class SelectionNameplate
 	{
 		if (building is Building_Normal_Service_Store { Upcoming: not null })
 			return " · Upgrading";
-		if (building is Bridge { IsAddingWalkway: true })
+		if (building is Bridge { IsUpgrading: true })
 			return " · Upgrading";
 		var stage = BuildingDamage.StageOf(building);
 		return building.IsUnderRepair ? " · Under repair" : stage == DamageStage.Intact ? "" : " · " + BuildingDamage.NameOf(stage);

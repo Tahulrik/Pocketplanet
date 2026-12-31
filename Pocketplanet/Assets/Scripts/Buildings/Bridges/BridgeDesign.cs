@@ -12,6 +12,7 @@ namespace Buildings
 		protected const float Underside = -.38f;
 		protected const float WaterLine = -.84f;
 		const float KerbTop = -.062f, RoadTop = -.087f, FarKerb = -.264f, FarEdge = -.279f, StripeAt = -.18f;
+		const float OrdinaryHalf = 3.5f;
 		const float SlabWidth = .22f, RailHeight = .1f, LampHeight = .46f, LampGap = 1.1f;
 
 		protected static readonly Color32 Clear = new(0, 0, 0, 0);
@@ -35,6 +36,8 @@ namespace Buildings
 		}
 
 		protected float Half { get; }
+		/// <summary>How tall it stands next to one across an ordinary sea, so short bridges keep their proportions.</summary>
+		protected float Stature => Mathf.Clamp(Half / OrdinaryHalf, .5f, 1.2f);
 		protected abstract Color32 Steel { get; }
 		protected abstract Color32 SteelLight { get; }
 		public abstract float Top { get; }
@@ -48,13 +51,13 @@ namespace Buildings
 		};
 
 		/// <summary>Whether a place, seen from the middle of the bridge, lies on the deck or on whatever stands on it.</summary>
-		public static bool Covers(BridgeCurve curve, bool walkway, Vector2 local, float margin)
+		public static bool Covers(BridgeCurve curve, BridgeKind kind, bool walkway, Vector2 local, float margin)
 		{
 			var place = curve.Straighten(local);
 			if (Mathf.Abs(place.x) > curve.Half + margin)
 				return false;
 			return place.y > DeckBottom - margin && place.y < DeckTop + margin
-				|| Of(BridgeKinds.For(curve.Span), curve.Span, walkway).At(place.x, place.y).a > 0;
+				|| Of(kind, curve.Span, walkway).At(place.x, place.y).a > 0;
 		}
 
 		public Color32 At(float along, float height)
@@ -98,7 +101,8 @@ namespace Buildings
 		{
 			if (!walkway || Mathf.Abs(along) > Half)
 				return Clear;
-			float fromLamp = Mathf.Abs(Every(along + LampGap / 2f, LampGap) - LampGap / 2f);
+			float lamp = Mathf.Round(along / LampGap) * LampGap;
+			float fromLamp = Mathf.Abs(lamp) > Half - .1f ? LampGap : Mathf.Abs(along - lamp);
 			if (height > LampHeight - .07f && height < LampHeight && fromLamp < .035f)
 				return height > LampHeight - 2 * Pixel ? Ink : Lamp;
 			if (height < LampHeight && fromLamp < Pixel)

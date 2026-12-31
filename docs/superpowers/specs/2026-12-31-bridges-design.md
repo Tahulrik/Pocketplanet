@@ -6,7 +6,7 @@ First half of step 8 of [getting around](2026-12-31-getting-around-notes.md). St
 
 - A bridge is for vehicles.
 - An upgrade opens it to people on foot. This changes "nobody walks across the sea": people cross where a bridge has a walkway, and nowhere else.
-- The look depends on the length.
+- A new bridge gets a random look, and the player can upgrade it into any other (Ulrik, later on 2026-12-31: "the bridges should be able to be upgraded into any look. Just let it be randomized initially"). This replaced his first rule that the length decides.
 - From earlier rules: new construction is blue with a crane, an upgrade is green, takes time, is permanent and asks first.
 
 ## Steps
@@ -17,7 +17,9 @@ First half of step 8 of [getting around](2026-12-31-getting-around-notes.md). St
 ## My calls
 
 - **Placing:** drop the card on a sea, or just beside one, in any layer. The bridge snaps from shore to shore. One bridge per sea. It takes no land, so harbors and beaches keep their place. It belongs to every layer: always in front, never shaded or shrunk.
-- **Looks by width of the sea:** beam bridge up to 6.5 units, arch from 6.5, suspension bridge from 7. Seas on 300 generated planets are 4.4 to 8.6 wide, half of them under 6.5 and a quarter over 7. On the game's own planet the three seas are 6.15, 6.75 and 7.05, so each gets another look.
+- **Looks:** beam, arch and suspension bridge, each at every length. Seas on 300 generated planets are 4.4 to 8.6 wide. On shorter seas the arch and the towers are lower, so they keep their proportions.
+- **Random look:** drawn before the card is picked up (`BridgeKinds.Upcoming`), so the held card, the shadow, the building site and the bridge all show the same one.
+- **Changing the look:** 1 point and 6 seconds (`BridgeUpgrade.LookCost`), as often as the player likes. It changes nothing else: the walkway stays and traffic goes on. While the question is open, the bridge shows the new look.
 - **Road:** it continues the road that is drawn on land in front of buildings, in the same colours and at the same depth. A railing runs where the pavement would be. The walkway replaces the railing's place with the light pavement people walk on, and moves a lower railing behind them.
 - **Price:** 3 points, the walkway 2 more and 12 seconds of work (6 per point). The bridge stays up meanwhile.
 - **Bridges don't burn.** Without a walkway no fire crew could reach one. They take damage from meteors and Blockzilla, show it, and can be repaired.
@@ -31,9 +33,9 @@ First half of step 8 of [getting around](2026-12-31-getting-around-notes.md). St
 - **Placement:** `PlacementRuleKind.Spanning` (unused so far) now means this. `Footprint.AcrossSea`; `PlacementValidator` takes the sea as the range and needs it free in every row. Refusals `NoSea` ("Needs a sea to cross") and `AlreadyBridged` ("There is a bridge here already"). `SpanningRule`, which needs a width known beforehand, and `maxSpan` go.
 - **`IStandsAcrossLayers`** (marker, like `IShapesItsGround`): `PlanetOccupant` reserves a row but skips the row scale, shade, foundation and row picking, and puts it just in front of the planet (order -1, people are at 0 and up). A construction site for such a building gets the marker too. The held card and `PlacementShadow` skip the row scale as well.
 - **`LandMap.AddCrossing` / `RemoveCrossing`**: a crossing's samples stop being sea, then lands are found again. There are two maps: `Reach.Land` for people, opened by a finished walkway, and `Reach.Roads` for vehicles, opened by every bridge that stands. Continents keep their own numbers (`ContinentAt`), so a walkway takes nothing away from stations that are joined by train, ship or plane, and no tunnel is dug under a bridged sea.
-- **`Bridge : Building`**: kind from the span, picture, walkway, two `Crossing`s. It opens them while it is `Ready` and closes them, on the same `LandMap`, when it is disabled or destroyed. When it is destroyed with an open walkway, people on it are moved to the nearest shore with a `StunAction`. Someone flying is left alone.
-- **`BridgeArt`**: paints a bridge as a `Sprite` at 100 pixels per unit, from a function of (distance along, height) bent around the rim, like `PisteArt`. Up to about 880 by 360 pixels, painted in 20 to 90 ms on a desktop; watch this on phones. Cached by kind, span, walkway and damage stage, so dragging and damage don't paint every frame. Three kinds: `BeamDesign`, `ArchDesign`, `SuspensionDesign` behind one interface.
-- **`BridgeCover`**: the tarps along the deck, blue for new and green with the arrow for an upgrade or a repair, bent around the rim. `Building.RaiseCover(purpose)` returns the ordinary `WorkScaffold` and `Bridge` overrides it, so `BuildingRepair` needs no special case. A new bridge goes through the normal construction site, whose own picture is hidden.
+- **`Bridge : Building`**: its look, picture, walkway, two `Crossing`s. It opens them while it is `Ready` and closes them, on the same `LandMap`, when it is disabled or destroyed. When it is destroyed with an open walkway, people on it are moved to the nearest shore with a `StunAction`. Someone flying is left alone.
+- **`BridgeArt`**: paints a bridge as a `Sprite` at 100 pixels per unit, from a function of (distance along, height) bent around the rim, like `PisteArt`. Up to about 1080 by 430 pixels, painted in 20 to 90 ms on a desktop. Every look, walkway and damage stage of the widest sea together would take about 25 MB; measure both on a phone. Cached by kind, span, walkway and damage stage, so dragging and damage don't paint every frame. Kind is stored on the bridge. Three kinds: `BeamDesign`, `ArchDesign`, `SuspensionDesign` behind one interface.
+- **`BridgeCover`**: the tarps along the deck, blue for new and green for an upgrade or a repair, bent around the rim. `Building.RaiseCover(purpose)` returns the ordinary `WorkScaffold` and `Bridge` overrides it, so `BuildingRepair` needs no special case. A new bridge goes through the normal construction site, whose own picture is hidden.
 - **The walkway work** is the shared `UpgradeWork`. `IWorkCover` lets it and `BuildingRepair` use the bridge's own tarps.
 - **Road on land:** `RoadMap` ends the road at the shore of a bridged sea instead of at the beach, so the two meet.
 - **Depth:** bridge order -1 at z .05, the van in front of it at z 0, ships behind it at z .1.
@@ -49,10 +51,10 @@ First half of step 8 of [getting around](2026-12-31-getting-around-notes.md). St
 
 ## Checks
 
-- Edit Mode: the sea at an arc, across arc zero, near the shore, puddles, no sea; a second bridge refused, also from another layer; harbor on the shore still fits; crossing joins and parts lands, twice, with all seas crossed; kind by span.
+- Edit Mode: the sea at an arc, across arc zero, near the shore, puddles, no sea; a second bridge refused, also from another layer; harbor on the shore still fits; crossing joins and parts lands, twice, with all seas crossed.
 - Play Mode: nobody crosses before the walkway; an errand on foot after it; a bridge that falls with people on it; demolished during the walkway work.
 - Watch: the three looks, the shadow, the building site, the upgrade, damage, tapping a building beside the bridge.
 
 ## Left out
 
-Cars, other price per length, tolls, choosing a look by hand, opening for ships.
+Cars, other price per length, tolls, opening for ships.

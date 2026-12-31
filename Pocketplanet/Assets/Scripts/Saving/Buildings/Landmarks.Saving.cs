@@ -35,9 +35,15 @@ namespace Buildings
 		// What is being built on it takes seconds and is paid for, so it is simply there after loading.
 		private protected override void SaveUpgrades(SavedValues to)
 		{
-			to.Set("walkway", HasWalkway || IsAddingWalkway);
+			to.Set("look", (PendingUpgrade?.Look ?? Kind).ToString());
+			to.Set("walkway", HasWalkway || PendingUpgrade is { Look: null });
 		}
 
-		internal override void Prepare(SavedValues from) => HasWalkway = from.Flag("walkway");
+		internal override void Prepare(SavedValues from)
+		{
+			if (from.Has("look"))
+				Kind = from.Choice("look", BridgeKind.Beam);
+			HasWalkway = from.Flag("walkway");
+		}
 	}
 }

@@ -7,17 +7,21 @@ namespace Buildings
 	internal static class BridgeArt
 	{
 		const float PixelsPerUnit = 100f;
+		const float IconSpan = 2.4f, IconRadius = 7.6f;
 		static readonly Color32 Clear = new(0, 0, 0, 0);
 		static readonly Color32 Soot = new(28, 26, 38, 255);
-		static readonly Dictionary<(float, bool, DamageStage), Sprite> painted = new();
+		static readonly Dictionary<(BridgeKind, float, bool, DamageStage), Sprite> painted = new();
 
-		public static Sprite Of(BridgeCurve curve, bool walkway, DamageStage damage = DamageStage.Intact)
+		public static Sprite Of(BridgeCurve curve, BridgeKind kind, bool walkway, DamageStage damage = DamageStage.Intact)
 		{
-			var look = (Mathf.Round(curve.Span * 20f), walkway, damage);
+			var look = (kind, Mathf.Round(curve.Span * 20f), walkway, damage);
 			if (!painted.TryGetValue(look, out var sprite) || sprite == null)
-				painted[look] = sprite = Paint(curve, BridgeDesign.Of(BridgeKinds.For(curve.Span), curve.Span, walkway), damage);
+				painted[look] = sprite = Paint(curve, BridgeDesign.Of(kind, curve.Span, walkway), damage);
 			return sprite;
 		}
+
+		/// <summary>A short bridge of this kind, for a button.</summary>
+		public static Sprite Icon(BridgeKind kind) => Of(new BridgeCurve(IconSpan, IconRadius), kind, false);
 
 		static Sprite Paint(BridgeCurve curve, BridgeDesign design, DamageStage damage)
 		{

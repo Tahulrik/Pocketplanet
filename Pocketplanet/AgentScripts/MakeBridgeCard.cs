@@ -20,7 +20,7 @@ public static class MakeBridgeCard
         var curve = System.Activator.CreateInstance(Game("Buildings.BridgeCurve"), LongestSea, PlanetRadius);
         var stage = System.Enum.ToObject(Game("Buildings.DamageStage"), 0);
         var of = Game("Buildings.BridgeArt").GetMethod("Of", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-        var painted = ((Sprite)of.Invoke(null, new[] { curve, false, stage })).texture;
+        var painted = ((Sprite)of.Invoke(null, new[] { curve, System.Enum.ToObject(Game("Buildings.BridgeKind"), 2), false, stage })).texture;
         var target = RenderTexture.GetTemporary(painted.width, painted.height, 0);
         Graphics.Blit(painted, target);
         var copy = new Texture2D(painted.width, painted.height, TextureFormat.RGBA32, false);

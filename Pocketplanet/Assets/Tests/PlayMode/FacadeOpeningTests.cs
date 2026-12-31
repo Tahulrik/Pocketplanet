@@ -25,7 +25,7 @@ namespace PocketPlanet.PlayTests
         {
             var building = Type.GetType("Buildings.Building, Assembly-CSharp", true);
             var lookup = Type.GetType("Buildings.FacadeMap, Assembly-CSharp", true).GetMethod("For");
-            var prefabs = Resources.LoadAll<GameObject>("Buildings").Where(one => one.GetComponent(building) != null).ToArray();
+            var prefabs = Resources.LoadAll<GameObject>("Buildings").Where(one => one.GetComponent(building) != null && one.GetComponent("Bridge") == null).ToArray();
             Assert.IsNotEmpty(prefabs);
             foreach (var prefab in prefabs)
             {

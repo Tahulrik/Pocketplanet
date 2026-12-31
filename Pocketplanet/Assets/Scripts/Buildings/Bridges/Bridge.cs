@@ -9,27 +9,34 @@ namespace Buildings
 	/// <summary>Joins two shores for vehicles, and with a walkway for people on foot too.</summary>
 	public sealed partial class Bridge : Building, ILandmark, IStandsAcrossLayers, IPlacementPreview, IShapedTarget
 	{
-		internal const int WalkwayCost = 2;
 		// Vehicles are drawn in front of the bridge and ships behind it, all in the same order.
 		internal const float Depth = .05f;
 
 		ArcRange sea;
 		Crossing road;
 		Crossing footpath;
-		UpgradeWork walkwayWork;
+		UpgradeWork work;
+		BridgeKind? kind;
+		BridgeKind? previewed;
 		DamageStage shown;
 
 		public override bool IsOperational => Ready;
-		internal override bool IsUnderWork => base.IsUnderWork || walkwayWork != null;
+		internal override bool IsUnderWork => base.IsUnderWork || IsUpgrading;
 		internal override int UpgradeSteps => base.UpgradeSteps + (HasWalkway ? 1 : 0);
 		protected override bool CanBurn => false;
 
 		internal bool HasWalkway { get; private set; }
-		internal BridgeKind Kind => BridgeKinds.For(sea.Length);
+		internal BridgeKind Kind
+		{
+			get => kind ??= BridgeKinds.TakeUpcoming();
+			set => kind = value;
+		}
 		internal float Span => sea.Length;
-		internal float WalkwayProgress => walkwayWork != null ? walkwayWork.Progress : 0f;
-		internal bool IsAddingWalkway => walkwayWork != null;
-		internal bool CanAddWalkway => Ready && !HasWalkway && !IsUnderWork;
+		internal bool IsUpgrading => work != null;
+		/// <summary>What is being built on it right now, already paid for.</summary>
+		internal BridgeUpgrade? PendingUpgrade { get; private set; }
+		internal string WorkReport => PendingUpgrade is { } pending ? $"{pending.Name} {Mathf.FloorToInt(work.Progress * 100f)}%" : "";
+		internal bool CanUpgrade => Ready && !IsUnderWork;
 		BridgeCurve Curve => BridgeCurve.Across(sea);
 
 		protected override void Start()
@@ -66,33 +73,53 @@ namespace Buildings
 
 		public Sprite PictureAt(PlacementResult placement) =>
 			placement.Reason != PlacementReason.NoSea && SeaAt(placement.Range.Center) is { } crossed
-				? BridgeArt.Of(BridgeCurve.Across(crossed), false) : null;
+				? BridgeArt.Of(BridgeCurve.Across(crossed), BridgeKinds.Upcoming, false) : null;
 
 		static ArcRange? SeaAt(float arc) => Seas.Near(PlanetHost.Active.Planet.Surface.Profile, arc);
 
 		public bool Covers(Vector2 worldPoint, float margin) =>
-			BridgeDesign.Covers(Curve, HasWalkway, transform.InverseTransformPoint(worldPoint), margin);
+			BridgeDesign.Covers(Curve, Kind, HasWalkway, transform.InverseTransformPoint(worldPoint), margin);
 
 		internal override IWorkCover RaiseCover(ScaffoldPurpose purpose) =>
 			BridgeCover.Raise(Facade, Curve, false, purpose == ScaffoldPurpose.Upgrade);
 
-		internal bool TryAddWalkway(GameHandler payer)
+		/// <summary>Shows another look for as long as the player considers it, or the own one again.</summary>
+		internal void Preview(BridgeKind? look)
 		{
-			if (!CanAddWalkway || payer == null || payer.gamePoints < WalkwayCost)
+			previewed = look;
+			Repaint();
+		}
+
+		internal bool TryUpgrade(BridgeUpgrade upgrade, GameHandler payer)
+		{
+			if (!CanUpgrade || Has(upgrade) || payer == null || payer.gamePoints < upgrade.Cost)
 				return false;
-			payer.SpendGamePoint(WalkwayCost);
-			walkwayWork = UpgradeWork.Begin(this, UpgradeWork.SecondsFor(WalkwayCost), EndWalkwayWork);
+			payer.SpendGamePoint(upgrade.Cost);
+			PendingUpgrade = upgrade;
+			work = UpgradeWork.Begin(this, upgrade.Seconds, EndUpgrade);
 			RefreshActions();
 			RefreshCondition();
 			return true;
 		}
 
-		void EndWalkwayWork(bool completed)
+		internal bool Has(BridgeUpgrade upgrade) => upgrade.Look is { } look ? look == Kind : HasWalkway;
+
+		internal void Apply(BridgeUpgrade upgrade)
 		{
-			walkwayWork = null;
-			if (!completed)
+			if (upgrade.Look is { } look)
+				Kind = look;
+			else
+				HasWalkway = true;
+		}
+
+		void EndUpgrade(bool completed)
+		{
+			var upgrade = PendingUpgrade;
+			work = null;
+			PendingUpgrade = null;
+			if (!completed || upgrade is not { } finished)
 				return;
-			HasWalkway = true;
+			Apply(finished);
 			Repaint();
 			AudioManager.Active?.At(Cue.Build, transform.position, .42f);
 			RefreshActions();
@@ -102,7 +129,7 @@ namespace Buildings
 		void Repaint()
 		{
 			shown = BuildingDamage.StageOf(this);
-			Facade.sprite = BridgeArt.Of(Curve, HasWalkway, shown);
+			Facade.sprite = BridgeArt.Of(Curve, previewed ?? Kind, HasWalkway, shown);
 		}
 
 		void CollapseWith(GameObject destroyed)

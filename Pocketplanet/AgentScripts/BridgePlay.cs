@@ -28,12 +28,15 @@ public static class BridgePlay
 
     public static string RunFall() => Begin(FallingUnderfoot());
 
+    public static string RunLooks() => Begin(Looks());
+
     static string Begin(IEnumerator steps)
     {
         if (!Application.isPlaying)
             return "skipped: not playing";
         File.Delete(Report);
         log.Clear();
+        GameCode.GetType("Saving.CitySaver").GetMethod("Stop", Any).Invoke(null, new object[] { "a bridge check is running" });
         GameHandler.Instance.StartCoroutine(Watch(steps));
         return "started";
     }
@@ -147,6 +150,77 @@ public static class BridgePlay
         log.AppendLine($"van crossed {van}, person found {person != null}, walked over {walker}, reached the shop {arrived}");
     }
 
+    static object AddWalkwayTo(Building bridge) =>
+        Call(bridge, "TryUpgrade", GameCode.GetType("Buildings.BridgeUpgrade").GetField("Walkway", Any).GetValue(null), GameHandler.Instance);
+
+    static object KindOf(Component bridge) => typeof(Building).Assembly.GetType("Buildings.Bridge").GetProperty("Kind", Any).GetValue(bridge);
+
+    // Goes through the menu itself, one tap at a time.
+    static IEnumerator Looks()
+    {
+        GameHandler.Instance.AddGamePoints(20);
+        var seas = AllSeas();
+        var kinds = GameCode.GetType("Buildings.BridgeKinds");
+        var builder = Object.FindAnyObjectByType<ConstructionHandler>();
+        var prefab = Resources.Load<GameObject>("Buildings/Landmarks/Bridge");
+        var expected = new List<object>();
+        foreach (var sea in seas)
+        {
+            expected.Add(kinds.GetProperty("Upcoming", Any).GetValue(null));
+            Call(builder, "TryPlaceConstructionSite", (Vector2)World.Frame.ToWorld(new PlanetCoord(sea.Center, 0f)), prefab, null);
+            yield return null;
+            yield return null;
+        }
+        foreach (var site in Object.FindObjectsByType<Building_ConstructionSite>())
+            site.BuildingProgress = 95f;
+        for (int i = 0; i < 100 && Bridges().Count(bridge => bridge.Ready()) < seas.Count; i++)
+            yield return new WaitForSeconds(.1f);
+        for (int i = 0; i < seas.Count; i++)
+            log.AppendLine($"sea {seas[i].Length:0.00}: promised {expected[i]}, built {KindOf(Over(seas[i]))}");
+        var chosen = seas[0];
+        var target = Over(chosen);
+        yield return Look(chosen, .5f);
+        AddWalkwayTo(target);
+        yield return new WaitForSeconds(12.5f);
+        var selector = Object.FindAnyObjectByType<WorldTapSelector>();
+        foreach (string look in new[] { "Beam", "Arch", "Suspension", "Beam" })
+        {
+            if (look.StartsWith(KindOf(target).ToString()))
+                continue;
+            selector.Selection.Select(target.gameObject);
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Tap(selector, "Upgrade");
+            yield return Shoot("choices");
+            yield return Tap(selector, look);
+            yield return Shoot("question-" + look.Split(' ')[0]);
+            log.AppendLine("asked, buttons: " + string.Join(", ", Labels(selector)));
+            int points = GameHandler.Instance.gamePoints;
+            yield return Tap(selector, "Confirm");
+            yield return new WaitForSeconds(1.5f);
+            yield return Shoot("look-work");
+            yield return new WaitForSeconds(5.5f);
+            log.AppendLine($"{look}: now {KindOf(target)}, points {points} -> {GameHandler.Instance.gamePoints}, walk {Joined("Land", chosen)}, drive {Joined("Roads", chosen)}");
+            yield return Shoot("now-" + look.Split(' ')[0]);
+            selector.Selection.Select(null);
+            yield return new WaitForSecondsRealtime(.3f);
+        }
+    }
+
+    static IEnumerable<string> TextsOf(Component button) => button.GetComponentsInChildren<MaskableGraphic>()
+        .Select(graphic => graphic.GetType().GetProperty("text")?.GetValue(graphic) as string).Where(text => !string.IsNullOrEmpty(text));
+
+    static IEnumerable<string> Labels(Component root) => root.GetComponentsInChildren<Button>().Select(button => string.Join("/", TextsOf(button)));
+
+    static IEnumerator Tap(Component root, params string[] names)
+    {
+        var button = root.GetComponentsInChildren<Button>().FirstOrDefault(one => TextsOf(one).Any(names.Contains));
+        if (button == null)
+            log.AppendLine($"!! no button {string.Join("/", names)} among {string.Join(", ", Labels(root))}");
+        else
+            button.onClick.Invoke();
+        yield return new WaitForSecondsRealtime(.7f);
+    }
+
     // The narrowest sea, because a factory only supplies shops within 8.
     static IEnumerator FallingUnderfoot()
     {
@@ -167,7 +241,7 @@ public static class BridgePlay
         }
         yield return Shoot("van");
         log.AppendLine($"van in the middle of the bridge {van}");
-        Call(Over(sea), "TryAddWalkway", GameHandler.Instance);
+        AddWalkwayTo(Over(sea));
         yield return new WaitForSeconds(12.5f);
         Citizens.CitizenBehaviour person = null;
         for (float end = Time.time + 20f; Time.time < end && person == null;)
@@ -212,7 +286,7 @@ public static class BridgePlay
     {
         var bridge = Over(sea);
         log.AppendLine($"before: walk {Joined("Land", sea)}, drive {Joined("Roads", sea)}");
-        log.AppendLine($"walkway started: {Call(bridge, "TryAddWalkway", GameHandler.Instance)}");
+        log.AppendLine($"walkway started: {AddWalkwayTo(bridge)}");
         yield return new WaitForSeconds(5f);
         log.AppendLine($"during: walk {Joined("Land", sea)}, drive {Joined("Roads", sea)}");
         yield return Shoot("walkway-work");

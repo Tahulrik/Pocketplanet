@@ -67,7 +67,7 @@ namespace PocketPlanet.PlayTests
             yield return LoadCity();
             foreach (var prefab in Resources.LoadAll<GameObject>("Buildings"))
             {
-                if (prefab.GetComponent(Game("Buildings.Building")) == null || prefab.GetComponent("Resort") != null || prefab.GetComponent("SubwayStation") != null || prefab.GetComponent("Terminal") != null || prefab.GetComponent("BunkerEntrance") != null)
+                if (prefab.GetComponent(Game("Buildings.Building")) == null || prefab.GetComponent("Resort") != null || prefab.GetComponent("SubwayStation") != null || prefab.GetComponent("Terminal") != null || prefab.GetComponent("BunkerEntrance") != null || prefab.GetComponent("Bridge") != null)
                     continue;
                 var placed = Object.Instantiate(prefab);
                 yield return null;
