@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
-# For the tools that start Unity in the background; source it, then: wait_for_unity_turn || exit 4
-# Waits until another Unity fits on this PC, by the rules Pocket Evolution's sessions share (unity-slots/README.md
-# there): Ulrik is not playing, nobody is queueing, one of the four slots is free and enough commit memory is free.
-# It only reads that folder and takes no ticket or slot. Without the folder only the memory counts.
-# Gives up after UNITY_TURN_MINUTES (default 180).
+# A place in the Unity queue that Pocket Evolution's and Pocket Planet's sessions share on this PC. The rules are in
+# W:/Projects/PocketEvolution/.superpowers/unity-slots/README.md: a ticket in queue/, then one of four slots.
+#
+#   tools/unity-turn <command>   wait for a turn, run the command, give the slot back
+#
+# Or source it, then: take_unity_turn <what for> || exit 4. The slot is given back when the script ends.
+# A script that already runs inside a turn keeps that one. Gives up after UNITY_TURN_MINUTES (default 180).
 unity_slots="${UNITY_SLOTS:-W:/Projects/PocketEvolution/.superpowers/unity-slots}"
-turn_state="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -W)/.superpowers/play-watch"
+turn_mark=pocketplanet
 
 free_commit_gb() {
+  [ -n "$UNITY_TURN_FREE_GB" ] && { echo "$UNITY_TURN_FREE_GB"; return; }
   powershell -NoProfile -Command '[int][math]::Floor((Get-CimInstance Win32_OperatingSystem).FreeVirtualMemory / 1MB)' | tr -d '\r'
 }
 
@@ -16,24 +19,96 @@ needed_gb() {
   [ -n "$(find "$unity_slots"/[1-4] -maxdepth 0 -mmin -5 2>/dev/null)" ] && echo 14 || echo 8
 }
 
+ulrik_plays() { bash "$unity_slots/playing" > /dev/null 2>&1; }
+
+# Tickets sort by name, so after midnight the hours count on past 24 while last night's tickets still wait.
+ticket_time() {
+  local hour
+  hour=$(date +%H)
+  [ -n "$(find "$unity_slots/queue" -type f ! -newermt "$(date +%F)" 2>/dev/null)" ] && hour=$((10#$hour + 24))
+  echo "$hour$(date +%M)"
+}
+
 why_not_now() {
-  if [ -d "$unity_slots" ]; then
-    PLAY_STATE="$turn_state" bash "$unity_slots/playing" > /dev/null 2>&1 && { echo "Ulrik is playing"; return; }
-    [ -n "$(ls "$unity_slots/queue" 2>/dev/null)" ] && { echo "others are queueing for Unity"; return; }
-    [ "$(ls -d "$unity_slots"/[1-4] 2>/dev/null | wc -l)" -lt 4 ] || { echo "all Unity slots are taken"; return; }
-  fi
+  [ "$(ls "$unity_slots/queue" | sort | head -1)" = "$turn_ticket" ] || { echo "others are first in the queue"; return; }
+  ulrik_plays && { echo "Ulrik is playing"; return; }
+  [ "$(ls -d "$unity_slots"/[1-4] 2>/dev/null | wc -l)" -lt 4 ] || { echo "all slots are taken"; return; }
   local free needed
   free=$(free_commit_gb); needed=$(needed_gb)
   [ "${free:-0}" -ge "$needed" ] || echo "only ${free:-0} GB of memory free, $needed needed"
 }
 
-wait_for_unity_turn() {
+claim_slot() {
+  local n
+  for n in 1 2 3 4; do
+    mkdir "$unity_slots/$n" 2>/dev/null || continue
+    if ulrik_plays; then rmdir "${unity_slots:?}/$n"; return 1; fi
+    export UNITY_TURN_SLOT="$unity_slots/$n"
+    echo "$turn_ticket $(date) pid $$" > "$UNITY_TURN_SLOT/owner.txt"
+    rm -f "${unity_slots:?}/queue/${turn_ticket:?}"
+    return 0
+  done
+  return 1
+}
+
+give_back_turn() {
+  rm -f "${unity_slots:?}/queue/${turn_ticket:?}"
+  if [ -n "$UNITY_TURN_SLOT" ]; then
+    rm -f "${UNITY_TURN_SLOT:?}/owner.txt"
+    rmdir "${UNITY_TURN_SLOT:?}"
+  fi
+  unset UNITY_TURN_SLOT
+}
+
+give_back_at_the_end() {
+  local -a earlier
+  eval "earlier=($(trap -p EXIT))"
+  trap "give_back_turn; ${earlier[2]:-:}" EXIT
+  trap 'exit 130' INT TERM HUP
+}
+
+# Also true when Windows does not answer, so that a slot in use is never given away.
+unity_in_our_copies() {
+  local count
+  count=$(powershell -NoProfile -Command '$ErrorActionPreference = "Stop"; @(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq "Unity.exe" -and $_.CommandLine -match "PocketPlanet[\\/]\.superpowers" }).Count' 2>/dev/null | tr -d '\r')
+  [ "$count" != 0 ]
+}
+
+# A killed script leaves its ticket or slot behind, which would hold up everyone. Only ever removes our own.
+drop_dead_turns() {
+  [ -d "$unity_slots/queue" ] || return 0
+  local file pid
+  for file in "$unity_slots/queue"/*-"$turn_mark"-*; do
+    [ -e "$file" ] || continue
+    kill -0 "${file##*-}" 2>/dev/null || rm -f "${file:?}"
+  done
+  for file in "$unity_slots"/[1-4]/owner.txt; do
+    grep -q -- "-$turn_mark-" "$file" 2>/dev/null || continue
+    pid=$(sed 's/.* pid //' "$file")
+    kill -0 "$pid" 2>/dev/null || unity_in_our_copies || { rm -f "${file:?}"; rmdir "${file%/owner.txt}"; }
+  done
+  return 0
+}
+
+take_unity_turn() {
+  [ -n "$UNITY_TURN_SLOT" ] && [ -d "$UNITY_TURN_SLOT" ] && return 0
+  [ -d "$unity_slots/queue" ] || { echo "not started: the shared queue $unity_slots is missing"; return 1; }
+  drop_dead_turns
+  turn_ticket="$(ticket_time)-$turn_mark-$1-$$"
+  give_back_at_the_end
+  : > "$unity_slots/queue/$turn_ticket"
   local until=$(( SECONDS + ${UNITY_TURN_MINUTES:-180} * 60 )) reason last=
-  mkdir -p "$(dirname "$turn_state")"
-  while reason="$(why_not_now)"; [ -n "$reason" ]; do
-    ((SECONDS < until)) || { echo "not started: $reason"; return 1; }
+  until reason="$(why_not_now)"; [ -z "$reason" ] && claim_slot; do
+    ((SECONDS < until)) || { echo "not started: ${reason:-no free slot}"; give_back_turn; return 1; }
     [ "$reason" = "$last" ] || echo "waiting: $reason"
     last=$reason
-    sleep $((20 + RANDOM % 20))
+    sleep "${UNITY_TURN_PAUSE:-15}"
   done
 }
+
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  [ $# -gt 0 ] || { sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+  take_unity_turn run || exit 4
+  "$@"
+  exit $?
+fi

@@ -15,8 +15,15 @@ The same system as Pocket Evolution's. Read before compiling, running or writing
 
 - `tools/run-tests` tests a private copy of the main folder as it stands, with every session's unfinished work in it. A compile error in a file you did not touch belongs to another session: report it, don't fix it.
 - `tools/test-status` tests only what is pushed to `Development`. A file missing from a commit shows up there and nowhere else.
-- Both work with the editor open. Each waits for its turn first (`tools/unity-turn`): not while Ulrik plays Pocket Evolution, while others queue for Unity, or when memory is short. Run them in the background.
+- Both work with the editor open. Each takes a place in the shared Unity queue by itself, so run them in the background.
 - Never read logs or results XML whole: grep for `error CS`, `result="Failed"` or `Exception`. `graphics device lost, no result` says nothing about the tests: run them again.
+
+## The shared Unity queue
+
+Pocket Planet and Pocket Evolution share one queue on this PC, as Ulrik works on both at the same time. Its rules are in `W:/Projects/PocketEvolution/.superpowers/unity-slots/README.md`: four slots, first come first served, nothing new starts while Ulrik plays Pocket Evolution or when memory is short.
+
+- **Every batch-mode Unity takes a turn**, your own scripts and test copies too: `tools/unity-turn <command>` waits, runs the command and gives the slot back. `tools/run-tests` and `tools/test-status` already do; the open editor needs none.
+- Never remove a ticket or slot of another session, and never stop a Unity you did not start. `tools/test-status` clears what a killed Pocket Planet run left behind.
 
 ## Writing tests
 

@@ -4,7 +4,7 @@ Unity project in `Pocketplanet/`. Unity **6000.6.5f1**, legacy Input Manager, Le
 
 ## Tests
 
-Write the tests a rule needs, but don't run them during development. Before committing, only check that everything compiles: `tools/run-tests edit NoTestMatchesThis`. After pushing to `Development`, run `tools/test-status --start` once and go on; it runs the full suite in the background when one is due. Read [verifying and tests](docs/claude/verifying-and-tests.md) before compiling, running or writing tests. This overrides skills that say to run tests while working.
+Write the tests a rule needs, but don't run them during development. Before committing, only check that everything compiles: `tools/run-tests edit NoTestMatchesThis`. After pushing to `Development`, run `tools/test-status --start` once and go on; it runs the full suite in the background when one is due. Start any other batch-mode Unity through `tools/unity-turn <command>`: Pocket Evolution and Pocket Planet share one queue. Read [verifying and tests](docs/claude/verifying-and-tests.md) before compiling, running or writing tests. This overrides skills that say to run tests while working.
 
 ## Driving the open editor from the command line
 

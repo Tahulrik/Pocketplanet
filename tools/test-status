@@ -8,7 +8,7 @@
 #
 # A run is due when Development has commits the last run did not test and at least 8 times the last run's
 # duration has passed since it started, or when the last run was aborted (its process is gone). Only one run
-# goes at a time, and it first waits for its turn (tools/unity-turn). A run is a detached process at below-normal priority, so it outlives the session that
+# goes at a time, and it takes a place in the shared Unity queue (tools/unity-turn). A run is a detached process at below-normal priority, so it outlives the session that
 # started it. It tests a worktree of origin/Development with its own Unity Library (.superpowers/sdd/bg-tests,
 # git-ignored) and writes, in the main folder's Pocketplanet/Logs:
 #   test-status.txt     when, commit, duration, counts, the last commit where everything passed
@@ -21,6 +21,7 @@ status="$logs/test-status.txt"
 failures="$logs/test-failures.md"
 marker="$logs/test-run.running"
 bg="$main/.superpowers/sdd/bg-tests"
+. "$main/tools/unity-turn"
 due_factor=8
 branch=origin/Development
 platform_minutes=60
@@ -64,7 +65,7 @@ last_run() {
   echo "last run $(ago $(( $(date +%s) - $(field started) ))) ago at $(field commit), took $(ago "$(field duration)"): $(field counts); last green $(field green)"
 }
 
-print_status() { assess; echo "$verdict: $why; $(last_run)"; }
+print_status() { drop_dead_turns; assess; echo "$verdict: $why; $(last_run)"; }
 
 claim_marker() {
   [ "$(marker_state)" = aborted ] && rm -f "$marker"
@@ -121,14 +122,14 @@ write_results() {
 run() {
   exec > "$logs/test-run.log" 2>&1
   local started commit out code
-  . "$main/tools/unity-turn"
-  UNITY_TURN_MINUTES=$turn_minutes wait_for_unity_turn || { rm -f "$marker"; return; }
-  started=$(date +%s)
   if prepare_worktree; then
+    UNITY_TURN_MINUTES=$turn_minutes take_unity_turn full-tests || { rm -f "$marker"; return; }
+    started=$(date +%s)
     commit=$(git -C "$bg" rev-parse --short HEAD)
     out=$(RUN_TESTS_PROJECT="$bg/Pocketplanet" RUN_TESTS_MINUTES=$platform_minutes "$bg/tools/run-tests" all)
     code=$?
   else
+    started=$(date +%s)
     commit=$(git -C "$main" rev-parse --short "$branch")
     out="the test worktree $bg could not be set up; see test-run.log"
     code=1

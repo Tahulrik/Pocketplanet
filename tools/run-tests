@@ -13,7 +13,7 @@
 # First, tools/check-unity-messages.js looks for Unity messages with parameters Unity refuses; an offender
 # stops the run before Unity starts (with RUN_TESTS_PROJECT the tests still run, and the run fails at the end).
 #
-# It then waits for its turn (tools/unity-turn), so it may start late when the PC is busy.
+# It then takes a place in the shared Unity queue (tools/unity-turn), so it may start late when the PC is busy.
 #
 # The copy is of the working tree as it stands (git-ignored, .superpowers/sdd/pc-tests); the first run imports
 # it, which takes several minutes, later runs only reimport what changed. RUN_TESTS_PROJECT names a project
@@ -81,7 +81,7 @@ fi
 . "$(dirname "$0")/claim-copy"
 claim_copy "$dst" || exit 3
 . "$(dirname "$0")/unity-turn"
-wait_for_unity_turn || exit 4
+take_unity_turn tests || exit 4
 generated=()
 for folder in Library Temp Logs UserSettings Builds obj .vs; do generated+=("$(win "$src/$folder")" "$(win "$dst/$folder")"); done
 [ -n "$RUN_TESTS_PROJECT" ] || robocopy "$(win "$src")" "$(win "$dst")" /MIR /XD "${generated[@]}" /XF '*.csproj' '*.sln' /NFL /NDL /NJH /NJS /NP > /dev/null
