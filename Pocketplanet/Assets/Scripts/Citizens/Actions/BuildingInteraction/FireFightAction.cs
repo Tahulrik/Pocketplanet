@@ -9,9 +9,14 @@ namespace Citizens.Actions
 
 		Building targetBuildingScript;
 
+		const int WaterPower = 10;
+		const float HoseReach = 1f;
+
 		bool startedFighting = false;
 
 		ParticleSystem waterParticle;
+
+		internal override float StandOff => targetBuildingScript != null && targetBuildingScript.IsOnFire ? HoseReach : 0f;
 
 		public override void ExecuteAction ()
 		{
@@ -21,11 +26,8 @@ namespace Citizens.Actions
 				return;
 			}
 
-            //if target has been destroy return home!
-            if (targetPosition == null)
-            {
-                StopAction();
-            }
+			if (targetBuildingScript == null || !targetBuildingScript.IsOnFire)
+				GetNewTarget (WorldObjects.BuildingsOnFire);
 
 
 			//check if you have reached target location yet
@@ -55,22 +57,51 @@ namespace Citizens.Actions
 			}
 		}
 
+		protected override void OnUnreachable()
+		{
+			if (CurrentActionTarget == Self.HomeBuilding.gameObject)
+				ReturnAtOnce();
+			else
+				GetNewTarget(WorldObjects.BuildingsOnFire);
+		}
+
+		GameObject NearestReachable(List<GameObject> fires)
+		{
+			GameObject nearest = null;
+			float distance = float.PositiveInfinity;
+			foreach (var fire in fires)
+			{
+				if (fire == null || !IsServed(fire.transform) || !Reach.CanReach(Self, fire.transform))
+					continue;
+				float remoteness = Reach.Remoteness(Self, fire.transform);
+				if (remoteness >= distance)
+					continue;
+				nearest = fire;
+				distance = remoteness;
+			}
+			return nearest;
+		}
+
 		public override bool GetNewTarget(List<GameObject> targets)
 		{
-			//Debug.Log ("Buildings On Fire " + WorldObjects.BuildingsOnFire.Count);
-			if (targets.Count == 0)
+			var nearest = NearestReachable(targets);
+			if (nearest == null)
 			{
 				//add standard range and "firing range"
 
 				ObjectiveRange = 0.15f;
+				StopRunning ();
 				CurrentActionTarget = Self.HomeBuilding.gameObject;
 				targetPosition = CurrentActionTarget.transform;
+				targetBuildingScript = Self.HomeBuilding;
 				return false;
 			}
 
-			CurrentActionTarget = FindClosestTarget (targets);
+			CurrentActionTarget = nearest;
             targetPosition = CurrentActionTarget.transform;
 			targetBuildingScript = CurrentActionTarget.GetComponent<Building> ();
+			ObjectiveRange = 1.5f;
+			StartRunning ();
 
 			return true;
 		}
@@ -82,6 +113,7 @@ namespace Citizens.Actions
 
 			Self.CurrentSubState = SubState.ExecutingAction;
 			startedFighting = true;
+			AudioManager.Active?.Speak(Speech.Firefighting, Self);
 
 			FindDirectionToTarget (CurrentActionTarget.transform.position);
 		}
@@ -89,12 +121,14 @@ namespace Citizens.Actions
 		void FightFire()
 		{
 			//add damage to fire variable
-			targetBuildingScript.RemoveFireHealth(10);
+			targetBuildingScript.RemoveFireHealth(WaterPower * (100 + ExtraWater) / 100);
 
 			if (!targetBuildingScript.IsOnFire) {
 				StopFighting ();
 			}
 		}
+
+		int ExtraWater => Self.HomeBuilding is Building_PublicService_FireDepartment station ? station.ExtraWater : 0;
 
 		void StopFighting()
 		{
@@ -110,11 +144,6 @@ namespace Citizens.Actions
 		public FireFightAction(CitizenBehaviour self, GameObject target)
 		{
 			try{
-				if(target == null)
-				{
-					GetNewTarget(WorldObjects.BuildingsOnFire);
-				}
-
 				Self = self;
 				ActionCompleted = false;
 				CurrentActionTarget = target;
@@ -131,6 +160,7 @@ namespace Citizens.Actions
 
 
 				ExitBuilding (Self.HomeBuilding);
+				StartRunning ();
 		}
 		catch(MissingReferenceException)
 		{

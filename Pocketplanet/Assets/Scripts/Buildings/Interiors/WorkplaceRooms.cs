@@ -1,0 +1,238 @@
+using System.Collections.Generic;
+
+namespace Buildings
+{
+	internal enum WorkplaceArt
+	{
+		Barber, Bakery, Electric, Hardware, Bank, Restaurant, Fire, Hospital,
+		Police, Power, Water, Control, Stock, Dispatch, Shaft, Vault,
+		Lounge, GuestRoom, Suite, Spa,
+		BeachBar, BeachRoom, BeachSuite, BeachSpa, BeachClub
+	}
+
+	internal sealed class WorkplaceRoom : InteriorRoom
+	{
+		readonly Building building;
+		public WorkplaceArt Art { get; }
+
+		public WorkplaceRoom(Building building, int index, WorkplaceArt art, string name, string activity,
+			RoomBenefit benefit, string first, int firstBonus, string second, int secondBonus)
+			: base(index, name, activity, benefit, first, firstBonus, second, secondBonus)
+		{
+			this.building = building;
+			Art = art;
+		}
+
+		public override string LockReason =>
+			Benefit != RoomBenefit.Capacity || building is not Building_PublicService_MissileSilo { HasLauncher: false } silo ? null
+			: silo.Slots.HasRoom ? "Add missiles from the Upgrade menu"
+			: silo.Slots.CanStillGrow ? "Upgrade the core to make room for missiles" : "Both bays hold launch pads";
+
+		protected override bool IsGone => building == null;
+
+		internal void RestoreLevel(int level) => Level = level;
+
+		protected override void ApplyUpgrade()
+		{
+			switch (Benefit)
+			{
+				case RoomBenefit.Capacity when building is Building_PublicService_MissileSilo silo:
+					silo.MaxWorkers += Increase;
+					break;
+				case RoomBenefit.Chairs when building is Resort resort:
+					resort.ExtraChairs = Bonus;
+					resort.HasCabins = Complete;
+					break;
+				case RoomBenefit.Guests when building is Resort resort:
+					resort.ExtraGuests += Increase;
+					break;
+				case RoomBenefit.Happiness when building is Resort resort:
+					resort.HappinessBonus += Increase;
+					break;
+				case RoomBenefit.Places when building is EmergencyStation station:
+					station.Guests.ExtraPlaces = Bonus;
+					break;
+				case RoomBenefit.Crew when building is EmergencyStation station:
+					station.MaxWorkers += Increase;
+					break;
+				case RoomBenefit.Water when building is Building_PublicService_FireDepartment station:
+					station.ExtraWater = Bonus;
+					break;
+				case RoomBenefit.Durability:
+					building.MaxHealth += Increase;
+					building.Health += Increase;
+					break;
+				case RoomBenefit.Protection:
+					building.DamageReduction = Bonus;
+					break;
+				case RoomBenefit.Sales when building is Building_Normal_Service shop:
+					shop.SalesBonus = Bonus;
+					break;
+				case RoomBenefit.Stock when building is Factory factory:
+					factory.ExtraStockBonus = Bonus;
+					break;
+				case RoomBenefit.CleanAir when building is Factory factory:
+					factory.SmokeFiltered = Bonus;
+					break;
+				case RoomBenefit.Reserves when building is Building_Normal_Service_Bank bank:
+					bank.RecoveryBonus = Bonus;
+					break;
+			}
+		}
+	}
+
+	internal sealed class WorkplaceRooms
+	{
+		readonly List<WorkplaceRoom> rooms = new();
+		readonly Building building;
+		public IReadOnlyList<WorkplaceRoom> All => rooms;
+		public int UpgradeSteps
+		{
+			get
+			{
+				int steps = 0;
+				foreach (var room in rooms)
+					steps += room.Level - 1;
+				return steps;
+			}
+		}
+
+		public WorkplaceRooms(Building owner, string sprite)
+		{
+			building = owner;
+			switch (owner)
+			{
+				case Building_Normal_Service_Bank:
+					Add(WorkplaceArt.Bank, "Teller hall", "Banking", RoomBenefit.Reserves, "Cash sorter", 50, "Express counters", 100);
+					Protect(WorkplaceArt.Vault, "Vault", "Steel door", "Time lock");
+					break;
+				case Building_Normal_Service_Restaurant:
+					Sell(WorkplaceArt.Restaurant, "Dining room", "Eating", "Table service", "Chef’s menu");
+					Reinforce(WorkplaceArt.Stock, "Pantry");
+					break;
+				case Building_Normal_Service_Store:
+					Shop(sprite);
+					break;
+				case UtilityPlant plant:
+					if (plant.Service == UtilityKind.Power)
+						Protect(WorkplaceArt.Power, "Turbine hall", "Insulated cables", "Surge protection");
+					else
+						Protect(WorkplaceArt.Water, "Pump room", "Sealed pumps", "Backup valves");
+					Reinforce(WorkplaceArt.Control, "Control room");
+					break;
+				case Factory:
+					Add(WorkplaceArt.Stock, "Assembly line", "Working", RoomBenefit.Stock, "Conveyor belt", 10, "Robot arms", 20);
+					Add(WorkplaceArt.Control, "Filter house", "Working", RoomBenefit.CleanAir, "Dust filters", 40, "Gas scrubbers", 80);
+					break;
+				case Resort resort:
+					for (var level = ResortLevel.Lodge; level != resort.Level.Next; level = level.Next)
+						GrowResort(level, resort.Kind);
+					break;
+				case Building_PublicService_MissileSilo:
+					Add(WorkplaceArt.Shaft, "Launch bay", "Maintenance", RoomBenefit.Capacity, "Reload rack", 1, "Reserve magazine", 2);
+					Protect(WorkplaceArt.Control, "Mission control", "Blast shutters", "Shielded consoles");
+					Reinforce(WorkplaceArt.Stock, "Supply bunker");
+					break;
+				case Building_PublicService_Hospital:
+					Station(WorkplaceArt.Hospital, "Treatment ward", "Recovering", RoomBenefit.Places, "Third bed", 1, "Fourth bed", 2);
+					break;
+				case Building_PublicService_FireDepartment:
+					Station(WorkplaceArt.Fire, "Equipment bay", "On call", RoomBenefit.Water, "Booster pump", 50, "High-pressure hoses", 100);
+					break;
+				case Building_PublicService_PoliceStation:
+					Station(WorkplaceArt.Police, "Cells", "Locked up", RoomBenefit.Places, "Third cell", 1, "Fourth cell", 2);
+					break;
+			}
+		}
+
+		// The tool shop has no second room. Its reinforcement returns with the next two-room layout.
+		int reinforcementLevel = 1;
+
+		internal void RefitShop(string sprite)
+		{
+			foreach (var room in rooms)
+				room.FinishWork();
+			int salesLevel = rooms[0].Level;
+			if (rooms.Count > 1)
+				reinforcementLevel = rooms[1].Level;
+			foreach (var room in rooms)
+				room.Close();
+			rooms.Clear();
+			Shop(sprite);
+			rooms[0].RestoreLevel(salesLevel);
+			if (rooms.Count > 1)
+				rooms[1].RestoreLevel(reinforcementLevel);
+		}
+
+		internal void GrowResort(ResortLevel level, ResortKind kind)
+		{
+			bool beach = kind == ResortKind.Beach;
+			if (level == ResortLevel.Lodge && beach)
+			{
+				Add(WorkplaceArt.BeachBar, "Beach bar", "Having a drink", RoomBenefit.Durability, "Hardwood posts", 25, "Storm shutters", 50);
+				Add(WorkplaceArt.BeachClub, "Beach club", "Working", RoomBenefit.Chairs, "More sun chairs", 2, "Shaded sun chairs", 4);
+			}
+			else if (level == ResortLevel.Lodge && kind == ResortKind.Country)
+			{
+				Add(WorkplaceArt.Lounge, "Fireside lounge", "Chatting by the fire", RoomBenefit.Durability, "Timber beams", 25, "Stone hearth", 50);
+				Add(WorkplaceArt.BeachClub, "Garden shed", "Working", RoomBenefit.Chairs, "More sun chairs", 2, "Shaded sun chairs", 4);
+			}
+			else if (level == ResortLevel.Lodge)
+			{
+				Add(WorkplaceArt.Lounge, "Warming hut", "Warming up", RoomBenefit.Durability, "Timber beams", 25, "Stone hearth", 50);
+				Add(WorkplaceArt.Power, "Lift engine", "Working", RoomBenefit.Chairs, "More chairs", 2, "Closed cabins", 4);
+			}
+			else if (level == ResortLevel.Hotel)
+			{
+				Add(beach ? WorkplaceArt.BeachRoom : WorkplaceArt.GuestRoom, "Guest rooms", "Resting", RoomBenefit.Guests, "Twin beds", 2, "Bunk beds", 4);
+				Add(WorkplaceArt.Restaurant, "Dining hall", "Eating", RoomBenefit.Happiness,
+					beach ? "Fruit bar" : "Hot chocolate bar", 1, beach ? "Seafood night" : "Fondue night", 3);
+			}
+			else
+			{
+				Add(beach ? WorkplaceArt.BeachSuite : WorkplaceArt.Suite, "Suites", "Resting", RoomBenefit.Guests, "Sofa beds", 2, "Family suites", 4);
+				Add(beach ? WorkplaceArt.BeachSpa : WorkplaceArt.Spa, "Spa", "Bathing", RoomBenefit.Happiness, "Bubble bath", 1, "Sauna", 3);
+			}
+		}
+
+		void Shop(string sprite)
+		{
+			switch (sprite)
+			{
+				case "Barber":
+					Sell(WorkplaceArt.Barber, "Salon", "Haircut", "Styling chairs", "Deluxe mirrors");
+					Reinforce(WorkplaceArt.Stock, "Supply room");
+					break;
+				case "Bakery":
+					Sell(WorkplaceArt.Bakery, "Bakery", "Shopping", "Pastry case", "Fresh doughnuts");
+					Reinforce(WorkplaceArt.Stock, "Pantry");
+					break;
+				case "Electric":
+					Sell(WorkplaceArt.Electric, "Showroom", "Shopping", "Demo screens", "Display wall");
+					Reinforce(WorkplaceArt.Stock, "Stockroom");
+					break;
+				default: Sell(WorkplaceArt.Hardware, "Tool shop", "Shopping", "Tool racks", "Custom workbench"); break;
+			}
+		}
+
+		void Sell(WorkplaceArt art, string name, string activity, string first, string second) =>
+			Add(art, name, activity, RoomBenefit.Sales, first, 10, second, 20);
+
+		void Station(WorkplaceArt art, string name, string activity, RoomBenefit benefit,
+			string first, int firstBonus, string second, int secondBonus)
+		{
+			Add(art, name, activity, benefit, first, firstBonus, second, secondBonus);
+			Add(WorkplaceArt.Dispatch, "Dispatch", "On call", RoomBenefit.Crew, "Extra desk", 1, "Radio room", 2);
+		}
+
+		void Protect(WorkplaceArt art, string name, string first, string second) =>
+			Add(art, name, "Working", RoomBenefit.Protection, first, 10, second, 20);
+
+		void Reinforce(WorkplaceArt art, string name) =>
+			Add(art, name, "Working", RoomBenefit.Durability, "Steel framing", 25, "Impact bracing", 50);
+
+		void Add(WorkplaceArt art, string name, string activity, RoomBenefit benefit,
+			string first, int firstBonus, string second, int secondBonus) =>
+			rooms.Add(new WorkplaceRoom(building, rooms.Count, art, name, activity, benefit, first, firstBonus, second, secondBonus));
+	}
+}

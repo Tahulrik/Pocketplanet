@@ -84,8 +84,6 @@ GameObject:
   - component: {fileID: 114660107340648534}
   - component: {fileID: 114272017609430152}
   - component: {fileID: 95605587737217966}
-  - component: {fileID: 114861646907866004}
-  - component: {fileID: 114383366680182526}
   - component: {fileID: 114689237482968938}
   m_Layer: 9
   m_Name: Building_Small_002
@@ -218,19 +216,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   isTargeted: 0
   actionInProgress: 0
---- !u!114 &114383366680182526
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1872182101067564}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 674c79d0ef71c43229ad6af92b5b94f8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  xOffset: 0
-  yOffset: -0.1
 --- !u!114 &114660107340648534
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -271,33 +256,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Cost: 5
---- !u!114 &114861646907866004
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1872182101067564}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 83dcd8dace8b7fe449d796b980cb121d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  IsSelected: 0
-  OnSelect:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: Lean.Touch.LeanSelectable+LeanFingerEvent, Assembly-CSharp, Version=0.0.0.0,
-      Culture=neutral, PublicKeyToken=null
-  OnSelectUp:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: Lean.Touch.LeanSelectable+LeanFingerEvent, Assembly-CSharp, Version=0.0.0.0,
-      Culture=neutral, PublicKeyToken=null
-  OnDeselect:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: UnityEngine.Events.UnityEvent, UnityEngine, Version=0.0.0.0, Culture=neutral,
-      PublicKeyToken=null
 --- !u!212 &212919222001114058
 SpriteRenderer:
   m_ObjectHideFlags: 1
@@ -330,7 +288,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -3
-  m_Sprite: {fileID: 21300000, guid: 7e4496dba64d1684d94db6cd47205c23, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 7fd288e7a4dc25532d51b53329dd12f3, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

@@ -33,13 +33,24 @@ namespace Buildings
             life.rooftop = Rooftop.Furnish(building, wall);
         }
 
+        // A new picture has its roof somewhere else.
+        public static void RefitRoof(Building building)
+        {
+            if (!building.TryGetComponent<BuildingLife>(out var life))
+                return;
+            if (life.rooftop != null)
+                Destroy(life.rooftop);
+            life.rooftop = Rooftop.Furnish(building, building.Facade);
+        }
+
         static bool IsLively(Building building, SpriteRenderer wall) =>
             building is Building_Normal_Residence or Building_Normal_Service or Building_PublicService
                 && building is not Building_PublicService_MissileSilo
-            || wall.sprite != null && wall.sprite.name == SmokeStacks.Artwork;
+            || SmokeStacks.AreOn(wall.sprite);
 
         public static bool IsOccupied(Building building) =>
-            building is Building_PublicService || building.PeopleInside.Count > 0;
+            building is Building_PublicService && (building.Posts == 0 || !Citizens.Jobs.LabourMarket.StaffNeeded || building.Staff is { AnyoneAtWork: true })
+            || building.PeopleInside.Count > 0;
 
         void OnEnable() => Building.OnDestroyed += CollapseWith;
 

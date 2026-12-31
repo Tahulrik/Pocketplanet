@@ -47,7 +47,8 @@ namespace Citizens.Actions
             }
 			animator.SetInteger ("Movement", 0);
   
-            Self.transform.RotateAround(Planet.PlanetObject.transform.position, Vector3.forward, (int)direction * 3 * Time.deltaTime * speedModifier);
+            if (!Self.Travel.Stroll((int)direction, 3 * Time.deltaTime * speedModifier))
+                direction = (WalkDirection)(-(int)direction);
 
         }
 

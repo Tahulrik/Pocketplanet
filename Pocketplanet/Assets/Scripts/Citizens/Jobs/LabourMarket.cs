@@ -1,0 +1,205 @@
+using System.Collections.Generic;
+using Buildings;
+using PocketPlanet.Planet;
+using UnityEngine;
+
+namespace Citizens.Jobs
+{
+	/// <summary>Finds workers for every employer, changes shifts and pays wages.</summary>
+	internal sealed class LabourMarket : MonoBehaviour
+	{
+		const float Interval = .5f;
+
+		readonly struct Seeker
+		{
+			public readonly Citizen_Civilian Person;
+			public readonly float Arc;
+
+			public Seeker(Citizen_Civilian person)
+			{
+				Person = person;
+				Arc = Reach.ArcOf(person);
+			}
+		}
+
+		readonly List<Building> employers = new();
+		readonly List<JobPost> posts = new();
+		readonly List<Seeker> seekers = new();
+		float elapsed;
+
+		/// <summary>Off means every building runs without employees.</summary>
+		internal static bool StaffNeeded { get; set; } = true;
+
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		static void Reset() => StaffNeeded = true;
+
+		void Update()
+		{
+			elapsed += Time.deltaTime;
+			if (elapsed < Interval)
+				return;
+			Advance(elapsed);
+			elapsed = 0f;
+		}
+
+		void Advance(float seconds)
+		{
+			if (Reach.Land == null || GameHandler.Instance == null)
+				return;
+			FindPosts();
+			foreach (var post in posts)
+			{
+				DropLost(post, seconds);
+				Pay(post, seconds);
+				post.Work(seconds);
+				post.HandOver();
+			}
+			Hire();
+			foreach (var post in posts)
+				if (post.TryBeginExtraShift())
+					BeginExtraShift(post);
+			foreach (var place in employers)
+				VacancySign.Show(place, StaffNeeded && place.Ready && !place.Staff.AnyoneAtWork);
+		}
+
+		void FindPosts()
+		{
+			foreach (var place in employers)
+				if (place == null)
+					place.Staff.Resize(0);
+				else if (place.IsAbandoned)
+				{
+					place.Staff.Resize(0);
+					VacancySign.Show(place, false);
+				}
+			employers.Clear();
+			posts.Clear();
+			foreach (var service in GameHandler.Instance.Finances.Services)
+				Employ(service);
+			foreach (var station in EmergencyStation.All)
+				Employ(station);
+		}
+
+		void Employ(Building place)
+		{
+			if (place == null || place.IsAbandoned || place.Posts == 0)
+				return;
+			place.Staff ??= new Staff(place);
+			place.Staff.Resize(StaffNeeded ? place.Posts : 0);
+			employers.Add(place);
+			posts.AddRange(place.Staff.Posts);
+		}
+
+		static void DropLost(JobPost post, float seconds)
+		{
+			if (post.Relief is { } relief && (IsLost(relief, seconds) || relief.Person.stats.CurrentStatus == Status.Incapacitated))
+				post.Dismiss(relief);
+			if (post.Worker is { } worker && IsLost(worker, seconds))
+				post.Dismiss(worker);
+		}
+
+		static bool IsLost(Job job, float seconds)
+		{
+			if (job.Person == null)
+				return true;
+			job.NoteReach(job.AtWork || Reach.Connected(job.Person, job.Place), seconds);
+			return job.IsCutOff;
+		}
+
+		static void Pay(JobPost post, float seconds)
+		{
+			if (post.Worker is { AtWork: true } worker && post.Place.DoesBusiness)
+				worker.Person.stats.MoneyAmount += JobRules.PayFor(post.Place) * seconds / JobRules.ShiftSeconds;
+		}
+
+		// Closed buildings come before tired workers, or one spare citizen would only ever replace others.
+		void Hire()
+		{
+			if (!posts.Exists(post => post.IsOpen || post.NeedsRelief))
+				return;
+			FindSeekers();
+			if (!TryHire(open: true))
+				TryHire(open: false);
+		}
+
+		void FindSeekers()
+		{
+			seekers.Clear();
+			foreach (var person in WorldObjects.People)
+				if (person is Citizen_Civilian { Job: null, CurrentAction: not SpaceTrip } civilian && civilian != null && civilian.stats != null
+					&& civilian.stats.CurrentStatus == Status.Alive && Time.time >= civilian.RestedAt)
+					seekers.Add(new Seeker(civilian));
+		}
+
+		bool TryHire(bool open)
+		{
+			if (seekers.Count == 0)
+				return false;
+			JobPost best = null;
+			Citizen_Civilian chosen = null;
+			float bestScore = 0f;
+			foreach (var post in posts)
+			{
+				if (!post.Place.Ready || (open ? !post.IsOpen : !post.NeedsRelief))
+					continue;
+				float arc = Reach.ArcOf(post.Place);
+				float pay = JobRules.PayFor(post.Place);
+				foreach (var seeker in seekers)
+				{
+					float score = Score(pay, seeker.Arc, arc);
+					if (score <= bestScore)
+						continue;
+					best = post;
+					chosen = seeker.Person;
+					bestScore = score;
+				}
+			}
+			best?.Hire(chosen);
+			return best != null;
+		}
+
+		static float Score(float pay, float from, float to)
+		{
+			float distance = Reach.Land.Walk(from, to);
+			if (float.IsPositiveInfinity(distance))
+			{
+				if (Reach.Transit is not { } transit || !transit.Connects(from, to))
+					return 0f;
+				distance = JobRules.OverseasDistance;
+			}
+			return JobRules.Score(pay, distance);
+		}
+
+		void BeginExtraShift(JobPost post)
+		{
+			var worker = post.Worker;
+			if (!worker.AtWork || !post.Place.CanRelease(worker.Person))
+				return;
+			if (FindBetterPost(post) is { } better)
+			{
+				post.Dismiss(worker);
+				better.Hire(worker.Person);
+			}
+			else if (worker.Person.HomeBuilding == null || worker.Person.Needs.CanEat(worker.Person))
+				worker.StepOut();
+		}
+
+		JobPost FindBetterPost(JobPost current)
+		{
+			JobPost best = null;
+			float from = Reach.ArcOf(current.Place);
+			float bestScore = JobRules.PayFor(current.Place) * JobRules.SwitchMargin;
+			foreach (var post in posts)
+			{
+				if (!post.IsOpen || !post.Place.Ready)
+					continue;
+				float score = Score(JobRules.PayFor(post.Place), from, Reach.ArcOf(post.Place));
+				if (score <= bestScore)
+					continue;
+				best = post;
+				bestScore = score;
+			}
+			return best;
+		}
+	}
+}

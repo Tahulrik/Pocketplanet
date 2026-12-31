@@ -10,6 +10,9 @@ namespace Citizens.Actions
 	public class StunAction : CitizenAction {
 		private Vector2 stunOrigin;
 
+		/// <summary>What they carry on with afterwards.</summary>
+		internal CitizenAction Interrupted => previousAction is StunAction earlier ? earlier.Interrupted : previousAction;
+
 		public override void ExecuteAction ()
 		{
 

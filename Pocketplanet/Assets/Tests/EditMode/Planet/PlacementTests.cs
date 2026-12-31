@@ -34,6 +34,27 @@ namespace PocketPlanet.Planet.Tests
         static TerrainKind[] Repeat(TerrainKind terrain, int count) => Enumerable.Repeat(terrain, count).ToArray();
 
         [Test]
+        public void ShelterOnlyBlocksFoundationsInItsBand()
+        {
+            var planet = TestPlanets.Generate(3);
+            float arc = CenterOfLongest(planet, TerrainKind.Land);
+            var silo = new Footprint(1, RowPreference.Any, LandOnly, deepFoundation: true);
+            var shop = new Footprint(1, RowPreference.Any, LandOnly);
+            var site = planet.Placement.Check(silo, arc);
+            Assert.IsTrue(site.IsValid && site.DeepFoundation);
+            var bunker = new FakeOccupant("bunker");
+            Assert.IsTrue(planet.Underground.Track(0).TryAdd(bunker, site.Range));
+            Assert.IsTrue(planet.Underground.Track(1).IsFree(site.Range));
+            foreach (var row in SurfaceRows.FrontToBack)
+            {
+                Assert.AreEqual(PlacementReason.Occupied, planet.Placement.Check(silo, arc, row).Reason);
+                Assert.IsTrue(planet.Placement.Check(shop, arc, row).IsValid);
+            }
+            Assert.IsTrue(planet.Underground.Track(0).Remove(bunker));
+            Assert.IsTrue(planet.Placement.Check(silo, arc).IsValid);
+        }
+
+        [Test]
         public void LandOnly_OnLand_Valid_FrontRow()
         {
             var planet = TestPlanets.Generate(3);
@@ -93,27 +114,6 @@ namespace PocketPlanet.Planet.Tests
             var planet = TestPlanets.Generate(3);
             var result = planet.Placement.Check(new Footprint(1f, RowPreference.Front, new CoastalRule()), CenterOfLongest(planet, TerrainKind.Land));
             Assert.AreEqual(PlacementReason.RuleViolation, result.Reason);
-        }
-
-        [Test]
-        public void Spanning_NarrowStrait_Valid()
-        {
-            var (validator, _) = HandBuilt(Repeat(TerrainKind.Land, 4).Concat(Repeat(TerrainKind.Water, 4)).Concat(Repeat(TerrainKind.Land, 4)).ToArray());
-            Assert.IsTrue(validator.Check(new Footprint(10f, RowPreference.Front, new SpanningRule(5f)), 6f).IsValid);
-        }
-
-        [Test]
-        public void Spanning_TooWide_RuleViolation()
-        {
-            var (validator, _) = HandBuilt(Repeat(TerrainKind.Land, 4).Concat(Repeat(TerrainKind.Water, 4)).Concat(Repeat(TerrainKind.Land, 4)).ToArray());
-            Assert.AreEqual(PlacementReason.RuleViolation, validator.Check(new Footprint(10f, RowPreference.Front, new SpanningRule(3f)), 6f).Reason);
-        }
-
-        [Test]
-        public void Spanning_EndInWater_ReasonWater()
-        {
-            var (validator, _) = HandBuilt(Repeat(TerrainKind.Land, 4).Concat(Repeat(TerrainKind.Water, 8)).ToArray());
-            Assert.AreEqual(PlacementReason.Water, validator.Check(new Footprint(6f, RowPreference.Front, new SpanningRule(5f)), 5f).Reason);
         }
 
         [Test]
@@ -225,11 +225,22 @@ namespace PocketPlanet.Planet.Tests
         }
 
         [Test]
+        public void FindAnywhere_StaysInsideTheAllowedArea()
+        {
+            var planet = TestPlanets.Generate(3);
+            var land = new LandMap(planet.Surface.Profile);
+            var footprint = new Footprint(1f, RowPreference.Front, LandOnly);
+            for (int wanted = 0; wanted < 3; wanted++)
+                for (float start = 0f; start < planet.Frame.Circumference; start += 5f)
+                    Assert.AreEqual(wanted, land.LandAt(planet.Placement.FindAnywhere(footprint, start, arc => land.LandAt(arc) == wanted).Value.Range.Center));
+            Assert.IsNull(planet.Placement.FindAnywhere(footprint, 0f, _ => false));
+        }
+
+        [Test]
         public void PlacementRules_CreateMatchesKind()
         {
-            Assert.IsInstanceOf<LandOnlyRule>(PlacementRules.Create(PlacementRuleKind.LandOnly, 3f));
-            Assert.IsInstanceOf<CoastalRule>(PlacementRules.Create(PlacementRuleKind.Coastal, 3f));
-            Assert.IsInstanceOf<SpanningRule>(PlacementRules.Create(PlacementRuleKind.Spanning, 3f));
+            Assert.IsInstanceOf<LandOnlyRule>(PlacementRules.Create(PlacementRuleKind.LandOnly));
+            Assert.IsInstanceOf<CoastalRule>(PlacementRules.Create(PlacementRuleKind.Coastal));
         }
     }
 }

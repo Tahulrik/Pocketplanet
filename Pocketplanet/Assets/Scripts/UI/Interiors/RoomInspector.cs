@@ -1,0 +1,200 @@
+using Buildings;
+using Citizens;
+using Citizens.Actions;
+using UnityEngine;
+using UnityEngine.UI;
+using static HouseWidgets;
+
+internal sealed class RoomInspector
+{
+	readonly Building house;
+	readonly HousePopup popup;
+	readonly RoomTile[] tiles;
+	readonly Text heading;
+	readonly Text item;
+	readonly Text effect;
+	readonly Button action;
+	readonly Button viewRoom;
+	readonly Text caption;
+	readonly Text wallet;
+	CitizenPortrait portrait;
+	CitizenBehaviour Person => portrait?.Person;
+	int points = -1;
+	int percent;
+	bool asking;
+	int Percent => Room.IsUnderConstruction ? Mathf.FloorToInt(Room.Progress * 100) : -1;
+
+	InteriorRoom Room { get; set; }
+	RoomTile Tile => tiles[Room.Index];
+
+	public RoomInspector(RectTransform parent, Building house, RoomTile[] tiles)
+	{
+		this.house = house;
+		this.tiles = tiles;
+		popup = new HousePopup(parent, () => Dismiss());
+		var root = popup.Root;
+		heading = Label(root, "", 32, Teal, 130);
+		item = Label(root, "", 48, Ink, 60);
+		item.horizontalOverflow = HorizontalWrapMode.Wrap;
+		item.resizeTextForBestFit = true;
+		item.resizeTextMinSize = 24;
+		item.resizeTextMaxSize = 48;
+		item.rectTransform.sizeDelta = new Vector2(-32, -310);
+		effect = Label(root, "", 32, Ink, -6);
+		wallet = Label(root, "", 32, Ink, -103);
+		wallet.rectTransform.anchoredPosition = new Vector2(-196, -103);
+		var button = Panel(root, "Room action", 102, -103, 386, 98, Teal);
+		action = Click(button, Press);
+		caption = Label(button.transform, "", 36, Cream);
+		var view = Panel(root, "View room", 0, -103, 386, 98, Teal);
+		viewRoom = Click(view, () => Select(Room));
+		Label(view.transform, "View room", 36, Cream);
+	}
+
+	public bool Dismiss()
+	{
+		if (Room == null)
+			return false;
+		popup.Root.gameObject.SetActive(false);
+		Tile.Refresh(false);
+		portrait?.Highlight(false);
+		Room = null;
+		portrait = null;
+		asking = false;
+		return true;
+	}
+
+	public void Layout()
+	{
+		if (Room != null)
+			popup.Place(portrait?.Root != null ? portrait.Root : Tile.Bounds);
+	}
+
+	public void Select(InteriorRoom room) => Inspect(null, room);
+
+	public void Inspect(CitizenPortrait occupant, InteriorRoom room)
+	{
+		Dismiss();
+		Room = room;
+		portrait = occupant;
+		portrait?.Highlight(true);
+		popup.Root.gameObject.SetActive(true);
+		Layout();
+		Refresh();
+	}
+
+	public void Update()
+	{
+		if (Room == null)
+			return;
+		if (portrait != null && (portrait.Root == null || Person == null || !house.PeopleInside.Contains(Person.gameObject)))
+			Dismiss();
+		else if (points != GameHandler.Instance.gamePoints || percent != Percent)
+			Refresh();
+	}
+
+	void Press()
+	{
+		if (Room == null || !HouseInterior.Available(house))
+			return;
+		if (portrait != null)
+			return;
+		if (asking)
+			Room.TryUpgrade(GameHandler.Instance);
+		asking = !asking;
+		Refresh();
+	}
+
+	void Refresh()
+	{
+		Tile.Refresh(true);
+		var person = Person;
+		points = GameHandler.Instance.gamePoints;
+		percent = Percent;
+		wallet.gameObject.SetActive(person == null);
+		wallet.text = $"{points} pt{(points == 1 ? "" : "s")}";
+		viewRoom.gameObject.SetActive(person != null);
+		action.gameObject.SetActive(person == null);
+		if (person != null)
+		{
+			heading.text = Activity(person);
+			item.text = person.name;
+			effect.text = person.mood != null
+				? $"Comfort  +{person.mood.Comfort}     Happiness  {person.mood.Happiness}/100"
+				: Room.Name;
+			return;
+		}
+		if (Room.LockReason != null)
+		{
+			heading.text = Room.Name;
+			item.text = Room.LockReason;
+			effect.text = "Stores extra missiles";
+			SetButton("Locked", false);
+			return;
+		}
+		heading.text = Room.Complete ? $"{Room.Name}   ·   Level {Room.Level}" : $"{Room.Name}   ·   Level {Room.Level} → {Room.Level + 1}";
+		item.text = Room.UpgradeName;
+		var benefit = Room.Benefit switch
+		{
+			RoomBenefit.Comfort => "comfort while here",
+			RoomBenefit.Happiness => house is Resort ? "happiness after a stay" : "happiness per visit",
+			RoomBenefit.Sales => "% sale value",
+			RoomBenefit.Reserves => "% reserve recovery",
+			RoomBenefit.Protection => "% damage reduction",
+			RoomBenefit.Durability => "building health",
+			RoomBenefit.Capacity => "missile capacity",
+			RoomBenefit.Chairs => house is Resort { Kind: ResortKind.Ski } ? "places on the lift" : "sun chairs",
+			RoomBenefit.Guests => "guests",
+			RoomBenefit.Stock => "% for stocked shops",
+			RoomBenefit.CleanAir => "% less smoke",
+			RoomBenefit.Places => house is Building_PublicService_PoliceStation ? "cells" : "beds",
+			RoomBenefit.Crew => "crew",
+			RoomBenefit.Water => "% stronger water",
+			_ => ""
+		};
+		var change = Room.Complete ? $"+{Room.Bonus}" : $"{Room.Bonus}  →  +{Room.NextBonus}";
+		effect.text = benefit.StartsWith("%") ? change + benefit : $"{change} {benefit}";
+		if (Room.IsUnderConstruction)
+		{
+			SetButton($"Building   ·   {percent}%", false);
+			return;
+		}
+		bool affordable = points >= InteriorRoom.Price;
+		asking &= affordable && !Room.Complete;
+		if (asking)
+		{
+			heading.text = $"{Room.WorkNeeded:0} seconds of work";
+			item.text = $"{Room.UpgradeName}?";
+		}
+		SetButton(Room.Complete ? "Fully upgraded" : affordable ? $"{(asking ? "Confirm" : "Upgrade")}   ·   {InteriorRoom.Price} pt" : "Need 1 point",
+			!Room.Complete && affordable);
+	}
+
+	string Activity(CitizenBehaviour citizen)
+	{
+		bool local = house.Inhabitants.Contains(citizen.gameObject);
+		return citizen.CurrentAction switch
+		{
+			RobStoreAction => "Robbery in progress",
+			ExtortStoreAction => "Extortion in progress",
+			CatchCriminal => local ? "Officer   ·   At station" : "Officer   ·   Responding",
+			HealPerson => "Paramedic   ·   On duty",
+			BuyFromStore { Product: Goods.Food } => "Customer   ·   Buying food",
+			BuyFromStore { Product: Goods.Cars } => "Customer   ·   Buying a car",
+			BuyFromStore => $"Customer   ·   {Room.Activity}",
+			ResortVisit => $"Visitor   ·   {Room.Activity}",
+			HomeVisit => $"{(local ? "Resident" : "Visitor")}   ·   {Room.Activity}",
+			_ when citizen.stats.CurrentStatus == Status.Arrested => "Prisoner   ·   Serving time",
+			_ when citizen.stats.CurrentStatus == Status.Incapacitated => "Patient   ·   Recovering",
+			_ when local && house is Building_PublicService => "Staff   ·   On call",
+			_ => "Inside   ·   " + Room.Name
+		};
+	}
+
+	void SetButton(string text, bool enabled)
+	{
+		action.interactable = enabled;
+		action.image.color = enabled ? Teal : Ink;
+		caption.text = text;
+	}
+}

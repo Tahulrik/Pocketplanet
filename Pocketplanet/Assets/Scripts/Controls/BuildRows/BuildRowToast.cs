@@ -6,21 +6,23 @@ public class BuildRowToast : MonoBehaviour
 {
 	[SerializeField] float holdSeconds = 0.9f;
 	[SerializeField] float fadeSeconds = 0.5f;
-	[SerializeField] int fontSize = 48;
-	[SerializeField] Vector2 anchor = new Vector2(0.5f, 0.82f);
-	[SerializeField] Color pillColor = new Color(1f, 1f, 1f, 0.85f);
+	[SerializeField] int fontSize = 36;
 
 	CanvasGroup group;
+	RectTransform panel;
 	Text label;
 	float shownAt = float.NegativeInfinity;
 
 	void Awake()
 	{
 		var canvas = OverlayFactory.CreateOverlay(transform, "BuildRowToast", 60);
-		var pill = OverlayFactory.CreateImage(canvas.transform, "Pill", null, new Vector2(420f, 90f), pillColor);
-		pill.rectTransform.anchorMin = pill.rectTransform.anchorMax = anchor;
+		var pill = OverlayFactory.CreateImage(canvas.transform, "Pill", null, new Vector2(320f, 84f), Color.white);
+		HudFrame.Apply(pill, HudFrame.Dark, 6f);
 		pill.raycastTarget = false;
+		panel = pill.rectTransform;
 		label = OverlayFactory.CreateText(pill.transform, "", fontSize);
+		label.color = HudFrame.Gold;
+		label.rectTransform.anchoredPosition = Vector2.up * 5f;
 		group = pill.gameObject.AddComponent<CanvasGroup>();
 		group.alpha = 0f;
 		group.blocksRaycasts = false;
@@ -32,8 +34,10 @@ public class BuildRowToast : MonoBehaviour
 
 	void Show(SurfaceRow row)
 	{
-		if (Time.timeSinceLevelLoad < 0.1f)
+		if (label == null || BuildRowSelection.Active == null || Time.timeSinceLevelLoad < 0.1f)
 			return;
+		var anchor = new Vector2(0.5f, Screen.width > Screen.height ? 0.62f : 0.74f);
+		panel.anchorMin = panel.anchorMax = anchor;
 		label.text = $"{row} layer";
 		shownAt = Time.unscaledTime;
 	}

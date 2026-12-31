@@ -1,6 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 using Citizens;
 using Citizens.Actions;
 
@@ -9,13 +7,7 @@ public class Blockzilla_AnimationCaller : MonoBehaviour {
 	public float StompAttackDamage = 10;
 	public float StompAttackRange = 1f;
 
-	ParticleSystem[] particles;
-
-
-	void Start()
-	{
-		particles = transform.GetComponentsInChildren<ParticleSystem>();
-	}
+	[SerializeField] Transform mouth;
 
 	public void WalkImpact()
 	{
@@ -28,7 +20,7 @@ public class Blockzilla_AnimationCaller : MonoBehaviour {
 			{
 				continue;
 			}
-			if (damageable.GetType() == typeof(BlockZillaBehaviour)) {
+			if (damageable.GetType() == typeof(BlockZillaBehaviour) || GodMode.Protects(damageable)) {
 				continue;
 			}
 
@@ -46,11 +38,14 @@ public class Blockzilla_AnimationCaller : MonoBehaviour {
 			damageable.TakeDamage(StompAttackDamage);
 		}
 
-		particles[0].Play();
+		GroundImpact.Play(transform.root, StompAttackRange);
+		AudioManager.Active?.At(Cue.Stomp, transform.position, .29f);
+		PlanetDistricts.Current?.Impact(transform.position, StompAttackRange, StompAttackDamage);
 	}
 
 	public void AttackParticle ()
 	{
-		particles [1].Play ();
+		BlockzillaBreath.Play(mouth);
+		AudioManager.Active?.At(Cue.Swipe, transform.position, .37f);
 	}
 }

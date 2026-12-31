@@ -38,8 +38,6 @@ GameObject:
   - component: {fileID: 114382095367561760}
   - component: {fileID: 114487748719564628}
   - component: {fileID: 95552188307087962}
-  - component: {fileID: 114647581068051804}
-  - component: {fileID: 114543971399868246}
   - component: {fileID: 114423384087660034}
   m_Layer: 9
   m_Name: Building_Medium 1
@@ -258,46 +256,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   isTargeted: 0
   actionInProgress: 0
---- !u!114 &114543971399868246
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1237507036156286}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 674c79d0ef71c43229ad6af92b5b94f8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  xOffset: 0
-  yOffset: -0.1
---- !u!114 &114647581068051804
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1237507036156286}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 83dcd8dace8b7fe449d796b980cb121d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  IsSelected: 0
-  OnSelect:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: Lean.Touch.LeanSelectable+LeanFingerEvent, Assembly-CSharp, Version=0.0.0.0,
-      Culture=neutral, PublicKeyToken=null
-  OnSelectUp:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: Lean.Touch.LeanSelectable+LeanFingerEvent, Assembly-CSharp, Version=0.0.0.0,
-      Culture=neutral, PublicKeyToken=null
-  OnDeselect:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: UnityEngine.Events.UnityEvent, UnityEngine, Version=0.0.0.0, Culture=neutral,
-      PublicKeyToken=null
 --- !u!212 &212408885949089664
 SpriteRenderer:
   m_ObjectHideFlags: 1
@@ -330,7 +288,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -3
-  m_Sprite: {fileID: 21300000, guid: 6c1d68a1116c5ff458d5a41df136ee04, type: 3}
+  m_Sprite: {fileID: 21300000, guid: d8293c034499c96af22fd71eca63fcd9, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

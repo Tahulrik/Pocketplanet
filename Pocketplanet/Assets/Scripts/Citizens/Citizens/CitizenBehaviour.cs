@@ -20,7 +20,8 @@ namespace Citizens
 		RobStore,
 		RobPerson,
 		ExtortStore,
-		ExtortPerson
+		ExtortPerson,
+		Visiting
 	}
 
 	public enum SubState
@@ -45,6 +46,9 @@ namespace Citizens
 		[HideInInspector]
 		public CitizenAction CurrentAction = null;
 
+		/// <summary>What they are out for, also while they are stunned.</summary>
+		internal CitizenAction Errand => CurrentAction is StunAction stun ? stun.Interrupted : CurrentAction;
+
 		public Building HomeBuilding;
 
 		//[HideInInspector]
@@ -65,6 +69,9 @@ namespace Citizens
 		public CitizenStats stats;
 		public PersonMood mood;
 
+		Traveller travel;
+		internal Traveller Travel => travel ??= new Traveller(this);
+
 		void OnEnable()
 		{
 			Building.OnDestroyed += TargetDestroyed;
@@ -79,6 +86,7 @@ namespace Citizens
 		{
 			anim = GetComponentInChildren<Animator> ();
 			stats = GetComponent<CitizenStats> ();
+			mood = GetComponent<PersonMood>();
 			if (SceneManager.GetActiveScene ().name == "CharacterGenerationTest") {
 				CurrentState = ActionState.Test;
 			}
@@ -108,7 +116,7 @@ namespace Citizens
 				WorldObjects.People.Add (this);
 			}
 
-			CurrentMoveSpeed = WalkingSpeed;
+			CurrentMoveSpeed = isRunning ? RunningSpeed : WalkingSpeed;
 
 			SetPersonActive (true);
 		}
@@ -119,7 +127,7 @@ namespace Citizens
 				Planet.RotateObjectToSurface(gameObject);
 			}
 
-			if (stats.CurrentStatus == Status.Alive || stats.CurrentStatus == Status.Injured) {
+			if (!Travel.Riding && (stats.CurrentStatus == Status.Alive || stats.CurrentStatus == Status.Injured)) {
 				
 				if (CurrentAction != null) {
 					//Debug.Log (name + " " + CurrentAction.ToString());
@@ -139,7 +147,7 @@ namespace Citizens
 		}
 
 		//Find a solution for this problem
-		void TargetDestroyed(GameObject GO)
+		protected virtual void TargetDestroyed(GameObject GO)
 		{
 			if (CurrentAction != null) {
 				if (GO == CurrentAction.CurrentActionTarget) {
@@ -157,8 +165,9 @@ namespace Citizens
 		{
 			if (value) {
 				if (!isActive) {
-					WorldObjects.ActivePeople.Add (gameObject);
-					transform.GetChild (0).gameObject.SetActive (value);			
+					if (!WorldObjects.ActivePeople.Contains(gameObject))
+						WorldObjects.ActivePeople.Add(gameObject);
+					transform.GetChild (0).gameObject.SetActive (value);
 				}
 
 			} else {
@@ -175,7 +184,8 @@ namespace Citizens
 		{
             if (stats.MoneyAmount <= 5)
             {
-                CurrentAction = new BuyFromStore(this, FindObjectOfType<Building_Normal_Service_Bank>());
+                if (ShoppingNeeds.Bank(this) is { } bank)
+                    CurrentAction = new BuyFromStore(this, bank);
                 return;
             }
 
@@ -194,7 +204,7 @@ namespace Citizens
 
         }
 
-		void OnDestroy()
+		protected virtual void OnDestroy()
 		{
 			if (Application.isPlaying) {
 				WorldObjects.People.Remove (gameObject.GetComponent<CitizenBehaviour>());

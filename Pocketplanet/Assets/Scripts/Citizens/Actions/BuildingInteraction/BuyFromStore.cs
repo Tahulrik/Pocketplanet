@@ -1,100 +1,41 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
 using Buildings;
+using UnityEngine;
 
 namespace Citizens.Actions
 {
-    public class BuyFromStore : CitizenAction
-    {
+	public class BuyFromStore : BuildingVisit
+	{
+		readonly Building_Normal_Service store;
+		internal Goods Product { get; }
 
-        Building_Normal_Service targetScript;
+		internal BuyFromStore(Citizen_Civilian self, Building_Normal_Service target, Goods product)
+			: this(self, target)
+		{
+			Product = product;
+		}
 
+		public BuyFromStore(CitizenBehaviour self, Building_Normal_Service target)
+			: base(self, target, Random.Range(7.5f, 15f))
+		{
+			store = target;
+		}
 
-        bool boughtItem = false;
+		protected override bool CanEnter => store.Trading;
 
+		protected override void OnArrival()
+		{
+			if (store is Building_Normal_Service_Store)
+				AudioManager.Active?.Speak(Speech.Shopping, Self, store);
+		}
 
-        public override void ExecuteAction()
-        {
-            base.ExecuteAction();
-
-            if (actionPaused)
-            {
-                return;
-            }
-
-            //Debug.Log ("Starting Store Extorsion Execute");
-            if (targetScript.IsOnFire)
-            {
-                ExitBuilding(targetScript);
-            }
-
-
-            if (Self.inBuilding)
-            {
-                StartConsidering();
-            }
-
-            if (ReachedTarget(Self.gameObject, targetPosition.position))
-            {
-                if (!Self.inBuilding)
-                {
-                    EnterBuilding(targetScript);
-                    
-                }
-            }
-            else
-            {
-                MoveToTarget(Self.CurrentMoveSpeed);
-            }
-        }
-
-        public override void StopAction()
-        {
-            ActionCompleted = true;
-            Self.CurrentAction = null;
-        }
-
-        void StartConsidering()
-        {
-            timer += Time.deltaTime;
-            if (timer >= actionTimer)
-            {
-                targetScript.BuyItem(Self);
-                ExitBuilding(targetScript);
-                StopAction();
-            }
-        }
-
-
-
-
-        public override bool GetNewTarget(List<GameObject> targets)
-        {
-            return false;
-        }
-
-
-        public BuyFromStore(CitizenBehaviour self, Building_Normal_Service target)
-        {
-            Self = self;
-            ActionCompleted = false;
-            CurrentActionTarget = target.gameObject;
-            ObjectiveRange = 0.15f;
-
-            timer = Random.Range(7.5f, 15f);
-
-            Self.SetPersonActive(true);
-
-            targetScript = target as Building_Normal_Service;
-
-            animator = Self.anim;
-
-            targetPosition = target.transform;
-
-            ExecuteAction();
-        }
-    }
+		protected override void OnDeparture(bool completed)
+		{
+			if (!completed || store == null)
+				return;
+			if (Product == Goods.None)
+				store.BuyItem(Self);
+			else if (Self is Citizen_Civilian customer)
+				ShoppingNeeds.Checkout(customer, store, Product);
+		}
+	}
 }
-
-

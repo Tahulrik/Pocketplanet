@@ -1,10 +1,15 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Citizens;
 
 namespace Buildings{
 	public class Building_Normal_Residence : Building_Normal {
+		internal static readonly List<Building_Normal_Residence> All = new();
+		internal int Vacancies => MaxInhabitants - Inhabitants.Count(person => person != null) -
+			(Rehousing.Current != null ? Rehousing.Current.PromisedPlaces(this) : 0);
+		public HomeRooms Rooms { get; internal set; } = new HomeRooms();
 
 		public delegate void DispatchedUnit (bool value);
 
@@ -16,6 +21,7 @@ namespace Buildings{
 
 		void OnEnable()
 		{
+			All.Add(this);
             //Listen to crime events
 
             ObjectSpawner.Released += Spawn;
@@ -25,46 +31,36 @@ namespace Buildings{
 
 		void OnDisable()
 		{
+			All.Remove(this);
             ObjectSpawner.Released -= Spawn;
 
             EventHandler.CreateCivilian -= EventCitizen;
 			EventHandler.CreateRobber -= EventRobber;
 		}
 
-		protected override void Start()
-		{
-			if (!fromConstruction) {
-				SpawnCitizens ();
-			}	
-			base.Start ();
-		}
+		bool populated;
 
 		protected override void Update ()
 		{
 			base.Update ();
+			if (populated || !IsOperational)
+				return;
+			populated = true;
+			SpawnCitizens();
 		}
 
-		protected void CreateRobber()
+		protected void CreateRobber() => Inhabitants.Add(SpawnRobber().gameObject);
+
+		internal Citizen_Criminal_Robber SpawnRobber()
 		{
-			GameObject newPerson = Instantiate (personPrefab) as GameObject;
-			var personScript = newPerson.GetComponent<Citizen> ();
-			var RobberScript = newPerson.AddComponent<Citizen_Criminal_Robber> ();
-
-			personScript.CreateSpecial (Special.SpecialType.Robber);
-
-			RobberScript.HomeBuilding = gameObject.GetComponent<Building> ();
-
-			newPerson.transform.position = gameObject.transform.position;
-
-			PeopleInside.Add (newPerson);
-
-			WorldObjects.People.Add (RobberScript);
-
-			Inhabitants.Add (newPerson);
-
-
-            RobberScript.RobbingSpeed = 3f;
-
+			var person = Instantiate(personPrefab);
+			var robber = person.AddComponent<Citizen_Criminal_Robber>();
+			person.GetComponent<Citizen>().CreateSpecial(Special.SpecialType.Robber);
+			robber.HomeBuilding = this;
+			robber.RobbingSpeed = 3f;
+			person.transform.position = transform.position;
+			WorldObjects.People.Add(robber);
+			return robber;
 		}
 
 		protected virtual GameObject CreatePerson()
@@ -88,7 +84,6 @@ namespace Buildings{
 				citizenScript.CreateCitizen ();
 			}
 
-			PeopleInside.Add (newPerson);
 
 			newPerson.transform.position = gameObject.transform.position;
 			personScript.HomeBuilding = this;
@@ -106,9 +101,9 @@ namespace Buildings{
 		{
 
 			print ("Running event");
-            if (building == gameObject)
+            if (building == gameObject && IsOperational)
             {
-                if (Inhabitants.Count < MaxInhabitants)
+                if (Vacancies > 0)
                 {
                     CreatePerson();
                 }
@@ -117,13 +112,13 @@ namespace Buildings{
 
 		void EventRobber(GameObject building)
 		{
-            if(building == gameObject)
+            if(building == gameObject && IsOperational)
 			    CreateRobber ();
 		}
 
 		void Spawn(EventCategory type, Vector2 position, GameObject prefab, bool fromPlayer)
         {
-            if(type == EventCategory.Robber)
+            if(type == EventCategory.Robber && IsOperational)
             {
                 CreateRobber();
             }
@@ -143,7 +138,9 @@ namespace Buildings{
 		protected override void SpawnCitizens()
 		{
 			base.SpawnCitizens ();
-			for (int i = 0; i < MaxInhabitants; i++)
+			if (Rehousing.Current != null)
+				Rehousing.Current.Offer(this);
+			for (int i = Vacancies; i > 0; i--)
 			{
 				if(WorldObjects.People.Count < WorldObjects.maxPeople)
 					//All people should start inside buildings

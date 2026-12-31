@@ -70,8 +70,6 @@ GameObject:
   - component: {fileID: 114076497252888258}
   - component: {fileID: 95471467772861674}
   - component: {fileID: 82012718300421074}
-  - component: {fileID: 114205709458924992}
-  - component: {fileID: 114400209231173044}
   - component: {fileID: 114500557884481762}
   m_Layer: 9
   m_Name: Building_Normal_Store_Electric
@@ -300,46 +298,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   isTargeted: 0
   actionInProgress: 0
---- !u!114 &114205709458924992
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1940210290492230}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 83dcd8dace8b7fe449d796b980cb121d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  IsSelected: 0
-  OnSelect:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: Lean.Touch.LeanSelectable+LeanFingerEvent, Assembly-CSharp, Version=0.0.0.0,
-      Culture=neutral, PublicKeyToken=null
-  OnSelectUp:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: Lean.Touch.LeanSelectable+LeanFingerEvent, Assembly-CSharp, Version=0.0.0.0,
-      Culture=neutral, PublicKeyToken=null
-  OnDeselect:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: UnityEngine.Events.UnityEvent, UnityEngine, Version=0.0.0.0, Culture=neutral,
-      PublicKeyToken=null
---- !u!114 &114400209231173044
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1940210290492230}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 674c79d0ef71c43229ad6af92b5b94f8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  xOffset: 0
-  yOffset: -0.1
 --- !u!114 &114500557884481762
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -378,6 +336,7 @@ MonoBehaviour:
   SoundHolder: {fileID: 1632358959552050, guid: 8fdbd7f77b9a9124c8671334eeaa13c5,
     type: 2}
   moneyAmount: 100
+  originalTrade: 16
 --- !u!212 &212954795502381106
 SpriteRenderer:
   m_ObjectHideFlags: 1
@@ -410,7 +369,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -3
-  m_Sprite: {fileID: 21300000, guid: 021da7dab39a21842b449f754554b16b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: cfcb75eba6f53cb5be49f1d238795638, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

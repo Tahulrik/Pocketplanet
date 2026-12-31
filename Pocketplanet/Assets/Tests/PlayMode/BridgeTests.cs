@@ -1,0 +1,111 @@
+#if UNITY_EDITOR
+using System.Collections;
+using System.Collections.Generic;
+using NUnit.Framework;
+using PocketPlanet.Planet;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace PocketPlanet.PlayTests
+{
+	public class BridgeTests : TownTest
+	{
+		Component bridge;
+		float acrossArc;
+
+		static LandMap Walkers => Get<LandMap>(GameType("Citizens.Reach"), "Land");
+		static LandMap Vehicles => Get<LandMap>(GameType("Citizens.Reach"), "Roads");
+		bool PeopleCross => Walkers.SameLand(Shores(Here)[1], acrossArc);
+		bool VehiclesCross => Vehicles.SameLand(Shores(Here)[1], acrossArc);
+
+		IEnumerator BuildBridge()
+		{
+			float shore = Shores(Here)[1];
+			acrossArc = shore + .2f;
+			while (Land.IsSea(acrossArc))
+				acrossArc += .1f;
+			acrossArc = ArcRange.Wrap(acrossArc + .3f, Frame.Circumference);
+			var place = Frame.ToWorld(new PlanetCoord(ArcRange.Wrap(shore + 2f, Frame.Circumference), 0f));
+			bridge = Object.Instantiate(Prefab("Bridge"), place, Quaternion.identity).GetComponent(GameType("Buildings.Building"));
+			yield return null;
+			yield return null;
+			Assert.IsTrue(Get<bool>(bridge, "IsOperational"));
+		}
+
+		IEnumerator AddWalkway()
+		{
+			Call(Game, "AddGamePoints", 5);
+			Assert.IsTrue((bool)Call(bridge, "TryAddWalkway", Game));
+			yield return Until(() => Get<bool>(bridge, "HasWalkway"), 20, "The walkway was never finished");
+			yield return null;
+		}
+
+		[UnityTest]
+		public IEnumerator PeopleCross_OnlyOnceTheWalkwayIsDone()
+		{
+			yield return BuildBridge();
+			Assert.IsTrue(VehiclesCross);
+			Assert.IsFalse(PeopleCross);
+			yield return AddWalkway();
+			Assert.IsTrue(PeopleCross);
+			Assert.IsTrue(VehiclesCross);
+		}
+
+		[UnityTest]
+		public IEnumerator Errand_CrossesTheBridgeOnFoot()
+		{
+			yield return BuildBridge();
+			yield return AddWalkway();
+			yield return Build(Shop, ArcRange.Wrap(acrossArc + 2f, Frame.Circumference));
+			var shop = Made;
+			Component person = null;
+			yield return Outside(Shores(Here)[1] - .5f, one => person = one);
+			Set(Stats(person), "MoneyAmount", 500f);
+			SetAction(person, "BuyFromStore", person, shop);
+			bool crossed = false;
+			yield return Until(() =>
+			{
+				crossed |= Land.IsSea(ArcOf(person));
+				return Get<List<GameObject>>(shop, "PeopleInside").Contains(person.gameObject);
+			}, 120);
+			Assert.IsTrue(crossed);
+		}
+
+		[UnityTest]
+		public IEnumerator FallingBridge_BringsPeopleAshore()
+		{
+			yield return BuildBridge();
+			yield return AddWalkway();
+			Component person = null;
+			yield return Outside(ArcOf(bridge), one => person = one);
+			Call(bridge, "TakeDamage", 1000f);
+			yield return null;
+			Assert.IsFalse(Land.IsSea(ArcOf(person)), "They were left at sea");
+			Assert.AreEqual("StunAction", ActionOf(person).GetType().Name);
+			Assert.IsFalse(PeopleCross);
+			Assert.IsFalse(VehiclesCross);
+		}
+
+		[UnityTest]
+		public IEnumerator BridgeLostDuringTheWalkwayWork_ClosesTheRoad()
+		{
+			yield return BuildBridge();
+			Call(Game, "AddGamePoints", 5);
+			Assert.IsTrue((bool)Call(bridge, "TryAddWalkway", Game));
+			yield return null;
+			Call(bridge, "TakeDamage", 1000f);
+			yield return Until(() => !VehiclesCross, 2);
+			Assert.IsFalse(PeopleCross);
+		}
+
+		[UnityTest]
+		public IEnumerator Bridge_DoesNotBurn()
+		{
+			yield return BuildBridge();
+			Call(bridge, "StartFire");
+			yield return null;
+			Assert.IsFalse(Get<bool>(bridge, "IsOnFire"));
+		}
+	}
+}
+#endif

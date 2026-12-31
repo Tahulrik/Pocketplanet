@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pocket Planet subway concept</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#131a2c;color:#fff5dc;font:15px/1.45 Arial,Helvetica,sans-serif}
+main{max-width:1180px;margin:auto;padding:16px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.view{position:relative;min-width:0}
+.view canvas{display:block;width:100%;height:min(56vh,480px);background:#3b5ba6}
+.view h2{position:absolute;left:0;top:0;margin:0;padding:7px 12px;background:#1c2740;font-size:14px}
+.panel{grid-column:1/-1;background:#fff5dc;color:#1c2740;padding:14px 16px;display:grid;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>span{min-width:62px;font-weight:bold}
+button{font:bold 14px Arial;background:#d9dccb;color:#1c2740;border:0;padding:11px 14px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:#157865;color:#fff}
+button:focus-visible,canvas:focus-visible{outline:3px solid #ffc94a;outline-offset:2px}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.stats b{display:block;font-size:24px;color:#157865;font-variant-numeric:tabular-nums}
+#hint{margin:0;color:#157865;font-weight:bold}
+</style>
+</head>
+<body>
+<main>
+<div class="view"><canvas id="planet" role="img" aria-label="Whole planet in cross-section with stations, tunnels, trains and citizens"></canvas><h2>Planet: tap + to dig, tap two neighbours to connect</h2></div>
+<div class="view"><canvas id="close" role="img" aria-label="Close-up following one citizen through the subway"></canvas><h2 id="who">Close-up</h2></div>
+<div class="panel">
+<p id="hint" aria-live="polite">Three stations join two continents. The third is still cut off.</p>
+<div class="row" id="nets"><span>Subway</span></div>
+<div class="row" id="trains"><span>Trains</span></div>
+<div class="row" id="seas"><span>Sea</span></div>
+<div class="row" id="cities"><span>City</span></div>
+<div class="row" id="speeds"><span>Time</span></div>
+<div class="stats">
+<div>Average trip<b id="sAvg">–</b></div>
+<div><span id="sLabel"></span><b id="sWalk">–</b></div>
+<div>Took the subway<b id="sShare">–</b></div>
+<div>Riding or waiting now<b id="sNow">–</b></div>
+</div>
+</div>
+</main>
+<script>
+const C=48,R=C/(2*Math.PI),WALK=C*5/360,DWELL=1.4,STAIRS=1.6,SLOTS=3,CARS=2,SEATS=SLOTS*CARS,FLOOR=1.62,ROOF=1.04,GAP=3;
+const WATER=[[13.5,4.5],[28.5,4],[44,5]];
+const CITIES={spread:[[2.6,'home'],[4.1,'food'],[5.6,'home'],[8.4,'bank'],[10,'home'],[12,'shop'],[19,'home'],[20.6,'shop'],[23,'food'],[25.2,'home'],[27.2,'home'],[33.8,'home'],[35.4,'shop'],[37.2,'home'],[39.6,'food'],[42.4,'home']],
+compact:[[2.2,'home'],[3.3,'food'],[4.5,'home'],[5.6,'shop'],[6.8,'home'],[8.1,'bank'],[9.4,'home'],[10.5,'shop'],[11.6,'home'],[12.7,'food']]};
+const BUNKERS=[4.9,6.7,21.8,36.4];
+const NETS={none:[[],[]],two:[[3.4,24.2],[[0,1]]],line:[[3.4,11,24.2],[[0,1],[1,2]]],ring:[[3.4,11,19.8,26.2,34.6,41],[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0]]]};
+const wrap=a=>((a%C)+C)%C,delta=(a,b)=>{const d=wrap(b-a);return d>C/2?d-C:d},dist=(a,b)=>Math.abs(delta(a,b));
+const wet=a=>WATER.some(([s,l])=>wrap(a-s)<l),rnd=(a,b)=>a+Math.random()*(b-a),pick=l=>l[Math.random()*l.length|0];
+let TRAIN=6,fleet=2,blocked=true,city='spread',buildings,people,stations=[],links=[],lines=[],trips=[],pace=1,selected=null,followed=null,camArc=3.4;
+
+function setNet(arcs,joins){
+  stations=arcs.map(arc=>({arc,wait:[]}));
+  links=joins.map(([a,b])=>[stations[a],stations[b]]);
+  rebuild();
+}
+const linked=(a,b)=>links.find(l=>l.includes(a)&&l.includes(b));
+function rebuild(){
+  stations.sort((a,b)=>a.arc-b.arc);
+  const n=stations.length,seen=new Set();lines=[];
+  const forward=i=>n>1&&!(n===2&&i===1&&!twoWay())&&linked(stations[i],stations[(i+1)%n]);
+  function twoWay(){return wrap(stations[1].arc-stations[0].arc)>C/2}
+  const joined=stations.map((_,i)=>!!(n===2?(twoWay()?i===1:i===0)&&linked(stations[0],stations[1]):forward(i)));
+  const ring=n>2&&joined.every(Boolean);
+  for(let k=0;k<n;k++){
+    if(seen.has(k)||(!ring&&joined[(k+n-1)%n]))continue;
+    const stops=[],arcs=[];let i=k,arc=stations[k].arc;
+    for(;;){
+      seen.add(i);stops.push(stations[i]);arcs.push(arc);
+      if(!joined[i])break;
+      const j=(i+1)%n;arc+=wrap(stations[j].arc-stations[i].arc);
+      if(ring&&j===k)break;
+      i=j;
+    }
+    if(stops.length>1){
+      const line={stops,arcs,ring,total:arc-arcs[0],trains:[]};
+      for(let t=0;t<fleet;t++){
+        const span=ring?line.total*t/fleet:2*line.total*t/fleet,back=span>line.total,at=back?2*line.total-span:span;
+        let stop=0;while(stop+1<arcs.length&&arcs[stop+1]-arcs[0]<=at+.001)stop++;
+        if(back&&arcs[stop]-arcs[0]<at-.001)stop++;
+        line.trains.push({line,at:stop,dir:back?-1:1,arc:arcs[0]+at,hold:Math.abs(arcs[stop]-arcs[0]-at)<.01?DWELL:0,riders:[],seats:Array(SEATS).fill(null)});
+      }
+      lines.push(line);
+    }
+  }
+  for(const p of people||[])if(p.state!=='in'){
+    if(p.state==='ride')p.arc=p.via.b.arc;
+    p.state='walk';p.via=null;p.h=0;plan(p);
+  }
+}
+function route(from,to){
+  let best={time:onFoot(from,to)};
+  for(const line of lines){
+    const n=line.stops.length;
+    const loop=line.ring?line.total/TRAIN+n*DWELL:2*line.total/TRAIN+2*(n-1)*DWELL;
+    for(let a=0;a<n;a++)for(let b=0;b<n;b++){
+      if(a===b)continue;
+      const hops=line.ring?(b-a+n)%n:Math.abs(b-a);
+      const span=line.ring?((line.arcs[b]-line.arcs[a])+line.total)%line.total:Math.abs(line.arcs[b]-line.arcs[a]);
+      const time=onFoot(from,line.stops[a].arc)+onFoot(line.stops[b].arc,to)+2*STAIRS+loop/2/fleet+span/TRAIN+(hops-1)*DWELL;
+      if(time<best.time)best={time,line,a:line.stops[a],b:line.stops[b]};
+    }
+  }
+  return best;
+}
+function plan(p){
+  const r=route(p.arc,p.goal.arc);
+  if(r.time===Infinity){depart(p);return}
+  p.via=r.line?r:null;p.state='walk';
+  if(r.line)p.rode=true;
+}
+function depart(p){
+  const prev=p.goal,open=buildings.filter(b=>b!==prev&&reachable(p.arc,b));
+  if(!open.length){p.state='in';p.t=5;return}
+  p.goal=pick(open);
+  p.started=clock;p.from=p.arc;p.rode=false;plan(p);
+}
+function onFoot(from,to){
+  const d=delta(from,to),n=Math.ceil(Math.abs(d)/.2);
+  if(blocked)for(let i=0;i<n;i++)if(wet(from+d*(i+.5)/n))return Infinity;
+  return Math.abs(d)/WALK;
+}
+const reachable=(arc,b)=>route(arc,b.arc).time<Infinity;
+let clock=0;
+function populate(){
+  buildings=CITIES[city].map(([arc,kind],i)=>({arc,kind,i}));
+  const hair=['#ff9a4a','#e8df6b','#5c4033','#2b2430','#a86a3c'],shirt=['#e8464e','#4c78e8','#7fae4a','#d9ece8','#36455f','#e08ac0'];
+  const names=['Anna','Mads','Freja','Emil','Ida','Noah','Clara','Oskar','Sofie','Lucas','Alma','Viktor','Ella','Hugo','Karla','Anton','Nora','Felix'];
+  people=names.map(name=>({name,arc:pick(buildings).arc,h:0,state:'in',t:rnd(0,9),face:1,hair:pick(hair),shirt:pick(shirt),skin:pick(['#f6cfa8','#d99e6b','#8a5a3a'])}));
+  trips=[];followed=null;
+}
+function moveTo(p,arc,dt){
+  const d=delta(p.arc,arc),s=WALK*dt;p.face=Math.sign(d)||p.face;
+  if(Math.abs(d)<=s){p.arc=arc;return true}
+  p.arc=wrap(p.arc+Math.sign(d)*s);return false;
+}
+function stepPerson(p,dt){
+  if(p.state==='in'){if((p.t-=dt)<=0)depart(p);return}
+  if(p.state==='walk'){
+    if(!moveTo(p,p.via?p.via.a.arc:p.goal.arc,dt))return;
+    if(p.via){p.state='down';p.t=0}
+    else{trips.push({time:clock-p.started,walk:onFoot(p.from,p.goal.arc),rode:p.rode});if(trips.length>120)trips.shift();p.state='in';p.t=rnd(7.5,15);if(followed===p)followed=null}
+  }else if(p.state==='down'||p.state==='up'){
+    p.t+=dt;const k=Math.min(1,p.t/STAIRS);p.h=-FLOOR*(p.state==='down'?k:1-k);
+    if(k===1){if(p.state==='down')p.state='wait';else{p.via=null;p.state='walk';p.h=0}}
+  }
+}
+function stepTrain(train,dt){
+  const line=train.line,n=line.stops.length,here=line.stops[train.at];
+  if(train.hold>0){
+    if(train.hold===DWELL){
+      if(!line.ring)train.dir=train.at===n-1?-1:train.at===0?1:train.dir;
+      train.riders=train.riders.filter(p=>p.via.b!==here||(train.seats[train.seats.indexOf(p)]=null,p.arc=here.arc,p.state='up',p.t=0,false));
+    }
+    for(const p of people)if(p.state==='wait'&&p.via.a===here&&train.riders.length<SEATS){
+      const b=line.stops.indexOf(p.via.b);
+      if(line.ring||(b-train.at)*train.dir>0){p.state='ride';train.riders.push(p);train.seats[train.seats.indexOf(null)]=p}
+    }
+    train.hold-=dt;return;
+  }
+  const next=line.ring?(train.at+1)%n:train.at+train.dir,goal=line.ring&&next===0?line.arcs[0]+line.total:line.arcs[next];
+  const left=Math.abs(goal-train.arc),gone=Math.abs(train.arc-line.arcs[train.at]);
+  const v=TRAIN*Math.min(1,.18+Math.min(left,gone)*1.1);
+  if(left<=v*dt){train.at=next;train.arc=line.arcs[next];train.hold=DWELL}
+  else train.arc+=train.dir*v*dt;
+}
+function step(dt){clock+=dt;for(const l of lines)for(const t of l.trains)stepTrain(t,dt);for(const p of people)stepPerson(p,dt)}
+
+const planet=document.getElementById('planet'),close=document.getElementById('close');
+const specks=Array.from({length:2600},()=>[Math.random()*C,Math.random()*3.4+.06,Math.random()<.5,.025+Math.random()*.04]);
+const SOIL=[[0,'#754f3b'],[.1,'#5f3f35'],[.3,'#4b312f'],[.62,'#3d2a2d'],[1.02,'#30232b'],[1.9,'#251f2b']];
+function begin(cv,arc,height,half){
+  const d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+  const g=cv.getContext('2d'),s=Math.min(h/2/half,w/2/half*(height===-R?1:1.6));
+  g.setTransform(d,0,0,d,0,0);g.fillStyle='#3b5ba6';g.fillRect(0,0,w,h);
+  g.translate(w/2,h/2);g.scale(s,s);g.translate(0,R+height);g.rotate(-arc/R);
+  g.view={arc,s,w,h,height,range:height===-R?C/2:(w/2/s+1.2)*1.15};return g;
+}
+const shown=(g,arc)=>dist(g.view.arc,arc)<=g.view.range;
+function local(g,arc,fn){if(!shown(g,arc))return;g.save();g.rotate(arc/R);g.translate(0,-R);fn();g.restore()}
+const box=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+function ringArc(g,a,len,depth,width,color){g.beginPath();g.arc(0,0,R-depth,a/R-Math.PI/2,(a+len)/R-Math.PI/2);g.lineWidth=width;g.strokeStyle=color;g.stroke()}
+function person(g,p,x,y,k=1){
+  g.save();g.translate(x,y);g.scale(k*p.face,k);
+  const stride=p.state==='walk'?Math.sin(clock*9)*.012:0;
+  box(g,-.035,-.04,.03,.04+stride*.5,'#26304a');box(g,.005,-.04,.03,.04-stride*.5,'#26304a');
+  box(g,-.042,-.09,.084,.055,p.shirt);box(g,-.048,-.165,.096,.08,p.skin);box(g,-.054,-.19,.108,.038,p.hair);box(g,-.054,-.16,.018,.03,p.hair);
+  box(g,.002,-.135,.012,.016,'#26304a');box(g,.028,-.135,.012,.016,'#26304a');g.restore();
+}
+function building(g,b){
+  const look={home:['#b8623f','#7e3a33',.8,[.86,1.1,.72][b.i%3]],food:['#e8464e','#a82e36',.74,.56],shop:['#3f8fa8','#235f7c',.74,.6],bank:['#e2cd9a','#a88b54',1,.95]}[b.kind];
+  const [wall,trim,w,h]=look;
+  local(g,b.arc,()=>{
+    box(g,-w/2,-h,w,h+.05,wall);box(g,-w/2-.04,-h-.07,w+.08,.08,'#26304a');box(g,-w/2,-.06,w,.1,trim);
+    for(let y=-h+.12;y<-.32;y+=.2)for(let x=-w/2+.1;x<w/2-.12;x+=.2){box(g,x-.01,y-.01,.14,.12,'#26304a');box(g,x,y,.12,.1,(b.i+Math.round(x*50)+Math.round(y*50))%4?'#8cc4c4':'#ffb84a')}
+    box(g,-.08,-.22,.16,.22,'#26304a');box(g,-.065,-.2,.13,.2,'#157865');
+    if(b.kind!=='home'){box(g,-w/2,-.3,w,.06,b.kind==='bank'?'#26304a':'#fff5dc');if(b.kind==='food')for(let x=-w/2;x<w/2-.05;x+=.2)box(g,x,-.3,.1,.06,'#ff7d68')}
+  });
+}
+function bunker(g,arc){local(g,arc,()=>{
+  box(g,-.06,-.02,.012,.34,'#ffc94a');box(g,.05,-.02,.012,.34,'#ffc94a');for(let y=.02;y<.3;y+=.05)box(g,-.05,y,.1,.014,'#a9c4c4');
+  box(g,-.465,.29,.93,.56,'#74879b');box(g,-.44,.315,.88,.51,'#1c2740');box(g,-.42,.33,.41,.47,'#4e4238');box(g,.01,.33,.41,.47,'#2d5059');
+  box(g,-.34,.56,.26,.04,'#157865');box(g,-.34,.68,.26,.04,'#157865');box(g,.1,.6,.12,.19,'#c4763a');box(g,.24,.5,.14,.29,'#3f8fa8');
+  box(g,-.27,.33,.12,.03,'#ffe14a');box(g,.16,.33,.12,.03,'#ffe14a');box(g,-.42,.79,.84,.03,'#c9d8cc')})}
+function station(g,s,far){local(g,s.arc,()=>{
+  box(g,-.17,-.02,.34,1.1,'#74879b');box(g,-.14,-.02,.28,1.12,'#1c2740');
+  for(let y=.02;y<1.05;y+=.075)box(g,-.12,y,.24,.028,'#4b6278');
+  box(g,-.8,ROOF-.04,1.6,FLOOR-ROOF+.2,'#74879b');box(g,-.77,ROOF-.01,1.54,FLOOR-ROOF+.14,'#1c2740');box(g,-.77,ROOF,1.54,FLOOR-ROOF,'#e9e2c8');
+  for(let i=0,x=-.75;i<15;i++,x+=.1)box(g,x,ROOF+.2,.09,.08,(Math.round(x*10)&1)?'#157865':'#1f9179');
+  for(const x of [-.5,.36])box(g,x,ROOF,.14,.03,'#ffe14a');
+  box(g,-.26,ROOF+.07,.52,.1,'#157865');g.fillStyle='#fff';g.font='bold .08px Arial';g.textAlign='center';
+  g.save();g.scale(.01,.01);g.font='bold 8px Arial';g.fillText('Station '+'ABCDEFGHIJKLMNOP'[stations.indexOf(s)],0,(ROOF+.15)*100);g.restore();
+  box(g,-.77,FLOOR,1.54,.13,'#36455f');box(g,-.77,FLOOR,1.54,.025,'#ffc94a');
+  box(g,-.2,-.3,.03,.32,'#26304a');box(g,.17,-.3,.03,.32,'#26304a');box(g,-.25,-.36,.5,.09,'#157865');
+  g.fillStyle='#fff5dc';g.beginPath();g.arc(0,-.45,.115,0,7);g.fill();g.save();g.scale(.01,.01);g.fillStyle='#157865';g.font='bold 17px Arial';g.fillText('S',0,-39);g.restore();
+  if(far&&s===selected){g.strokeStyle='#ffc94a';g.lineWidth=.12;g.strokeRect(-.95,-.75,1.9,2.6)}
+})}
+function train(g,t){
+  for(let c=0;c<CARS;c++)local(g,wrap(t.arc+(c-.5)*.92),()=>{
+    const y=FLOOR-.33;
+    box(g,-.35,y,.7,.33,'#e8464e');box(g,-.35,y,.7,.045,'#fff5dc');
+    for(let i=0;i<SLOTS;i++){
+      const p=t.seats[c*SLOTS+i],x=-.225+i*.225;
+      box(g,x-.095,y+.06,.19,.2,'#7e2230');box(g,x-.08,y+.075,.16,.17,p?'#ffdf8f':'#8cb9bd');
+      if(!p)continue;
+      g.save();g.beginPath();g.rect(x-.08,y+.075,.16,.17);g.clip();person(g,{...p,face:t.dir},x,y+.285,1);
+      if(p===followed){g.strokeStyle='#ffc94a';g.lineWidth=.03;g.strokeRect(x-.08,y+.075,.16,.17)}
+      g.restore();
+    }
+    box(g,-.35,y+.28,.7,.05,'#a82e36');box(g,-.27,FLOOR+.01,.12,.04,'#26304a');box(g,.15,FLOOR+.01,.12,.04,'#26304a');
+  });
+}
+function draw(g,far){
+  const {arc,range}=g.view;
+  for(const [d,c] of SOIL){g.beginPath();g.arc(0,0,R-d,0,7);g.fillStyle=c;g.fill()}
+  for(const [a,d,light,z] of specks)local(g,a,()=>box(g,0,d,z,z,light?'rgba(255,220,190,.09)':'rgba(0,0,0,.16)'));
+  ringArc(g,0,C,.045,.09,'#a99f86');
+  if(!far)for(let i=0;i<72;i++)local(g,i*C/72,()=>box(g,0,0,.025,.09,'#7f7a78'));
+  for(const [a,l] of WATER){ringArc(g,a,l,.17,.42,'#3f8fd0');ringArc(g,a,l,-.02,.05,'#8cc9f0')}
+  const tie=BUNKERS;if(dist(tie[0],tie[1])<3.2){ringArc(g,tie[0]+.46,tie[1]-tie[0]-.92,.715,.2,'#74879b');ringArc(g,tie[0]+.46,tie[1]-tie[0]-.92,.715,.15,'#26304a')}
+  for(const line of lines)for(let i=0;i+1<line.stops.length+(line.ring?1:0);i++){
+    const a=line.arcs[i],b=i+1<line.stops.length?line.arcs[i+1]:line.arcs[0]+line.total;
+    ringArc(g,a,b-a,FLOOR-.12,.5,'#74879b');ringArc(g,a,b-a,FLOOR-.12,.42,'#1c2740');ringArc(g,a,b-a,FLOOR+.04,.03,'#a9c4c4');
+    for(let x=a+.6;x<b-.4;x+=1.1)local(g,wrap(x),()=>box(g,-.07,FLOOR-.32,.14,.025,'#ffe14a'));
+  }
+  for(const b of BUNKERS)bunker(g,b);
+  for(const b of buildings)building(g,b);
+  for(const s of stations)station(g,s,far);
+  for(const l of lines)for(const t of l.trains)train(g,t);
+  const queue=new Map();
+  for(const p of people){
+    if(p.state==='in'||p.state==='ride')continue;
+    let x=0;if(p.state==='wait'){const n=queue.get(p.via.a)||0;queue.set(p.via.a,n+1);x=(n%2?-1:1)*(.24+.12*(n>>1))}
+    local(g,p.arc,()=>{person(g,p,x,-p.h+(p.state==='walk'?.02:0),far?2:1);
+      if(p===followed&&!far){g.fillStyle='#ffc94a';g.beginPath();g.moveTo(x-.05,-p.h-.29);g.lineTo(x+.05,-p.h-.29);g.lineTo(x,-p.h-.22);g.fill()}});
+  }
+  if(far)for(const a of sites())local(g,a,()=>{g.fillStyle='rgba(29,35,50,.85)';g.beginPath();g.arc(0,1.35,.36,0,7);g.fill();box(g,-.18,1.31,.36,.08,'#fff5dc');box(g,-.04,1.17,.08,.36,'#fff5dc')});
+}
+function sites(){const out=[];for(let i=0;i<32;i++){const a=i*C/32;
+  if([-.8,0,.8].some(o=>wet(a+o))||BUNKERS.some(b=>dist(a,b)<.72)||stations.some(s=>dist(a,s.arc)<GAP))continue;out.push(a)}return out}
+
+const DOING={walk:p=>p.via?'walking to the station':'walking to the '+({home:'house',food:'bakery',shop:'shop',bank:'bank'}[p.goal.kind]),down:()=>'taking the stairs down',wait:()=>'waiting for the train',ride:()=>'riding',up:()=>'back up to the street'};
+function follow(dt){
+  if(!followed||!followed.rode||followed.state==='in')followed=people.find(p=>p.state!=='in'&&p.via)||null;
+  let goal=followed?followed.arc:stations[0]?.arc??4;
+  const line=followed&&lines.flatMap(l=>l.trains).find(t=>t.riders.includes(followed));if(line)goal=wrap(line.arc);
+  if(line)followed.arc=goal;
+  camArc=wrap(camArc+delta(camArc,goal)*Math.min(1,dt*(dist(camArc,goal)>3?3:6)));
+  document.getElementById('who').textContent=followed?`${followed.name}: ${DOING[followed.state](followed)}`:'Nobody needs the subway right now';
+}
+const mean=(l,k)=>l.reduce((s,t)=>s+t[k],0)/l.length,put=(id,v)=>document.getElementById(id).textContent=v;
+const reach=()=>buildings.reduce((s,a)=>s+buildings.filter(b=>b!==a&&reachable(a.arc,b)).length,0)/buildings.length/(buildings.length-1);
+function stats(){
+  const n=trips.length;
+  put('sAvg',n?mean(trips,'time').toFixed(1)+' s':'–');put('sLabel',blocked?'Places in reach':'Same trips on foot');
+  put('sWalk',blocked?Math.round(100*reach())+'%':n?mean(trips,'walk').toFixed(1)+' s':'–');
+  put('sShare',n?Math.round(100*trips.filter(t=>t.rode).length/n)+'%':'–');put('sNow',people.filter(p=>['down','wait','ride','up'].includes(p.state)).length);
+}
+function choices(id,list,current,act){
+  const host=document.getElementById(id);
+  const buttons=list.map(([key,label])=>{const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',key===current);
+    b.onclick=()=>{buttons.forEach(o=>o.setAttribute('aria-pressed',o===b));act(key)};host.append(b);return b});return buttons;
+}
+const hint=t=>put('hint',t);
+const ABOUT={none:'No subway. Everyone stays on their own continent.',two:'One tunnel under the sea joins two continents.',line:'Three stations join two continents. The third is still cut off.',ring:'The ring is closed. Every continent is connected.'};
+const nets=choices('nets',[['none','None'],['two','Two stations'],['line','Line of three'],['ring','Closed ring']],'line',k=>{selected=null;setNet(...NETS[k]);trips=[];hint(ABOUT[k])});
+choices('cities',[['spread','Spread around the planet'],['compact','All in one town']],'spread',k=>{city=k;populate();rebuild();hint(k==='compact'?'Everything is close together, so hardly anyone needs the train.':'Shops and homes on all three continents.')});
+choices('trains',[[1,'One'],[2,'Two'],[3,'Three']],fleet,k=>{fleet=k;rebuild();trips=[];hint(k===1?'One train per line. The wait is the slow part.':'More trains, shorter waits, more riders.')});
+choices('seas',[[true,'Blocked'],[false,'Walk on water (as now)']],true,k=>{blocked=k;populate();rebuild();hint(k?'Nobody crosses the sea without a tunnel.':'Citizens stroll across the ocean, just like in the game today.')});
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;pace=still?0:1;
+choices('speeds',[[0,'Pause'],[1,'Game speed'],[4,'4×']],pace,k=>pace=k);
+planet.onclick=e=>{
+  const r=planet.getBoundingClientRect(),v=planet.getContext('2d').view,x=(e.clientX-r.left-v.w/2)/v.s,y=(e.clientY-r.top-v.h/2)/v.s-(R+v.height);
+  const arc=wrap(Math.atan2(x,-y)*R+v.arc),depth=R-Math.hypot(x,y);if(depth<-1||depth>2.8)return;
+  const own=()=>nets.forEach(b=>b.setAttribute('aria-pressed',false));
+  const s=stations.find(s=>dist(s.arc,arc)<1);
+  if(!s){const a=sites().find(a=>dist(a,arc)<.7);selected=null;if(a!==undefined){const fresh={arc:a};
+      const n=stations.length,at=stations.findIndex((s,i)=>n>1&&linked(s,stations[(i+1)%n])&&(n>2||wrap(stations[(i+1)%n].arc-s.arc)<=C/2)&&wrap(a-s.arc)<wrap(stations[(i+1)%n].arc-s.arc));
+      if(at>=0){const p=stations[at],q=stations[(at+1)%n];links=links.filter(l=>l!==linked(p,q));links.push([p,fresh],[fresh,q])}
+      stations.push(fresh);rebuild();trips=[];own();hint(at>=0?'New stop added on the existing tunnel.':'Station dug. Tap it, then tap a neighbouring station to connect them.')}return}
+  if(!selected||selected===s){selected=selected===s?null:s;hint(selected?'Now tap the station next door to connect or disconnect.':'Tap a station to connect it.');return}
+  const n=stations.length,i=stations.indexOf(selected),j=stations.indexOf(s);
+  if((i+1)%n!==j&&(j+1)%n!==i){hint('There is another station in between. Connect neighbours.');selected=null;return}
+  const l=linked(selected,s);if(l)links=links.filter(o=>o!==l);else links.push([selected,s]);
+  hint(l?'Tunnel closed.':'Connected. A train is running.');selected=null;rebuild();trips=[];own();
+};
+populate();setNet(...NETS.line);
+let last=performance.now(),tick=0;
+planet.dataset.ready=1;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  for(let i=0;i<pace;i++)step(dt);
+  follow(dt);draw(begin(planet,12,-R,R+1.75),true);draw(begin(close,camArc,-.62,1.5),false);
+  if((tick+=dt)>.4){tick=0;stats()}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

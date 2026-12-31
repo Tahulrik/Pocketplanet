@@ -19,10 +19,9 @@ public class Citizen_Blockman : CitizenBehaviour {
 	Vector3 startPosition;
 
 	public BlockZillaBehaviour currentTarget;
+	BlockmanPunches punches;
 
 	WalkDirection walkDirection = WalkDirection.Stationary;
-
-	ParticleSystem moveParticle;
 
 	void OnEnable()
 	{
@@ -54,8 +53,10 @@ public class Citizen_Blockman : CitizenBehaviour {
 
 		currentOrbitDistance = Vector3.Distance (gameObject.transform.position, Planet.PlanetObject.transform.position);
 
-		moveParticle = GetComponentInChildren<ParticleSystem> ();
-		moveParticle.Play ();
+		gameObject.AddComponent<BlockmanTrail>().Follow(anim.transform);
+		punches = gameObject.AddComponent<BlockmanPunches>();
+		punches.Follow(anim.transform);
+		AudioManager.Active?.HeroArrived();
 
 		CheckForBlockzilla ();
 
@@ -84,12 +85,15 @@ public class Citizen_Blockman : CitizenBehaviour {
 		}
 
 
+		Vector3 previous = transform.position;
 		if (moveIdle) {
 			MoveIdle (CurrentMoveSpeed);
 
 		} else if(!moveIdle && currentTarget != null) {
 			MoveToBlockzilla (CurrentMoveSpeed);
 		}
+		if (transform.position != previous)
+			AudioManager.Active?.Fly(transform.position, Mathf.InverseLerp(0, RunningSpeed, CurrentMoveSpeed), rocket: false);
 	}
 
 	void MoveToBlockzilla(float speedModifier)
@@ -150,7 +154,7 @@ public class Citizen_Blockman : CitizenBehaviour {
 		float minDist = Mathf.Infinity;
 		 
 		foreach (var target in targets) {
-			if (currentTarget == target) {
+			if (currentTarget == target || !target.IsThreat) {
 				continue;
 			}
 
@@ -171,9 +175,9 @@ public class Citizen_Blockman : CitizenBehaviour {
 		if (currentTarget != null)
 			return;
 		
-		if (EventHandler.instance.CheckForBlockzillaEvent ()) {
+		currentTarget = FindClosestBlockzilla(FindObjectsByType<BlockZillaBehaviour>(), currentTarget);
+		if (currentTarget != null) {
 			moveIdle = false;
-			currentTarget = FindClosestBlockzilla (GameObject.FindObjectsOfType<BlockZillaBehaviour> (), currentTarget);
 			FindDirectionToTarget (currentTarget.transform.localPosition);
 			CurrentMoveSpeed = RunningSpeed;
 
@@ -208,18 +212,11 @@ public class Citizen_Blockman : CitizenBehaviour {
 
 	public void DealDamage()
 	{
-		try
-		{
+		if (currentTarget)
 			currentTarget.TakeDamage (AttackDamage);
-			//print (currentTarget.Health);
-			if (currentTarget.Health <= 0) {
-				StartCoroutine(StopFighting());
-			}
-			
-		}
-		catch(System.Exception) {
+
+		if (!currentTarget || currentTarget.Health <= 0)
 			StartCoroutine(StopFighting());
-		}
 
 	}
 
@@ -230,15 +227,15 @@ public class Citizen_Blockman : CitizenBehaviour {
 		anim.SetInteger("Movement", 0);
 		anim.SetBool ("ExecutingAction", false);
 		endingfight = false;
-		moveParticle.Play ();
 		fighting = false;
+		punches.End();
 
 	}
 	void StartFight()
 	{
 		if (!fighting) {
-			moveParticle.Stop ();
 			fighting = true;
+			punches.Begin(currentTarget.transform);
 			StartCoroutine (Fight());
 			currentTarget.StartFighting ();
 			currentTarget.SetBlockmanTarget (this);

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace PocketPlanet.Planet
@@ -8,42 +7,26 @@ namespace PocketPlanet.Planet
         public const string CloudTag = "Cloud";
         public const string RainTag = "Rain";
 
-        const float AlphaRampShare = 0.3f;
-
-        readonly List<SpriteRenderer> puffs = new List<SpriteRenderer>();
-        readonly List<float> puffScales = new List<float>();
         PlanetFrame frame;
         RainShower rain;
-        Color tint;
+        Rainbow rainbow;
+        CloudProfile profile;
+        CloudFlight flight;
         float arc;
-        float height;
-        float speed;
         float age;
-        float lifetime;
-        float growSeconds;
 
-        public float Height => height;
+        public float Height => flight.Height;
+        public float Bottom => profile.Bottom;
 
-        public void Begin(PlanetFrame planetFrame, CloudShape shape, IReadOnlyList<Sprite> sprites, CloudFlight flight,
-            Color cloudTint, int sortingOrder)
+        public void Begin(PlanetFrame planetFrame, CloudShape shape, CloudFlight path, Color tint, int sortingOrder)
         {
             frame = planetFrame;
-            tint = cloudTint;
+            flight = path;
             arc = flight.Arc;
-            height = flight.Height;
-            speed = flight.Speed;
-            lifetime = flight.Lifetime;
-            growSeconds = flight.GrowSeconds;
             age = flight.StartAge;
-
-            for (int i = 0; i < shape.Puffs.Count; i++)
-            {
-                puffs.Add(CreatePuff(shape.Puffs[i], sprites, sortingOrder + i));
-                puffScales.Add(shape.Puffs[i].Scale);
-            }
-
-            var agent = gameObject.AddComponent<AirborneAgent>();
-            agent.SetTags(CloudTag);
+            var mesh = EffectMesh.Create(transform, "Cloud", sortingOrder);
+            profile = new CloudProfile(mesh, shape, frame.Radius + Height, tint);
+            gameObject.AddComponent<AirborneAgent>().SetTags(CloudTag);
             Apply();
         }
 
@@ -54,11 +37,17 @@ namespace PocketPlanet.Planet
             return rain;
         }
 
+        public void AddRainbow(float cloudWidth, int sortingOrder)
+        {
+            rainbow = gameObject.AddComponent<Rainbow>();
+            rainbow.Begin(cloudWidth, sortingOrder);
+        }
+
         void Update()
         {
             age += Time.deltaTime;
-            arc = ArcRange.Wrap(arc + speed * Time.deltaTime, frame.Circumference);
-            if (age >= lifetime)
+            arc = ArcRange.Wrap(arc + flight.Speed * Time.deltaTime, frame.Circumference);
+            if (age >= flight.Lifetime)
             {
                 Destroy(gameObject);
                 return;
@@ -68,35 +57,12 @@ namespace PocketPlanet.Planet
 
         void Apply()
         {
-            transform.SetPositionAndRotation(frame.ToWorld(new PlanetCoord(arc, height)), frame.UprightRotation(arc));
-            var totalProgress = 0f;
-            for (int i = 0; i < puffs.Count; i++)
-            {
-                var progress = CloudGrowth.PuffProgress(age, lifetime, growSeconds, i, puffs.Count);
-                ShowPuff(i, progress);
-                totalProgress += progress;
-            }
+            transform.SetPositionAndRotation(frame.ToWorld(new PlanetCoord(arc, Height)), frame.UprightRotation(arc));
+            float growth = profile.Draw(age, flight);
             if (rain != null)
-                rain.SetIntensity(totalProgress / puffs.Count);
-        }
-
-        void ShowPuff(int index, float progress)
-        {
-            var puff = puffs[index];
-            puff.enabled = progress > 0f;
-            puff.transform.localScale = Vector3.one * (puffScales[index] * CloudGrowth.PopScale(progress));
-            puff.color = new Color(tint.r, tint.g, tint.b, tint.a * Mathf.Clamp01(progress / AlphaRampShare));
-        }
-
-        SpriteRenderer CreatePuff(CloudPuff puff, IReadOnlyList<Sprite> sprites, int sortingOrder)
-        {
-            var renderer = new GameObject("Puff").AddComponent<SpriteRenderer>();
-            renderer.transform.SetParent(transform, false);
-            renderer.transform.localPosition = puff.Offset;
-            renderer.sprite = sprites[puff.SpriteIndex];
-            renderer.flipX = puff.Flipped;
-            renderer.sortingOrder = sortingOrder;
-            return renderer;
+                rain.SetIntensity(Mathf.InverseLerp(.6f, 1f, growth));
+            if (rainbow != null)
+                rainbow.SetIntensity(Mathf.InverseLerp(.5f, 1f, growth));
         }
     }
 }

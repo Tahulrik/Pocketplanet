@@ -94,9 +94,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildRowToast
   holdSeconds: 0.9
   fadeSeconds: 0.5
-  fontSize: 48
-  anchor: {x: 0.5, y: 0.82}
-  pillColor: {r: 1, g: 1, b: 1, a: 0.85}
+  fontSize: 36
 --- !u!114 &420440501597248653
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -109,15 +107,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f498c70378edbd46ad7af6184d6735a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BuildRowIndicator
-  anchor: {x: 0, y: 1}
-  offset: {x: 40, y: -40}
-  barLength: 150
-  barThickness: 16
-  rowHeight: 46
-  padding: 14
-  activeColor: {r: 0.25, g: 1, b: 0.3, a: 1}
-  idleColor: {r: 1, g: 1, b: 1, a: 0.4}
-  panelColor: {r: 0, g: 0, b: 0, a: 0.35}
+  dockPanelName: Money
+  dockOverlap: 12
+  cornerOffset: {x: 40, y: -40}
 --- !u!114 &3398328233703857303
 MonoBehaviour:
   m_ObjectHideFlags: 0

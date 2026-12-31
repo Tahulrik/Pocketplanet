@@ -4,6 +4,8 @@ Shader "PocketPlanet/PlanetSurface"
     {
         [NoScaleOffset] _BiomeMap ("Biome Map", 2D) = "black" {}
         [NoScaleOffset] _Palette ("Palette", 2D) = "white" {}
+        [NoScaleOffset] _RoadMap ("Road frontage", 2D) = "black" {}
+        _PlanetRadius ("Planet radius", Float) = 1
         _BiomeCount ("Biome Count", Float) = 1
         _Mood ("Mood", Range(-1, 1)) = 0
     }
@@ -36,14 +38,18 @@ Shader "PocketPlanet/PlanetSurface"
                 float4 positionHCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 float2 disc : TEXCOORD1;
+                float gridScale : TEXCOORD2;
             };
 
             TEXTURE2D(_BiomeMap);
             TEXTURE2D(_Palette);
+            TEXTURE2D(_RoadMap);
 
             CBUFFER_START(UnityPerMaterial)
+                float4 _BiomeMap_TexelSize;
                 float _BiomeCount;
                 float _Mood;
+                float _PlanetRadius;
             CBUFFER_END
 
             Varyings Vert(Attributes input)
@@ -52,12 +58,56 @@ Shader "PocketPlanet/PlanetSurface"
                 output.positionHCS = TransformObjectToHClip(input.positionOS.xyz);
                 output.uv = input.uv;
                 output.disc = input.disc;
+                // Quad corners have disc.x = ±1. The square biome grid extends past those corners.
+                output.gridScale = rcp(abs(input.uv.x - 0.5));
                 return output;
             }
 
             half4 PaletteColor(float u, float row)
             {
                 return SAMPLE_TEXTURE2D(_Palette, sampler_PointClamp, float2(u, (row + 0.5) / 3.0));
+            }
+
+            half3 Street(float depth, float turn, float pixelWidth)
+            {
+                float dash = frac(turn * round(TWO_PI * _PlanetRadius / 0.22));
+                half3 paving = dash < 0.07 ? half3(0.60, 0.62, 0.67) : half3(0.95, 0.88, 0.72);
+                half3 curb = half3(0.59, 0.60, 0.65);
+                half3 asphalt = half3(0.25, 0.31, 0.42);
+                float stripe = 1.0 - smoothstep(0.005, 0.008 + pixelWidth, abs(depth - 0.18));
+                float marking = stripe * step(dash, 0.51) * saturate(0.019 / pixelWidth);
+                asphalt = lerp(asphalt, half3(1.0, 0.85, 0.49), marking);
+                if (depth < 0.062) return paving;
+                if (depth < 0.087) return curb;
+                if (depth < 0.264) return asphalt;
+                if (depth < 0.279) return paving;
+                return curb;
+            }
+
+            half3 ShadePlanet(half3 color, float2 uv, float gridScale)
+            {
+                // Sample the hemisphere on quarter-block tiles so the light follows the biome grid.
+                float tiles = max(1.0, _BiomeMap_TexelSize.z) * 4.0;
+                float2 tile = (floor(uv * tiles) + 0.5) / tiles - 0.5;
+                float2 xy = tile * gridScale;
+                float z = sqrt(saturate(1.0 - dot(xy, xy)));
+                float sun = dot(float3(xy, z), float3(-0.36, 0.48, 0.8));
+                float rim = 1.0 - smoothstep(0.0, 0.55, z);
+                float diffuse = saturate(0.4 + 0.6 * sun - 0.22 * rim);
+                half light = floor(diffuse * 10.0 + 0.5) * 0.1h;
+                half3 shade = lerp(half3(0.53, 0.61, 0.77), half3(1.04, 1.04, 1.0), light);
+                return color * shade + half3(0.03, 0.05, 0.10) * (1.0 - z);
+            }
+
+            half3 SurfaceDetail(half3 ground, float2 disc, float radius, float edge)
+            {
+                float depth = (1.0 - radius) * _PlanetRadius;
+                if (depth >= 0.30) return ground;
+
+                float turn = frac(atan2(disc.y, disc.x) / TWO_PI + 1.0);
+                float road = SAMPLE_TEXTURE2D_LOD(_RoadMap, sampler_PointClamp, float2(turn, 0.5), 0).r;
+                if (road < 0.5) return ground;
+                return Street(depth, turn, edge * _PlanetRadius);
             }
 
             half4 Frag(Varyings input) : SV_Target
@@ -75,7 +125,8 @@ Shader "PocketPlanet/PlanetSurface"
                 half4 normal = PaletteColor(u, 1);
                 half4 hallowed = PaletteColor(u, 2);
                 half4 color = _Mood < 0 ? lerp(normal, doom, -_Mood) : lerp(normal, hallowed, _Mood);
-                return half4(color.rgb, alpha);
+                half3 ground = ShadePlanet(color.rgb, input.uv, input.gridScale);
+                return half4(SurfaceDetail(ground, input.disc, distanceFromCenter, edge), alpha);
             }
             ENDHLSL
         }

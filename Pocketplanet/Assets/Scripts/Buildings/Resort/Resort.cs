@@ -1,0 +1,130 @@
+using System.Collections.Generic;
+using Citizens;
+using Citizens.Actions;
+using PocketPlanet.Planet;
+using UnityEngine;
+
+namespace Buildings
+{
+	public sealed class Resort : Building, ILandmark, IShapesItsGround, IPlacementPreview
+	{
+		const int BasicChairs = 4;
+		static readonly List<Resort> resorts = new();
+
+		[SerializeField] SkiSlope slope;
+		[SerializeField] BeachFront beach;
+		[SerializeField] Garden garden;
+		[SerializeField] ResortPictures skiPictures;
+		[SerializeField] ResortPictures beachPictures;
+		[SerializeField] ResortPictures countryPictures;
+		ResortKind? kind;
+		int nextRoom;
+
+		internal ResortKind Kind => (kind ??= FindKind()) ?? ResortKind.Ski;
+		internal string DisplayName => Level.NameOf(Kind);
+		ResortGrounds Grounds => Kind switch
+		{
+			ResortKind.Beach => beach,
+			ResortKind.Country => garden,
+			_ => slope
+		};
+		internal ResortLevel Level { get; private set; } = ResortLevel.Lodge;
+		internal int ExtraGuests { get; set; }
+		internal int HappinessBonus { get; set; }
+		internal int ExtraChairs { get; set; }
+		internal bool HasCabins { get; set; }
+		internal int GuestPlaces => Level.Guests + ExtraGuests;
+		internal bool CanUpgrade => Level.Next != null && Ready && !IsOnFire && !IsUnderRepair;
+		internal int Chairs => BasicChairs + ExtraChairs;
+		internal bool Open => IsOperational && !IsOnFire && Grounds.IsBuilt;
+		internal bool HasRoom => PeopleInside.Count < GuestPlaces;
+		internal float StaySeconds(int outings) => Grounds.StaySeconds(outings);
+
+		// Everyone who is here or on the way.
+		int Guests
+		{
+			get
+			{
+				int guests = 0;
+				foreach (var person in WorldObjects.People)
+					if (person != null && person.CurrentAction is ResortVisit visit && visit.CurrentActionTarget == gameObject)
+						guests++;
+				return guests;
+			}
+		}
+
+		void OnEnable() => resorts.Add(this);
+		void OnDisable() => resorts.Remove(this);
+
+		protected override void Start()
+		{
+			base.Start();
+			if (Kind != ResortKind.Ski)
+				ResortFront.Show(this, PictureOf(Level));
+			Grounds.Build(this);
+		}
+
+		public Sprite PictureAt(PlacementResult placement) =>
+			PicturesOf(KindOn(placement.OnMountain, placement.Row, placement.Range)).Of(ResortLevel.Lodge);
+
+		internal Sprite PictureOf(ResortLevel level) => PicturesOf(Kind).Of(level);
+
+		ResortPictures PicturesOf(ResortKind resortKind) => resortKind switch
+		{
+			ResortKind.Beach => beachPictures,
+			ResortKind.Country => countryPictures,
+			_ => skiPictures
+		};
+
+		// What it stands on decides, and that is known as soon as its place is reserved.
+		ResortKind? FindKind() => TryGetComponent<PlanetOccupant>(out var place) && place.IsReserved
+			? KindOn(place.OnMountain, place.Row, ReservedRange(PlanetHost.Active.Planet)) : null;
+
+		static ResortKind KindOn(bool mountain, SurfaceRow row, ArcRange range)
+		{
+			var surface = PlanetHost.Active.Planet.Surface;
+			if (mountain)
+				return surface.MountainAt(row, range.Center) is { IsSnowy: true } ? ResortKind.Ski : ResortKind.Country;
+			return Beaches.SeaSide(surface.Profile, range) != 0 ? ResortKind.Beach : ResortKind.Country;
+		}
+
+		ArcRange ReservedRange(IPlanet planet) => ArcRange.Centered(
+			planet.Frame.ToCoord(transform.position).Arc, PlanetFootprint.For(gameObject).Width, planet.Frame.Circumference);
+
+		internal bool TryUpgrade(GameHandler payer)
+		{
+			if (!CanUpgrade || payer == null || payer.gamePoints < Level.Next.Price)
+				return false;
+			Level = Level.Next;
+			payer.SpendGamePoint(Level.Price);
+			Workplace?.GrowResort(Level, Kind);
+			MaxHealth += ResortLevel.ExtraHealth;
+			Health += ResortLevel.ExtraHealth;
+			ResortFront.Show(this, PictureOf(Level));
+			RefreshActions();
+			RefreshCondition();
+			return true;
+		}
+
+		// Guests spread out over the rooms that are meant for them.
+		internal InteriorRoom RoomForGuest()
+		{
+			var rooms = InteriorRooms;
+			InteriorRoom room;
+			do
+				room = rooms[nextRoom++ % rooms.Count];
+			while (room.Benefit == RoomBenefit.Chairs);
+			return room;
+		}
+
+		internal static Resort Pick(CitizenBehaviour person)
+		{
+			Resort selected = null;
+			int count = 0;
+			foreach (var resort in resorts)
+				if (resort.Open && resort.Guests < resort.GuestPlaces && Reach.CanReach(person, resort) && Random.Range(0, ++count) == 0)
+					selected = resort;
+			return selected;
+		}
+	}
+}

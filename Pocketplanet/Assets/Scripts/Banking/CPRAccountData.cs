@@ -117,7 +117,7 @@ public class CPRAccountData : MonoBehaviour
 
 	void Update()
 	{
-		if(Input.GetKeyDown(KeyCode.L))
+		if(!CityInterior.IsOpen && Input.GetKeyDown(KeyCode.L))
 		{
 			PlayerPrefs.SetInt("UserCreated", 0);
 		}

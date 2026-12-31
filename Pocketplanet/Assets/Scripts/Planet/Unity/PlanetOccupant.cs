@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace PocketPlanet.Planet
 {
@@ -9,7 +10,9 @@ namespace PocketPlanet.Planet
         [SerializeField] string[] tags = new string[0];
 
         OccupancyTrack track;
+        OccupancyTrack foundation;
         SurfaceRow row;
+        bool onMountain;
 
         public string Id => GetEntityId().ToString();
         public IReadOnlyCollection<string> Tags => tags;
@@ -37,6 +40,8 @@ namespace PocketPlanet.Planet
         }
 
         public bool IsReserved => track != null;
+        public bool OnMountain => onMountain;
+        public SurfaceRow Row => row;
 
         public bool SettleOnNearestValidSpot(Footprint footprint)
         {
@@ -62,9 +67,23 @@ namespace PocketPlanet.Planet
 
         public bool Reserve(PlacementResult placement)
         {
-            var rowTrack = PlanetHost.Active.Planet.Surface.Row(placement.Row);
-            if (!rowTrack.TryAdd(this, placement.Range))
+            if (IsReserved || !placement.IsValid)
                 return false;
+            var planet = PlanetHost.Active.Planet;
+            var rowTrack = placement.OnMountain ? planet.Surface.Slopes(placement.Row) : planet.Surface.Row(placement.Row);
+            if (placement.DeepFoundation)
+            {
+                var underground = planet.Underground.Track(0);
+                if (!underground.TryAdd(this, placement.Range))
+                    return false;
+                foundation = underground;
+            }
+            if (!rowTrack.TryAdd(this, placement.Range))
+            {
+                Release();
+                return false;
+            }
+            onMountain = placement.OnMountain;
             Occupy(rowTrack, placement.Row, placement.Range);
             return true;
         }
@@ -73,27 +92,43 @@ namespace PocketPlanet.Planet
         {
             if (track == null || !track.TryGetRange(this, out var range))
                 return false;
-            var rowTrack = track;
-            var currentRow = row;
-            Release();
-            if (!rowTrack.TryAdd(next, range))
+            if (next == null || next.IsReserved)
                 return false;
-            next.Occupy(rowTrack, currentRow, range);
-            return true;
+            var placement = new PlacementResult(PlacementReason.None, row, range, foundation != null, onMountain);
+            Release();
+            if (next.Reserve(placement))
+                return true;
+            Reserve(placement);
+            return false;
         }
 
         public void Release()
         {
             track?.Remove(this);
             track = null;
+            foundation?.Remove(this);
+            foundation = null;
         }
 
         void Occupy(OccupancyTrack rowTrack, SurfaceRow surfaceRow, ArcRange range)
         {
             track = rowTrack;
             row = surfaceRow;
-            BuildingFoundation.Ensure(gameObject, range.Length, PlanetHost.Active.Planet.Frame.Radius);
+            if (GetComponent<IStandsAcrossLayers>() != null)
+            {
+                StandAcrossLayers();
+                return;
+            }
+            if (!onMountain && GetComponent<IShapesItsGround>() == null)
+                BuildingFoundation.Ensure(gameObject, range.Length, PlanetHost.Active.Planet.Frame.Radius);
             RowDepthStyle.Apply(gameObject, surfaceRow, DepthKind);
+        }
+
+        void StandAcrossLayers()
+        {
+            if (!TryGetComponent<SortingGroup>(out var group))
+                group = gameObject.AddComponent<SortingGroup>();
+            group.sortingOrder = RowDepth.AcrossLayers;
         }
 
         RowDepthKind DepthKind => kind == OccupantKind.ConstructionSite ? RowDepthKind.Scaffold : RowDepthKind.Building;

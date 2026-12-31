@@ -1,0 +1,105 @@
+using Buildings;
+using UnityEngine;
+using UnityEngine.UI;
+
+// The construction site that covers a room while it is upgraded: a green tarp, a scaffold and a barrier that fills up.
+[RequireComponent(typeof(CanvasRenderer))]
+internal sealed class RoomSite : MaskableGraphic
+{
+	const float Block = 5;
+	const int BarrierHeight = 9;
+	const int StripeWidth = 6;
+
+	static readonly Color32 Ink = new(39, 49, 74, 255);
+	static readonly Color32 Behind = new(24, 50, 52, 255);
+	static readonly Color32[] Tarp =
+	{
+		new(0, 0, 0, 0), new(27, 82, 66, 255), new(45, 122, 84, 255), new(67, 160, 104, 255), new(112, 198, 134, 255),
+		new(255, 245, 219, 255)
+	};
+	static readonly Color32 Pole = new(255, 200, 64, 255);
+	static readonly Color32 PoleLight = new(255, 232, 140, 255);
+	static readonly Color32 PoleShade = new(214, 142, 48, 255);
+	static readonly Color32 Plank = new(246, 210, 146, 255);
+	static readonly Color32 PlankLight = new(255, 238, 196, 255);
+	static readonly Color32 Red = new(236, 87, 81, 255);
+	static readonly Color32 RedShade = new(178, 48, 66, 255);
+	static readonly Color32 Cream = new(255, 245, 219, 255);
+	static readonly Color32 CreamShade = new(232, 186, 134, 255);
+	static readonly Color32 Empty = new(53, 70, 104, 255);
+
+	int columns;
+	int rows;
+	int filled = -1;
+
+	public static RoomSite Create(RectTransform picture)
+	{
+		var rect = OverlayFactory.CreateRect(picture, "Room site");
+		rect.sizeDelta = picture.rect.size;
+		var site = rect.gameObject.AddComponent<RoomSite>();
+		site.raycastTarget = false;
+		site.columns = Mathf.FloorToInt(picture.rect.width / Block);
+		site.rows = Mathf.FloorToInt(picture.rect.height / Block);
+		site.enabled = false;
+		return site;
+	}
+
+	public void Show(bool underConstruction, float progress)
+	{
+		enabled = underConstruction;
+		int next = Mathf.FloorToInt(progress * (columns - 2));
+		if (filled == next)
+			return;
+		filled = next;
+		SetVerticesDirty();
+	}
+
+	protected override void OnPopulateMesh(VertexHelper mesh)
+	{
+		mesh.Clear();
+		int deck = rows - 3;
+		Fill(mesh, 0, 0, columns, deck, Behind);
+		Upright(mesh, 0);
+		Upright(mesh, columns - 4);
+		TarpPattern.Paint(columns - 7, deck - 1 - BarrierHeight, 1, (x, y, height, tone) =>
+			Fill(mesh, x + 4, y + BarrierHeight, 1, height, Tarp[(int)tone]));
+		Fill(mesh, 0, deck - 1, columns, 4, Ink);
+		Fill(mesh, 0, deck, columns, 2, Plank);
+		Fill(mesh, 0, deck + 1, columns, 1, PlankLight);
+		Barrier(mesh);
+	}
+
+	void Upright(VertexHelper mesh, int x)
+	{
+		Fill(mesh, x, 0, 4, rows, Ink);
+		Fill(mesh, x + 1, 0, 1, rows, PoleLight);
+		Fill(mesh, x + 2, 0, 1, rows, Pole);
+		for (int joint = BarrierHeight + 6; joint < rows - 3; joint += 13)
+			Fill(mesh, x + 1, joint, 2, 1, PoleShade);
+	}
+
+	void Barrier(VertexHelper mesh)
+	{
+		Fill(mesh, 0, 0, columns, BarrierHeight, Ink);
+		Fill(mesh, 1, 1, columns - 2, BarrierHeight - 2, Empty);
+		for (int x = 0; x < filled; x++)
+		{
+			bool red = x / StripeWidth % 2 == 0;
+			Fill(mesh, x + 1, 1, 1, BarrierHeight - 2, red ? Red : Cream);
+			Fill(mesh, x + 1, 1, 1, 2, red ? RedShade : CreamShade);
+		}
+	}
+
+	void Fill(VertexHelper mesh, int x, int y, int width, int height, Color32 tone)
+	{
+		var min = rectTransform.rect.min + new Vector2(x, y) * Block;
+		var max = min + new Vector2(width, height) * Block;
+		int first = mesh.currentVertCount;
+		mesh.AddVert(min, tone, Vector4.zero);
+		mesh.AddVert(new Vector3(min.x, max.y), tone, Vector4.zero);
+		mesh.AddVert(max, tone, Vector4.zero);
+		mesh.AddVert(new Vector3(max.x, min.y), tone, Vector4.zero);
+		mesh.AddTriangle(first, first + 1, first + 2);
+		mesh.AddTriangle(first, first + 2, first + 3);
+	}
+}

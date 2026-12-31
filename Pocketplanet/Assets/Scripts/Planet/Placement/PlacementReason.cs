@@ -9,6 +9,12 @@ namespace PocketPlanet.Planet
         ForbiddenBiomeTag,
         Occupied,
         RuleViolation,
-        RowNotAllowed
+        RowNotAllowed,
+        NoMountain,
+        NoMountainOrBeach,
+        NoBeach,
+        NoSea,
+        AlreadyBridged,
+        NoBunker
     }
 }

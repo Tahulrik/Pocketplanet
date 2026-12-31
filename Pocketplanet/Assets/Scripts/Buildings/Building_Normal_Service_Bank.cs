@@ -7,21 +7,24 @@ namespace Buildings
 	public class Building_Normal_Service_Bank : Building_Normal_Service {
 
         float MaxMoney = 1000f;
+        internal int RecoveryBonus { get; set; }
 
         protected override void Update()
         {
             base.Update();
+            if (!IsOperational)
+                return;
 
             if (moneyAmount < MaxMoney)
             {
 
-                moneyAmount += Time.deltaTime * 0.05f;
+                moneyAmount += Time.deltaTime * 0.05f * (1f + RecoveryBonus / 100f);
             }
 
             moneyAmount = Mathf.Clamp(moneyAmount, 0, MaxMoney);
         }
 
-        public override void BuyItem(CitizenBehaviour customer)
+        protected override void CompletePurchase(CitizenBehaviour customer)
         {
             var boughtItemPrice = (moneyAmount / 100f) * Random.Range(1f, 10f);
 

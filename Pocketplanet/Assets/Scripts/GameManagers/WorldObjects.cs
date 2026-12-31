@@ -31,7 +31,7 @@ public static class WorldObjects {
 			var personTargets = new List<GameObject> (0);
 			
 			for (int i = 0; i < ValidTargets.Count; i++) {
-				if (ValidTargets [i].GetComponent<CitizenBehaviour> ()) {
+				if (ValidTargets [i].GetComponent<CitizenBehaviour> () && Reach.SameLand(invoker, ValidTargets [i].transform)) {
 					personTargets.Add (ValidTargets [i]);
 				}
 			}
@@ -67,7 +67,7 @@ public static class WorldObjects {
 			var buildingTargets = new List<GameObject> (0);
 
 			for (int i = 0; i < ValidTargets.Count; i++) {
-				if (ValidTargets [i].GetComponent<Building> ()) {
+				if (ValidTargets [i].GetComponent<Building> () && Reach.CanReach(invoker, ValidTargets [i].transform)) {
 					buildingTargets.Add (ValidTargets [i]);
 				}
 			}

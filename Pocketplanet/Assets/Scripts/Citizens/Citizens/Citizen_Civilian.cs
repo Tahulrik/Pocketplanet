@@ -13,42 +13,48 @@ namespace Citizens
 		HostileCitizenTarget targetScript;
 		public GameObject tempTarget;
 
+		public ShoppingNeeds Needs { get; } = new();
 		bool waiting = false;
+		BuildingVisit visit;
+		const float OutingChance = 0.25f;
+		int errands;
+		internal Jobs.Job Job { get; set; }
+		internal float RestedAt { get; set; }
+		protected override void OnDestroy()
+		{
+			if (CurrentAction is TalkAction talk && CurrentState == ActionState.Talking)
+				talk.ReleaseListener();
+			visit?.ForgetGuest();
+			base.OnDestroy();
+		}
+
 		protected override void Start()
 		{
 			targetScript = GetComponent<HostileCitizenTarget> ();
 
 			base.Start ();
+			Needs.Start();
 
 			targetScript.SetValidTarget (true);
 
 
-            GetNewTask();
+			if (HomeBuilding is Building_Normal_Residence home && home.IsOperational && !home.IsOnFire)
+				Visit(home);
+			else
+				GetNewTask();
 		}
 
 		protected override void Update ()
 		{
-			base.Update ();
-
-            
-            switch (CurrentState)
-            {
-                case ActionState.Idle:
-				if (!waiting)
-				{
-					StartCoroutine(WaitFor(Random.Range(5f, 10f)));
-					waiting = true;
-				}        
-				break;
-
-                case ActionState.Test:
-
-                    break;
-                default:
-                    break;
-            }
-
-
+			if (visit != CurrentAction)
+				visit?.Leave();
+			visit = CurrentAction as BuildingVisit;
+			base.Update();
+			if (CurrentState == ActionState.Idle && !waiting && CurrentAction == null)
+			{
+				StartCoroutine(WaitFor(Random.Range(5f, 10f)));
+				waiting = true;
+			}
 		}
 
         IEnumerator WaitFor(float time)
@@ -57,26 +63,70 @@ namespace Citizens
 			CurrentSubState = SubState.Waiting;
 			CurrentState = ActionState.Idle;
             yield return new WaitForSeconds(time);
-            GetNewTask();
+			if (CurrentState == ActionState.Idle && CurrentAction == null)
+				GetNewTask();
 			waiting = false;
         }
 
+		void Visit(Building_Normal_Residence home)
+		{
+			CurrentAction = new HomeVisit(this, home);
+		}
+
+		Building_Normal_Residence Destination(Building_Normal_Residence home)
+		{
+			if (Random.value >= 0.25f)
+				return home;
+			var nearest = home;
+			float distance = float.PositiveInfinity;
+			foreach (var other in WorldObjects.People)
+			{
+				if (other == null || !other.inBuilding || !(other.CurrentAction is HomeVisit)
+					|| !(other.HomeBuilding is Building_Normal_Residence neighbour) || neighbour == home || neighbour == null)
+					continue;
+				float squared = (transform.position - neighbour.transform.position).sqrMagnitude;
+				if (squared >= distance || !HomeVisit.CanHost(neighbour) || !Reach.CanReach(this, neighbour))
+					continue;
+				nearest = neighbour;
+				distance = squared;
+			}
+			return nearest;
+		}
+
+		CitizenAction Outing()
+		{
+			if (PlanetDistricts.Current?.Orbit.PortFor(this) is { } port)
+				return port.Book(this);
+			return Resort.Pick(this) is { } resort ? new ResortVisit(this, resort) : null;
+		}
+
         public override void GetNewTask()
         {
-            if (stats.MoneyAmount <= 5)
-            {
-                var bank = FindObjectOfType<Building_Normal_Service_Bank>();
-                if (bank == null)
-                {
-                    return;
-                }
+			if (inBuilding || CurrentState == ActionState.Visiting)
+				return;
+			// Shops and workplaces can have backup power while the home is dark.
+			CurrentAction = Needs.Errand(this) ?? (CitizenAction)Job?.Commute();
+			if (CurrentAction != null || HomeBuilding != null && !HomeBuilding.IsOperational)
+				return;
+			if (HomeBuilding is Building_Normal_Residence home && !home.IsOnFire && Reach.CanReach(this, home) && ++errands >= 3)
+			{
+				errands = 0;
+				Visit(Destination(home));
+				return;
+			}
+			if (Random.value < OutingChance && Outing() is { } outing)
+			{
+				CurrentAction = outing;
+				return;
+			}
+			bool isBroke = stats.MoneyAmount <= 5;
+			if (isBroke && ShoppingNeeds.Bank(this) is { } bank)
+			{
+				CurrentAction = new BuyFromStore(this, bank);
+				return;
+			}
 
-                CurrentAction = new BuyFromStore(this, bank);
-                return;
-            }
-
-
-            var rand = Random.Range(1, 4);
+            var rand = Random.Range(1, isBroke ? 3 : 4);
 
             if (rand == 1)
             {
@@ -88,7 +138,7 @@ namespace Citizens
             }
             if (rand == 3)
             {
-                var store = FindObjectOfType<Building_Normal_Service_Store>();
+                var store = ShoppingNeeds.Destination(this, Goods.None);
                 if (store == null)
                 {
                     return;
@@ -97,5 +147,5 @@ namespace Citizens
             }
 
         }
-    }	
+	}
 }

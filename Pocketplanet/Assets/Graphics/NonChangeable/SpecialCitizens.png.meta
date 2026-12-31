@@ -1,0 +1,1390 @@
+fileFormatVersion: 2
+guid: 86b141324f114a71b7483a41baad74ca
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 21300000
+    second: Special_Charector_Anders
+  - first:
+      213: 21300002
+    second: Special_Charector_Kim
+  - first:
+      213: 21300004
+    second: Special_Charector_Lasse
+  - first:
+      213: 21300006
+    second: Special_Charector_Ulrik
+  - first:
+      213: 21300008
+    second: Special_Charector_Utne
+  - first:
+      213: 21300010
+    second: Niklas Gedsted
+  - first:
+      213: 21300012
+    second: Blockman_001
+  - first:
+      213: 21300014
+    second: Blockwoman_002
+  - first:
+      213: 21300016
+    second: Doctor Who 10
+  - first:
+      213: 21300018
+    second: Doctor Who 11
+  - first:
+      213: 21300020
+    second: Doctor Who 11.2
+  - first:
+      213: 21300022
+    second: Doctor Who 12
+  - first:
+      213: 21300024
+    second: Ninja_01
+  - first:
+      213: 21300026
+    second: Ninja_02
+  - first:
+      213: 21300028
+    second: Ninja_03
+  - first:
+      213: 21300030
+    second: Tronald Dump
+  - first:
+      213: 21300032
+    second: Brandmand_01
+  - first:
+      213: 21300034
+    second: Politi_01
+  - first:
+      213: 21300036
+    second: Politi_02_Black
+  - first:
+      213: 21300038
+    second: Politi_02_Blond
+  - first:
+      213: 21300040
+    second: Politi_03
+  - first:
+      213: 21300042
+    second: Politi_03_Black
+  - first:
+      213: 21300044
+    second: Politi_03_Blond
+  - first:
+      213: 21300046
+    second: Politi_04
+  - first:
+      213: 21300048
+    second: Politi_05
+  - first:
+      213: 21300050
+    second: Politi_06
+  - first:
+      213: 21300052
+    second: Ambulance_01
+  - first:
+      213: 21300054
+    second: Ambulance_01.2
+  - first:
+      213: 21300056
+    second: Ambulance_01_Blond
+  - first:
+      213: 21300058
+    second: Ambulance_02
+  - first:
+      213: 21300060
+    second: Ambulance_02.2
+  - first:
+      213: 21300062
+    second: Ambulance_02_Blond
+  - first:
+      213: 21300064
+    second: Mafia_Classic_01
+  - first:
+      213: 21300066
+    second: Mafia_Classic_02
+  - first:
+      213: 21300068
+    second: Mafia_Classic_03
+  - first:
+      213: 21300070
+    second: Mafia_Classic_04
+  - first:
+      213: 21300072
+    second: Mafia_Classic_05
+  - first:
+      213: 21300074
+    second: Mafia_Classic_06
+  - first:
+      213: 21300076
+    second: Mafia_Classic_07
+  - first:
+      213: 21300078
+    second: Mafia_Classic_08
+  - first:
+      213: 21300080
+    second: Mafia_Classic_09
+  - first:
+      213: 21300082
+    second: Mafia_Classic_10
+  - first:
+      213: 21300084
+    second: Mafia_Classic_11
+  - first:
+      213: 21300086
+    second: Mafia_Classic_12
+  - first:
+      213: 21300088
+    second: Mafia_Classic_13
+  - first:
+      213: 21300090
+    second: Mafia_Classic_14
+  - first:
+      213: 21300092
+    second: Mafia_Classic_15
+  - first:
+      213: 21300094
+    second: Mafia_Classic_16
+  - first:
+      213: 21300096
+    second: Mafia_Classic_17
+  - first:
+      213: 21300098
+    second: Mafia_Classic_18
+  - first:
+      213: 21300100
+    second: Mafia_Classi_1
+  - first:
+      213: 21300102
+    second: Mafia_Classi_1.2
+  - first:
+      213: 21300104
+    second: Mafia_Classi_2
+  - first:
+      213: 21300106
+    second: Mafia_Classi_2.2
+  - first:
+      213: 21300108
+    second: Mafia_Classi_4
+  - first:
+      213: 21300110
+    second: Robber_01
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+  isReadable: 0
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 1000
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  textureType: 8
+  textureShape: 1
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    textureFormat: -1
+    textureCompression: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Special_Charector_Anders
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 938
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02305410000000000800000000000000
+      internalID: 21300000
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Special_Charector_Kim
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 938
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 22305410000000000800000000000000
+      internalID: 21300002
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Special_Charector_Lasse
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 938
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42305410000000000800000000000000
+      internalID: 21300004
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Special_Charector_Ulrik
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 938
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62305410000000000800000000000000
+      internalID: 21300006
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Special_Charector_Utne
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 938
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82305410000000000800000000000000
+      internalID: 21300008
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Niklas Gedsted
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 938
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2305410000000000800000000000000
+      internalID: 21300010
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blockman_001
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 938
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2305410000000000800000000000000
+      internalID: 21300012
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blockwoman_002
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 938
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e2305410000000000800000000000000
+      internalID: 21300014
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Doctor Who 10
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 782
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 03305410000000000800000000000000
+      internalID: 21300016
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Doctor Who 11
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 782
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 23305410000000000800000000000000
+      internalID: 21300018
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Doctor Who 11.2
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 782
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43305410000000000800000000000000
+      internalID: 21300020
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Doctor Who 12
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 782
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63305410000000000800000000000000
+      internalID: 21300022
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_01
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 782
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83305410000000000800000000000000
+      internalID: 21300024
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_02
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 782
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3305410000000000800000000000000
+      internalID: 21300026
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ninja_03
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 782
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c3305410000000000800000000000000
+      internalID: 21300028
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Tronald Dump
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 782
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e3305410000000000800000000000000
+      internalID: 21300030
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Brandmand_01
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 626
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04305410000000000800000000000000
+      internalID: 21300032
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Politi_01
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 626
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24305410000000000800000000000000
+      internalID: 21300034
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Politi_02_Black
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 626
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44305410000000000800000000000000
+      internalID: 21300036
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Politi_02_Blond
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 626
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64305410000000000800000000000000
+      internalID: 21300038
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Politi_03
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 626
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84305410000000000800000000000000
+      internalID: 21300040
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Politi_03_Black
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 626
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4305410000000000800000000000000
+      internalID: 21300042
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Politi_03_Blond
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 626
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4305410000000000800000000000000
+      internalID: 21300044
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Politi_04
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 626
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4305410000000000800000000000000
+      internalID: 21300046
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Politi_05
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 470
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05305410000000000800000000000000
+      internalID: 21300048
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Politi_06
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 470
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 25305410000000000800000000000000
+      internalID: 21300050
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ambulance_01
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 470
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 45305410000000000800000000000000
+      internalID: 21300052
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ambulance_01.2
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 470
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65305410000000000800000000000000
+      internalID: 21300054
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ambulance_01_Blond
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 470
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85305410000000000800000000000000
+      internalID: 21300056
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ambulance_02
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 470
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a5305410000000000800000000000000
+      internalID: 21300058
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ambulance_02.2
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 470
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c5305410000000000800000000000000
+      internalID: 21300060
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ambulance_02_Blond
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 470
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5305410000000000800000000000000
+      internalID: 21300062
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classic_01
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 314
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06305410000000000800000000000000
+      internalID: 21300064
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classic_02
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 314
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26305410000000000800000000000000
+      internalID: 21300066
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classic_03
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 314
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46305410000000000800000000000000
+      internalID: 21300068
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classic_04
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 314
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 66305410000000000800000000000000
+      internalID: 21300070
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classic_05
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 314
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 86305410000000000800000000000000
+      internalID: 21300072
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classic_06
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 314
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6305410000000000800000000000000
+      internalID: 21300074
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classic_07
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 314
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6305410000000000800000000000000
+      internalID: 21300076
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classic_08
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 314
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6305410000000000800000000000000
+      internalID: 21300078
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classic_09
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 158
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07305410000000000800000000000000
+      internalID: 21300080
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classic_10
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 158
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27305410000000000800000000000000
+      internalID: 21300082
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classic_11
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 158
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 47305410000000000800000000000000
+      internalID: 21300084
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classic_12
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 158
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67305410000000000800000000000000
+      internalID: 21300086
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classic_13
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 158
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 87305410000000000800000000000000
+      internalID: 21300088
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classic_14
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 158
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7305410000000000800000000000000
+      internalID: 21300090
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classic_15
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 158
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c7305410000000000800000000000000
+      internalID: 21300092
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classic_16
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 158
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e7305410000000000800000000000000
+      internalID: 21300094
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classic_17
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 2
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08305410000000000800000000000000
+      internalID: 21300096
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classic_18
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 2
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28305410000000000800000000000000
+      internalID: 21300098
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classi_1
+      rect:
+        serializedVersion: 2
+        x: 194
+        y: 2
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48305410000000000800000000000000
+      internalID: 21300100
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classi_1.2
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 2
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 68305410000000000800000000000000
+      internalID: 21300102
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classi_2
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 2
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88305410000000000800000000000000
+      internalID: 21300104
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classi_2.2
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 2
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8305410000000000800000000000000
+      internalID: 21300106
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Mafia_Classi_4
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 2
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c8305410000000000800000000000000
+      internalID: 21300108
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Robber_01
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 2
+        width: 92
+        height: 152
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e8305410000000000800000000000000
+      internalID: 21300110
+      vertices: []
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    secondaryTextures: []
+    nameFileIdTable:
+      Special_Charector_Anders: 21300000
+      Special_Charector_Kim: 21300002
+      Special_Charector_Lasse: 21300004
+      Special_Charector_Ulrik: 21300006
+      Special_Charector_Utne: 21300008
+      Niklas Gedsted: 21300010
+      Blockman_001: 21300012
+      Blockwoman_002: 21300014
+      Doctor Who 10: 21300016
+      Doctor Who 11: 21300018
+      Doctor Who 11.2: 21300020
+      Doctor Who 12: 21300022
+      Ninja_01: 21300024
+      Ninja_02: 21300026
+      Ninja_03: 21300028
+      Tronald Dump: 21300030
+      Brandmand_01: 21300032
+      Politi_01: 21300034
+      Politi_02_Black: 21300036
+      Politi_02_Blond: 21300038
+      Politi_03: 21300040
+      Politi_03_Black: 21300042
+      Politi_03_Blond: 21300044
+      Politi_04: 21300046
+      Politi_05: 21300048
+      Politi_06: 21300050
+      Ambulance_01: 21300052
+      Ambulance_01.2: 21300054
+      Ambulance_01_Blond: 21300056
+      Ambulance_02: 21300058
+      Ambulance_02.2: 21300060
+      Ambulance_02_Blond: 21300062
+      Mafia_Classic_01: 21300064
+      Mafia_Classic_02: 21300066
+      Mafia_Classic_03: 21300068
+      Mafia_Classic_04: 21300070
+      Mafia_Classic_05: 21300072
+      Mafia_Classic_06: 21300074
+      Mafia_Classic_07: 21300076
+      Mafia_Classic_08: 21300078
+      Mafia_Classic_09: 21300080
+      Mafia_Classic_10: 21300082
+      Mafia_Classic_11: 21300084
+      Mafia_Classic_12: 21300086
+      Mafia_Classic_13: 21300088
+      Mafia_Classic_14: 21300090
+      Mafia_Classic_15: 21300092
+      Mafia_Classic_16: 21300094
+      Mafia_Classic_17: 21300096
+      Mafia_Classic_18: 21300098
+      Mafia_Classi_1: 21300100
+      Mafia_Classi_1.2: 21300102
+      Mafia_Classi_2: 21300104
+      Mafia_Classi_2.2: 21300106
+      Mafia_Classi_4: 21300108
+      Robber_01: 21300110

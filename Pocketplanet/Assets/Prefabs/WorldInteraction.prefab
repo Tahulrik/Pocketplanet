@@ -60,15 +60,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f26f3eeaedf274143b3fa0bc01b7dabe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ArcMenuView
-  radius: 300
-  buttonSize: 140
-  buttonGap: 12
   fontSize: 26
-  ringColor: {r: 1, g: 1, b: 1, a: 0.55}
-  buttonColor: {r: 1, g: 0.92, b: 0.55, a: 1}
-  arrowColor: {r: 1, g: 1, b: 1, a: 0.9}
-  unavailableColor: {r: 0.7, g: 0.7, b: 0.7, a: 1}
-  infoColor: {r: 1, g: 1, b: 1, a: 0.92}
 --- !u!114 &4782657921400131568
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -81,9 +73,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b45f05f8b83a16646ab69d5f8f7de794, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SelectionHighlight
-  minDiameter: 90
-  padding: 30
-  color: {r: 1, g: 0.92, b: 0.55, a: 0.9}
+  color: {r: 1, g: 0.9, b: 0.52, a: 0.75}
 --- !u!114 &7571415099526155857
 MonoBehaviour:
   m_ObjectHideFlags: 0

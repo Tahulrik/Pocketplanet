@@ -1,0 +1,227 @@
+#if UNITY_EDITOR
+using System.Collections;
+using NUnit.Framework;
+using PocketPlanet.Planet;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace PocketPlanet.PlayTests
+{
+	public class StationTests : SiloFixture
+	{
+		const string StationName = "Space station";
+
+		static object Station => Get<object>(Orbit, "Station");
+		static int Happiness => Get<int>(Orbit, "Bonus");
+		static int Satellites => Get<int>(Orbit, "Count");
+		static int Wings => Get<int>(Station, "Wings");
+		static bool Exists => Get<bool>(Station, "Exists");
+		static GameObject Body => GameObject.Find(StationName);
+		bool Send(StationPart part) => (bool)Call(Orbit, "LaunchPart", silo, part);
+		static void Fly(float seconds) => Call(Orbit, "Move", seconds);
+		static bool Meteor(Vector2 point) => (bool)Call(Orbit, "Intercept", point, point, .1f);
+
+		void PrepareRocket()
+		{
+			Assert.IsTrue((bool)Call(silo, "TryBuildRocket", game));
+			Call(Get<object>(silo, "Pads"), "Advance", RocketYard.BuildSeconds);
+		}
+
+		void Add(StationPart part)
+		{
+			PrepareRocket();
+			Assert.IsTrue(Send(part));
+			Fly(8.1f);
+			Fly(1f);
+		}
+
+		[UnityTest]
+		public IEnumerator TheFirstRocketBuildsTheCore_AboveItsSilo()
+		{
+			Install(SiloPart.RocketPad);
+			PrepareRocket();
+			var frame = PlanetHost.Active.Planet.Frame;
+			float pad = frame.ToCoord(silo.transform.Find("Graphics/Building/Rocket 1").position).Arc;
+			int points = Points;
+			Assert.IsFalse(Send(StationPart.Habitation), "A wing needs a core");
+			Assert.IsTrue(Send(StationPart.Core));
+			Assert.AreEqual(points, Points, "The load is free");
+			Assert.AreEqual(0, Satellites);
+			Fly(3.9f);
+			Assert.IsNull(Body);
+			Assert.AreEqual(0, Happiness);
+			Fly(.2f);
+			Assert.IsNotNull(Body);
+			Assert.AreEqual(3, Happiness);
+			var place = frame.ToCoord(Body.transform.position);
+			Assert.AreEqual(pad, place.Arc, .01f);
+			Assert.AreEqual(7.5f, place.Height, .1f);
+			yield return null;
+		}
+
+		[UnityTest]
+		public IEnumerator FourWingsFit_AndNeverMore()
+		{
+			Install(SiloPart.RocketPad);
+			Add(StationPart.Core);
+			for (int i = 1; i <= 4; i++)
+			{
+				Add(StationPart.Habitation);
+				Assert.AreEqual(i, Wings);
+			}
+			PrepareRocket();
+			Assert.IsFalse(Send(StationPart.Habitation));
+			Assert.IsFalse(Send(StationPart.Core));
+			Assert.AreEqual(3, Happiness);
+			var size = Extent();
+			Assert.LessOrEqual(size.x, 7.01f);
+			Assert.LessOrEqual(size.y, 3f);
+			Assert.IsTrue((bool)Call(Orbit, "Launch", silo), "A satellite still fits");
+			yield return null;
+		}
+
+		static Vector2 Extent()
+		{
+			var parts = Body.GetComponentsInChildren<SpriteRenderer>();
+			var min = Vector2.positiveInfinity;
+			var max = Vector2.negativeInfinity;
+			foreach (var part in parts)
+			{
+				Vector2 half = part.sprite.bounds.extents;
+				Vector2 centre = part.transform.localPosition;
+				min = Vector2.Min(min, centre - half);
+				max = Vector2.Max(max, centre + half);
+			}
+			return max - min;
+		}
+
+		[UnityTest]
+		public IEnumerator AFullOrbitOfSatellites_DoesNotBlockTheStation()
+		{
+			Install(SiloPart.RocketPad);
+			for (int i = 0; i < 4; i++)
+			{
+				PrepareRocket();
+				Assert.IsTrue((bool)Call(Orbit, "Launch", silo));
+				Fly(4.1f);
+			}
+			PrepareRocket();
+			Assert.IsFalse((bool)Call(Orbit, "Launch", silo));
+			Assert.IsTrue(Send(StationPart.Core));
+			Fly(4.1f);
+			Assert.AreEqual(15, Happiness);
+			Assert.AreEqual(4, Satellites);
+			yield return null;
+		}
+
+		[UnityTest]
+		public IEnumerator AWingFromTheFarSide_DocksWithinEightSeconds()
+		{
+			Install(SiloPart.RocketPad);
+			Add(StationPart.Core);
+			PrepareRocket();
+			var station = (Vector2)Body.transform.position;
+			silo.transform.position = -silo.transform.position;
+			var rocket = silo.transform.Find("Graphics/Building/Rocket 1");
+			Assert.IsTrue(Send(StationPart.Habitation));
+			var before = (Vector2)rocket.position;
+			float longest = 0;
+			for (int i = 0; i < 78; i++)
+			{
+				Fly(.1f);
+				longest = Mathf.Max(longest, Vector2.Distance(before, rocket.position));
+				before = rocket.position;
+			}
+			Assert.AreEqual(0, Wings);
+			Assert.Less(Vector2.Distance(station, rocket.position), 3f);
+			Assert.Less(longest, 2f, "No jumps");
+			Fly(.3f);
+			Assert.AreEqual(1, Wings);
+			yield return null;
+		}
+
+		[UnityTest]
+		public IEnumerator AMeteorTakesTheNewestWing_ThenTheCore()
+		{
+			Install(SiloPart.RocketPad);
+			Add(StationPart.Core);
+			Add(StationPart.Habitation);
+			var centre = (Vector2)Body.transform.position;
+			Assert.IsFalse(Meteor(centre * 1.6f), "A miss");
+			Assert.IsTrue(Meteor(centre));
+			Assert.AreEqual(0, Wings);
+			Assert.IsTrue(Exists);
+			Assert.AreEqual("Habitation wing", Get<string>(Orbit, "LastLoss"));
+			Assert.IsTrue(Meteor(centre));
+			Assert.IsFalse(Exists);
+			Assert.AreEqual(0, Happiness);
+			Assert.IsFalse(Meteor(centre));
+			yield return null;
+			Assert.IsNull(Body);
+			Add(StationPart.Core);
+			Assert.IsTrue(Exists);
+			Assert.AreEqual(1, Body.GetComponentsInChildren<SpriteRenderer>().Length);
+		}
+
+		[UnityTest]
+		public IEnumerator NoMeteorSlipsThroughTheTruss([Values(0f, .78f, 1.475f, 2.25f, 3.4f)] float across)
+		{
+			Install(SiloPart.RocketPad);
+			Add(StationPart.Core);
+			Vector2 above = Body.transform.TransformPoint(new Vector3(across, 3f));
+			Vector2 below = Body.transform.TransformPoint(new Vector3(across, -3f));
+			Assert.IsTrue((bool)Call(Orbit, "Intercept", above, below, .1f));
+			Assert.IsFalse(Exists);
+			yield return null;
+		}
+
+		[UnityTest]
+		public IEnumerator OnlyTheStationItselfIsTapped([Values(0f, 45f, 90f)] float tilt)
+		{
+			Install(SiloPart.RocketPad);
+			Add(StationPart.Core);
+			Body.transform.rotation = Quaternion.Euler(0, 0, tilt);
+			var picker = GameType("WorldPicker").GetMethod("Pick", Members);
+			GameObject Tap(Vector3 local) => (GameObject)picker.Invoke(null, new object[] { (Vector2)Body.transform.TransformPoint(local), .1f });
+			Assert.AreEqual(Body, Tap(Vector3.zero));
+			Assert.AreEqual(Body, Tap(Vector3.right * 3f));
+			Assert.AreNotEqual(Body, Tap(new Vector3(2.4f, 1.2f)));
+			Assert.AreNotEqual(Body, Tap(new Vector3(-2.4f, -1.2f)));
+			yield return null;
+		}
+
+		[UnityTest]
+		public IEnumerator AMeteorOnTheWay_FreesTheDock()
+		{
+			Install(SiloPart.RocketPad);
+			PrepareRocket();
+			var rocket = silo.transform.Find("Graphics/Building/Rocket 1");
+			Send(StationPart.Core);
+			Fly(1f);
+			Assert.IsTrue(Meteor(rocket.TransformPoint(Vector3.up * .138f)));
+			Assert.AreEqual(0, Satellites);
+			Fly(8f);
+			Assert.IsFalse(Exists);
+			PrepareRocket();
+			Assert.IsTrue(Send(StationPart.Core));
+			yield return null;
+		}
+
+		[UnityTest]
+		public IEnumerator AWingIsLost_WhenTheCoreGoesFirst()
+		{
+			Install(SiloPart.RocketPad);
+			Add(StationPart.Core);
+			PrepareRocket();
+			Send(StationPart.Habitation);
+			Assert.IsTrue(Meteor(Body.transform.position));
+			Fly(8.1f);
+			Assert.IsFalse(Exists);
+			Assert.AreEqual(0, Wings);
+			Assert.AreEqual("Core and wing", Get<string>(Orbit, "LastLoss"));
+			Assert.AreEqual(0, Satellites);
+			yield return null;
+		}
+	}
+}
+#endif

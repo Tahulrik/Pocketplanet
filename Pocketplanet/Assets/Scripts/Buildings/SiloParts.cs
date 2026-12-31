@@ -1,0 +1,75 @@
+using PocketPlanet.Planet;
+using UnityEngine;
+
+namespace Buildings
+{
+	internal static class SiloParts
+	{
+		// Measured in source pixels from the silo picture's bottom left: each bay's bottom centre, the right one first.
+		static readonly Vector2[] Bays = { new(1010, 0), new(190, 0) };
+		// These are measured from a bay's bottom centre.
+		static readonly Vector2 PadStand = new(0, 90);
+		static readonly Vector2 RocketStand = new(70, 150);
+		static readonly Vector2 SpaceplaneStand = new(70, 130);
+		static readonly Vector2 Shaft = new(0, -450);
+		const float PixelsPerUnit = 1000f;
+		// Parts share one sorting order with the bay they stand on, so they sit slightly closer to the camera.
+		const float InFrontOfBay = -.01f;
+
+		public static Sprite Icon(SiloPart part) => Art(part switch
+		{
+			SiloPart.Missiles => "MissilesIcon",
+			SiloPart.SpaceplanePad => "Spaceplane",
+			_ => "RocketPad"
+		});
+
+		public static Sprite RocketArt(string picture = "") => Art("Rocket" + picture);
+
+		public static Sprite Art(string picture) => Resources.Load<Sprite>("SiloParts/" + picture);
+
+		// The prefab shows a fence where a bay is still locked.
+		public static void OpenBay(Building silo, int slot) =>
+			silo.Facade.transform.Find($"Bay {slot + 1}").GetComponent<SpriteRenderer>().sprite = Art("Bay");
+
+		public static void MountPad(Building silo, int slot) =>
+			Attach(silo, PadName(slot), "RocketPad", OnBay(silo.Facade, slot, PadStand));
+
+		public static void FitSpaceplane(Building silo, int slot) =>
+			silo.Facade.transform.Find(PadName(slot)).GetComponent<SpriteRenderer>().sprite = Art("SpaceplanePad");
+
+		static string PadName(int slot) => $"{SiloPart.RocketPad} {slot + 1}";
+
+		public static SiloDoors MountDoors(Building silo, int slot)
+		{
+			var hatch = Attach(silo, $"{SiloPart.Missiles} {slot + 1}", "Hatch", OnBay(silo.Facade, slot, Vector2.zero));
+			return SiloDoors.Create(hatch, silo.GetComponent<RowDepthStyle>());
+		}
+
+		public static Vector2 ShaftPoint(SpriteRenderer facade, int slot) =>
+			facade.transform.TransformPoint(BayPoint(facade, slot, Shaft));
+
+		public static Vector2 RocketPoint(SpriteRenderer facade, int slot) => BayPoint(facade, slot, RocketStand);
+
+		public static Vector2 SpaceplanePoint(SpriteRenderer facade, int slot) => BayPoint(facade, slot, SpaceplaneStand);
+
+		static Vector2 BayPoint(SpriteRenderer facade, int slot, Vector2 offset) =>
+			(Vector2)facade.sprite.bounds.min + (Bays[slot] + offset) / PixelsPerUnit;
+
+		static Vector3 OnBay(SpriteRenderer facade, int slot, Vector2 offset) =>
+			(Vector3)BayPoint(facade, slot, offset) + Vector3.forward * InFrontOfBay;
+
+		static SpriteRenderer Attach(Building silo, string name, string art, Vector3 position)
+		{
+			var facade = silo.Facade;
+			var picture = new GameObject(name).AddComponent<SpriteRenderer>();
+			picture.gameObject.layer = facade.gameObject.layer;
+			picture.transform.SetParent(facade.transform, false);
+			picture.transform.localPosition = position;
+			picture.sprite = Art(art);
+			picture.sortingLayerID = facade.sortingLayerID;
+			picture.sortingOrder = facade.sortingOrder + 1;
+			silo.GetComponent<RowDepthStyle>().SetBaseColor(picture, Color.white);
+			return picture;
+		}
+	}
+}

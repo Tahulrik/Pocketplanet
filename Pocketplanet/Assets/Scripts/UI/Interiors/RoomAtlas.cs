@@ -1,0 +1,30 @@
+using Buildings;
+using UnityEngine;
+
+// Finds a room's picture. Every atlas has four columns and a block of rows for each room level.
+internal static class RoomAtlas
+{
+	const int Columns = 4;
+
+	static (string Name, WorkplaceArt First, int RowsPerLevel) SheetOf(WorkplaceRoom room) =>
+		room.Art >= WorkplaceArt.BeachBar ? ("BeachRooms", WorkplaceArt.BeachBar, 2)
+		: room.Art >= WorkplaceArt.Lounge ? ("ResortRooms", WorkplaceArt.Lounge, 1)
+		: ("WorkRooms", WorkplaceArt.Barber, 4);
+
+	public static Texture2D Of(WorkplaceRoom room) => Resources.Load<Texture2D>(SheetOf(room).Name);
+
+	public static Rect Frame(InteriorRoom room)
+	{
+		int slot = room.Index;
+		int rowsPerLevel = 1;
+		if (room is WorkplaceRoom workplace)
+		{
+			var sheet = SheetOf(workplace);
+			slot = workplace.Art - sheet.First;
+			rowsPerLevel = sheet.RowsPerLevel;
+		}
+		int rows = rowsPerLevel * InteriorRoom.MaxLevel;
+		int row = (room.Level - 1) * rowsPerLevel + slot / Columns;
+		return new Rect(slot % Columns / (float)Columns, 1f - (row + 1f) / rows, 1f / Columns, 1f / rows);
+	}
+}

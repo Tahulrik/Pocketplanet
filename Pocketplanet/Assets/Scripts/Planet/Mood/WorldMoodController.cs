@@ -18,6 +18,7 @@ namespace PocketPlanet.Planet
         public event Action<float> MoodChanged;
 
         public float CurrentMood { get; private set; }
+        public float TargetMood => source is IWorldMoodSource moodSource ? moodSource.TargetMood : CurrentMood;
 
         public void Configure(MonoBehaviour moodSource, float rate)
         {

@@ -16,6 +16,9 @@ namespace PocketPlanet.Planet
     // stays hidden until its scaffold is removed.
     public static class RowDepth
     {
+        // Just in front of the planet, still behind characters.
+        public const int AcrossLayers = -1;
+
         static readonly int[] SortingBases = { -5, -8, -11 };
         static readonly float[] Scales = { 1f, 0.91f, 0.82f };
         static readonly float[] Shades = { 1f, 0.72f, 0.5f };

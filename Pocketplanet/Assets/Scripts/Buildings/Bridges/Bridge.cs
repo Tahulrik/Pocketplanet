@@ -1,0 +1,140 @@
+using System.Collections.Generic;
+using Citizens;
+using Citizens.Actions;
+using PocketPlanet.Planet;
+using UnityEngine;
+
+namespace Buildings
+{
+	/// <summary>Joins two shores for vehicles, and with a walkway for people on foot too.</summary>
+	public sealed class Bridge : Building, ILandmark, IStandsAcrossLayers, IPlacementPreview, IShapedTarget
+	{
+		internal const int WalkwayCost = 2;
+		// Vehicles are drawn in front of the bridge and ships behind it, all in the same order.
+		internal const float Depth = .05f;
+
+		ArcRange sea;
+		Crossing road;
+		Crossing footpath;
+		UpgradeWork walkwayWork;
+		DamageStage shown;
+
+		public override bool IsOperational => Ready;
+		internal override bool IsUnderWork => base.IsUnderWork || walkwayWork != null;
+		internal override int UpgradeSteps => base.UpgradeSteps + (HasWalkway ? 1 : 0);
+		protected override bool CanBurn => false;
+
+		internal bool HasWalkway { get; private set; }
+		internal BridgeKind Kind => BridgeKinds.For(sea.Length);
+		internal float Span => sea.Length;
+		internal float WalkwayProgress => walkwayWork != null ? walkwayWork.Progress : 0f;
+		internal bool IsAddingWalkway => walkwayWork != null;
+		internal bool CanAddWalkway => Ready && !HasWalkway && !IsUnderWork;
+		BridgeCurve Curve => BridgeCurve.Across(sea);
+
+		protected override void Start()
+		{
+			base.Start();
+			transform.position += Vector3.forward * (Depth - transform.position.z);
+			if (SeaAt(PlanetHost.Active.Planet.Frame.ToCoord(transform.position).Arc) is not { } found)
+				return;
+			sea = found;
+			road = new Crossing(sea);
+			footpath = new Crossing(sea);
+			GetComponentInChildren<PolygonCollider2D>().points = Curve.Outline(BridgeDesign.DeckBottom, BridgeDesign.DeckTop);
+			Repaint();
+		}
+
+		void OnEnable() => OnDestroyed += CollapseWith;
+
+		void OnDisable()
+		{
+			OnDestroyed -= CollapseWith;
+			Close();
+		}
+
+		protected override void Update()
+		{
+			base.Update();
+			if (road == null || !Ready)
+				return;
+			road.Set(Reach.Roads, true);
+			footpath.Set(Reach.Land, HasWalkway);
+			if (shown != BuildingDamage.StageOf(this))
+				Repaint();
+		}
+
+		public Sprite PictureAt(PlacementResult placement) =>
+			placement.Reason != PlacementReason.NoSea && SeaAt(placement.Range.Center) is { } crossed
+				? BridgeArt.Of(BridgeCurve.Across(crossed), false) : null;
+
+		static ArcRange? SeaAt(float arc) => Seas.Near(PlanetHost.Active.Planet.Surface.Profile, arc);
+
+		public bool Covers(Vector2 worldPoint, float margin) =>
+			BridgeDesign.Covers(Curve, HasWalkway, transform.InverseTransformPoint(worldPoint), margin);
+
+		internal override IWorkCover RaiseCover(ScaffoldPurpose purpose) =>
+			BridgeCover.Raise(Facade, Curve, false, purpose == ScaffoldPurpose.Upgrade);
+
+		internal bool TryAddWalkway(GameHandler payer)
+		{
+			if (!CanAddWalkway || payer == null || payer.gamePoints < WalkwayCost)
+				return false;
+			payer.SpendGamePoint(WalkwayCost);
+			walkwayWork = UpgradeWork.Begin(this, UpgradeWork.SecondsFor(WalkwayCost), EndWalkwayWork);
+			RefreshActions();
+			RefreshCondition();
+			return true;
+		}
+
+		void EndWalkwayWork(bool completed)
+		{
+			walkwayWork = null;
+			if (!completed)
+				return;
+			HasWalkway = true;
+			Repaint();
+			AudioManager.Active?.At(Cue.Build, transform.position, .42f);
+			RefreshActions();
+			RefreshCondition();
+		}
+
+		void Repaint()
+		{
+			shown = BuildingDamage.StageOf(this);
+			Facade.sprite = BridgeArt.Of(Curve, HasWalkway, shown);
+		}
+
+		void CollapseWith(GameObject destroyed)
+		{
+			if (destroyed != gameObject)
+				return;
+			bool peopleCross = footpath is { IsOpen: true };
+			Close();
+			if (peopleCross)
+				BringAshore();
+		}
+
+		void Close()
+		{
+			road?.Set(null, false);
+			footpath?.Set(null, false);
+		}
+
+		// Nobody ends up in the sea. They land on the nearest shore and need a moment.
+		void BringAshore()
+		{
+			foreach (var person in new List<CitizenBehaviour>(WorldObjects.People))
+			{
+				if (person == null || person.inBuilding || person.Travel.Riding || person.TryGetComponent<AirborneAgent>(out _)
+					|| !sea.Contains(Reach.ArcOf(person)))
+					continue;
+				Vector3 shore = Reach.Frame.ToWorld(new PlanetCoord(Reach.Land.Shore(Reach.ArcOf(person)), 0f));
+				shore.z = person.transform.position.z;
+				person.transform.position = shore;
+				if (person.CurrentAction is not StunAction)
+					person.CurrentAction = new StunAction(person, person.gameObject, Random.Range(5f, 10f), transform.position, person.CurrentAction);
+			}
+		}
+	}
+}

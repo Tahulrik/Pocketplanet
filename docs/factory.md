@@ -1,0 +1,19 @@
+# Factory
+
+Costs 6 points, takes 2 units of any land and needs power and water. The city never builds one.
+
+[Factory with its van](superpowers/previews/factory-van.png)
+
+- It makes one kind of goods: food, cars, tools, hair care or electronics. Food at first; switch it for free under Product in its menu.
+- It supplies shops that sell those goods within an 8 unit drive, bridges included. Its van drives to the four nearest of them, one after the other. A stocked shop gets 20% more for what it sells, for 90 seconds.
+- Its smoke costs residents 10 happiness when their home is within 4 units on foot. With several factories only the worst counts.
+- Without power or water, or on fire, it neither delivers nor smokes.
+
+| Room | Level 2 | Level 3 |
+| --- | --- | --- |
+| Assembly line | 30% more | 40% more |
+| Filter house | 6 happiness lost | 2 happiness lost |
+
+While any factory is set to make a kind of goods, shops that sell it are closed unless a running factory supplies them. Shops out of range close, and so do all of them when that factory stops. Goods no factory makes need no supply. The rule is `GoodsSupply`.
+
+Code: `Scripts/Buildings/Factory/`. Design: [factory](superpowers/specs/2026-12-31-factory-design.md).

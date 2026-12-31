@@ -1,0 +1,21 @@
+using System.Collections.Generic;
+
+namespace PocketPlanet.Planet
+{
+    public class TransitStop
+    {
+        internal readonly List<TransitTrip> Waiting = new List<TransitTrip>();
+
+        internal TransitStop(float arc, float street)
+        {
+            Arc = arc;
+            Street = street;
+        }
+
+        /// <summary>The place along the line.</summary>
+        public float Arc { get; }
+        /// <summary>Where on the planet people come and go.</summary>
+        public float Street { get; }
+        public IReadOnlyList<TransitTrip> Queue => Waiting;
+    }
+}

@@ -1,0 +1,177 @@
+using Buildings;
+using UnityEngine;
+using UnityEngine.UI;
+using static HouseWidgets;
+
+public sealed class HouseInterior : MonoBehaviour
+{
+	static HouseInterior current;
+	InteriorNavigation navigation;
+	Building house;
+	Household household;
+	RoomInspector inspector;
+	Camera view;
+	HouseCamera focus;
+	HouseCutaway cutaway;
+	CityFade fade;
+	CityHudVisibility city;
+	RectTransform stage;
+	RectTransform back;
+	RectTransform people;
+	CanvasGroup content;
+	CanvasGroup rooms;
+	Rect frame;
+	Rect lastArea;
+	float progress;
+	float nextCheck;
+	bool closing;
+
+	public static bool IsOpen => current != null;
+	internal static Building Observed => IsOpen ? current.house : null;
+	internal static float Openness => IsOpen ? current.progress : 0;
+	internal static bool AcceptsClick => IsOpen && !current.closing && current.progress == 1 && !current.navigation.BlocksClick;
+
+	internal static bool Supports(Building building) => building != null && !building.IsAbandoned && building is Building_Normal_Residence or
+		Building_Normal_Service_Store or Building_Normal_Service_Bank or Building_Normal_Service_Restaurant or UtilityPlant or
+		Building_PublicService_Hospital or Building_PublicService_PoliceStation or Building_PublicService_FireDepartment or
+		Building_PublicService_MissileSilo or Resort or Factory;
+
+	internal static bool Available(Building house) =>
+		house != null && Supports(house) && house.isActiveAndEnabled && !house.IsOnFire && !house.fromConstruction &&
+		WorldPicker.IsPickable(house.gameObject);
+
+	public static bool Open(Building house)
+	{
+		if (CityInterior.IsOpen || !Available(house) || CameraRig.Controller == null || CameraRig.Controller.MainCam == null)
+			return false;
+		var facade = house.transform.Find("Graphics/Building")?.GetComponent<SpriteRenderer>()
+			?? house.GetComponentInChildren<SpriteRenderer>();
+		if (facade == null || facade.sprite == null)
+			return false;
+		var canvas = OverlayFactory.CreateOverlay(null, "Building Interior", 200);
+		canvas.GetComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+		current = canvas.gameObject.AddComponent<HouseInterior>();
+		current.Build(house, facade);
+		return true;
+	}
+
+	void Build(Building target, SpriteRenderer facade)
+	{
+		house = target;
+		view = CameraRig.Controller.MainCam;
+		focus = new HouseCamera(CameraRig.Controller);
+		fade = new CityFade(view, target.transform.Find("Graphics") ?? facade.transform);
+		city = new CityHudVisibility(GetComponent<Canvas>());
+		var blocker = Panel(transform, "Block city input", 0, 0, 0, 0, Color.clear);
+		blocker.rectTransform.anchorMin = Vector2.zero;
+		blocker.rectTransform.anchorMax = Vector2.one;
+		Click(blocker, () => DismissPopup());
+		rooms = OverlayFactory.CreateRect(transform, "Cutaway").gameObject.AddComponent<CanvasGroup>();
+		stage = OverlayFactory.CreateRect(transform, "House controls");
+		content = stage.gameObject.AddComponent<CanvasGroup>();
+		navigation = new InteriorNavigation(stage);
+		BuildControls(facade);
+		Layout();
+		Animate();
+	}
+
+	void BuildControls(SpriteRenderer facade)
+	{
+		var cityButton = Panel(stage, "City", 0, 0, 184, 90, Cream);
+		back = cityButton.rectTransform;
+		Click(cityButton, () => { DismissPopup(); closing = true; });
+		Label(back, "<  City", 36, Ink);
+		var count = Panel(stage, "People", 0, 0, 570, 90, Ink);
+		people = count.rectTransform;
+		Panel(people, "Show household", 248, 0, 28, 18, Cream, UiShapes.Arrow).transform.localRotation = Quaternion.Euler(0, 0, 180);
+		cutaway = new HouseCutaway(rooms.transform, facade, house, room => { household.Dismiss(); inspector.Select(room); });
+		inspector = new RoomInspector(stage, house, cutaway.Tiles);
+		household = new Household(house, cutaway.Tiles, Label(people, "", 32, Cream), inspector.Inspect);
+		Click(count, () => { inspector.Dismiss(); household.Toggle(); });
+		household.Refresh();
+	}
+
+	bool DismissPopup() => inspector.Dismiss() || household.Dismiss();
+
+	void Layout()
+	{
+		lastArea = Screen.safeArea;
+		bool wide = lastArea.width > lastArea.height * 1.32f;
+		float scale = Mathf.Min(lastArea.width / (wide ? 2280 : 1080), lastArea.height / (wide ? 1120 : 1380));
+		stage.localScale = Vector3.one * scale;
+		stage.position = lastArea.center;
+		Vector2 edge = lastArea.size / (2 * scale);
+		back.anchoredPosition = new Vector2(126 - edge.x, edge.y - 78);
+		people.anchoredPosition = new Vector2(edge.x - 319, edge.y - 78);
+		frame = Rect.MinMaxRect(lastArea.xMin + 42 * scale, lastArea.yMin + 54 * scale,
+			lastArea.xMax - 42 * scale, lastArea.yMax - 160 * scale);
+	}
+
+	void Update()
+	{
+		if (!Available(house) || GameHandler.Instance == null || view == null || cutaway.Facade == null)
+		{
+			Destroy(gameObject);
+			return;
+		}
+		UpdateTransition();
+		if (closing && progress == 0f)
+		{
+			if (!navigation.Held)
+				Destroy(gameObject);
+			return;
+		}
+		if (Time.unscaledTime >= nextCheck)
+		{
+			cutaway.RefreshState();
+			if (household.Refresh())
+				inspector.Layout();
+			nextCheck = Time.unscaledTime + .2f;
+		}
+		inspector.Update();
+	}
+
+	void UpdateTransition()
+	{
+		bool moved = navigation.Update(frame, progress == 1 && !closing);
+		if (!closing && navigation.Leaves)
+		{
+			DismissPopup();
+			closing = true;
+		}
+		if (CancelInput.TryUse() && !DismissPopup())
+			closing = true;
+		bool resized = Screen.safeArea != lastArea;
+		if (resized)
+		{
+			Layout();
+			navigation.Resize(frame);
+		}
+		float next = Mathf.MoveTowards(progress, closing ? 0f : 1f, Time.unscaledDeltaTime / .5f);
+		if (progress == next && !resized && !moved)
+			return;
+		progress = next;
+		Animate();
+	}
+
+	void Animate()
+	{
+		float t = Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, progress * 1.2f));
+		focus.Frame(cutaway.Facade, cutaway.Frame, navigation.Area(frame), t);
+		fade.Fade(t);
+		city.Fade(t);
+		cutaway.Project(view);
+		inspector.Layout();
+		rooms.alpha = content.alpha = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.48f, 1, progress));
+		rooms.interactable = content.interactable = !closing && progress == 1;
+	}
+
+	void OnDestroy()
+	{
+		focus?.Restore();
+		fade?.Restore();
+		city?.Restore();
+		if (current == this)
+			current = null;
+	}
+}

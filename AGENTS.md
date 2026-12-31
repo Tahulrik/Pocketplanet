@@ -1,0 +1,16 @@
+# Pocket Planet
+
+The Unity project is in `Pocketplanet/`. See [CLAUDE.md](CLAUDE.md) for editor commands and gesture checks.
+
+## Adversarial review
+
+The lead must start a fresh read-only subagent for [adversarial review](.claude/skills/adversarial-review/SKILL.md) at each high-risk stage, even when doing the work locally.
+
+- Before implementation, review plans that cross game systems, change shared contracts or architecture, or introduce interactions between simulation and balance rules.
+- Before merge or handoff, reassess the actual diff for cross-system regressions, state corruption, significant performance costs and complex fixes with hard-to-reproduce failures.
+
+Judge each stage independently by consequences, regardless of file count. Skip brainstorming, routine refactors, mechanical edits and minor visual tweaks unless requested. Allow at most three passes per change across both stages. Reviewers never delegate.
+
+## Tests
+
+Write the tests a rule needs, but don't run them during development. Before committing, only check that everything compiles: `tools/run-tests edit NoTestMatchesThis`. After pushing to `Development`, run `tools/test-status --start` once and go on; it runs the full suite in the background when one is due. Start any other batch-mode Unity through `tools/unity-turn <command>`: Pocket Evolution and Pocket Planet share one queue. Read [verifying and tests](docs/claude/verifying-and-tests.md) before compiling, running or writing tests. This overrides skills that say to run tests while working.

@@ -7,7 +7,8 @@ public class BuildRowDesktopInput : MonoBehaviour
 	[SerializeField] KeyCode frontKey = KeyCode.Alpha1;
 	[SerializeField] KeyCode middleKey = KeyCode.Alpha2;
 	[SerializeField] KeyCode backKey = KeyCode.Alpha3;
-	[SerializeField] KeyCode cycleKey = KeyCode.Tab;
+
+	internal const KeyCode CycleKey = KeyCode.Tab;
 
 	BuildRowSelection selection;
 
@@ -17,13 +18,15 @@ public class BuildRowDesktopInput : MonoBehaviour
 
 	void Update()
 	{
+		if (CityInterior.IsOpen)
+			return;
 		if (Input.GetKeyDown(frontKey))
 			selection.Select(SurfaceRow.Front);
 		else if (Input.GetKeyDown(middleKey))
 			selection.Select(SurfaceRow.Middle);
 		else if (Input.GetKeyDown(backKey))
 			selection.Select(SurfaceRow.Back);
-		else if (Input.GetKeyDown(cycleKey))
+		else if (Input.GetKeyDown(CycleKey))
 			selection.PushBack();
 
 		PushWithWheel();

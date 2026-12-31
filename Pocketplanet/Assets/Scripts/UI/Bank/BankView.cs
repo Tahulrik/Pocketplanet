@@ -1,0 +1,142 @@
+using System;
+using static BankWidgets;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
+using static HouseWidgets;
+
+internal sealed class BankView
+{
+	readonly RectTransform frame, header, cityTab, accountTab, details;
+	readonly Image city, account, branch, exit;
+	readonly Text heading, note, forecast, empty;
+	readonly BankChart chart;
+	bool showSimulator;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+	readonly ReplayReadout simulator;
+#endif
+	readonly Text[] labels = new Text[3], amounts = new Text[3];
+
+	public BankView(Transform canvas, Sprite sprite, BankEventHandler handler, UnityAction close, UnityAction showCity,
+		UnityAction showAccount, UnityAction older, UnityAction newer)
+	{
+		var shade = Panel(canvas, "Shade", 0, 0, 0, 0, new Color32(11, 20, 45, 170));
+		shade.rectTransform.anchorMin = Vector2.zero;
+		shade.rectTransform.anchorMax = Vector2.one;
+		ClickButton(shade, close);
+		frame = Panel(canvas, "Statement", 0, 0, 0, 0, Ink).rectTransform;
+		frame.GetComponent<Image>().raycastTarget = true;
+		header = Panel(frame, "Header", 0, 0, 900, 128, Ink).rectTransform;
+		branch = Panel(header, "Branch", 0, 0, 110, 110, Color.white, sprite);
+		branch.preserveAspect = true;
+		Label(header, "Planet Bank", 52, Cream);
+		exit = Panel(header, "Close bank", 0, 0, 94, 94, Gold, UiShapes.Disc);
+		Label(exit.transform, "×", 64, Ink, 3);
+		ClickButton(exit, close);
+
+		city = Panel(frame, "City tab", 0, 0, 0, 96, Gold);
+		account = Panel(frame, "Account tab", 0, 0, 0, 96, Paper);
+		cityTab = city.rectTransform;
+		accountTab = account.rectTransform;
+		Label(cityTab, "My city", 39, Ink);
+		Label(accountTab, "Personal", 39, Ink);
+		ClickButton(city, showCity);
+		ClickButton(account, showAccount);
+
+		chart = new BankChart(frame, older, newer);
+		details = Panel(frame, "Breakdown", 0, 0, 900, 530, Cream).rectTransform;
+		heading = Field(details, -404, 199, 36, Ink, TextAnchor.MiddleLeft);
+		for (int i = 0; i < 3; i++)
+		{
+			float y = 110 - 80 * i;
+			Panel(details, "Rule", 0, y + 42, 812, 3, new Color32(225, 214, 187, 255));
+			labels[i] = Field(details, -404, y, 34, Slate, TextAnchor.MiddleLeft);
+			amounts[i] = Field(details, 404, y, 37, Ink, TextAnchor.MiddleRight);
+		}
+		var status = Panel(details, "Summary", 0, 0, 900, 0, Ink).rectTransform;
+		status.anchorMin = new Vector2(.5f, 0);
+		status.offsetMin = new Vector2(-450, 0);
+		status.offsetMax = new Vector2(450, -103);
+		note = Label(status, "", 31, Gold, 31);
+		forecast = Label(status, "", 35, Cream, -27);
+		empty = Label(frame, "No mock transactions available", 38, Cream, -100);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+		if (handler != null && handler.DayCount > 0)
+			simulator = new ReplayReadout(frame, handler, close.Invoke);
+#endif
+	}
+
+	public void Layout(Rect area)
+	{
+		bool wide = area.width > area.height * 1.25f;
+		float width = wide ? 1828 : 924;
+		float extra = showSimulator ? 148 : 0;
+		float height = (wide ? 806 : 1336) + extra;
+		frame.sizeDelta = new Vector2(width, height);
+		frame.localScale = Vector3.one * Mathf.Min(area.width / (width + 60), area.height / (height + 60));
+		frame.position = area.center;
+		header.anchoredPosition = Vector2.up * (height / 2 - 64);
+		branch.rectTransform.anchoredPosition = Vector2.left * (width / 2 - 84);
+		exit.rectTransform.anchoredPosition = Vector2.right * (width / 2 - 78);
+		float half = (width - 32) / 2;
+		cityTab.sizeDelta = accountTab.sizeDelta = new Vector2(half, 96);
+		cityTab.anchoredPosition = new Vector2(-half / 2 - 4, height / 2 - 176);
+		accountTab.anchoredPosition = new Vector2(half / 2 + 4, height / 2 - 176);
+		chart.Root.anchoredPosition = new Vector2(wide ? -452 : 0, height / 2 - 510);
+		details.sizeDelta = new Vector2(900, wide ? 556 : 530);
+		details.anchoredPosition = new Vector2(wide ? 452 : 0, (wide ? -107 : -395) + extra / 2);
+	}
+
+	public void ShowCity(CityFinances data, int points)
+	{
+		Select(false);
+		chart.ShowCity(data);
+		var history = data.Balances;
+		heading.text = "Who holds the money?";
+		Row(0, "Citizens", Coins(data.Wallets), Ink);
+		Row(1, "Shops & restaurants", Coins(data.Businesses), Ink);
+		Row(2, "Banks", Coins(data.Banks), Ink);
+		note.text = $"Population  {data.Population}   •   Build points  {points}";
+		decimal change = history[^1] - history[0];
+		forecast.text = $"Balance change   {(change > 0 ? "+" : "")}{Coins(change)}";
+	}
+
+	public void ShowMonth(AccountMonth month, int index, int count, BankEventHandler handler)
+	{
+		Select(true);
+		var current = handler.Current;
+		int first = current.NumberFor(month.FirstDay);
+		int last = current.NumberFor(month.LastDay);
+		chart.ShowMonth(month, index, count, first, last);
+		heading.text = $"{month.Count} transactions";
+		Row(0, "Money in", Kroner(month.Incoming), Teal);
+		Row(1, "Money out", Kroner(-month.Outgoing), Rust);
+		Row(2, "Net change", Kroner(month.Net), month.Net < 0 ? Rust : Teal);
+		bool latest = index == count - 1;
+		string title = handler.Simulating ? "Simulation" : "Today";
+		note.text = latest ? $"{title}  •  Day {current.DayNumber} of {current.DayCount}" : "Previous statement";
+		forecast.text = latest ? handler.Outcome : $"Closing balance   {Kroner(month.Closing)}";
+	}
+
+	public void ShowEmpty() => Select(true, true);
+
+	void Select(bool mock, bool missing = false)
+	{
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+		showSimulator = simulator != null && mock && !missing;
+		simulator?.Show(showSimulator);
+#endif
+		city.color = mock ? Cream : Gold;
+		account.color = mock ? Gold : Cream;
+		empty.gameObject.SetActive(missing);
+		chart.Root.gameObject.SetActive(!missing);
+		details.gameObject.SetActive(!missing);
+	}
+
+	void Row(int index, string title, string value, Color color)
+	{
+		labels[index].text = title;
+		amounts[index].text = value;
+		amounts[index].color = color;
+	}
+}

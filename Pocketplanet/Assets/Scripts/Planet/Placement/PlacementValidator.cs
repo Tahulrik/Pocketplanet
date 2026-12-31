@@ -13,8 +13,12 @@ namespace PocketPlanet.Planet
         readonly SurfaceLayer surface;
         readonly BiomeTable biomes;
 
-        public PlacementValidator(SurfaceLayer surface, BiomeTable biomes)
+        readonly OccupancyTrack foundations;
+
+        public PlacementValidator(SurfaceLayer surface, BiomeTable biomes, UndergroundLayer underground = null)
         {
+            if (underground != null && underground.Bands.Count > 0)
+                foundations = underground.Track(0);
             this.surface = surface;
             this.biomes = biomes;
         }
@@ -34,23 +38,27 @@ namespace PocketPlanet.Planet
             return Check(footprint, arc, new[] { row });
         }
 
-        public PlacementResult? FindNearestValid(Footprint footprint, float arc, float maxNudge, SurfaceRow? row = null)
+        public PlacementResult? FindNearestValid(Footprint footprint, float arc, float maxNudge, SurfaceRow? row = null,
+            System.Func<float, bool> allowed = null)
         {
             var steps = (int)(maxNudge / Profile.Spacing);
             for (int step = 0; step <= steps; step++)
             {
                 var forward = CheckIn(footprint, arc + step * Profile.Spacing, row);
-                if (forward.IsValid)
+                if (forward.IsValid && IsAllowed(forward, allowed))
                     return forward;
                 var backward = CheckIn(footprint, arc - step * Profile.Spacing, row);
-                if (backward.IsValid)
+                if (backward.IsValid && IsAllowed(backward, allowed))
                     return backward;
             }
             return null;
         }
 
-        public PlacementResult? FindAnywhere(Footprint footprint, float startArc) =>
-            FindNearestValid(footprint, startArc, Profile.Circumference / 2f);
+        public PlacementResult? FindAnywhere(Footprint footprint, float startArc, System.Func<float, bool> allowed = null) =>
+            FindNearestValid(footprint, startArc, Profile.Circumference / 2f, null, allowed);
+
+        static bool IsAllowed(PlacementResult result, System.Func<float, bool> allowed) =>
+            allowed == null || allowed(result.Range.Center);
 
         public static IReadOnlyList<SurfaceRow> RowsFor(RowPreference preference) => RowArrayFor(preference);
 
@@ -61,18 +69,73 @@ namespace PocketPlanet.Planet
 
         PlacementResult Check(Footprint footprint, float arc, IReadOnlyList<SurfaceRow> rows)
         {
-            var range = RangeFor(footprint, arc);
+            if (footprint.AcrossSea)
+                return CheckSea(footprint, arc, rows);
+            if (footprint.OnMountain)
+            {
+                var mountain = CheckMountain(footprint, arc, rows);
+                return footprint.OnBeach && mountain.Reason == PlacementReason.NoMountain
+                    ? CheckBeach(footprint, arc, rows) : mountain;
+            }
+            if (footprint.OnBeach)
+                return CheckBeach(footprint, arc, rows);
+            return CheckRange(footprint, RangeFor(footprint, arc), rows);
+        }
 
+        PlacementResult CheckRange(Footprint footprint, ArcRange range, IReadOnlyList<SurfaceRow> rows)
+        {
             var reason = footprint.Rule.Evaluate(range, Profile, biomes);
             if (reason == PlacementReason.None)
                 reason = CheckBiomeTags(footprint, range);
             if (reason != PlacementReason.None)
                 return new PlacementResult(reason, rows[0], range);
 
+            if (footprint.DeepFoundation && (foundations == null || !foundations.IsFree(range)))
+                return new PlacementResult(PlacementReason.Occupied, rows[0], range);
             foreach (var row in rows)
                 if (surface.Row(row).IsFree(range))
-                    return new PlacementResult(PlacementReason.None, row, range);
+                    return new PlacementResult(PlacementReason.None, row, range, footprint.DeepFoundation);
             return new PlacementResult(PlacementReason.Occupied, rows[0], range);
+        }
+
+        // The mountain decides the range, so whatever is built there stands in its middle and has it to itself.
+        PlacementResult CheckMountain(Footprint footprint, float arc, IReadOnlyList<SurfaceRow> rows)
+        {
+            var reason = PlacementReason.NoMountain;
+            foreach (var row in rows)
+            {
+                var mountain = surface.MountainAt(row, arc);
+                if (mountain == null)
+                    continue;
+                if (surface.Slopes(row).IsFree(mountain.Range))
+                    return new PlacementResult(PlacementReason.None, row, mountain.Range, onMountain: true);
+                reason = PlacementReason.Occupied;
+            }
+            return new PlacementResult(reason, rows[0], RangeFor(footprint, arc));
+        }
+
+        // The waterline decides the range, so a beach always reaches the sea.
+        PlacementResult CheckBeach(Footprint footprint, float arc, IReadOnlyList<SurfaceRow> rows)
+        {
+            var result = new PlacementResult(
+                footprint.OnMountain ? PlacementReason.NoMountainOrBeach : PlacementReason.NoBeach, rows[0], RangeFor(footprint, arc));
+            foreach (var beach in Beaches.Near(Profile, arc, footprint.Width))
+            {
+                result = CheckRange(footprint, beach, rows);
+                if (result.IsValid)
+                    return result;
+            }
+            return footprint.OrInland ? CheckRange(footprint, RangeFor(footprint, arc), rows) : result;
+        }
+
+        // The shores decide the range. One bridge serves every layer.
+        PlacementResult CheckSea(Footprint footprint, float arc, IReadOnlyList<SurfaceRow> rows)
+        {
+            if (Seas.Near(Profile, arc) is not { } sea)
+                return new PlacementResult(PlacementReason.NoSea, rows[0], RangeFor(footprint, arc));
+            var room = Seas.ClearOfShores(Profile, sea);
+            var reason = surface.IsFreeInAllRows(room) ? PlacementReason.None : PlacementReason.AlreadyBridged;
+            return new PlacementResult(reason, rows[0], room);
         }
 
         PlacementReason CheckBiomeTags(Footprint footprint, ArcRange range)

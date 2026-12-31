@@ -45,6 +45,7 @@ Build_Release*/
 .claude/settings.local.json
 .claude/worktrees/
 .superpowers/sdd/
+.superpowers/adversarial-review.md
 
 # ============ #
 # OS generated #

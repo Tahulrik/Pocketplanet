@@ -9,23 +9,51 @@ namespace PocketPlanet.Planet
         static readonly int PaletteId = Shader.PropertyToID("_Palette");
         static readonly int BiomeCountId = Shader.PropertyToID("_BiomeCount");
         static readonly int MoodId = Shader.PropertyToID("_Mood");
+        static readonly int RoadMapId = Shader.PropertyToID("_RoadMap");
+        static readonly int RadiusId = Shader.PropertyToID("_PlanetRadius");
 
         [SerializeField] Material material;
 
         MaterialPropertyBlock properties;
         Texture2D biomeMap;
         Texture2D palette;
+        Texture2D roadTexture;
+        RoadMap roads;
         Mesh quad;
 
         MeshRenderer Renderer => GetComponent<MeshRenderer>();
 
         public void Render(IPlanet planet)
         {
+            BindRoads(planet);
             Replace(ref biomeMap, BiomePalette.BuildBiomeMap(planet.BlockMap));
             BuildQuad(planet.Frame.Radius, planet.BlockMap.Size * planet.BlockMap.BlockSize);
             Renderer.sharedMaterial = material;
             Properties.SetTexture(BiomeMapId, biomeMap);
             RefreshPalette(planet.Biomes);
+        }
+
+        void BindRoads(IPlanet planet)
+        {
+            roads?.Dispose();
+            roads = new RoadMap(planet.Surface);
+            Replace(ref roadTexture, new Texture2D(planet.Surface.Profile.SampleCount, 1, TextureFormat.R8, false)
+            {
+                name = "RoadMap", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat
+            });
+            Properties.SetTexture(RoadMapId, roadTexture);
+            Properties.SetFloat(RadiusId, planet.Frame.Radius);
+            RefreshRoads();
+        }
+
+        void LateUpdate() => RefreshRoads();
+
+        void RefreshRoads()
+        {
+            if (roads == null || !roads.Refresh(out var samples))
+                return;
+            roadTexture.SetPixelData(samples, 0);
+            roadTexture.Apply();
         }
 
         public void RefreshPalette(BiomeTable biomes)
@@ -80,6 +108,8 @@ namespace PocketPlanet.Planet
 
         void OnDestroy()
         {
+            roads?.Dispose();
+            if (roadTexture != null) DestroyImmediate(roadTexture);
             if (biomeMap != null) DestroyImmediate(biomeMap);
             if (palette != null) DestroyImmediate(palette);
             if (quad != null) DestroyImmediate(quad);

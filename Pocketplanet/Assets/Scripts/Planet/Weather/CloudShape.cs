@@ -5,17 +5,17 @@ namespace PocketPlanet.Planet
 {
     public readonly struct CloudPuff
     {
-        public CloudPuff(Vector2 offset, float scale, int spriteIndex, bool flipped)
+        public CloudPuff(Vector2 offset, float scale, float crown, bool flipped)
         {
             Offset = offset;
             Scale = scale;
-            SpriteIndex = spriteIndex;
+            Crown = crown;
             Flipped = flipped;
         }
 
         public Vector2 Offset { get; }
         public float Scale { get; }
-        public int SpriteIndex { get; }
+        public float Crown { get; }
         public bool Flipped { get; }
     }
 
@@ -33,16 +33,18 @@ namespace PocketPlanet.Planet
 
     public sealed class CloudShape
     {
-        CloudShape(IReadOnlyList<CloudPuff> puffs, float width)
+        CloudShape(IReadOnlyList<CloudPuff> puffs, float width, float puffWidth)
         {
             Puffs = puffs;
             Width = width;
+            PuffWidth = puffWidth;
         }
 
         public IReadOnlyList<CloudPuff> Puffs { get; }
         public float Width { get; }
+        public float PuffWidth { get; }
 
-        public static CloudShape Create(System.Random rng, CloudShapeSettings settings, int spriteCount)
+        public static CloudShape Create(System.Random rng, CloudShapeSettings settings)
         {
             var count = rng.NextDouble() < settings.GroupChance
                 ? rng.Next(settings.MinGroupSize, settings.MaxGroupSize + 1)
@@ -63,9 +65,9 @@ namespace PocketPlanet.Planet
                     right = halfWidth;
                 }
                 var y = i == 0 ? 0f : Mathf.Lerp(-settings.HeightJitter, settings.HeightJitter, (float)rng.NextDouble());
-                puffs.Add(new CloudPuff(new Vector2(x, y), scale, rng.Next(Mathf.Max(1, spriteCount)), rng.Next(2) == 0));
+                puffs.Add(new CloudPuff(new Vector2(x, y), scale, Mathf.Lerp(.26f, .43f, (float)rng.NextDouble()), rng.Next(2) == 0));
             }
-            return Centered(puffs, left, right);
+            return Centered(puffs, left, right, settings.PuffWidth);
         }
 
         // Each new puff overlaps one end of the group by 40-65% of its width.
@@ -83,15 +85,15 @@ namespace PocketPlanet.Planet
             return leftX;
         }
 
-        static CloudShape Centered(List<CloudPuff> puffs, float left, float right)
+        static CloudShape Centered(List<CloudPuff> puffs, float left, float right, float puffWidth)
         {
             var shift = (left + right) / 2f;
             for (int i = 0; i < puffs.Count; i++)
             {
                 var p = puffs[i];
-                puffs[i] = new CloudPuff(p.Offset - new Vector2(shift, 0f), p.Scale, p.SpriteIndex, p.Flipped);
+                puffs[i] = new CloudPuff(p.Offset - new Vector2(shift, 0f), p.Scale, p.Crown, p.Flipped);
             }
-            return new CloudShape(puffs, right - left);
+            return new CloudShape(puffs, right - left, puffWidth);
         }
     }
 }

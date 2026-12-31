@@ -114,6 +114,13 @@ public class Citizen : MonoBehaviour
 
 
 
+	public void CreateWorker(Special.SpecialType job)
+	{
+		CreateCitizen();
+		InstantiateCorrectParticlePrefab(job);
+		gameObject.AddComponent<WorkUniform>().Wear(job);
+	}
+
     public void CreateSpecial(Special.SpecialType type)
 	{
 
@@ -147,12 +154,5 @@ public class Citizen : MonoBehaviour
 			particlePrefab = Instantiate(CitizenManager.instance.mafiaFireParticle, Vector3.zero, CitizenManager.instance.mafiaFireParticle.transform.rotation, particleTrans);
 			particlePrefab.transform.position = particlePrefab.transform.parent.position;
 		}
-		else if (type == Special.SpecialType.Blockman)
-		{
-			particlePrefab = Instantiate(CitizenManager.instance.blockmanParticle, Vector3.zero, CitizenManager.instance.blockmanParticle.transform.rotation, particleTrans);
-			particlePrefab.transform.position = particlePrefab.transform.parent.position;
-		}
-		else
-			return;
 	}
 }

@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pocket Planet harbor concept</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#141b2e;color:#fff5dc;font:16px/1.45 Arial,sans-serif}main{max-width:760px;margin:auto;padding:16px}h1{font-size:24px;margin:0 0 4px}p{margin:0 0 12px;color:#c9cedd}canvas{width:100%;display:block;background:#3f5fa6;touch-action:manipulation;cursor:pointer}.panel{background:#fff5dc;color:#1c2540;padding:16px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}.row b{width:72px}button{border:0;background:#d9dccd;color:#1c2540;font:bold 14px Arial;padding:12px 14px;min-height:44px;cursor:pointer}button[aria-pressed=true]{background:#237a63;color:#fff}#say{font-weight:bold;color:#1d6b56;min-height:24px}</style>
+<main><h1>Harbors and ships</h1><p>Tap two harbors to open a route. The map comes from the game's own planet generator.</p><canvas id="c"></canvas><div class="panel"><div id="say" role="status"></div><div class="row" id="planets"><b>Planet</b></div><div class="row" id="speeds"><b>Time</b></div><div class="row"><button id="clear">Remove all routes</button></div></div></main>
+<script>
+const DATA=[{"map": ["........gggggggggg........", "......ggggggssgggggg......", ".....~ggfssssssggggg~.....", "...ww~gffssssssggfgg~~~...", "...ww~ffffggssggffggg~~...", "..www~~gffffffffffgggg~~..", ".wwwww~~f~~~~~ffff~~~gg~~.", ".wwwwww~~~www~~~~~~w~gg~~.", "wwwwwwwwwwwwwwwwwwww~ffg~~", "wwwwwwwwwwwwwwwwwwww~~ff~~", "~~~~~wwwwwwwwwwwwwwww~g~~~", "dddd~wwwwwwwwwwwwwww~~~~g~", "dddd~wwwwwwwwwwwwww~~ssggg", "dddd~~wwwwwwwwwwwww~sssssg", "ddggg~wwwwwwwwwwwww~sssssg", "ggggg~~wwwwwwwwwwww~ssssss", "gggggg~~wwwwwwwww~~~ssssss", "ggsgggg~~wwwwwww~~fsssssss", ".sssgggg~~wwwwww~gfssssss.", ".sssgfffg~w~~~~~~ffssssss.", "..ggfffff~~~gdggffgsssss..", "...ffffff~~ggddgffggsss...", "...ffffff~~ggddgfffgggs...", ".....ff~~~~~ggggffffg.....", "......f~www~~gg~~~ff......", "........wwww~~~~~~........"], "land": [[7.1, 9.8], [22.52, 9.59], [38.9, 9.41]]}, {"map": ["........gggggddggg........", "......gggggggggggggd......", ".....fgggggggggggdddg.....", "...~~fggggggsssgggddg~~...", "...~~ffgggggsssgggggg~~...", "..~~gfgggggssssggggggg~~..", ".~~sgfgggg~~~gggggggggg~~.", ".w~gffgg~~~w~~~~~gggggg~~.", "ww~~ffgg~~~wwwww~~~ggddg~~", "www~ffgg~g~wwwwwww~ggggg~~", "~~~~~~~~~~~wwwwwww~ggggg~~", "~ggg~~~wwwwwwwwwww~fgggfg~", "gggggf~wwwwwwwwwww~~fffff~", "ggggff~~wwwwwwwwwww~ffffff", "ggggffg~wwwwwwwwww~~ffffff", "ggggffg~wwwwwwwwww~gffffff", "ffggfff~~wwwwwwww~~ggggfff", "ffggfffg~~~~wwww~~dgggggff", ".fffgggggdd~~ww~~dddggggf.", ".ggggggggddd~ww~ddddggggg.", "..ggggggddd~~ww~dggggggg..", "...gggggd~~~~~~~~gggggg...", "...gggggg~~ggg~~~gggggg...", ".....gggg~~gggg~~gggg.....", "......gg~~~ffff~~~~g......", "........~~~~~~~~~~........"], "land": [[6.68, 10.64], [23.15, 9.46], [39.46, 8.71]]}],COL={g:'#00ae2f',f:'#007a24',d:'#e8c766',s:'#f2f6f8','~':'#8ecdf7',w:'#63b3f2'};
+const B=.6,N=26,C=48,R=C/(2*Math.PI),H=N*B/2,V=9.6;
+const cv=document.getElementById('c'),g=cv.getContext('2d'),say=t=>document.getElementById('say').textContent=t;
+let planet,harbors,routes,picked,pace=1,last=0;
+const cell=(x,y)=>x<0||y<0||x>=N||y>=N?'.':planet.map[N-1-y][x],water=(x,y)=>'~w'.includes(cell(x,y));
+const at=(x,y)=>[(x+.5)*B-H,(y+.5)*B-H],polar=(arc,r)=>[Math.cos(arc/R)*r,Math.sin(arc/R)*r];
+const wetArc=a=>{const p=polar(a,R-B/2);return water(Math.floor((p[0]+H)/B),Math.floor((p[1]+H)/B))};
+function load(i){planet=DATA[i];harbors=[];routes=[];picked=null;
+  planet.land.forEach(([s,l],k)=>[[s,-1],[s+l,1]].forEach(([a,d])=>{let w=a-d*1.2;for(let n=0;n<40&&!wetArc(w);n++)w+=d*.1;w+=d*.5;const p=polar(w,R-B/2);
+    harbors.push({arc:w-d*1.15,wet:w,dir:d,x:Math.floor((p[0]+H)/B),y:Math.floor((p[1]+H)/B),name:'ABC'[k]+(d<0?1:2)})}));
+  say('Tap a harbor to start a route.')}
+function seaway(a,b){const key=(x,y)=>x*N+y,cost=new Map([[key(a.x,a.y),0]]),from=new Map(),open=[[0,a.x,a.y]];
+  while(open.length){open.sort((p,q)=>p[0]-q[0]);const[c,x,y]=open.shift();if(x===b.x&&y===b.y){const path=[];let k=key(x,y);while(k!==undefined){path.unshift(at(Math.floor(k/N),k%N));k=from.get(k)}return path}
+    if(c>cost.get(key(x,y)))continue;
+    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const i=x+dx,j=y+dy;if(!water(i,j))continue;const n=c+(cell(i,j)==='w'?1:2.2);if(n<(cost.get(key(i,j))??1e9)){cost.set(key(i,j),n);from.set(key(i,j),key(x,y));open.push([n,i,j])}}}
+  return null}
+function smooth(p){for(let k=0;k<2;k++)p=p.flatMap((q,i)=>i===0||i===p.length-1?[q]:[[(p[i-1][0]+3*q[0])/4,(p[i-1][1]+3*q[1])/4],[(3*q[0]+p[i+1][0])/4,(3*q[1]+p[i+1][1])/4]]);return p}
+const FOLK=[['#e6a06b','#5b2f1c'],['#8a5a3c','#1f1a1a'],['#f0c49a','#d8b04a'],['#c98a5e','#2b2b3a'],['#f3cfa8','#a33b2a']];
+const board=()=>Array.from({length:3},()=>Math.random()<.75?FOLK[Math.floor(Math.random()*FOLK.length)]:null);
+function link(a,b){const old=routes.findIndex(r=>(r.a===a&&r.b===b)||(r.a===b&&r.b===a));if(old>=0){routes.splice(old,1);return say(`Route ${a.name} to ${b.name} removed.`)}
+  const path=seaway(a,b);if(!path)return say(`No seaway between ${a.name} and ${b.name}: land blocks the way.`);
+  const p=smooth(path);let len=0;const d=[0];for(let i=1;i<p.length;i++)d.push(len+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));
+  routes.push({a,b,p,d,len,s:0,way:1,hold:3,seats:board()});say(`Route ${a.name} to ${b.name} open.`)}
+function step(dt){for(const r of routes){if(r.hold>0){r.hold-=dt;if(r.hold<=0&&(r.s<=0||r.s>=r.len))r.way=r.s<=0?1:-1;continue}r.s=Math.max(0,Math.min(r.len,r.s+r.way*dt*1.4));if(r.s===0||r.s===r.len){r.hold=4;r.seats=board()}}}
+const box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+function onRim(arc,f){g.save();g.rotate(arc/R-Math.PI/2);g.translate(0,R);f();g.restore()}
+function bigShip(r){box(-.7,-.12,1.4,.3,'#e8464e');box(-.62,-.2,1.24,.1,'#a82e36');box(-.5,.18,1,.34,'#fff5dc');box(.22,.52,.2,.28,'#26304a');box(.22,.68,.2,.07,'#ffc94a');
+  r.seats.forEach((p,i)=>{const x=-.42+i*.3;box(x,.22,.24,.25,'#26304a');box(x+.02,.24,.2,.21,p?'#ffdf8f':'#8cb9bd');if(p){box(x+.06,.24,.12,.13,p[0]);box(x+.05,.36,.14,.05,p[1])}})}
+function mini(r){let i=1;while(i<r.d.length-1&&r.d[i]<r.s)i++;const t=(r.s-r.d[i-1])/((r.d[i]-r.d[i-1])||1),p=r.p[i-1],q=r.p[i],x=p[0]+(q[0]-p[0])*t,y=p[1]+(q[1]-p[1])*t,a=Math.atan2(q[1]-p[1],q[0]-p[0])+(r.way<0?Math.PI:0);
+  g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#ffffff88';g.beginPath();g.moveTo(-.15,.09);g.lineTo(-.75,.26);g.lineTo(-.75,-.26);g.lineTo(-.15,-.09);g.fill();
+  g.fillStyle='#fff';g.beginPath();g.moveTo(.42,0);g.lineTo(.17,.19);g.lineTo(-.33,.19);g.lineTo(-.33,-.19);g.lineTo(.17,-.19);g.fill();
+  g.fillStyle='#e8464e';g.beginPath();g.moveTo(.34,0);g.lineTo(.14,.13);g.lineTo(-.27,.13);g.lineTo(-.27,-.13);g.lineTo(.14,-.13);g.fill();box(-.17,-.08,.24,.16,'#fff5dc');box(-.1,-.05,.1,.1,'#26304a');g.restore()}
+function text(t,x,y,size,c){g.save();g.translate(x,y);g.scale(1,-1);g.fillStyle=c;g.font=`bold ${size}px Arial`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,0,0);g.restore()}
+function draw(){const w=cv.clientWidth,q=devicePixelRatio||1;if(cv.width!==Math.round(w*q)){cv.width=cv.height=Math.round(w*q)}g.setTransform(cv.width/2/V,0,0,-cv.width/2/V,cv.width/2,cv.width/2);g.clearRect(-V,-V,2*V,2*V);
+  g.save();g.beginPath();g.arc(0,0,R,0,7);g.clip();for(let x=0;x<N;x++)for(let y=0;y<N;y++){const c=COL[cell(x,y)];if(c)box(x*B-H-.01,y*B-H-.01,B+.02,B+.02,c)}
+  for(const r of routes){g.strokeStyle='#ffffffcc';g.lineWidth=.07;g.setLineDash([.16,.2]);g.beginPath();r.p.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke();g.setLineDash([])}
+  for(const r of routes)if(r.s>0&&r.s<r.len)mini(r);g.restore();
+  planet.land.forEach(([s,l],k)=>{for(let a=s+2.1,i=0;a<s+l-2;a+=1.15,i++)onRim(a,()=>{const h=.8+((i*7+k*5)%4)*.28;box(-.4,0,.8,h,['#c9553f','#4495aa','#e63a55','#b8623c'][(i+k)%4]);box(-.45,h,.9,.12,'#26304a');for(let y=.35;y<h-.15;y+=.3)for(const x of[-.25,.07])box(x,y,.18,.16,'#a6d5d2')})});
+  for(const h of harbors){onRim(h.arc,()=>{box(-.45,0,.9,.55,'#fff5dc');box(-.5,.55,1,.14,'#237a63');box(h.dir>0?.4:-1,-.08,.6,.12,'#7a5236')});const p=polar(h.arc,R+1.25);h.p=p;g.fillStyle=h===picked?'#ffc94a':routes.some(r=>r.a===h||r.b===h)?'#237a63':'#fff5dc';g.beginPath();g.arc(...p,.46,0,7);g.fill();text(h.name,...p,.46,routes.some(r=>r.a===h||r.b===h)&&h!==picked?'#fff':'#1c2540')}
+  for(const r of routes)if(r.s<=0||r.s>=r.len){const h=r.s<=0?r.a:r.b;onRim(h.wet+h.dir*.35,()=>bigShip(r))}}
+cv.onclick=e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*2*V-V,y=V-(e.clientY-b.top)/b.height*2*V;let best=null,d=1.1;for(const h of harbors){const n=Math.hypot(h.p[0]-x,h.p[1]-y);if(n<d){d=n;best=h}}
+  if(!best)return;if(!picked){picked=best;say(`${best.name} picked. Tap the harbor to sail to.`)}else if(picked===best){picked=null;say('Tap a harbor to start a route.')}else{link(picked,best);picked=null}};
+function choices(id,opts,pick,on){const row=document.getElementById(id);opts.forEach(([v,t])=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',v===on);b.onclick=()=>{row.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));pick(v)};row.append(b)})}
+const show=i=>{load(i);i?link(harbors[0],harbors[5]):link(harbors[1],harbors[4])};
+choices('planets',[[0,"The game's planet"],[1,'One with blocked seas']],show,0);choices('speeds',[[0,'Pause'],[1,'Normal'],[4,'4×']],v=>pace=v,1);
+document.getElementById('clear').onclick=()=>{routes=[];picked=null;say('All routes removed.')};show(0);
+(function frame(t){step(Math.min(.05,(t-last)/1000||0)*pace);last=t;draw();requestAnimationFrame(frame)})(0);
+</script></html>

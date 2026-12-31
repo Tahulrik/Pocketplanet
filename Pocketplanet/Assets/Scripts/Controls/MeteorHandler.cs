@@ -12,7 +12,6 @@ public class MeteorHandler : MonoBehaviour {
 	public GameObject meteor;
 
 	float randomSize;
-	AudioSource[] sirenSounds;
 
 	void OnEnable()
 	{
@@ -27,19 +26,14 @@ public class MeteorHandler : MonoBehaviour {
 
 	}
 
-	void Start(){
-		sirenSounds = GetComponents<AudioSource> ();
-
-	}
-
-	void Update(){
-
-	}
-
 	public void SpawnMeteor(Vector2 position)
 	{
-		sirenSounds [0].Play ();
+		AudioManager.Active?.Warn();
+		LaunchMeteor(position);
+	}
 
+	void LaunchMeteor(Vector2 position)
+	{
 		randomSize = Random.Range (0.3f, 2.5f);
 
 		var hitPos = new Vector3(position.x, position.y, 0);
@@ -68,8 +62,7 @@ public class MeteorHandler : MonoBehaviour {
 
 	public void MeteorShower(Vector2 position)
 	{
-		sirenSounds [1].Play ();
-//		Debug.LogWarning ("StartingShower");
+		AudioManager.Active?.Warn();
 		StartCoroutine(WaitForNextMeteor(position));
 	}
 
@@ -85,7 +78,7 @@ public class MeteorHandler : MonoBehaviour {
 			Vector2 planetDirection = hitPos - Planet.PlanetObject.transform.position;
 			var meteorPos = planetDirection+(Random.insideUnitCircle*showerArea);
 			//Debug.DrawRay (Planet.PlanetObject.transform.position, meteorPos, Color.red, 10f);
-			SpawnMeteor (meteorPos);
+			LaunchMeteor(meteorPos);
 
 			yield return new WaitForSeconds (Random.Range(0.5f, 2f));
 		}

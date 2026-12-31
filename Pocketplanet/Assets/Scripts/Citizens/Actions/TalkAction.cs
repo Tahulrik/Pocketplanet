@@ -1,128 +1,136 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Citizens.Actions{
 
 	public class TalkAction : CitizenAction {
-        
-		CitizenBehaviour targetScript;
 
-		bool isTalking = false;
+		const float HaltDistance = 4f;
 
-		//AnimHash
-        public override void ExecuteAction ()
+		readonly CitizenBehaviour listener;
+
+		internal TalkingSpot Spot { get; private set; }
+
+		public override void ExecuteAction ()
 		{
+			if (listener != null && listener.isStunned) {
+				LeaveStunned();
+				return;
+			}
+			if (!CanListen()) {
+				StopAction();
+				return;
+			}
 			if (actionPaused) {
 				return;
 			}
 
-            base.ExecuteAction();
-			try{
-				if (targetScript.CurrentAction != null) {
-					if (targetScript.CurrentAction.actionPaused && targetScript.CurrentState == ActionState.Talking) {
-                        PauseAction(true);
-					} else {
-                        PauseAction(false);
-					}
-				}
+			base.ExecuteAction();
 
-				
-			if (actionPaused) {
-				return;
-			}
-
-			if (CurrentActionTarget == null) {
-				StopAction ();
-			}
-
-
-			//perhaps add "halt distance"
-			if (GetDistanceToTarget(Self.gameObject, targetScript.gameObject.transform.position) < 4) {
-				ForceTargetToHalt (targetScript);
-			}
-				
-			if (ReachedTarget(Self.gameObject, targetPosition.position))
-            {
-				if (Self.CurrentState != ActionState.Talking)
-                {
-					if (targetScript.CurrentAction != null) {
-						targetScript.CurrentAction.PauseAction (true);
-					}
-					Self.CurrentState = ActionState.Talking;
-					targetScript.CurrentState = ActionState.Talking;
-					targetScript.CurrentSubState = SubState.Waiting;
-
-                }
-				if (animator.isInitialized) {
-					targetScript.anim.SetBool ("IsTalking", true);
-					animator.SetBool ("IsTalking", true);
-				}
-
-                timer += Time.deltaTime;
-				if (timer > actionTimer)
-				{
-                    StopAction();
-                }
-            }
-            else
-            {
+			if (GetDistanceToTarget(Self.gameObject, listener.transform.position) >= HaltDistance) {
+				Spot = null;
 				MoveToTarget(Self.CurrentMoveSpeed);
-            }
+				return;
+			}
 
-			}
-			catch(System.NullReferenceException) {
-				StopAction ();
-			}
+			ForceTargetToHalt(listener);
+			StandStill(listener);
+			Spot ??= TalkingSpot.Find(Self, listener);
+			if (Spot == null)
+				StopAction();
+			else if (Spot.Reached)
+				Talk();
+			else
+				WalkToSpot();
 		}
 
-		public CitizenBehaviour GetCitizenScript (GameObject target)
+		bool CanListen() => listener != null && !listener.inBuilding &&
+			listener.CurrentAction is not (HomeVisit or WorkVisit or SeekShelter or { actionPaused: true });
+
+		void WalkToSpot()
 		{
-			return target.GetComponent<CitizenBehaviour> ();
+			Self.CurrentSubState = SubState.Moving;
+			Turn(Self, Spot.WayThere);
+			if (!Spot.Approach(5 * Time.deltaTime * Self.CurrentMoveSpeed))
+				StopAction();
 		}
-        
+
+		void Talk()
+		{
+			if (Self.CurrentState != ActionState.Talking)
+				StartTalking();
+			listener.CurrentState = ActionState.Talking;
+			Turn(Self, Spot.SpeakerFacing);
+			Turn(listener, Spot.ListenerFacing);
+			SetTalking(Self, true);
+			SetTalking(listener, true);
+
+			timer += Time.deltaTime;
+			if (timer <= actionTimer)
+				return;
+			StopAction();
+			Self.mood.EnjoyChat();
+			listener.mood.EnjoyChat();
+		}
+
+		void StartTalking()
+		{
+			Self.CurrentState = ActionState.Talking;
+			Self.CurrentSubState = SubState.Waiting;
+			StandStill(Self);
+			if (CitizenVoices.CanSpeak(listener))
+				AudioManager.Active?.Speak(Speech.Chat, Self);
+		}
+
+		// The animator leaves the talking pose for as long as someone is said to walk.
+		static void StandStill(CitizenBehaviour person)
+		{
+			if (person.anim != null && person.anim.isInitialized)
+				person.anim.SetInteger("Movement", 0);
+		}
+
+		static void SetTalking(CitizenBehaviour person, bool value)
+		{
+			if (person.anim != null && person.anim.isInitialized)
+				person.anim.SetBool("IsTalking", value);
+		}
+
+		// Halting someone who is stunned would drop their StunAction and leave them stunned for good.
+		void LeaveStunned()
+		{
+			if (listener.CurrentState == ActionState.Talking)
+				listener.CurrentState = ActionState.Idle;
+			SetTalking(listener, false);
+			SetTalking(Self, false);
+			base.StopAction();
+		}
+
+		internal void ReleaseListener()
+		{
+			if (listener == null || listener.CurrentState != ActionState.Talking || listener.CurrentAction != null)
+				return;
+			listener.CurrentState = ActionState.Idle;
+			SetTalking(listener, false);
+		}
+
 		public override void StopAction()
 		{
 			base.StopAction ();
-			try{
-				
-				if (targetScript.CurrentAction != null) {
-					targetScript.CurrentAction = targetScript.CurrentAction.previousAction;
-					targetScript.CurrentAction.PauseAction(false);
-
-				}
-				if (targetScript.anim.isInitialized) {
-					targetScript.anim.SetBool ("IsTalking", false);
-				}
-				if (animator.isInitialized) {
-					animator.SetBool ("IsTalking", false);
-				}
-
-			}
-			catch(System.NullReferenceException) {
-				
-			}
-		
+			SetTalking(Self, false);
+			if (listener != null && listener.CurrentAction is not TalkAction)
+				SetTalking(listener, false);
+			ReleaseListener();
 		}
 
 		public TalkAction(CitizenBehaviour self, CitizenBehaviour target, float time)
 		{
 			Self = self;
-			ActionCompleted = false;
-			if (target == null) {
-				StopAction ();
-				return;
-			}
-            CurrentActionTarget = target.gameObject;
-
-            targetPosition = target.transform;
-				
-			targetScript = target;
-
+			animator = self.anim;
 			actionTimer = time;
-
-			animator = Self.anim;
-
+			listener = target;
+			if (target == null)
+				return;
+			CurrentActionTarget = target.gameObject;
+			targetPosition = target.transform;
 		}
 	}
 }

@@ -1,99 +1,73 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System.Collections.Generic;
 using UnityEngine;
+using Buildings;
 using Citizens;
 using Citizens.Actions;
 
-public class Building_PublicService_PoliceStation : Building_PublicService {
+public class Building_PublicService_PoliceStation : EmergencyStation {
 
-	int numberOfOfficers = 0;
 	[HideInInspector]
-	public List<GameObject> InactiveOfficers;
+	public List<GameObject> InactiveOfficers = new List<GameObject>();
+
+	CellBlock cells;
+	internal override StationGuests Guests => cells ??= new CellBlock(this, SentenceServed);
+
+	internal override bool HasRoomFor(Component target, CitizenBehaviour asking = null) => Guests.HasRoom(asking);
+
+	/// <summary>Called once for everyone who has been in a cell long enough.</summary>
+	static void SentenceServed(CitizenBehaviour prisoner) => Destroy(prisoner.gameObject);
+
+	internal override string Livery => "Police";
+	internal override Special.SpecialType Uniform => Special.SpecialType.Police;
+	protected override List<GameObject> Resting => InactiveOfficers;
 
 	protected override void OnEnable()
 	{
 		base.OnEnable ();
-		SendUnit += DispatchOfficer;
+		ExtortPersonAction.ExtortingPerson += Answer;
+		ExtortStoreAction.ExtortingStore += Answer;
+		RobPersonAction.RobbingPerson += Answer;
+		RobStoreAction.RobbingStore += Answer;
 	}
 
 	protected override void OnDisable()
 	{
 		base.OnDisable ();
-
-		SendUnit -= DispatchOfficer;
+		ExtortPersonAction.ExtortingPerson -= Answer;
+		ExtortStoreAction.ExtortingStore -= Answer;
+		RobPersonAction.RobbingPerson -= Answer;
+		RobStoreAction.RobbingStore -= Answer;
 	}
 
-	protected override void Start()
+	protected override void ResumeService()
 	{
-		base.Start ();
-
-		InactiveOfficers = new List<GameObject> ();
-        var criminals = FindObjectsOfType<Citizen_Criminal>();
-        try
-        {
-            DispatchOfficer(gameObject, criminals[Random.Range(0, criminals.Length)].gameObject);
-
-        }
-        catch (System.Exception)
-        { }
-    }
-
-    protected override void Update()
-	{
-		base.Update ();
+		var people = WorldObjects.People;
+		for (int i = people.Count - 1; i >= 0; i--)
+		{
+			var person = people[i];
+			if (person != null && person.committedCrime && person.stats.CurrentStatus != Status.Arrested)
+				Answer(person.gameObject);
+		}
 	}
+
+	protected override bool IsAnswered(GameObject target) =>
+		CatchCriminal.IsPursued(target.GetComponent<CitizenBehaviour>());
+
+	protected override void Dispatch(GameObject target) => DispatchOfficer(gameObject, target);
 
 	public void DispatchOfficer(GameObject department, GameObject target)
 	{
-		if (department != gameObject) {
+		if (department != gameObject || target == null || !HasFreeCrew)
 			return;
-		}
-
-        if (target == null)
-        {
-            return;
-        }
-
-        GameObject officer = null;
-
-		if (InactiveOfficers.Count > 0) {
-			officer = InactiveOfficers [0];
-		} else if (numberOfOfficers < MaxWorkers) {
-			officer = CreatePerson ();
-			numberOfOfficers++;
-		} else if (InactiveOfficers.Count == 0) {					
-			return;
-		}
-
-		InactiveOfficers.Remove (officer);
-
-
-		var officerScript = officer.GetComponent<Citizen_PublicServant_PoliceOfficer>();
-		officerScript.CurrentState = ActionState.FightCrime;
-
-		officerScript.CurrentAction = new CatchCriminal(officerScript, target.GetComponent<CitizenBehaviour>());
+		var officer = TakeCrewMember().GetComponent<Citizen_PublicServant_PoliceOfficer>();
+		officer.CurrentState = ActionState.FightCrime;
+		officer.CurrentAction = new CatchCriminal(officer, target.GetComponent<CitizenBehaviour>());
 	}
 
-	protected GameObject CreatePerson()
+	protected override CitizenBehaviour CreateCrewMember(GameObject person)
 	{
-		GameObject newPerson = Instantiate (personPrefab) as GameObject;
-		var personScript = newPerson.GetComponent<Citizen> ();
-		var personPolice = newPerson.AddComponent<Citizen_PublicServant_PoliceOfficer>();
-		personScript.CreateSpecial (Special.SpecialType.Police);
-
-		newPerson.GetComponent<Citizen_PublicServant_PoliceOfficer> ();
-		personPolice.HomeBuilding = gameObject.GetComponent<Building_PublicService_PoliceStation>();
-
-		newPerson.transform.position = gameObject.transform.position;
-
-		WorldObjects.People.Add (personPolice);
-		WorldObjects.Targets.Add (newPerson);
-		Inhabitants.Add (newPerson);
-		InactiveOfficers.Add (newPerson);
-
-		return newPerson;
+		var officer = person.AddComponent<Citizen_PublicServant_PoliceOfficer>();
+		person.GetComponent<Citizen>().CreateWorker(Uniform);
+		return officer;
 	}
-
-
 }

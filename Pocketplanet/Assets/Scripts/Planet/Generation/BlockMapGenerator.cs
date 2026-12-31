@@ -21,13 +21,12 @@ namespace PocketPlanet.Planet
         public static BlockMap Generate(PlanetSettings settings, BiomeTable biomes, IReadOnlyList<ArcRange> landArcs, int seed)
         {
             var map = new BlockMap(settings.GridSize, settings.BlockSize);
-            var noise = new SeededNoise(seed);
             var inside = new bool[map.Size, map.Size];
             var land = new bool[map.Size, map.Size];
 
-            MarkLandmass(settings, landArcs, map, noise, inside, land);
+            MarkLandmass(settings, landArcs, map, new SeededNoise(seed), new SeededNoise(seed), inside, land);
             ForceRimToLayout(settings, landArcs, map, inside, land);
-            AssignBiomes(biomes, map, noise, inside, land);
+            AssignBiomes(biomes, map, new SeededNoise(seed), new SeededNoise(seed), inside, land);
             FillEdgeBlocks(settings, map);
             return map;
         }
@@ -57,7 +56,7 @@ namespace PocketPlanet.Planet
         }
 
         static void MarkLandmass(PlanetSettings settings, IReadOnlyList<ArcRange> landArcs, BlockMap map,
-            SeededNoise noise, bool[,] inside, bool[,] land)
+            SeededNoise coast, SeededNoise islands, bool[,] inside, bool[,] land)
         {
             var radius = settings.Radius;
             for (int x = 0; x < map.Size; x++)
@@ -66,12 +65,12 @@ namespace PocketPlanet.Planet
                     var p = map.BlockCenter(x, y);
                     inside[x, y] = p.magnitude <= radius;
                     if (inside[x, y])
-                        land[x, y] = IsLand(settings, landArcs, noise, p);
+                        land[x, y] = IsLand(settings, landArcs, coast, islands, p);
                 }
         }
 
         // Noise is the expensive part, so it is only sampled when it can still change the outcome.
-        static bool IsLand(PlanetSettings settings, IReadOnlyList<ArcRange> landArcs, SeededNoise noise, Vector2 p)
+        static bool IsLand(PlanetSettings settings, IReadOnlyList<ArcRange> landArcs, SeededNoise coast, SeededNoise islands, Vector2 p)
         {
             var continent = ContinentScore(settings, landArcs, p);
             var coastReach = 0.5f * settings.CoastRoughness;
@@ -79,13 +78,13 @@ namespace PocketPlanet.Planet
                 return true;
 
             var onlyAnIslandCanMakeLand = continent + coastReach <= LandThreshold;
-            if (onlyAnIslandCanMakeLand && !IsIsland(noise, p))
+            if (onlyAnIslandCanMakeLand && !IsIsland(islands, p))
                 return false;
 
-            var score = continent + CoastOffset(settings, noise, p);
+            var score = continent + CoastOffset(settings, coast, p);
             if (score > LandThreshold)
                 return true;
-            return score + IslandBonus > LandThreshold && IsIsland(noise, p);
+            return score + IslandBonus > LandThreshold && IsIsland(islands, p);
         }
 
         static float CoastOffset(PlanetSettings settings, SeededNoise noise, Vector2 p) =>
@@ -134,7 +133,7 @@ namespace PocketPlanet.Planet
             }
         }
 
-        static void AssignBiomes(BiomeTable biomes, BlockMap map, SeededNoise noise, bool[,] inside, bool[,] land)
+        static void AssignBiomes(BiomeTable biomes, BlockMap map, SeededNoise temperatures, SeededNoise moistures, bool[,] inside, bool[,] land)
         {
             for (int x = 0; x < map.Size; x++)
                 for (int y = 0; y < map.Size; y++)
@@ -142,16 +141,16 @@ namespace PocketPlanet.Planet
                     if (!inside[x, y])
                         continue;
                     if (land[x, y])
-                        map[x, y] = ClassifyLand(biomes, noise, map.BlockCenter(x, y));
+                        map[x, y] = ClassifyLand(biomes, temperatures, moistures, map.BlockCenter(x, y));
                     else
                         map[x, y] = HasLandNeighbour(land, x, y) ? biomes.ShallowWater : biomes.DeepWater;
                 }
         }
 
-        static byte ClassifyLand(BiomeTable biomes, SeededNoise noise, Vector2 p)
+        static byte ClassifyLand(BiomeTable biomes, SeededNoise temperatures, SeededNoise moistures, Vector2 p)
         {
-            var temperature = Stretch(noise.Fractal(p.x * ClimateNoiseScale + 300f, p.y * ClimateNoiseScale + 300f, ClimateOctaves));
-            var moisture = Stretch(noise.Fractal(p.x * ClimateNoiseScale + 600f, p.y * ClimateNoiseScale + 600f, ClimateOctaves));
+            var temperature = Stretch(temperatures.Fractal(p.x * ClimateNoiseScale + 300f, p.y * ClimateNoiseScale + 300f, ClimateOctaves));
+            var moisture = Stretch(moistures.Fractal(p.x * ClimateNoiseScale + 600f, p.y * ClimateNoiseScale + 600f, ClimateOctaves));
             return biomes.ClassifyLand(temperature, moisture);
         }
 

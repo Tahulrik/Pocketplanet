@@ -29,8 +29,10 @@ namespace Citizens.Actions
 
 
 
-            if (CurrentActionTarget == null) {
-				GetNewTarget (WorldObjects.ValidTargets);
+			if (!personExtorted && (targetScript == null || targetScript.inBuilding))
+			{
+				FinishedExtorting();
+				return;
 			}
 
             if (!personExtorted)
@@ -42,10 +44,6 @@ namespace Citizens.Actions
                     return;
                 }
 
-                if (targetScript.inBuilding)
-                {
-                    GetNewTarget(WorldObjects.ValidTargets);
-                }
             }  
                
 
@@ -73,6 +71,13 @@ namespace Citizens.Actions
 
                 MoveToTarget(Self.CurrentMoveSpeed);
 			}
+		}
+
+		public override void PauseAction(bool value)
+		{
+			base.PauseAction(value);
+			if (value && startedExtorsion && targetScript != null)
+				targetScript.CurrentAction?.PauseAction(false);
 		}
 
 		void ExtortTarget()
@@ -131,7 +136,7 @@ namespace Citizens.Actions
 			startedExtorsion = false;
             personExtorted = true;
 
-            if (targetScript.CurrentAction != null)
+            if (targetScript != null && !targetScript.inBuilding && targetScript.CurrentAction != null)
             {
                 targetScript.CurrentAction.PauseAction(false);
 
@@ -151,6 +156,7 @@ namespace Citizens.Actions
 
 			targetStatsScript.MoneyAmount -= moneyPercent;
 			RobbedMoney += moneyPercent;
+			targetScript.mood.SufferRobbery();
 
 			personExtorted = true;
 		}
@@ -201,13 +207,9 @@ namespace Citizens.Actions
 
 			Self = self;
 			ActionCompleted = false;
-			try{
-				CurrentActionTarget = target.gameObject;
-
-			}
-			catch(System.Exception) {
-				MonoBehaviour.Destroy (self.gameObject);
-			}
+			if (target == null)
+				return;
+			CurrentActionTarget = target.gameObject;
 			ObjectiveRange = 0.15f;
 
 			//Make sure all citizens spawn inside houses, and then moves out

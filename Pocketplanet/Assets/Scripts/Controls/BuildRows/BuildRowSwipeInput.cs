@@ -4,7 +4,6 @@ using PocketPlanet.Planet;
 using UnityEngine;
 
 // Two fingers moving up together push the layer belt back, down pushes it forward.
-// A pinch changes the finger spread a lot, a swipe barely does, which is how the two are told apart.
 [RequireComponent(typeof(BuildRowSelection))]
 public class BuildRowSwipeInput : MonoBehaviour
 {
@@ -14,14 +13,15 @@ public class BuildRowSwipeInput : MonoBehaviour
 	float maxSpreadRatio = 0.5f;
 
 	BuildRowSelection selection;
-	Vector2 travel;
-	float startSpread;
-	bool tracking;
-	bool usedThisGesture;
+	LayerSwipe swipe;
 
 	public static bool IsSwiping { get; private set; }
 
-	void Awake() => selection = GetComponent<BuildRowSelection>();
+	void Awake()
+	{
+		selection = GetComponent<BuildRowSelection>();
+		swipe = new LayerSwipe(swipeDistance, maxSpreadRatio);
+	}
 
 	void OnEnable() => LeanTouch.OnGesture += OnGesture;
 
@@ -33,49 +33,18 @@ public class BuildRowSwipeInput : MonoBehaviour
 
 	void OnGesture(List<LeanFinger> fingers)
 	{
-		// Lifted fingers still appear for one frame; dropping them here is what ends the gesture,
-		// since Lean sends no gesture event once every finger is gone.
-		var touching = LeanTouch.GetFingers(true, false).FindAll(finger => !finger.Up);
-		if (touching.Count != 2)
-		{
-			ResetGesture();
-			return;
-		}
-		if (!tracking)
-			BeginGesture(touching);
+		if (CityInterior.IsOpen)
+			swipe.Reset();
 		else
-			Track(touching);
+			Push(swipe.Update(LeanTouch.GetFingers(true, false)));
+		IsSwiping = swipe.Recognised;
 	}
 
-	void BeginGesture(List<LeanFinger> fingers)
+	void Push(int direction)
 	{
-		tracking = true;
-		usedThisGesture = false;
-		travel = Vector2.zero;
-		startSpread = LeanGesture.GetScreenDistance(fingers);
-	}
-
-	void Track(List<LeanFinger> fingers)
-	{
-		if (usedThisGesture)
-			return;
-		travel += LeanGesture.GetScreenDelta(fingers);
-		var needed = swipeDistance * Screen.height;
-		var spreadChange = Mathf.Abs(LeanGesture.GetScreenDistance(fingers) - startSpread);
-		IsSwiping = Mathf.Abs(travel.y) > needed * 0.3f && spreadChange < Mathf.Abs(travel.y) * maxSpreadRatio;
-		if (Mathf.Abs(travel.y) < needed || !IsSwiping)
-			return;
-
-		if (travel.y > 0f)
+		if (direction > 0)
 			selection.PushBack();
-		else
+		else if (direction < 0)
 			selection.PushForward();
-		usedThisGesture = true;
-	}
-
-	void ResetGesture()
-	{
-		tracking = false;
-		IsSwiping = false;
 	}
 }

@@ -36,7 +36,7 @@ namespace Buildings
 		//make it so a gang of mobsters spawn instead of just 1 ?
 		void SpawnMobster(GameObject building)
 		{
-            if (building == gameObject)
+            if (building == gameObject && IsOperational)
             {
 			    currentMobsters++;
 			    CreateMafia ();

@@ -1,0 +1,123 @@
+using Lean.Touch;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>
+/// Tells the three things a finger can do on a card apart: hold it for its tooltip, drag it out into the world,
+/// or scroll the drawer sideways. After holding, a drag in any direction takes the card out.
+/// </summary>
+public sealed class CardPicker : MonoBehaviour
+{
+	const float HoldSeconds = .3f;
+	const float DragDistance = 20f;
+
+	ScrollRect tray;
+	HudTooltip tooltip;
+	DragObjectToWorld card;
+	LeanFinger finger;
+	bool held;
+
+	internal void Watch(ScrollRect scroller)
+	{
+		tray = scroller;
+		tooltip = new HudTooltip(null);
+	}
+
+	void OnEnable()
+	{
+		LeanTouch.OnFingerDown += Press;
+		LeanTouch.OnFingerSet += Follow;
+		LeanTouch.OnFingerUp += Lift;
+	}
+
+	void OnDisable()
+	{
+		LeanTouch.OnFingerDown -= Press;
+		LeanTouch.OnFingerSet -= Follow;
+		LeanTouch.OnFingerUp -= Lift;
+		LetGo();
+	}
+
+	void OnDestroy() => tooltip?.Destroy();
+
+	void Press(LeanFinger pressed)
+	{
+		if (finger != null || tray == null)
+			return;
+		var hits = LeanTouch.RaycastGui(pressed.ScreenPosition);
+		if (hits.Count == 0 || !hits[0].gameObject.TryGetComponent(out card) || !card.transform.IsChildOf(transform))
+			return;
+		finger = pressed;
+	}
+
+	void Follow(LeanFinger moved)
+	{
+		if (moved != finger || finger == null)
+			return;
+		if (card == null)
+		{
+			LetGo();
+			return;
+		}
+		if (TakesOut())
+			TakeOut();
+		else if (!held && finger.Age >= HoldSeconds && !HasMoved)
+			Hold();
+	}
+
+	bool HasMoved => finger.SwipeScreenDelta.magnitude * LeanTouch.ScalingFactor > DragDistance;
+
+	bool TakesOut()
+	{
+		if (!HasMoved)
+			return false;
+		var moved = finger.SwipeScreenDelta;
+		return held || moved.y > Mathf.Abs(moved.x) || moved.y > 0f && !IsOverTray;
+	}
+
+	bool IsOverTray => RectTransformUtility.RectangleContainsScreenPoint((RectTransform)tray.transform, finger.ScreenPosition);
+
+	void Hold()
+	{
+		held = true;
+		tray.enabled = false;
+		var info = card.Info;
+		tooltip.Show(info.Name, Describe(card), card.TopOnScreen);
+	}
+
+	static string Describe(DragObjectToWorld card)
+	{
+		string price = card.CanPlace ? $"Costs {card.Price}" : $"Costs {card.Price}, you have {GameHandler.Instance.gamePoints}";
+		return card.Info.Detail.Length == 0 ? price : card.Info.Detail + "\n" + price;
+	}
+
+	void TakeOut()
+	{
+		if (!card.CanPlace)
+		{
+			if (!held)
+				Hold();
+			return;
+		}
+		var taken = card;
+		var holder = finger;
+		LetGo();
+		taken.BeginPlacement(holder);
+	}
+
+	void Lift(LeanFinger lifted)
+	{
+		if (lifted == finger)
+			LetGo();
+	}
+
+	void LetGo()
+	{
+		if (held && tray != null)
+			tray.enabled = true;
+		held = false;
+		card = null;
+		finger = null;
+		tooltip?.Hide();
+	}
+}

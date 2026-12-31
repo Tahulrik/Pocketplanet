@@ -42,7 +42,7 @@ public class CitizenManager : MonoBehaviour
     public List<GameObject> spawnedBonusCitizens = new List<GameObject>();
   
     [HideInInspector]
-    public GameObject waterParticle, policeFireParticle, mafiaFireParticle, blockmanParticle;
+    public GameObject waterParticle, policeFireParticle, mafiaFireParticle;
 
     void Awake()
     {
@@ -60,7 +60,6 @@ public class CitizenManager : MonoBehaviour
         waterParticle = Resources.Load<GameObject>("Particles/WaterSpray");
         policeFireParticle = Resources.Load<GameObject>("Particles/PoliceFire");
         mafiaFireParticle = Resources.Load<GameObject>("Particles/MafiaFire");
-		blockmanParticle = Resources.Load<GameObject>("Particles/BlockmanTrail");
 
         allBodytypes = Resources.LoadAll<BodyType>("CitizenParts/Bodypart");
 		allEyes = Resources.LoadAll<Eyes>("CitizenParts/Bodypart");

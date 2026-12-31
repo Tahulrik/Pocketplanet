@@ -1,0 +1,23 @@
+# Vaults
+
+Vaults set how many build points the player can hold. The counter shows both, such as "12/20".
+
+- The bank has its own small vault right below it, for 20 points. Only one bank counts; when it is lost, the next standing bank takes over. Without a bank there is room for 10, enough for a new one.
+- A **Vault** card (5 points, underground) adds room for 10. It is placed like a bunker, on the same depth and by the same ground rules, and needs no entrance. Corridors from entrances pass it, new tunnels between bunkers do not.
+- Budget rewards stop at the limit, and the bank says "Vaults full". Points above the limit are never taken away, for example when a vault collapses.
+- A vault has 100 health and is damaged like a bunker. Repair costs 1 point, rebuilding 5.
+- Each bar or stack of gold is one point. The gold follows the real number by 2 points a second and fills the bank first, then the vaults in the order they were built.
+
+## Upgrades
+
+| | Price | Needs |
+|---|---|---|
+| Rooms, silo parts, rockets, walkway, bunker improvements, a shop's change of trade | 1 to 6 | the bank |
+| Level 2: medium home, market or dealership, hotel, station core, silo core | 25 | one vault |
+| Level 3: large home, supermarket, auto mall or car plaza, grand hotel | 35 | two vaults |
+
+An upgrade the player could never save up for says "Needs 1 vault" or "Needs 2 vaults" instead of its price. Upgrades from budget events stay free.
+
+## Code
+
+`Treasury` holds the limits, `UpgradePrice` the two level prices, `GoldPile` the slowly moving gold. `VaultYard` (a `BuriedYard<T>`) keeps the vaults and `VaultMap` draws them. Buried buildings share `BuriedBuilding` and `BuriedGround`; a new kind needs its own subclass, card, picture and action provider, plus a line in `PlanetDistricts.Dig`. `GameHandler.AddGamePoints` is a grant without a limit, `EarnGamePoints` respects it. `AgentScripts/VaultCheck.cs` plays it through.

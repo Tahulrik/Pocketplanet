@@ -1,107 +1,94 @@
-﻿using Lean.Touch;
+using Lean.Touch;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class DragObjectToWorld : MonoBehaviour {
+public class DragObjectToWorld : MonoBehaviour
+{
+	[SerializeField] ObjectSpawner spawner;
+	[SerializeField] Image icon;
+	[SerializeField] Text price;
 
-	[Tooltip("The prefab that will spawn when dragging this UI element")]
-	public GameObject SpawnType;
-	public EventCategory EventType;
-	public ObjectSpawner spawner;
-
-	public bool canPlace = false;
-	public bool selected = false;
-
+	GameObject prefab;
 	ScrollRect scroller;
 	Image selection;
-	EventCost costScript;
+	EventCost cost;
+	ObjectSpawner placement;
+	EventCategory category;
+	readonly Vector3[] corners = new Vector3[4];
+
+	internal CardInfo Info { get; private set; }
+	internal bool CanPlace { get; private set; }
+	internal int Price => cost.Cost;
+	internal Vector2 TopOnScreen
+	{
+		get
+		{
+			((RectTransform)transform).GetWorldCorners(corners);
+			return (corners[1] + corners[2]) / 2f;
+		}
+	}
+
+	public void Bind(GameObject item, ScrollRect tray)
+	{
+		prefab = item;
+		Info = CardInfo.Of(item);
+		scroller = tray;
+		category = item.TryGetComponent<EventTypeTag>(out var tag) ? tag._EventType : EventCategory.Building;
+		cost = item.GetComponentInChildren<EventCost>();
+		selection = GetComponent<Image>();
+		HudFrame.Apply(selection, HudFrame.Dark, 9f);
+		icon.sprite = item.GetComponentInChildren<SpriteRenderer>().sprite;
+		price.text = cost.Cost.ToString();
+		Refresh();
+	}
 
 	void OnEnable()
 	{
-		LeanTouch.OnFingerOld += OnFingerHeld;
-		LeanTouch.OnFingerUp += OnFingerUp;
-		GameHandler.PointsRecieved += CheckForPointAvailability;
-		GameHandler.PointsSpent += CheckForPointAvailability;
+		GameHandler.PointsRecieved += Refresh;
+		GameHandler.PointsSpent += Refresh;
+		Refresh();
 	}
 
 	void OnDisable()
 	{
-		LeanTouch.OnFingerOld -= OnFingerHeld;
-		LeanTouch.OnFingerUp -= OnFingerUp;
-		GameHandler.PointsRecieved -= CheckForPointAvailability;
-		GameHandler.PointsSpent -= CheckForPointAvailability;
+		GameHandler.PointsRecieved -= Refresh;
+		GameHandler.PointsSpent -= Refresh;
+		if (placement != null)
+			placement.CancelPlacement();
 	}
 
-	void Start()
+	public void BeginPlacement(LeanFinger finger)
 	{
-		selection = GetComponent<Image>();
-		scroller = GetComponentInParent<ScrollRect>();
-
-		if (SpawnType == null)
+		if (!isActiveAndEnabled || !CanPlace || placement != null)
 			return;
 
-		var tag = SpawnType.GetComponent<EventTypeTag>();
-		EventType = tag != null ? tag._EventType : EventCategory.Building;
-		costScript = SpawnType.GetComponentInChildren<EventCost>();
-
-		CheckForPointAvailability(GameHandler.Instance.gamePoints);
+		placement = Instantiate(spawner);
+		placement.currentType = category;
+		placement.SpawnFinger = finger;
+		placement.selection = selection;
+		placement.prefab = prefab;
+		placement.costScript = cost;
+		placement.gameObject.AddComponent<PlacementShadow>();
+		RangePreview.Attach(placement, prefab);
+		scroller.enabled = false;
+		Refresh();
 	}
 
-	void OnFingerHeld(LeanFinger finger)
+	public void EndPlacement()
 	{
-		if (!canPlace || SpawnType == null || !IsFingerOverThisButton(finger))
-			return;
-
-		selected = true;
-		selection.color = Color.blue;
-		SetScrollingEnabled(false);
-		SpawnPlacementCursor(finger);
-	}
-
-	void OnFingerUp(LeanFinger finger)
-	{
-		if (!selected)
-			return;
-
-		selected = false;
-		SetScrollingEnabled(true);
-	}
-
-	bool IsFingerOverThisButton(LeanFinger finger)
-	{
-		if (!finger.IsOverGui)
-			return false;
-
-		var hits = LeanTouch.RaycastGui(finger.ScreenPosition);
-		if (hits.Count == 0)
-			return false;
-
-		var hit = hits[0].gameObject.transform;
-		return hit == transform || hit.IsChildOf(transform);
-	}
-
-	void SpawnPlacementCursor(LeanFinger finger)
-	{
-		var instance = Instantiate(spawner);
-		instance.currentType = EventType;
-		instance.SpawnFinger = finger;
-		instance.selection = selection;
-		instance.prefab = SpawnType;
-		instance.costScript = costScript;
-	}
-
-	void SetScrollingEnabled(bool value)
-	{
+		placement = null;
 		if (scroller != null)
-			scroller.enabled = value;
+			scroller.enabled = true;
+		Refresh();
 	}
 
-	public void CheckForPointAvailability(int points)
+	void Refresh(int delta = 0)
 	{
-		if (costScript == null)
+		if (cost == null || GameHandler.Instance == null || selection == null)
 			return;
 
-		canPlace = GameHandler.Instance.gamePoints >= costScript.Cost;
-		selection.color = canPlace ? GameHandler.Instance.selectionAvailable : GameHandler.Instance.selectionUnavailable;
+		CanPlace = GameHandler.Instance.gamePoints >= cost.Cost;
+		selection.sprite = placement != null ? HudFrame.Selected : CanPlace ? HudFrame.Dark : HudFrame.Disabled;
+		price.color = CanPlace ? HudFrame.Ink : new Color32(171, 53, 47, 255);
 	}
 }

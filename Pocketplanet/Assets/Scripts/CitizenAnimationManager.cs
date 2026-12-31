@@ -10,6 +10,7 @@ public class CitizenAnimationManager : MonoBehaviour {
 	void Start () {
 		behaviour = GetComponent<CitizenBehaviour> ();	
 		gameObject.AddComponent<CitizenLife> ();
+		gameObject.AddComponent<CitizenCheer> ();
 	}
 	
 	// Update is called once per frame

@@ -23,8 +23,9 @@ namespace Citizens.Actions
                 return;
             }
 
-			if (targetPosition == null) {
+			if (targetPosition == null || (!robbedStore && (targetScript == null || !targetScript.IsEstablished))) {
 				MonoBehaviour.Destroy (Self.gameObject);
+				return;
 			}
 
 			if (robbedStore) {
@@ -88,9 +89,10 @@ namespace Citizens.Actions
 
 		void StealMoney(float speed)
 		{
-			targetScript.moneyAmount -= speed*Time.deltaTime;
-			Self.stats.MoneyAmount += speed * Time.deltaTime;
-            RobbedMoney += speed * Time.deltaTime;
+			float amount = Mathf.Min(targetScript.moneyAmount, speed * Time.deltaTime);
+			targetScript.moneyAmount -= amount;
+			Self.stats.MoneyAmount += amount;
+			RobbedMoney += amount;
 
             //targetScript.TakeDamage ((speed * 0.25f) * Time.deltaTime);
         }

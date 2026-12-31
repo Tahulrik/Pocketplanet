@@ -9,7 +9,8 @@ namespace PocketPlanet.Planet
         public const string Tag = "Mountain";
         static readonly string[] MountainTags = { Tag };
 
-        public MountainFeature(int index, ArcRange range, SurfaceRow row, float height, float peakShare, int variant)
+        public MountainFeature(int index, ArcRange range, SurfaceRow row, float height, float peakShare, int variant,
+            bool isSnowy = false)
         {
             Id = $"Mountain {index}";
             Range = range;
@@ -17,6 +18,7 @@ namespace PocketPlanet.Planet
             Height = height;
             PeakShare = peakShare;
             Variant = variant;
+            IsSnowy = isSnowy;
         }
 
         public string Id { get; }
@@ -28,6 +30,8 @@ namespace PocketPlanet.Planet
         public float Height { get; }
         public float PeakShare { get; }
         public int Variant { get; }
+        // Stands in the snow, so people can ski on it.
+        public bool IsSnowy { get; }
 
         public ArcRange Peak => ArcRange.Centered(Range.Center, Range.Length * PeakShare, Range.Circumference);
 

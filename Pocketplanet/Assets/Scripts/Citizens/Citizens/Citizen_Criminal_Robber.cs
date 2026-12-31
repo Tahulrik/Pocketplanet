@@ -26,19 +26,21 @@ namespace Citizens{
 			
 		protected override void Start ()
 		{
-			base.Start ();
-			 
-			var rand = Random.Range (1, 3);
-			//rand = 2;
-			if (rand == 1) {
-				CurrentState = ActionState.RobStore;
-                CurrentAction = new RobStoreAction(this, WorldObjects.GetBuildingTarget(this));
+			base.Start();
+			if (CurrentAction == null)
+				PlanCrime();
+		}
 
-			} else if (rand == 2) {
-				CurrentState = ActionState.RobPerson;
-                //print(WorldObjects.GetPersonTarget(this).gameObject.name);
-                CurrentAction = new RobPersonAction(this, WorldObjects.GetPersonTarget(this));
+		internal void PlanCrime()
+		{
+			if (Random.Range(1, 3) == 1 && WorldObjects.GetBuildingTarget(this) is Building_Normal_Service shop)
+			{
+				CurrentState = ActionState.RobStore;
+				CurrentAction = new RobStoreAction(this, shop);
+				return;
 			}
+			CurrentState = ActionState.RobPerson;
+			CurrentAction = new RobPersonAction(this, WorldObjects.GetPersonTarget(this));
 		}
 
 		void CheckIfHomeWasDestroyed(GameObject GO)
@@ -87,17 +89,24 @@ namespace Citizens{
 			} 
 		}
 
+		protected override void OnDestroy()
+		{
+			var target = CurrentAction?.CurrentActionTarget;
+			if (inBuilding && target != null && target.TryGetComponent<Building>(out var shop))
+				shop.PeopleInside.Remove(gameObject);
+			base.OnDestroy();
+		}
+
 		protected override void Update ()
 		{
-			if (HomeBuilding == null) {
-				Destroy (gameObject);
+			if (HomeBuilding == null || HomeBuilding.IsAbandoned)
+			{
+				Destroy(gameObject);
+				return;
 			}
 			base.Update ();
 		}
 
 
-		void OnDestroy()
-		{
-		}
 	}
 }

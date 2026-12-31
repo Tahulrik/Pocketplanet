@@ -15,6 +15,7 @@ namespace PocketPlanet.Planet
 
         public event Action<IPlanetOccupant, ArcRange> OccupantAdded;
         public event Action<IPlanetOccupant, ArcRange> OccupantRemoved;
+        public event Action Changed;
 
         public int Count => ranges.Count;
 
@@ -23,6 +24,7 @@ namespace PocketPlanet.Planet
             if (ranges.ContainsKey(occupant) || !IsFree(range))
                 return false;
             ranges.Add(occupant, Normalize(range));
+            Changed?.Invoke();
             OccupantAdded?.Invoke(occupant, range);
             return true;
         }
@@ -32,6 +34,7 @@ namespace PocketPlanet.Planet
             if (!ranges.TryGetValue(occupant, out var range))
                 return false;
             ranges.Remove(occupant);
+            Changed?.Invoke();
             OccupantRemoved?.Invoke(occupant, range);
             return true;
         }
@@ -41,6 +44,7 @@ namespace PocketPlanet.Planet
             if (!ranges.ContainsKey(occupant) || !IsFree(newRange, occupant))
                 return false;
             ranges[occupant] = Normalize(newRange);
+            Changed?.Invoke();
             return true;
         }
 

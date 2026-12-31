@@ -1,0 +1,343 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using Buildings;
+using Lean.Touch;
+using PocketPlanet.Planet;
+using UnityEngine;
+using UnityEngine.UI;
+
+// Bridges every sea in Play Mode: drags the first from the menu, adds a walkway, and drops one with a person on it.
+// Pictures land in Temp/bridge-play-*.png.
+public static class BridgePlay
+{
+    const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
+    static readonly StringBuilder log = new StringBuilder();
+    const string Report = "Temp/bridge-play.log";
+    static LeanTouch touch;
+
+    static IPlanet World => PlanetHost.Active.Planet;
+    static Assembly GameCode => typeof(Building).Assembly;
+
+    // The command line gives up after 30 seconds, so these return at once and write Temp/bridge-play.log at the end.
+    public static string Run() => Begin(Placing());
+    public static string RunUse() => Begin(Using());
+
+    public static string RunFall() => Begin(FallingUnderfoot());
+
+    static string Begin(IEnumerator steps)
+    {
+        if (!Application.isPlaying)
+            return "skipped: not playing";
+        File.Delete(Report);
+        log.Clear();
+        GameHandler.Instance.StartCoroutine(Watch(steps));
+        return "started";
+    }
+
+    static IEnumerator Watch(IEnumerator steps)
+    {
+        Application.logMessageReceived += Note;
+        var nested = new Stack<IEnumerator>();
+        nested.Push(steps);
+        string end = "done";
+        while (nested.Count > 0)
+        {
+            bool more;
+            try { more = nested.Peek().MoveNext(); }
+            catch (System.Exception problem) { end = "FAILED " + problem; break; }
+            if (!more)
+                nested.Pop();
+            else if (nested.Peek().Current is IEnumerator inner && inner is not CustomYieldInstruction)
+                nested.Push(inner);
+            else
+                yield return nested.Peek().Current;
+        }
+        Time.timeScale = 1f;
+        Application.logMessageReceived -= Note;
+        File.WriteAllText(Report, log + end);
+    }
+
+    static void Note(string text, string trace, LogType type)
+    {
+        if (type == LogType.Exception || type == LogType.Error)
+            log.AppendLine($"!! {text} {trace.Split('\n').FirstOrDefault()}");
+    }
+
+    static IEnumerator Placing()
+    {
+        GameHandler.Instance.AddGamePoints(30);
+        var seas = AllSeas();
+        touch = LeanTouch.Instances[0];
+        touch.enabled = false;
+        LeanTouch.Instances.Add(touch);
+        yield return Look(seas[0], .75f);
+        yield return DragCard(seas[0]);
+        LeanTouch.Instances.Remove(touch);
+        touch.enabled = true;
+        yield return new WaitForSeconds(2f);
+        yield return Shoot("site");
+    }
+
+    static IEnumerator Using()
+    {
+        GameHandler.Instance.AddGamePoints(30);
+        var seas = AllSeas();
+        log.AppendLine("seas " + string.Join(", ", seas.Select(sea => $"{sea.Center:0.0} wide {sea.Length:0.00}")));
+        var builder = Object.FindAnyObjectByType<ConstructionHandler>();
+        var prefab = Resources.Load<GameObject>("Buildings/Landmarks/Bridge");
+        foreach (var sea in seas)
+            log.AppendLine($"placed on {sea.Center:0.0}: {Call(builder, "TryPlaceConstructionSite", (Vector2)World.Frame.ToWorld(new PlanetCoord(sea.Center, 0f)), prefab, null)}");
+        log.AppendLine($"again on {seas[1].Center:0.0}: {World.Placement.Check(PlanetFootprint.For(prefab), seas[1].Center).Reason}, "
+            + $"on land: {World.Placement.Check(PlanetFootprint.For(prefab), seas[0].Center + seas[0].Length / 2f + 3f).Reason}");
+        foreach (var site in Object.FindObjectsByType<Building_ConstructionSite>())
+            site.BuildingProgress = 95f;
+        for (int i = 0; i < 100 && Bridges().Count(bridge => bridge.Ready()) < seas.Count; i++)
+            yield return new WaitForSeconds(.1f);
+        log.AppendLine($"bridges ready: {Bridges().Count(bridge => bridge.Ready())}");
+        for (int i = 0; i < seas.Count; i++)
+        {
+            yield return Look(seas[i], .5f);
+            yield return Shoot("look" + i);
+        }
+        var last = seas[seas.Count - 1];
+        yield return AddWalkway(last);
+        yield return Traffic(last);
+        yield return Collapse(last);
+    }
+
+    static IEnumerator Traffic(ArcRange sea)
+    {
+        float length = World.Frame.Circumference, half = sea.Length / 2f;
+        var factory = Put("Factory", ArcRange.Wrap(sea.Center - half - 1.5f, length));
+        var shop = Put("Building_Normal_Store_Donut", ArcRange.Wrap(sea.Center + half + 1.5f, length));
+        yield return new WaitForSeconds(1f);
+        log.AppendLine($"factory at {ArcOf(factory):0.0} ready {factory.Ready()}, shop at {ArcOf(shop):0.0} ready {shop.Ready()}");
+        var person = Object.FindObjectsByType<Citizens.CitizenBehaviour>().FirstOrDefault(one => !one.inBuilding && one.GetType().Name == "Citizen_Civilian");
+        if (person != null)
+        {
+            Stand(person, ArcRange.Wrap(sea.Center - half - .5f, length));
+            person.stats.MoneyAmount = 500f;
+            person.CurrentAction = new Citizens.Actions.BuyFromStore(person, (Building_Normal_Service)shop);
+        }
+        bool van = false, walker = false, arrived = false;
+        for (float end = Time.time + 40f; Time.time < end && !(van && walker && arrived);)
+        {
+            var truck = GameObject.Find("Delivery van");
+            if (!van && truck != null && truck.GetComponent<SpriteRenderer>().enabled && sea.Contains(ArcOf(truck.transform)))
+            {
+                van = true;
+                yield return new WaitForSeconds(1.5f);
+                yield return Shoot("van");
+            }
+            if (!walker && person != null && !person.inBuilding && sea.Contains(ArcOf(person)))
+            {
+                walker = true;
+                yield return new WaitForSeconds(2f);
+                yield return Shoot("walker");
+            }
+            arrived |= person != null && person.inBuilding && ArcRange.Wrap(ArcOf(person) - sea.Center, length) < length / 2f;
+            Time.timeScale = 2f;
+            yield return null;
+        }
+        Time.timeScale = 1f;
+        log.AppendLine($"van crossed {van}, person found {person != null}, walked over {walker}, reached the shop {arrived}");
+    }
+
+    // The narrowest sea, because a factory only supplies shops within 8.
+    static IEnumerator FallingUnderfoot()
+    {
+        GameHandler.Instance.AddGamePoints(10);
+        var sea = AllSeas()[0];
+        float length = World.Frame.Circumference, half = sea.Length / 2f;
+        Put("Bridge", sea.Center);
+        Building factory = Put("Factory", ArcRange.Wrap(sea.Center - half - .75f, length));
+        Building shop = Put("Building_Normal_Store_Donut", ArcRange.Wrap(sea.Center + half + .7f, length));
+        yield return Look(sea, .5f);
+        log.AppendLine($"factory {ArcOf(factory):0.0}, shop {ArcOf(shop):0.0}, sea {sea.Center - half:0.0} to {sea.Center + half:0.0}");
+        bool van = false;
+        for (float end = Time.time + 20f; Time.time < end && !van;)
+        {
+            var truck = GameObject.Find("Delivery van");
+            van = truck != null && truck.GetComponent<SpriteRenderer>().enabled && ArcRange.Distance(ArcOf(truck.transform), sea.Center, length) < .5f;
+            yield return null;
+        }
+        yield return Shoot("van");
+        log.AppendLine($"van in the middle of the bridge {van}");
+        Call(Over(sea), "TryAddWalkway", GameHandler.Instance);
+        yield return new WaitForSeconds(12.5f);
+        Citizens.CitizenBehaviour person = null;
+        for (float end = Time.time + 20f; Time.time < end && person == null;)
+        {
+            person = Object.FindObjectsByType<Citizens.CitizenBehaviour>().FirstOrDefault(one => !one.inBuilding && one.GetType().Name == "Citizen_Civilian");
+            yield return null;
+        }
+        if (person == null)
+        {
+            log.AppendLine("nobody outside");
+            yield break;
+        }
+        Stand(person, ArcRange.Wrap(sea.Center - 1.5f, length));
+        person.stats.MoneyAmount = 500f;
+        person.CurrentAction = new Citizens.Actions.BuyFromStore(person, (Building_Normal_Service)shop);
+        yield return new WaitForSeconds(1.5f);
+        yield return Shoot("people");
+        log.AppendLine($"on the bridge {sea.Contains(ArcOf(person))} at {ArcOf(person):0.0}");
+        Over(sea).TakeDamage(1000f);
+        yield return new WaitForSeconds(.3f);
+        log.AppendLine($"after the fall at sea {sea.Contains(ArcOf(person))} at {ArcOf(person):0.0}, does {person.CurrentAction?.GetType().Name}, "
+            + $"walk {Joined("Land", sea)}, drive {Joined("Roads", sea)}");
+        yield return Shoot("falling");
+        yield return new WaitForSeconds(12f);
+        log.AppendLine($"later at sea {sea.Contains(ArcOf(person))} at {ArcOf(person):0.0}, does {person.CurrentAction?.GetType().Name}");
+    }
+
+    static Building Put(string name, float arc)
+    {
+        var prefab = Resources.LoadAll<GameObject>("Buildings").First(item => item.name == name);
+        return Object.Instantiate(prefab, World.Frame.ToWorld(new PlanetCoord(arc, 0f)), Quaternion.identity).GetComponent<Building>();
+    }
+
+    static void Stand(Component person, float arc)
+    {
+        Vector3 spot = World.Frame.ToWorld(new PlanetCoord(arc, 0f));
+        spot.z = person.transform.position.z;
+        person.transform.position = spot;
+    }
+
+    static IEnumerator AddWalkway(ArcRange sea)
+    {
+        var bridge = Over(sea);
+        log.AppendLine($"before: walk {Joined("Land", sea)}, drive {Joined("Roads", sea)}");
+        log.AppendLine($"walkway started: {Call(bridge, "TryAddWalkway", GameHandler.Instance)}");
+        yield return new WaitForSeconds(5f);
+        log.AppendLine($"during: walk {Joined("Land", sea)}, drive {Joined("Roads", sea)}");
+        yield return Shoot("walkway-work");
+        yield return new WaitForSeconds(9f);
+        log.AppendLine($"after: walk {Joined("Land", sea)}, drive {Joined("Roads", sea)}");
+        yield return Shoot("walkway");
+    }
+
+    static IEnumerator Collapse(ArcRange sea)
+    {
+        var people = Object.FindObjectsByType<Citizens.CitizenBehaviour>().Where(person => !person.inBuilding).Take(3).ToList();
+        for (int i = 0; i < people.Count; i++)
+        {
+            Stand(people[i], sea.Center + i * .4f);
+        }
+        yield return new WaitForSeconds(.5f);
+        yield return Shoot("people");
+        log.AppendLine($"people on it: {people.Count(person => person != null && sea.Contains(ArcOf(person)))}");
+        Over(sea).TakeDamage(60f);
+        yield return new WaitForSeconds(.5f);
+        yield return Shoot("damaged");
+        Over(sea).TakeDamage(1000f);
+        yield return new WaitForSeconds(.4f);
+        yield return Shoot("falling");
+        foreach (var person in people.Where(person => person != null))
+            log.AppendLine($"{person.name} at sea {sea.Contains(ArcOf(person))}, does {person.CurrentAction?.GetType().Name}");
+        log.AppendLine($"fallen: walk {Joined("Land", sea)}, drive {Joined("Roads", sea)}");
+        yield return new WaitForSeconds(3f);
+        yield return Shoot("fallen");
+        log.AppendLine($"free again: {World.Placement.Check(PlanetFootprint.For(Resources.Load<GameObject>("Buildings/Landmarks/Bridge")), sea.Center).Reason}");
+    }
+
+    static IEnumerator DragCard(ArcRange sea)
+    {
+        var trigger = Object.FindObjectsByType<TriggerButtonSetup>().First(t => t.name == "BuildingMenu");
+        if (!trigger.Panel.GetComponent<Animator>().GetBool("Trigger"))
+            trigger.GetComponent<Button>().onClick.Invoke();
+        yield return new WaitForSecondsRealtime(1f);
+        GameObject.Find("Filters").transform.Find("Utilities").GetComponent<Button>().onClick.Invoke();
+        yield return new WaitForSecondsRealtime(.5f);
+        var card = Centre("Bridge Button");
+        yield return Move(card, card, 30);
+        yield return Shoot("card");
+        Vector2 over = Screen(sea.Center + 1.5f, 1.2f), land = Screen(sea.Center + sea.Length / 2f + 1.2f, 1.2f);
+        yield return Move(card, card + Vector2.up * 60f, 6);
+        yield return Move(card + Vector2.up * 60f, land, 20);
+        yield return Shoot("over-land");
+        yield return Move(land, over, 20);
+        yield return Shoot("over-sea");
+        int points = GameHandler.Instance.gamePoints;
+        yield return Move(over, over, 1, false);
+        yield return new WaitForSecondsRealtime(.5f);
+        log.AppendLine($"dropped: sites {Object.FindObjectsByType<Building_ConstructionSite>().Length}, points {points} -> {GameHandler.Instance.gamePoints}");
+        Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude).First(b => b.name == "BuildingMenu").onClick.Invoke();
+    }
+
+    static List<ArcRange> AllSeas()
+    {
+        var near = GameCode.GetType("PocketPlanet.Planet.Seas") ?? typeof(IPlanet).Assembly.GetType("PocketPlanet.Planet.Seas");
+        var seas = new List<ArcRange>();
+        for (float arc = 0f; arc < World.Frame.Circumference; arc += .5f)
+            if (near.GetMethod("Near", Any).Invoke(null, new object[] { World.Surface.Profile, arc }) is ArcRange sea
+                && seas.All(known => Mathf.Abs(known.Center - sea.Center) > .5f))
+                seas.Add(sea);
+        return seas.OrderBy(sea => sea.Length).ToList();
+    }
+
+    static List<Building> Bridges() => Object.FindObjectsByType<Building>().Where(b => b.GetType().Name == "Bridge").ToList();
+    static bool Ready(this Building bridge) => (bool)typeof(Building).GetProperty("Ready", Any).GetValue(bridge);
+    static Building Over(ArcRange sea) => Bridges().First(bridge => sea.Contains(ArcOf(bridge)));
+    static float ArcOf(Component thing) => World.Frame.ToCoord(thing.transform.position).Arc;
+
+    static bool Joined(string map, ArcRange sea)
+    {
+        var lands = GameCode.GetType("Citizens.Reach").GetProperty(map, Any).GetValue(null);
+        float length = World.Frame.Circumference, half = sea.Length / 2f + .5f;
+        return (bool)Call(lands, "SameLand", ArcRange.Wrap(sea.Center - half, length), ArcRange.Wrap(sea.Center + half, length));
+    }
+
+    static object Call(object target, string method, params object[] values) =>
+        target.GetType().GetMethods(Any).First(m => m.Name == method && m.GetParameters().Length == values.Length).Invoke(target, values);
+
+    static IEnumerator Look(ArcRange sea, float zoom)
+    {
+        var camera = GameHandler.Instance.CameraController;
+        Call(camera, "SetZoomLevel", zoom);
+        camera.FocusOn((Vector2)World.Frame.ToWorld(new PlanetCoord(sea.Center, 0f)));
+        yield return new WaitForSecondsRealtime(1.3f);
+    }
+
+    static Vector2 Screen(float arc, float height) =>
+        Camera.main.WorldToScreenPoint(World.Frame.ToWorld(new PlanetCoord(ArcRange.Wrap(arc, World.Frame.Circumference), height)));
+
+    static Vector2 Centre(string name)
+    {
+        var corners = new Vector3[4];
+        ((RectTransform)GameObject.Find(name).transform).GetWorldCorners(corners);
+        return (corners[0] + corners[2]) / 2f;
+    }
+
+    static IEnumerator Move(Vector2 from, Vector2 to, int frames, bool down = true)
+    {
+        for (int i = 1; i <= frames; i++)
+        {
+            Touch("BeginFingers");
+            typeof(LeanTouch).GetMethod("AddFinger", Any).Invoke(touch, new object[] { -1, Vector2.Lerp(from, to, (float)i / frames), 1f, down });
+            Touch("EndFingers");
+            Touch("UpdateEvents");
+            yield return null;
+        }
+        if (down)
+            yield break;
+        Touch("BeginFingers");
+        Touch("EndFingers");
+        Touch("UpdateEvents");
+    }
+
+    static void Touch(string method) => typeof(LeanTouch).GetMethod(method, Any).Invoke(touch, null);
+
+    static IEnumerator Shoot(string name)
+    {
+        yield return null;
+        yield return new WaitForEndOfFrame();
+        var picture = ScreenCapture.CaptureScreenshotAsTexture();
+        File.WriteAllBytes($"Temp/bridge-play-{name}.png", picture.EncodeToPNG());
+        Object.Destroy(picture);
+    }
+}

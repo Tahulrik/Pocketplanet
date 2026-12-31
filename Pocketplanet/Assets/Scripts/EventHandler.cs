@@ -52,6 +52,8 @@ public class EventHandler : MonoBehaviour {
 	
 	// Update is called once per frame
 	void Update () {
+        if (CityInterior.IsOpen)
+            return;
         if (Input.GetKeyDown(KeyCode.R))
         {
             TriggerRobber();
@@ -156,28 +158,17 @@ public class EventHandler : MonoBehaviour {
 
 	void BlockzillaDiedEvent(GameObject blockzilla)
 	{
-		if (BlockzillaDead != null) {
-			if (!CheckForBlockzillaEvent ()) {
-				BlockzillaActive = false;
-				BlockzillaDead ();
-			}
-		}
+		if (CheckForBlockzillaEvent())
+			return;
+		BlockzillaActive = false;
+		BlockzillaDead?.Invoke();
 	}
 
 	public bool CheckForBlockzillaEvent()
 	{
-		var Blockzillas = GameObject.FindObjectsOfType<BlockZillaBehaviour> ();
-
-		foreach (BlockZillaBehaviour zilla in Blockzillas) {
-			if (zilla.Health > 0  && !zilla.isDespawning || zilla.isSpawning) {
+		foreach (var monster in FindObjectsByType<BlockZillaBehaviour>())
+			if (monster.IsThreat)
 				return true;
-			} else {
-				return false;
-			}
-		}
-
-
-
 		return false;
 	}
 

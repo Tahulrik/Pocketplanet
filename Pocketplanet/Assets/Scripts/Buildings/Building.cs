@@ -4,6 +4,7 @@ using UnityEngine;
 using PocketPlanet.Planet;
 using Citizens;
 using Citizens.Actions;
+using Citizens.Jobs;
 
 namespace Buildings
 {
@@ -36,17 +37,50 @@ namespace Buildings
 		public List<GameObject> Inhabitants = new List<GameObject>();
 
 		public List<GameObject> PeopleInside = new List<GameObject>();
+		internal WorkplaceRooms Workplace { get; set; }
+		internal int DamageReduction { get; set; }
+		internal BuildingWealth Wealth { get; set; } = new();
+		internal Staff Staff { get; set; }
+		internal virtual int Posts => 0;
+		internal virtual bool StaffStaysOnDuty => false;
+		internal virtual bool DoesBusiness => IsOperational;
+		internal virtual int UpgradeSteps => Workplace?.UpgradeSteps ?? 0;
+		internal virtual bool CanRelease(Citizen_Civilian worker) => true;
+		protected bool IsStaffed => !LabourMarket.StaffNeeded || Staff is { AnyoneAtWork: true };
+		RoomDamage roomDamage;
+		internal IReadOnlyList<InteriorRoom> InteriorRooms => this is Building_Normal_Residence home
+			? home.Rooms.All : (Workplace ??= new WorkplaceRooms(this, Facade.sprite.name)).All;
 
 		public GameObject personPrefab;
 
-		GameObject Fire;
-		GameObject Destruction;
+		HouseFire fire;
+		FacadeCracks cracks;
+		BuildingRepair repair;
+		IEnumerator burning;
+		bool destroyed;
 
 		public float CurrentFireHealth;
 		public float MaxFireHealth = 100f;
 		public int FireDamage = 1;
 		[HideInInspector]
 		public bool fromConstruction = false;
+		PlanetOccupant occupant;
+		protected PlanetUtilities Utilities { get; private set; }
+		public bool IsAbandoned { get; private set; }
+		internal bool CanAbandon => Ready && !IsOnFire && this is Building_Normal_Residence or Building_Normal_Service_Store;
+		internal bool Ready => !IsAbandoned && isActiveAndEnabled && !fromConstruction && occupant != null && occupant.IsReserved;
+		public virtual bool IsOperational => Ready && Utilities != null && Utilities.Supplies(transform.position);
+		internal SpriteRenderer Facade => transform.Find("Graphics/Building")?.GetComponent<SpriteRenderer>()
+			?? GetComponentInChildren<SpriteRenderer>();
+		internal bool IsUnderRepair => repair != null;
+		internal virtual bool IsUnderWork => IsUnderRepair;
+		protected virtual bool CanBurn => true;
+		internal virtual IWorkCover RaiseCover(ScaffoldPurpose purpose) => WorkScaffold.Raise(this, purpose);
+		internal bool NeedsRepair => Ready && !IsUnderWork && Health < MaxHealth;
+		internal static event System.Action<Building> ActionsChanged;
+		internal static event System.Action<Building> ConditionChanged;
+		protected void RefreshActions() => ActionsChanged?.Invoke(this);
+		protected void RefreshCondition() => ConditionChanged?.Invoke(this);
 		protected Animator anim;
 		public BuildingSize buildingSize;
         public GameObject SoundHolder;
@@ -59,43 +93,30 @@ namespace Buildings
 			anim = GetComponent<Animator> ();
 	        Planet.PlaceObjectOnSurface(gameObject);
 	        Planet.RotateObjectToSurface(gameObject);
+	        Utilities = PlanetUtilities.For(PlanetHost.Active);
 	        SettleIfUnplaced();
 
 	        //FinishedConstruction ();
 
 			CurrentFireHealth = MaxFireHealth;
-
-            GameObject firePrefab = Resources.Load<GameObject>("Particles/Fire");
-			GameObject destructionPrefab = Resources.Load<GameObject>("Particles/Destruction");
-            Collider2D col = GetComponentInChildren<Collider2D>();
-			float randHeight = Random.Range(0, col.bounds.size.y / 2);
-
-			GameObject fireInstance = Instantiate(firePrefab, transform.GetChild(0));
-			fireInstance.name = "Fire";
-			fireInstance.transform.localPosition = new Vector3(0, randHeight, 0);
-
-			GameObject destructionInstance = Instantiate (destructionPrefab, transform.GetChild (0));
-			destructionInstance.transform.position = transform.position;
-			destructionInstance.transform.rotation = transform.rotation;
-
-			Fire = fireInstance;
-			Destruction = destructionInstance;
-
-
 		}
-		
-		// Update is called once per frame
-		protected virtual void Update () 
-		{
-			if (!IsOnFire) {
-				StopFire ();
-			}
-		}
-			
+
+		protected virtual void Update() { }
 
 		public override void TakeDamage(float amount)
 		{
-			Health -= amount;
+			if (destroyed || IsAbandoned || GodMode.Protects(this))
+				return;
+			bool wasWhole = Health >= MaxHealth;
+			var stage = BuildingDamage.StageOf(this);
+			// Repairs raise Health directly. Record them first so the hit lands in one room.
+			SettleRooms();
+			Health -= amount * (1f - DamageReduction / 100f);
+			SettleRooms();
+			if (wasWhole || stage != BuildingDamage.StageOf(this))
+				ConditionChanged?.Invoke(this);
+			if (cracks == null)
+				cracks = FacadeCracks.Follow(this);
 				
 			if (Health <= 0) {
 				Kill ();
@@ -106,9 +127,21 @@ namespace Buildings
 			}	
 		}
 
+		internal DamageStage StageOfRoom(int room)
+		{
+			SettleRooms();
+			return roomDamage.StageOf(room);
+		}
+
+		void SettleRooms()
+		{
+			roomDamage ??= new RoomDamage(GetEntityId().GetHashCode());
+			roomDamage.Settle(InteriorRooms.Count, Health, MaxHealth);
+		}
+
 		void SettleIfUnplaced()
 		{
-			var occupant = PlanetOccupant.On (gameObject, OccupantKind.Building);
+			occupant = PlanetOccupant.On (gameObject, OccupantKind.Building);
 			if (!occupant.IsReserved && !occupant.SettleOnNearestValidSpot (PlanetFootprint.For (gameObject)))
 				Debug.LogWarning ($"{name} found no free land on the planet rim.", this);
 		}
@@ -122,106 +155,190 @@ namespace Buildings
 			}
 		}
 
+		public bool TryAbandon()
+		{
+			if (!CanAbandon)
+				return false;
+			IsAbandoned = true;
+			if (TryGetComponent(out HostileCitizenTarget target))
+				target.SetValidTarget(false);
+			WorldObjects.Targets.Remove(gameObject);
+			Evacuate();
+			RemoveCitizens();
+			if (this is Building_Normal_Residence house)
+				foreach (var room in house.Rooms.All)
+					room.Close();
+			if (Workplace != null)
+				foreach (var room in Workplace.All)
+					room.Close();
+			GameHandler.Instance?.AbandonedLots.Add(this);
+			AbandonedFacade.Apply(this);
+			RefreshActions();
+			return true;
+		}
+
+		void Evacuate()
+		{
+			while (PeopleInside.Count > 0)
+			{
+				int last = PeopleInside.Count - 1;
+				var guest = PeopleInside[last];
+				PeopleInside.RemoveAt(last);
+				if (guest == null || !guest.TryGetComponent(out CitizenBehaviour person))
+					continue;
+				if (person.CurrentAction is BuildingVisit visit)
+					visit.StopAction();
+				else
+				{
+					person.inBuilding = false;
+					person.SetPersonActive(true);
+				}
+			}
+		}
+
 		public void Kill(){
+			if (destroyed)
+				return;
+			if (IsAbandoned)
+			{
+				if (occupant == null || !occupant.IsReserved)
+					return;
+				GameHandler.Instance?.AbandonedLots.Remove(this);
+			}
+			destroyed = true;
+			StopFire();
 			PlanetOccupant.ReleaseFrom (gameObject);
 
 			if (OnDestroyed != null) {
 				//print ("destroyed " + name);
 				OnDestroyed (gameObject);
 			}
-            Instantiate(SoundHolder,transform.position, Quaternion.identity);
+			AudioManager.Active?.At(Cue.Stomp, transform.position, .37f, pitch: .7f);
 
 
             WorldObjects.ActiveBuildings.Remove (gameObject);
 			WorldObjects.Buildings.Remove (gameObject);
 
-			//this probably isnt very fast
-			if (WorldObjects.BuildingsOnFire.Contains (gameObject)) {
-				WorldObjects.BuildingsOnFire.Remove (gameObject);
-			}
-
 			WorldObjects.Targets.Remove (gameObject);
 
-			for (int i = 0; i < PeopleInside.Count; i++) {
-				try
-				{
-					var currentPerson = PeopleInside [i].GetComponent<CitizenBehaviour> ();
-					currentPerson.SetPersonActive (true);
-					currentPerson.CurrentAction = new StunAction (currentPerson, currentPerson.gameObject, Random.Range (5f, 10f), transform.position, currentPerson.CurrentAction);
-					
-					PeopleInside.Remove (currentPerson.gameObject);
-				}
-				catch(System.Exception) {
-					continue;
-				}
-
-			}
-
-
+			FlingOutGuests();
 			RemoveCitizens ();
 
 			anim.SetTrigger ("Destroyed");
-			Destruction.GetComponent<ParticleSystem> ().Play ();
-			IsOnFire = false;
-			Destroy (gameObject, 5);
+			if (!IsAbandoned)
+			{
+				var facade = Facade;
+				GroundImpact.Play(transform, facade.localBounds.size.x * Mathf.Abs(facade.transform.localScale.x));
+			}
+			Destroy (gameObject, IsAbandoned ? 0 : 5);
 		}
 
+		void FlingOutGuests()
+		{
+			foreach (var guest in PeopleInside.ToArray())
+			{
+				if (guest == null || !guest.TryGetComponent(out CitizenBehaviour person))
+					continue;
+				person.inBuilding = false;
+				person.SetPersonActive(true);
+				person.CurrentAction = new StunAction(person, guest, Random.Range(5f, 10f), transform.position, person.CurrentAction);
+			}
+			PeopleInside.Clear();
+		}
+
+		// Civilians look for another home. Everyone else goes with the building.
 		public void RemoveCitizens()
 		{
-			
-			foreach (GameObject person in Inhabitants) {
-				try{
-					//Debug.LogWarning (person.name);
-					Destroy (person);
-				}
-				catch(MissingReferenceException) {
+			foreach (var person in Inhabitants)
+			{
+				if (person == null)
+					continue;
+				if (Rehousing.Current != null && person.TryGetComponent<Citizen_Civilian>(out var resident))
+				{
+					Rehousing.Current.Displace(resident, this);
 					continue;
 				}
+				WorldObjects.Targets.Remove(person);
+				Destroy(person);
 			}
-		
+			Inhabitants.Clear();
 		}
+
+		FacadeOpenings openings;
+		internal FacadeOpenings Openings => openings ??= FacadeOpenings.Create(Facade);
+
+		internal void ResetFacadeEffects()
+		{
+			if (fire != null)
+			{
+				fire.gameObject.SetActive(false);
+				Destroy(fire.gameObject);
+				fire = null;
+			}
+			if (openings != null)
+			{
+				openings.gameObject.SetActive(false);
+				Destroy(openings.gameObject);
+				openings = null;
+			}
+		}
+
+		internal bool TryRepair(GameHandler payer)
+		{
+			int price = BuildingRepair.PriceOf(this);
+			if (!NeedsRepair || IsOnFire || payer == null || payer.gamePoints < price)
+				return false;
+			payer.SpendGamePoint(price);
+			repair = BuildingRepair.Begin(this);
+			RefreshActions();
+			return true;
+		}
+
+		internal void EndRepair(bool completed)
+		{
+			repair = null;
+			if (completed)
+			{
+				if (openings != null)
+					openings.Mend();
+				AudioManager.Active?.At(Cue.Build, transform.position, .42f);
+			}
+			ConditionChanged?.Invoke(this);
+		}
+
 		public void StartFire()
 		{
-			if (IsOnFire) {
+			if (!CanBurn || IsAbandoned || destroyed || IsOnFire || Health <= 0 || GodMode.Protects(this))
 				return;
-			}
-			if (Fire == null) {
-				return;
-			}
-			for (int i = 0; i < Fire.transform.childCount; i++) {
-				var particle = Fire.transform.GetChild (i).GetComponent<ParticleSystem> ();
-				particle.Play ();
-			}
 
-			WorldObjects.BuildingsOnFire.Add (gameObject);
-
-			Fire.GetComponent<AudioSource> ().Play ();
-			IsOnFire = true;
-			StartCoroutine (OnFire ());
-
-			//Setting the fire to full health on firestart
 			CurrentFireHealth = MaxFireHealth;
+			IsOnFire = true;
+			WorldObjects.BuildingsOnFire.Add(gameObject);
+			burning = OnFire();
+			StartCoroutine(burning);
+			if (!IsOnFire)
+				return;
 
-			if (FireStarted != null) {
-				FireStarted (gameObject);
-			}
+			if (fire == null && Openings != null)
+				fire = HouseFire.Create(this, Facade);
+			if (fire != null)
+				fire.Ignite();
+			FireStarted?.Invoke(gameObject);
 		}
 
 		public void StopFire()
 		{
-			WorldObjects.BuildingsOnFire.Remove(gameObject);
+			if (!IsOnFire)
+				return;
 
-			if (FireStopped != null) {
-				FireStopped (gameObject);
-			}
-
-			for (int i = 0; i < Fire.transform.childCount; i++) {
-				var particle = Fire.transform.GetChild (i).GetComponent<ParticleSystem> ();
-				particle.Stop ();
-			}
-			StopCoroutine (OnFire ());
-			Fire.GetComponent<AudioSource> ().Stop();
 			IsOnFire = false;
+			WorldObjects.BuildingsOnFire.Remove(gameObject);
+			if (burning != null)
+				StopCoroutine(burning);
+			burning = null;
+			if (fire != null)
+				fire.Extinguish();
+			FireStopped?.Invoke(gameObject);
 		}
 
 		public void RemoveFireHealth(int value)
@@ -250,8 +367,7 @@ namespace Buildings
 
 		public void BuildingConstructed()
 		{
-			//fromConstruction = true;
-			SpawnCitizens ();
+			fromConstruction = false;
 		}
 
 		protected virtual void SpawnCitizens ()

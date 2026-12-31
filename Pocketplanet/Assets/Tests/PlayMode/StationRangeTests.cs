@@ -1,0 +1,106 @@
+#if UNITY_EDITOR
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using PocketPlanet.Planet;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace PocketPlanet.PlayTests
+{
+	public class StationRangeTests : TownTest
+	{
+		static object Core(Component station) => Get<object>(station, "core");
+		static bool Upgrade(Component station, Component game) => (bool)Call(station, "TryUpgradeCore", game);
+
+		void GivePoints(int points) => Set(Game, "gamePoints", points);
+
+		[UnityTest]
+		public IEnumerator APatientOutsideTheRange_IsReachedAfterTheUpgrade()
+		{
+			yield return Build(Hospital, Middle(Here) + 2);
+			var hospital = Made;
+			Component patient = null;
+			yield return Outside(Middle(Here) - 2, one => patient = one);
+			Hold(patient);
+			Call(Stats(patient), "TakeDamage", 1000f);
+			yield return new WaitForSeconds(10);
+			Assert.IsEmpty(People("Citizen_PublicServant_Paramedic"));
+			GivePoints(40);
+			Assert.IsTrue(Upgrade(hospital, Game));
+			yield return Until(() => Get<bool>(hospital, "IsUpgraded"), 60);
+			yield return Until(() => People("Citizen_PublicServant_Paramedic").Length == 1, 10);
+		}
+
+		[UnityTest]
+		public IEnumerator AStopOnTheSameContinent_DoesNotExtendTheRange()
+		{
+			yield return Build("SubwayStation", Middle(Here) - 1);
+			yield return Build(Hospital, Middle(Here) + 2);
+			var hospital = Made;
+			Component person = null;
+			yield return Outside(Middle(Here) - 2, one => person = one);
+			Assert.IsFalse((bool)Call(hospital, "Serves", person));
+		}
+
+		[UnityTest]
+		public IEnumerator TheUpgrade_IsPaidOnceAndNeedsEnoughPoints([Values(Hospital, Police, FireStation)] string prefab)
+		{
+			yield return Build(prefab, Middle(Here) + 2);
+			var station = Made;
+			float health = Get<float>(station, "Health");
+			GivePoints(24);
+			Assert.IsFalse(Upgrade(station, Game));
+			GivePoints(40);
+			Assert.IsTrue(Upgrade(station, Game));
+			Assert.IsFalse(Upgrade(station, Game));
+			Assert.AreEqual(15, Get<int>(Game, "gamePoints"));
+			Assert.IsFalse(Get<bool>(station, "IsUpgraded"));
+			yield return Until(() => Get<bool>(station, "IsUpgraded"), 60);
+			Assert.AreEqual(health + 100, Get<float>(station, "Health"));
+			Assert.IsTrue(Get<bool>(Core(station), "IsUpgraded"));
+			Assert.IsTrue(Get<SpriteRenderer>(station, "Facade").sprite.name.EndsWith("Large"));
+			Assert.IsNotNull(Get<object>(station, "Openings"));
+			yield return null;
+			Assert.AreEqual(1, station.GetComponentsInChildren<Component>().Count(part => part.GetType().Name == "RoofFlag"));
+		}
+
+		[UnityTest]
+		public IEnumerator TheUpgrade_WaitsForConfirm_AndShowsTheGrowthMeanwhile()
+		{
+			yield return Build(Hospital, Middle(Here) + 2);
+			var hospital = Made;
+			GivePoints(40);
+			Time.timeScale = 1;
+			yield return Focus(hospital);
+			Press("primary", "Upgrade");
+			yield return null;
+			var band = Object.FindAnyObjectByType<RangeBand>();
+			Assert.Greater(band.Grown.Length, band.Current.Length);
+			Press("secondary", "Cancel");
+			yield return null;
+			Assert.IsNull(Object.FindAnyObjectByType<RangeBand>());
+			Assert.IsFalse(Get<bool>(hospital, "IsUpgraded"));
+			Press("primary", "Upgrade");
+			Press("secondary", "Confirm");
+			yield return null;
+			Assert.IsNull(Object.FindAnyObjectByType<RangeBand>());
+			Assert.IsNotNull(Get<object>(hospital, "WorkProgress"));
+		}
+
+		static object Arch => Get<object>(Object.FindAnyObjectByType(GameType("ArcMenuView")), "arch");
+
+		static void Press(string ring, string label) => Call(Arch, "Press", Get<IEnumerable>(Arch, ring).Cast<object>()
+			.First(button => Get<string>(Get<object>(button, "Action"), "Label") == label));
+
+		IEnumerator Focus(Component building)
+		{
+			Call(Get<object>(Game, "CameraController"), "FocusOn", building.transform);
+			yield return new WaitForSeconds(2);
+			Call(Get<object>(Object.FindAnyObjectByType(GameType("WorldTapSelector")), "Selection"), "Select", building.gameObject);
+			yield return new WaitForSeconds(.5f);
+		}
+	}
+}
+#endif

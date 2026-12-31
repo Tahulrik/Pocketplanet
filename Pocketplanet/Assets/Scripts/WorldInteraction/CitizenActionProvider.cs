@@ -9,8 +9,9 @@ public class CitizenActionProvider : IContextActionProvider
 	public IEnumerable<ContextAction> ActionsFor(GameObject target)
 	{
 		var citizen = target.GetComponent<CitizenBehaviour>();
-		yield return new ContextAction("Follow", _ => GameHandler.Instance.CameraController.Follow(citizen.transform));
-		yield return new ContextAction("Info", menu => menu.ShowInfo(Describe(citizen)), closesMenu: false);
+		if (!Buried.TryFind(target, out _))
+			yield return new ContextAction("Follow", _ => GameHandler.Instance.CameraController.Follow(citizen.transform), icon: ActionIcons.Follow);
+		yield return new ContextAction("Info", menu => menu.ShowInfo(Describe(citizen)), closesMenu: false, icon: ActionIcons.Info);
 	}
 
 	static string Describe(CitizenBehaviour citizen)
@@ -18,6 +19,15 @@ public class CitizenActionProvider : IContextActionProvider
 		var role = RoleName(citizen);
 		if (citizen.stats == null)
 			return role;
+		if (citizen is Citizen_Civilian civilian)
+		{
+			var needs = civilian.Needs;
+			return $"{citizen.stats.CurrentStatus} · {citizen.stats.MoneyAmount:0} money · {citizen.CurrentState}\n" +
+				$"{(needs.Hungry ? "Hungry" : "Fed")} · {(needs.OwnsCar ? "Owns a car" : "No car")}\n" +
+				$"Happiness {citizen.mood.Happiness}/100{(citizen.HomeBuilding == null ? " · No home" : "")}{Citizens.Jobs.StaffReport.Of(civilian)}" +
+				(citizen.CurrentAction is SeekShelter { Inside: true } stay ? $"\nSheltered · Happiness −{stay.Stress}" : "") +
+				(citizen.mood.IsBackFromSpace ? "\nBack from space" : "");
+		}
 		return $"{role}\n{citizen.stats.CurrentStatus} · {citizen.stats.MoneyAmount:0} money\n{citizen.CurrentState}";
 	}
 

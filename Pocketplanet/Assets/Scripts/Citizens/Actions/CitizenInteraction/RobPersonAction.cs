@@ -11,9 +11,16 @@ namespace Citizens.Actions
 
 		bool startedRobbing = false;
 		bool robbedPerson = false;
+		const int MaxVictims = 3;
+		int victims = 1;
 
 		public override void ExecuteAction ()
 		{
+			if (!robbedPerson && !CanRob(targetScript) && !FindAnotherVictim())
+			{
+				FinishedRobbing();
+				return;
+			}
             if (actionPaused)
             {
                 return;
@@ -73,6 +80,45 @@ namespace Citizens.Actions
 			Self.CurrentAction = null;
 		}
 
+		static bool CanRob(CitizenBehaviour person) => person != null && !person.inBuilding
+			&& person.stats.CurrentStatus is Status.Alive or Status.Injured;
+
+		bool FindAnotherVictim()
+		{
+			if (startedRobbing || victims++ >= MaxVictims)
+				return false;
+			var nearest = NearestVictim();
+			if (nearest == null)
+				return false;
+			Follow(nearest);
+			return true;
+		}
+
+		CitizenBehaviour NearestVictim()
+		{
+			CitizenBehaviour nearest = null;
+			float distance = float.PositiveInfinity;
+			foreach (var person in WorldObjects.People)
+			{
+				if (!(person is Citizen_Civilian) || !CanRob(person) || person.stats.MoneyAmount <= 0)
+					continue;
+				float squared = (person.transform.position - Self.transform.position).sqrMagnitude;
+				if (squared >= distance || !Reach.SameLand(Self, person))
+					continue;
+				nearest = person;
+				distance = squared;
+			}
+			return nearest;
+		}
+
+		void Follow(CitizenBehaviour victim)
+		{
+			targetScript = victim;
+			CurrentActionTarget = victim.gameObject;
+			targetPosition = victim.transform.GetChild (0).GetChild(0);
+			StartRunning();
+		}
+
 		void RobTarget()
 		{
 			var robber = Self as Citizen_Criminal_Robber;
@@ -85,6 +131,8 @@ namespace Citizens.Actions
 				Self.committedCrime = true;
 				Self.CurrentState = ActionState.RobPerson;
 				startedRobbing = true;
+				AudioManager.Active?.Speak(Speech.Victim, targetScript);
+				targetScript.mood.SufferRobbery();
 			}
 
 			//Debug.Log ("Robbing target");
@@ -93,79 +141,38 @@ namespace Citizens.Actions
 
 		void FinishedRobbing()
 		{
-			if (startedRobbing) {
-				
-				startedRobbing = false;
-				robbedPerson = true;
-
-				if (CurrentActionTarget != Self.HomeBuilding) {
-					//Debug.Log ("Going Home");
-
-					CurrentActionTarget = Self.HomeBuilding.gameObject;
-                    targetPosition = CurrentActionTarget.transform;
-				}
-			}
+			startedRobbing = false;
+			robbedPerson = true;
+			StopRunning();
+			CurrentActionTarget = Self.HomeBuilding.gameObject;
+			targetPosition = CurrentActionTarget.transform;
 		}
 
 		void StealMoney(float speed)
 		{
-			Self.stats.MoneyAmount -= speed*Time.deltaTime;
-            Self.stats.MoneyAmount += speed * Time.deltaTime;
-            RobbedMoney += speed * Time.deltaTime;
+			float amount = Mathf.Min(targetScript.stats.MoneyAmount, speed * Time.deltaTime);
+			targetScript.stats.MoneyAmount -= amount;
+			Self.stats.MoneyAmount += amount;
+			RobbedMoney += amount;
             //Debug.Log ("stealing money");
 
             //targetBuildingScript.Hit ((speed * 0.25f) * Time.deltaTime);
         }
 			
 
-		public override bool GetNewTarget(List<GameObject> targets)
-		{
-			if (targets == null) {
-				targets = new List<GameObject> ();
-			}
-			if (targets.Count == 0)
-			{
-				return false;
-			}
-
-			List<GameObject> personTargets = new List<GameObject>();
-
-			for (int i = 0; i < targets.Count; i++) {
-				if (targets [i].GetComponent<Citizen_Civilian> ()) {
-					personTargets.Add(targets [i]);
-				}
-
-			}
-
-			CurrentActionTarget = personTargets [Random.Range (0, personTargets.Count)];
-			targetScript = CurrentActionTarget.GetComponent<Citizen_Civilian> ();
-
-			return true;
-		}
-
-
 		public RobPersonAction(Citizen_Criminal_Robber self, CitizenBehaviour target)
 		{
 
 			Self = self;
 			ActionCompleted = false;
-			try{
-				CurrentActionTarget = target.gameObject;
-				
-			}
-			catch(System.Exception) {
-				MonoBehaviour.Destroy (self.gameObject);
-			}
+			animator = Self.anim;
 			ObjectiveRange = 0.15f;
 
 			//Make sure all citizens spawn inside houses, and then moves out
 			Self.SetPersonActive (true);
 
-			targetScript = target as Citizen_Civilian;
-			targetPosition = CurrentActionTarget.transform.GetChild (0).GetChild(0);
-
-			animator = Self.anim;
-
+			if (target != null)
+				Follow(target);
 		}
 	}
 }

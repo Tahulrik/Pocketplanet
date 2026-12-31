@@ -2,6 +2,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum Headgear
+{
+	None, Cap, Helmet
+}
+
 public class Special : MonoBehaviour 
 {
 	public enum SpecialType
@@ -15,6 +20,7 @@ public class Special : MonoBehaviour
 	};
 
 	public SpecialType type;
+	public Headgear headgear;
 
 	public void SetSpecial(SpriteRenderer go)
 	{

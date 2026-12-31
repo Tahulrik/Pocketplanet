@@ -57,6 +57,14 @@ namespace PocketPlanet.Planet
             ApplyColors();
         }
 
+        public void SetBaseColor(SpriteRenderer sprite, Color color)
+        {
+            baseColors[sprite] = color;
+            sprite.color = styled ? color * RowDepth.Tint(Row) : color;
+        }
+
+        public void Forget(SpriteRenderer sprite) => baseColors.Remove(sprite);
+
         void ApplyColors()
         {
             var tint = RowDepth.Tint(Row);

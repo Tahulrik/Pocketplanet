@@ -22,8 +22,9 @@ namespace Citizens.Actions
 		{
 			base.ExecuteAction ();
 
-			if (targetPosition == null) {
+			if (targetPosition == null || (!storeExtorted && (targetScript == null || targetScript.IsAbandoned))) {
 				MonoBehaviour.Destroy (Self.gameObject);
+				return;
 			}
 
 			if (actionPaused) {
@@ -164,11 +165,14 @@ namespace Citizens.Actions
                         continue;
                     }
 
-                    buildingTargets.Add(targets [i]);
+                    if (Reach.CanReach(Self, targets[i].transform))
+                        buildingTargets.Add(targets [i]);
 				}
 
 			}
 
+			if (buildingTargets.Count == 0)
+				return false;
 			CurrentActionTarget = buildingTargets [Random.Range (0, buildingTargets.Count)];
             targetPosition = CurrentActionTarget.transform;
 			targetScript = CurrentActionTarget.GetComponent<Building_Normal_Service> ();
@@ -182,13 +186,12 @@ namespace Citizens.Actions
 			Self = self;
 			ActionCompleted = false;
 			try{
-				try{
-					CurrentActionTarget = target.gameObject;
-
-				}
-				catch(System.Exception) {
+				if (target == null)
+				{
 					MonoBehaviour.Destroy (self.gameObject);
+					return;
 				}
+				CurrentActionTarget = target.gameObject;
 
 				Gunparticle = Self.transform.GetChild (0).GetChild(0). GetChild (1).GetComponent<ParticleSystem> ();
 

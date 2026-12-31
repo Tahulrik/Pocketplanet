@@ -1,28 +1,39 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Buildings
 {
-    // The three chimneys painted on the power plant. They never stop: the city always needs power.
+    // The chimneys painted on the power plant and the factory. The plant never stops: the city always needs power.
     internal sealed class SmokeStacks : RooftopPiece
     {
-        public const string Artwork = "PowerPlant";
-
         // Mouths as fractions of the artwork, with the size and pace of each plume.
-        static readonly (Vector2 mouth, float scale, float pace)[] Stacks =
+        static readonly Dictionary<string, (Vector2 mouth, float scale, float pace)[]> StacksByArtwork = new()
         {
-            (new Vector2(0.22f, 0.99f), 2.2f, 2.2f),
-            (new Vector2(0.555f, 0.865f), 1.8f, 1.8f),
-            (new Vector2(0.825f, 0.705f), 1f, 1.2f)
+            ["PowerPlant"] = new[]
+            {
+                (new Vector2(0.22f, 0.99f), 2.2f, 2.2f),
+                (new Vector2(0.555f, 0.865f), 1.8f, 1.8f),
+                (new Vector2(0.825f, 0.705f), 1f, 1.2f)
+            },
+            ["Factory"] = new[]
+            {
+                (new Vector2(0.77f, 0.985f), 1.9f, 1.8f),
+                (new Vector2(0.9f, 0.845f), 1.4f, 1.5f)
+            }
         };
 
-        readonly Smoke[] plumes = new Smoke[Stacks.Length];
+        Smoke[] plumes;
+
+        public static bool AreOn(Sprite artwork) => artwork != null && StacksByArtwork.ContainsKey(artwork.name);
 
         protected override void Assemble(SpriteRenderer facade)
         {
             var size = Vector3.Scale(facade.sprite.bounds.size, facade.transform.localScale);
-            for (int i = 0; i < Stacks.Length; i++)
+            var stacks = StacksByArtwork[facade.sprite.name];
+            plumes = new Smoke[stacks.Length];
+            for (int i = 0; i < stacks.Length; i++)
             {
-                var (mouth, scale, pace) = Stacks[i];
+                var (mouth, scale, pace) = stacks[i];
                 var offset = new Vector2(size.x * mouth.x, size.y * (mouth.y - 1f));
                 plumes[i] = new Smoke(transform, offset, facade, OrderBehind(facade), scale, pace);
             }
@@ -31,7 +42,7 @@ namespace Buildings
         protected override void Animate()
         {
             foreach (var plume in plumes)
-                plume.Update(true, Tint);
+                plume.Update(Owner is not Factory factory || factory.Running, Tint);
         }
     }
 }

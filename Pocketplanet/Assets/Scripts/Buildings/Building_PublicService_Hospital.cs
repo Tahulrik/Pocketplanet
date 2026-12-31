@@ -1,93 +1,76 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using Citizens;
 using Citizens.Actions;
 using Buildings;
 
-public class Building_PublicService_Hospital : Building_PublicService {
+public class Building_PublicService_Hospital : EmergencyStation {
 
-	int numberOfParamedics = 0;
 	[HideInInspector]
-	public List<GameObject> InactiveParamedics;
+	public List<GameObject> InactiveParamedics = new List<GameObject>();
 
+	HospitalWard ward;
+	internal override StationGuests Guests => ward ??= new HospitalWard(this);
+
+	internal override string Livery => "Medical";
+	internal override Special.SpecialType Uniform => Special.SpecialType.Doctor;
+	protected override List<GameObject> Resting => InactiveParamedics;
 
 	protected override void OnEnable()
 	{
 		base.OnEnable ();
-
-		SendUnit += DispatchParamedic;
+		CitizenStats.Injured += Answer;
+		CitizenStats.Incapacitated += Answer;
 	}
 
 	protected override void OnDisable()
 	{
 		base.OnDisable ();
-
-		SendUnit -= DispatchParamedic;
+		CitizenStats.Injured -= Answer;
+		CitizenStats.Incapacitated -= Answer;
 	}
 
-	protected override void Start()
+	internal override bool HasRoomFor(Component target, CitizenBehaviour asking = null) =>
+		!HealPerson.NeedsBed(target.GetComponent<CitizenBehaviour>()) || Guests.HasRoom(asking);
+
+	protected override void ResumeService()
 	{
-		base.Start ();
-
-		InactiveParamedics = new List<GameObject> ();
-
-		DispatchParamedic(gameObject, null);
+		AnswerAll(Status.Incapacitated);
+		AnswerAll(Status.Injured);
 	}
 
-	protected override void Update()
+	void AnswerAll(Status condition)
 	{
-		base.Update ();
+		var people = WorldObjects.People;
+		for (int i = people.Count - 1; i >= 0; i--)
+		{
+			var person = people[i];
+			if (HealPerson.NeedsCare(person) && person.stats.CurrentStatus == condition)
+				Answer(person.gameObject);
+		}
 	}
+
+	protected override bool IsAnswered(GameObject target)
+	{
+		var person = target.GetComponent<CitizenBehaviour>();
+		return !HealPerson.NeedsCare(person) || HealPerson.IsAttended(person);
+	}
+
+	protected override void Dispatch(GameObject target) => DispatchParamedic(gameObject, target);
 
 	public void DispatchParamedic(GameObject department, GameObject target)
 	{
-        if (department != gameObject)
-        {
-            return;
-        }
-
-        if (target == null)
-        {
-            return;
-        }
-
-		GameObject paramedic = null;
-
-		if (InactiveParamedics.Count > 0) {
-			paramedic = InactiveParamedics [0];
-		} else if (numberOfParamedics < MaxWorkers) {
-			paramedic = CreatePerson ();
-			numberOfParamedics++;
-		} else if (InactiveParamedics.Count == 0) {					
+		if (department != gameObject || target == null || !HasFreeCrew)
 			return;
-		}
-
-		InactiveParamedics.Remove (paramedic);
-
-		var paramedicScript = paramedic.GetComponent<Citizen_PublicServant_Paramedic>();
-		paramedicScript.CurrentState = ActionState.HealPerson;
-
-		paramedicScript.CurrentAction = new HealPerson(paramedicScript, target);
+		var paramedic = TakeCrewMember().GetComponent<Citizen_PublicServant_Paramedic>();
+		paramedic.CurrentState = ActionState.HealPerson;
+		paramedic.CurrentAction = new HealPerson(paramedic, target);
 	}
 
-
-	protected GameObject CreatePerson()
+	protected override CitizenBehaviour CreateCrewMember(GameObject person)
 	{
-		GameObject newPerson = Instantiate (personPrefab) as GameObject;
-		var personScript = newPerson.GetComponent<Citizen> ();
-		var paramedicScript = newPerson.AddComponent<Citizen_PublicServant_Paramedic>();
-		personScript.CreateSpecial (Special.SpecialType.Doctor);
-
-		paramedicScript.HomeBuilding = gameObject.GetComponent<Building>();
-
-		newPerson.transform.position = gameObject.transform.position;
-
-		WorldObjects.People.Add (paramedicScript);
-		WorldObjects.Targets.Add (newPerson);
-		Inhabitants.Add (newPerson);
-
-		return newPerson;
+		var paramedic = person.AddComponent<Citizen_PublicServant_Paramedic>();
+		person.GetComponent<Citizen>().CreateWorker(Uniform);
+		return paramedic;
 	}
-		
 }

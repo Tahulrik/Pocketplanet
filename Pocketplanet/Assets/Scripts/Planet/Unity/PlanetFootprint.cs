@@ -2,6 +2,11 @@ using UnityEngine;
 
 namespace PocketPlanet.Planet
 {
+    public interface IDeepFoundation { }
+
+    // Draws its own ground, so it needs no stone foundation.
+    public interface IShapesItsGround { }
+
     public class PlanetFootprint : MonoBehaviour
     {
         const float FallbackWidth = 1f;
@@ -10,7 +15,6 @@ namespace PocketPlanet.Planet
         float width;
         [SerializeField] RowPreference row = RowPreference.Any;
         [SerializeField] PlacementRuleKind rule = PlacementRuleKind.LandOnly;
-        [SerializeField, Min(0f)] float maxSpan = 3f;
         [SerializeField] string[] requiredBiomeTags = new string[0];
         [SerializeField] string[] forbiddenBiomeTags = new string[0];
 
@@ -22,15 +26,19 @@ namespace PocketPlanet.Planet
         }
 
         public Footprint ToFootprint() => new Footprint(
-            width > 0f ? width : SpriteWidth(gameObject), row, PlacementRules.Create(rule, maxSpan),
-            requiredBiomeTags, forbiddenBiomeTags);
+            width > 0f ? width : SpriteWidth(gameObject), row, PlacementRules.Create(rule),
+            requiredBiomeTags, forbiddenBiomeTags, GetComponent<IDeepFoundation>() != null,
+            rule is PlacementRuleKind.Mountain or PlacementRuleKind.MountainOrBeach or PlacementRuleKind.MountainBeachOrLand,
+            rule is PlacementRuleKind.Beach or PlacementRuleKind.MountainOrBeach or PlacementRuleKind.MountainBeachOrLand,
+            rule == PlacementRuleKind.MountainBeachOrLand, rule == PlacementRuleKind.Spanning);
 
         public static Footprint For(GameObject prefab)
         {
             var footprint = prefab.GetComponent<PlanetFootprint>();
             return footprint != null
                 ? footprint.ToFootprint()
-                : new Footprint(SpriteWidth(prefab), RowPreference.Any, new LandOnlyRule());
+                : new Footprint(SpriteWidth(prefab), RowPreference.Any, new LandOnlyRule(),
+                    deepFoundation: prefab.GetComponent<IDeepFoundation>() != null);
         }
 
         static float SpriteWidth(GameObject target)

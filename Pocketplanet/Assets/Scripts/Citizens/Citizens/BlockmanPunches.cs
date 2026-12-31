@@ -1,0 +1,35 @@
+using UnityEngine;
+
+internal sealed class BlockmanPunches : MonoBehaviour
+{
+    const float Gain = .39f;
+    const float Cooldown = .03f;
+    const float WindUp = .15f;
+    Transform body;
+    Transform opponent;
+    float side;
+
+    public void Follow(Transform animatedBody) => body = animatedBody;
+
+    public void Begin(Transform target)
+    {
+        opponent = target;
+        side = Side();
+    }
+
+    public void End() => opponent = null;
+
+    void LateUpdate()
+    {
+        if (!opponent)
+            return;
+
+        float current = Side();
+        if (current * side < 0)
+            AudioManager.Active?.At(Cue.Strike, body.position, Gain, Cooldown, skip: WindUp);
+        if (current != 0)
+            side = current;
+    }
+
+    float Side() => Vector3.Dot(body.position - opponent.position, opponent.right);
+}

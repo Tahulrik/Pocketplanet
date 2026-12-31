@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -5,10 +6,7 @@ namespace PocketPlanet.Planet
 {
     public class CloudSky : MonoBehaviour
     {
-        const float VisibleBottomPerScale = 0.2f;
-
         [Header("Clouds")]
-        [SerializeField] Sprite[] cloudSprites = new Sprite[0];
         [SerializeField, Min(0)] int maxFormations = 16;
         [SerializeField, Min(0), Tooltip("Clouds already in the sky when the game starts.")]
         int startingFormations = 12;
@@ -30,7 +28,6 @@ namespace PocketPlanet.Planet
         float minRainCloudWidth = 2.4f;
         [SerializeField, Range(0f, 1f), Tooltip("Chance that a cloud wide enough to rain does.")]
         float rainChance = 0.35f;
-        [SerializeField] Color rainCloudTint = new Color(0.58f, 0.6f, 0.66f, 1f);
         [SerializeField, Range(0f, 1f), Tooltip("Extra rain chance at full doom mood.")]
         float doomRainBonus = 0.4f;
         [SerializeField] WorldMoodController mood;
@@ -39,22 +36,29 @@ namespace PocketPlanet.Planet
         [SerializeField] Vector2 dropSize = new Vector2(0.02f, 0.16f);
         [SerializeField] Color dropColor = new Color(0.62f, 0.78f, 0.95f, 0.7f);
 
-        readonly List<CloudFormation> formations = new List<CloudFormation>();
+        const float SettleSeconds = 0.75f;
+
+        readonly List<(CloudFormation Cloud, SkyState State)> formations = new List<(CloudFormation, SkyState)>();
         System.Random rng;
         PlanetFrame frame;
         float wind;
         float nextSpawn;
+        SkyState state = SkyState.Normal;
 
-        void Start()
+        // The first sky waits for the city's mood, so the game opens under the right clouds.
+        IEnumerator Start()
         {
-            if (PlanetHost.Active == null || cloudSprites.Length == 0)
+            if (PlanetHost.Active == null)
             {
                 enabled = false;
-                return;
+                yield break;
             }
             frame = PlanetHost.Active.Planet.Frame;
             rng = new System.Random(Random.Range(int.MinValue, int.MaxValue));
             wind = rng.Next(2) == 0 ? 1f : -1f;
+            nextSpawn = float.PositiveInfinity;
+            yield return new WaitForSeconds(SettleSeconds);
+            state = SkyStates.Next(state, WorldMood);
             FillSky();
             ScheduleNextSpawn();
         }
@@ -74,17 +78,18 @@ namespace PocketPlanet.Planet
 
         void Update()
         {
-            formations.RemoveAll(f => f == null);
             if (Time.time < nextSpawn)
                 return;
-            if (formations.Count < maxFormations)
+            state = SkyStates.Next(state, WorldMood);
+            formations.RemoveAll(f => f.Cloud == null);
+            if (CloudsOfThisState() < maxFormations + Look.ExtraFormations)
                 Spawn(Range(new Vector2(0f, frame.Circumference)), 0f);
             ScheduleNextSpawn();
         }
 
         void Spawn(float arc, float lifeAlreadyLived)
         {
-            var shape = CloudShape.Create(rng, ShapeSettings(), cloudSprites.Length);
+            var shape = CloudShape.Create(rng, ShapeSettings());
             var life = Range(lifetime);
             var flight = new CloudFlight(
                 arc,
@@ -97,37 +102,43 @@ namespace PocketPlanet.Planet
             var formation = new GameObject("CloudFormation").AddComponent<CloudFormation>();
             formation.transform.SetParent(transform, false);
             var raining = shape.Width >= minRainCloudWidth && rng.NextDouble() < CurrentRainChance();
-            formation.Begin(frame, shape, cloudSprites, flight, raining ? rainCloudTint : Color.white, sortingOrder);
+            var look = Look;
+            formation.Begin(frame, shape, flight, raining ? look.Raining : look.Dry, sortingOrder);
+            if (rng.NextDouble() < look.RainbowChance)
+                formation.AddRainbow(shape.Width, sortingOrder - 1);
             if (raining)
                 StartRain(formation, shape);
-            formations.Add(formation);
+            formations.Add((formation, state));
+        }
+
+        // Clouds left over from another state don't hold back the new ones.
+        int CloudsOfThisState()
+        {
+            int count = 0;
+            foreach (var formation in formations)
+                if (formation.State == state)
+                    count++;
+            return count;
         }
 
         void StartRain(CloudFormation formation, CloudShape shape)
         {
             var dropCount = Mathf.CeilToInt(shape.Width * dropsPerUnit);
-            var cloudBottom = -VisibleBottomPerScale * AverageScale(shape);
-            formation.StartRain().Begin(shape.Width * 0.8f, cloudBottom, formation.Height, dropCount, dropSpeed,
-                dropColor, dropSize, sortingOrder - 1);
-        }
-
-        static float AverageScale(CloudShape shape)
-        {
-            var total = 0f;
-            foreach (var puff in shape.Puffs)
-                total += puff.Scale;
-            return total / shape.Puffs.Count;
+            formation.StartRain().Begin(frame.Radius, formation.Height, formation.Bottom, shape.Width * .8f,
+                dropCount, dropSpeed, dropColor, dropSize, sortingOrder - 1);
         }
 
         float CurrentRainChance()
         {
-            var doom = mood != null ? Mathf.Max(0f, -mood.CurrentMood) : 0f;
-            return Mathf.Clamp01(rainChance + doomRainBonus * doom);
+            return Mathf.Clamp01(rainChance + doomRainBonus * Mathf.Max(0f, -WorldMood));
         }
+
+        float WorldMood => mood != null ? mood.TargetMood : 0f;
+
+        CloudLook Look => CloudLook.For(state);
 
         CloudShapeSettings ShapeSettings() => new CloudShapeSettings
         {
-            PuffWidth = cloudSprites[0].bounds.size.x,
             MinScale = scaleRange.x,
             MaxScale = scaleRange.y,
             GroupChance = groupChance,
@@ -135,7 +146,7 @@ namespace PocketPlanet.Planet
             MaxGroupSize = groupSize.y
         };
 
-        void ScheduleNextSpawn() => nextSpawn = Time.time + Range(spawnInterval);
+        void ScheduleNextSpawn() => nextSpawn = Time.time + Range(spawnInterval) * Look.SpawnDelay;
 
         float Range(Vector2 range) => Mathf.Lerp(range.x, range.y, (float)rng.NextDouble());
     }

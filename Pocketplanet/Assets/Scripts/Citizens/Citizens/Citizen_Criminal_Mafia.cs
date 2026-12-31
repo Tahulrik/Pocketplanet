@@ -81,11 +81,13 @@ namespace Citizens{
 			base.Update ();
 		}
 
-		void OnDestroy()
+		protected override void OnDestroy()
 		{
+			base.OnDestroy();
 			var itaRest = HomeBuilding as Building_Normal_Service_Restaurant_ItalianRestaurant;
 
-			itaRest.currentMobsters--;
+			if (itaRest != null)
+				itaRest.currentMobsters--;
 		}
 	}
 }

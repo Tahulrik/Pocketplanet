@@ -26,6 +26,42 @@ namespace PocketPlanet.Planet.Tests
         }
 
         [Test]
+        public void Mountains_StandOnlyOnGreenOrSnowyLand()
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var planet = TestPlanets.GenerateWithMountains(seed);
+                foreach (var mountain in planet.Surface.Mountains)
+                    Assert.IsTrue(planet.Surface.Profile.IsAll(mountain.Range, s => !planet.Biomes[s.Biome].HasTag("Arid")), $"Seed {seed}, {mountain.Id}");
+            }
+        }
+
+        [Test]
+        public void SnowyMountains_StandOnlyInSnow_AndTheOthersOnlyOutsideIt()
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var planet = TestPlanets.GenerateWithMountains(seed);
+                foreach (var mountain in planet.Surface.Mountains)
+                    Assert.IsTrue(planet.Surface.Profile.IsAll(mountain.Range,
+                        s => planet.Biomes[s.Biome].HasTag("Cold") == mountain.IsSnowy), $"Seed {seed}, {mountain.Id}");
+            }
+        }
+
+        [Test]
+        public void SnowWithRoomForAMountain_AlwaysHasOne()
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var planet = TestPlanets.GenerateWithMountains(seed);
+                var hasRoom = planet.Surface.Profile.Segments.Any(s =>
+                    planet.Biomes[s.Biome].HasTag("Cold") && s.Range.Length > planet.Settings.MountainWidth.x + planet.Surface.Profile.Spacing);
+                if (hasRoom)
+                    Assert.IsTrue(planet.Surface.Mountains.Any(m => m.IsSnowy), $"Seed {seed}");
+            }
+        }
+
+        [Test]
         public void Mountains_ReserveTheirRow_AndBlockBuildingThere()
         {
             var planet = TestPlanets.GenerateWithMountains(4);

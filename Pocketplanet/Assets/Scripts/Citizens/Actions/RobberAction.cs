@@ -13,6 +13,8 @@ namespace Citizens.Actions
 		public float RobAmount = 50f;
 		public float RobbedMoney = 0f;
 
+		protected override void OnUnreachable() => MonoBehaviour.Destroy(Self.gameObject);
+
 		void OnEnable()
 		{
 			Building.OnDestroyed += CheckIfTargetWasDestroyed;

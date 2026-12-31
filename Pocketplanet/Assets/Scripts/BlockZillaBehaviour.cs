@@ -29,13 +29,13 @@ public class BlockZillaBehaviour : Damageable {
 	public bool isSpawning = true;
 	[HideInInspector]
 	public bool isDespawning = false;
+	internal bool IsThreat => !isDespawning && (Health > 0 || isSpawning);
 
 
 	public Citizen_Blockman blockmanTarget;
 
 	[HideInInspector]
 	public GameObject SpawnPoint;
-    public AudioSource[] audioSources;
 
 	Animator anim;
 	Vector2 colliderSize;
@@ -58,11 +58,6 @@ public class BlockZillaBehaviour : Damageable {
 
 
 		GetNewDirection();
-
-
-
-
-		audioSources = GetComponents<AudioSource>();
 	}
 
     // Update is called once per frame
@@ -125,7 +120,6 @@ public class BlockZillaBehaviour : Damageable {
             BlockZillaDeath(gameObject);
         }
 
-        audioSources[0].Play();
         anim.SetBool("Dead", isDead);
         Destroy(gameObject, 5f);
     }
@@ -249,14 +243,8 @@ public class BlockZillaBehaviour : Damageable {
 
 			DealDamage ();
 			//play animation
-			try{
-				if (blockmanTarget.stats.Health <= 0) {
-					StopFighting ();
-				}
-			}
-			catch(System.Exception){
-				//StopFighting ();
-			}
+			if (blockmanTarget && blockmanTarget.stats.Health <= 0)
+				StopFighting ();
 
 
 			yield return new WaitForSeconds (AttackCooldown);
