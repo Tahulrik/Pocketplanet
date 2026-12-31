@@ -35,7 +35,9 @@ namespace Buildings
         RowDepthStyle row;
         Rect frame;
         List<float> decks;
-        ScaffoldPurpose purpose;
+        ScaffoldPlan plan;
+        CoverStages stages;
+        int drawnStage = -1;
         Color drawnTint;
 
         public static WorkScaffold Raise(Building building, ScaffoldPurpose purpose)
@@ -47,13 +49,23 @@ namespace Buildings
             mesh.transform.localPosition = bounds.min;
             var scaffold = mesh.gameObject.AddComponent<WorkScaffold>();
             scaffold.mesh = mesh;
-            scaffold.purpose = purpose;
             scaffold.row = building.GetComponent<RowDepthStyle>();
             scaffold.Fit(FacadeMap.For(facade.sprite.name), bounds.size);
+            // The finished work may change the picture. The scaffold keeps its own size until it is down.
+            mesh.transform.SetParent(building.transform, true);
             return scaffold;
         }
 
-        public void TakeDown()
+        public void CatchUp(float seconds) => stages.CatchUp(seconds);
+
+        public void TakeDown(bool completed)
+        {
+            stages.ComeDown();
+            if (!completed)
+                Remove();
+        }
+
+        void Remove()
         {
             gameObject.SetActive(false);
             Destroy(gameObject);
@@ -70,6 +82,8 @@ namespace Buildings
                 if (height - decks.LastOrDefault() >= DeckGap && frame.yMax - height >= DeckGap / 2)
                     decks.Add(height);
             decks.Add(frame.yMax);
+            plan = new ScaffoldPlan(Mathf.Max(1, Mathf.RoundToInt(frame.width / BayWidth)), decks.Count);
+            stages = new CoverStages(plan.LastStage);
         }
 
         public static Rect CoverOf(FacadeMap map, Vector2 size)
@@ -80,50 +94,56 @@ namespace Buildings
 
         void LateUpdate()
         {
+            stages.Advance(Time.deltaTime);
+            if (stages.IsGone)
+            {
+                Remove();
+                return;
+            }
             var tint = row == null ? Color.white : RowDepth.Tint(row.Row);
-            if (tint == drawnTint)
+            if (tint == drawnTint && stages.Current == drawnStage)
                 return;
             drawnTint = tint;
+            drawnStage = stages.Current;
             Draw();
         }
 
         void Draw()
         {
-            int bays = Mathf.Max(1, Mathf.RoundToInt(frame.width / BayWidth));
-            float bay = (frame.width - 2 * Pixel) / bays;
-            float left = frame.xMin + Pixel;
-            Block(frame.center.x, frame.center.y, frame.width, frame.height, Behind);
-            for (int i = 0; i <= bays; i++)
-                Upright(left + i * bay);
-            float floor = 0;
-            for (int i = 0; i < decks.Count; i++)
-            {
-                Hang(Rect.MinMaxRect(frame.xMin + 3 * Pixel, floor, frame.xMax - 3 * Pixel, decks[i] - 2 * Pixel), i);
-                floor = decks[i] + Pixel;
-            }
-            foreach (float deck in decks)
-                Deck(deck);
-            if (purpose == ScaffoldPurpose.Upgrade)
-                Arrow(new Vector2(frame.center.x, frame.height * .55f));
+            for (int storey = 0; storey < plan.Storeys; storey++)
+                if (Hung(storey, out var sheet))
+                    Block(sheet.center.x, sheet.center.y, sheet.width, sheet.height, Behind);
+            for (int pole = 0; pole <= plan.Bays; pole++)
+                Upright(PoleAt(pole), PoleHeight(pole));
+            for (int storey = 0; storey < plan.Storeys; storey++)
+                if (Hung(storey, out var sheet))
+                    Hang(sheet, storey);
+            for (int storey = 0; storey < plan.Storeys; storey++)
+                if (Hung(storey, out var sheet))
+                    Deck(sheet, decks[storey]);
             mesh.Present();
         }
 
-        void Arrow(Vector2 middle)
+        bool Hung(int storey, out Rect sheet)
         {
-            ArrowShape(middle, Outline, 2);
-            ArrowShape(middle, Pole, 0);
+            var (from, to) = plan.Hung(storey, drawnStage);
+            float floor = storey == 0 ? 0 : decks[storey - 1];
+            sheet = Rect.MinMaxRect(PoleAt(from), floor, PoleAt(to), decks[storey]);
+            return from < to;
         }
 
-        void ArrowShape(Vector2 middle, Color color, int border)
+        float PoleAt(int pole) => frame.xMin + Pixel + pole * (frame.width - 2 * Pixel) / plan.Bays;
+
+        float PoleHeight(int pole)
         {
-            for (int row = 0; row < 7; row++)
-                Block(middle.x, middle.y + (6 - row) * Pixel, (2 + 2 * row + border) * Pixel, (1 + border) * Pixel, color);
-            Block(middle.x, middle.y - 4 * Pixel, (6 + border) * Pixel, (7 + border) * Pixel, color);
+            int storeys = plan.StoreysAt(pole, drawnStage);
+            float full = frame.height + 4 * Pixel;
+            float reached = storeys == 0 ? 0 : decks[storeys - 1];
+            return storeys == plan.Storeys ? full : Mathf.Min(full, reached + ScaffoldPlan.StubOf(pole, drawnStage) * Pixel);
         }
 
-        void Upright(float x)
+        void Upright(float x, float height)
         {
-            float height = frame.height + 4 * Pixel;
             Block(x - Pixel / 2, height / 2, 2 * Pixel, height, Pole);
             Block(x - Pixel, height / 2, Pixel, height, PoleLight);
             Block(x + Pixel, height / 2, Pixel, height, Outline);
@@ -131,15 +151,17 @@ namespace Buildings
                 Block(x - Pixel / 2, joint, 2 * Pixel, Pixel, PoleShade);
         }
 
-        void Deck(float y)
+        void Deck(Rect sheet, float y)
         {
-            Block(frame.center.x, y, frame.width + 2 * Pixel, 2 * Pixel, Plank);
-            Block(frame.center.x, y + Pixel / 2, frame.width + 2 * Pixel, Pixel, PlankLight);
-            Block(frame.center.x, y - 1.5f * Pixel, frame.width + 2 * Pixel, Pixel, Outline);
+            float width = sheet.width + 4 * Pixel;
+            Block(sheet.center.x, y, width, 2 * Pixel, Plank);
+            Block(sheet.center.x, y + Pixel / 2, width, Pixel, PlankLight);
+            Block(sheet.center.x, y - 1.5f * Pixel, width, Pixel, Outline);
         }
 
-        void Hang(Rect sheet, int seed)
+        void Hang(Rect storey, int seed)
         {
+            var sheet = Rect.MinMaxRect(storey.xMin + 2 * Pixel, storey.yMin + Pixel, storey.xMax - 2 * Pixel, storey.yMax - 2 * Pixel);
             int columns = Mathf.Max(1, Mathf.RoundToInt(sheet.width / Pixel));
             int rows = Mathf.Max(1, Mathf.RoundToInt(sheet.height / Pixel));
             float wide = sheet.width / columns;

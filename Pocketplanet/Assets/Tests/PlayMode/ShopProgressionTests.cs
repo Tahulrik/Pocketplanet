@@ -294,7 +294,29 @@ namespace PocketPlanet.PlayTests
 			Call(shop, "StopFire");
 			yield return new WaitForSeconds(6.3f);
 			Assert.AreEqual("Doughnuts", Get<string>(shop, "DisplayName"));
+			Assert.IsTrue(HasScaffold(), "Comes down step by step");
+			yield return new WaitForSeconds(2);
 			Assert.IsFalse(HasScaffold());
+		}
+
+		[UnityTest]
+		public IEnumerator TheScaffoldingGrowsAndTheShopHoldsStillBehindIt()
+		{
+			Execute(Choice(shop, "Doughnuts"));
+			yield return new WaitForSeconds(.3f);
+			int poles = ScaffoldSize();
+			yield return new WaitForSeconds(2.5f);
+			int standing = ScaffoldSize();
+			Assert.Greater(poles, 0);
+			Assert.Greater(standing, poles);
+			var graphics = shop.transform.Find("Graphics");
+			var rest = graphics.localScale;
+			for (int i = 0; i < 5; i++)
+			{
+				yield return new WaitForSeconds(.3f);
+				Assert.AreEqual(rest, graphics.localScale);
+			}
+			Assert.AreEqual(standing, ScaffoldSize(), "Stands until the work is done");
 		}
 
 		[UnityTest]
@@ -345,8 +367,10 @@ namespace PocketPlanet.PlayTests
 			Assert.IsFalse(Get<bool>(rooms[0], "IsUnderConstruction"));
 		}
 
-		bool HasScaffold() => shop.GetComponentsInChildren<MeshFilter>()
-			.Any(mesh => mesh.name == "Upgrade scaffold" && mesh.sharedMesh.vertexCount > 0);
+		bool HasScaffold() => ScaffoldSize() > 0;
+
+		int ScaffoldSize() => shop.GetComponentsInChildren<MeshFilter>()
+			.Where(mesh => mesh.name == "Upgrade scaffold").Sum(mesh => mesh.sharedMesh.vertexCount);
 
 		[UnityTest]
 		public IEnumerator ShoppingAndAbandonment()

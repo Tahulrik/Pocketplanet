@@ -51,7 +51,7 @@ namespace Buildings
 
         void End(bool completed)
         {
-            scaffold.TakeDown();
+            scaffold.TakeDown(completed);
             Destroy(this);
             building.EndRepair(completed);
         }

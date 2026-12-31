@@ -7,7 +7,9 @@ at once and could be switched around.
 
 - **New building:** blue tarps, red and white barrier, crane.
 - **Work on a building that is already there** (home upgrade or downsizing, shop upgrade, repair): green, no crane.
-  A shop upgrade carries a gold arrow, so it is not mistaken for a repair.
+  It goes up like the blue sites: poles first, then tarp bay by bay, two thirds of a second per step. It stands until the
+  work is done and comes down in about a third of the time. No arrow, and the building holds still behind it.
+  This also holds for rooms, repairs and bridges.
 - **Shop upgrades take time:** 6 seconds per build point it costs. The points are paid when it starts.
   The shop stays open and keeps selling its old goods behind the scaffolding. The new trade opens when it is done.
 - A fire pauses the work. Losing the shop (destroyed or abandoned) ends it and the points are lost.
@@ -29,10 +31,11 @@ at once and could be switched around.
   Green copies in `Resources/UpgradeSites`. `UpgradeSiteLook` swaps each blue sprite for the green one of the same name
   after the animator has run.
 - `Building_ConstructionSite.IsUpgrade`, set by `ConstructionHandler.TryUpgrade`: green look instead of the crane.
+- `CoverStages` is the clock of every cover, `ScaffoldPlan` says which bays hang at each stage.
 - The covers are tarp: tied at eyelets, sagging, creased, with a loose hem. `TarpPattern` draws it for `WorkScaffold` and
   `RoomSite`; the site sheets follow the same rules.
 - `UpgradeWork.Begin(building, seconds, ended)` (component, like `BuildingRepair`): time, pause, finish, for any building.
-  Raises `WorkScaffold` with the arrow and reports whether the work was completed.
+  Raises the building's `IWorkCover` and reports whether the work was completed.
 - `Building.IsUnderWork`: repair, or for a shop also an upgrade. The guards for repairs, shop upgrades, demotion and
   budget events use it.
 - `Building_Normal_Service_Store.Upcoming`: the branch being built. `Commitment`: the furthest branch chosen.

@@ -2,7 +2,8 @@ using UnityEngine;
 
 namespace Buildings
 {
-    // Rocks the giant model on a shop roof and makes it bounce now and then. An abandoned shop's model stands still.
+    // Rocks the giant model on a shop roof and makes it bounce now and then. The model of an abandoned shop stands still,
+    // and so does one above scaffolding.
     [RequireComponent(typeof(SpriteRenderer))]
     internal sealed class SignWobble : MonoBehaviour
     {
@@ -15,7 +16,9 @@ namespace Buildings
 
         SpriteRenderer sign;
         Material lit;
+        Building building;
         float phase;
+        float liveliness = 1f;
 
         void Awake()
         {
@@ -24,13 +27,17 @@ namespace Buildings
             phase = Random.value * BouncePeriod;
         }
 
+        void Start() => building = GetComponentInParent<Building>();
+
         void LateUpdate()
         {
+            bool working = building != null && building.IsUnderWork;
+            liveliness = Mathf.MoveTowards(liveliness, working ? 0f : 1f, Time.deltaTime);
             // Abandoning a shop replaces the material of its whole facade.
             bool open = sign.sharedMaterial == lit;
             float time = Time.time + phase;
-            float tilt = open ? Tilt * Mathf.Sin(time * RocksPerSecond * 2f * Mathf.PI) : 0f;
-            float bounce = open ? Bounce(Mathf.Repeat(time, BouncePeriod)) : 0f;
+            float tilt = open ? liveliness * Tilt * Mathf.Sin(time * RocksPerSecond * 2f * Mathf.PI) : 0f;
+            float bounce = open ? liveliness * Bounce(Mathf.Repeat(time, BouncePeriod)) : 0f;
             transform.localRotation = Quaternion.Euler(0f, 0f, tilt);
             transform.localScale = new Vector3(1f + bounce, 1f - bounce, 1f);
         }

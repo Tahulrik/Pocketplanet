@@ -81,7 +81,7 @@ namespace Buildings
 			BridgeDesign.Covers(Curve, Kind, HasWalkway, transform.InverseTransformPoint(worldPoint), margin);
 
 		internal override IWorkCover RaiseCover(ScaffoldPurpose purpose) =>
-			BridgeCover.Raise(Facade, Curve, false, purpose == ScaffoldPurpose.Upgrade);
+			BridgeCover.Raise(Facade, Curve, false);
 
 		/// <summary>Shows another look for as long as the player considers it, or the own one again.</summary>
 		internal void Preview(BridgeKind? look)

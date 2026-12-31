@@ -86,7 +86,7 @@ internal sealed class RoomTile
 
 	public void ShowWork()
 	{
-		site.Show(room.IsUnderConstruction, room.Progress);
+		site.Show(room.IsUnderConstruction, room.Progress * room.WorkNeeded, room.Progress);
 		if (level == room.Level)
 			return;
 		level = room.Level;

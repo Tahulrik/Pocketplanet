@@ -8,6 +8,7 @@ namespace Buildings
 	{
 		const float Pixel = .01f;
 		const float BayWidth = .32f;
+		const int MostSteps = 5;
 		const float Bottom = -.35f, Top = .16f, PoleTop = .24f;
 
 		static readonly Color32 Outline = new(39, 49, 74, 255);
@@ -19,37 +20,62 @@ namespace Buildings
 
 		BridgeCurve curve;
 		EffectMesh mesh;
+		CoverStages stages;
+		int bays;
+		int last;
+		int drawn = -1;
+		bool isNew;
 
-		public static BridgeCover Raise(SpriteRenderer picture, BridgeCurve curve, bool isNew, bool hasArrow)
+		public static BridgeCover Raise(SpriteRenderer picture, BridgeCurve curve, bool isNew)
 		{
 			var mesh = EffectMesh.Create(picture.transform, "Bridge cover", picture.sortingOrder + 2);
 			mesh.gameObject.layer = picture.gameObject.layer;
 			var cover = mesh.gameObject.AddComponent<BridgeCover>();
 			cover.mesh = mesh;
 			cover.curve = curve;
-			cover.Draw(isNew ? Blue : Green, isNew, hasArrow);
+			cover.isNew = isNew;
+			cover.bays = Mathf.Max(2, Mathf.RoundToInt(curve.Span / BayWidth));
+			cover.last = Mathf.Min(cover.bays, MostSteps);
+			cover.stages = new CoverStages(cover.last);
 			return cover;
 		}
 
-		public void TakeDown()
+		public void CatchUp(float seconds) => stages.CatchUp(seconds);
+
+		public void TakeDown(bool completed)
+		{
+			stages.ComeDown();
+			if (!completed)
+				Remove();
+		}
+
+		void Remove()
 		{
 			gameObject.SetActive(false);
 			Destroy(gameObject);
 		}
 
-		void Draw(Color32[] sheet, bool hasBarrier, bool hasArrow)
+		void LateUpdate()
 		{
-			int bays = Mathf.Max(2, Mathf.RoundToInt(curve.Span / BayWidth));
+			stages.Advance(Time.deltaTime);
+			if (stages.IsGone)
+				Remove();
+			else if (stages.Current != drawn)
+				Draw(isNew ? Blue : Green);
+		}
+
+		void Draw(Color32[] sheet)
+		{
+			drawn = stages.Current;
+			int hung = Mathf.CeilToInt(bays * drawn / (float)last);
 			float bay = curve.Span / bays;
-			for (int i = 0; i < bays; i++)
+			for (int i = 0; i < hung; i++)
 				Sheet(i * bay - curve.Half, bay, sheet);
-			for (int i = 0; i <= bays; i++)
+			for (int i = 0; i <= Mathf.Min(bays, hung + 1); i++)
 				Block(i * bay - curve.Half, (Bottom + PoleTop) / 2f, 3 * Pixel, PoleTop - Bottom, Pole);
-			if (hasBarrier)
-				for (int i = 0; i < bays * 2; i++)
+			if (isNew)
+				for (int i = 0; i < hung * 2; i++)
 					Block((i + .5f) * bay / 2f - curve.Half, PoleTop - 4 * Pixel, bay / 2f, 5 * Pixel, i % 2 == 0 ? Red : White);
-			if (hasArrow)
-				Arrow();
 			mesh.Present();
 		}
 
@@ -61,17 +87,6 @@ namespace Buildings
 			Block(left + width * .3f, middle, 2 * Pixel, height, sheet[2]);
 			Block(left + width * .7f, middle, 3 * Pixel, height, sheet[1]);
 			Block(left + width / 2f, Top - 2 * Pixel, width, 2 * Pixel, sheet[1]);
-		}
-
-		void Arrow()
-		{
-			for (int border = 2; border >= 0; border -= 2)
-			{
-				var color = border > 0 ? Outline : Pole;
-				for (int row = 0; row < 9; row++)
-					Block(0f, (8 - row) * Pixel - .05f, (2 + 2 * row + border) * Pixel, (1 + border) * Pixel, color);
-				Block(0f, -.1f, (8 + border) * Pixel, (10 + border) * Pixel, color);
-			}
 		}
 
 		void Block(float along, float height, float width, float tall, Color32 color)

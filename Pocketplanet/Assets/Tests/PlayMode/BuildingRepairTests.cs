@@ -97,6 +97,7 @@ namespace PocketPlanet.PlayTests
             yield return new WaitForSeconds(2.8f);
             Assert.AreEqual(50, Health);
             Assert.IsFalse(UnderRepair);
+            yield return new WaitForSeconds(2);
             Assert.IsFalse(HasScaffold);
         }
 

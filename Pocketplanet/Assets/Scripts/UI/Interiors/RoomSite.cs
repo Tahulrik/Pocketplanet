@@ -31,6 +31,9 @@ internal sealed class RoomSite : MaskableGraphic
 	int columns;
 	int rows;
 	int filled = -1;
+	int drawn = -1;
+	ScaffoldPlan plan;
+	CoverStages stages;
 
 	public static RoomSite Create(RectTransform picture)
 	{
@@ -40,41 +43,93 @@ internal sealed class RoomSite : MaskableGraphic
 		site.raycastTarget = false;
 		site.columns = Mathf.FloorToInt(picture.rect.width / Block);
 		site.rows = Mathf.FloorToInt(picture.rect.height / Block);
+		site.plan = new ScaffoldPlan(2, 2);
 		site.enabled = false;
 		return site;
 	}
 
-	public void Show(bool underConstruction, float progress)
+	public void Show(bool underConstruction, float worked, float progress)
 	{
-		enabled = underConstruction;
-		int next = Mathf.FloorToInt(progress * (columns - 2));
-		if (filled == next)
+		if (!underConstruction)
+		{
+			stages?.ComeDown();
 			return;
-		filled = next;
+		}
+		if (stages == null || stages.IsComingDown)
+			stages = new CoverStages(plan.LastStage);
+		enabled = true;
+		stages.CatchUp(worked);
+		Redraw(Mathf.FloorToInt(progress * (columns - 2)));
+	}
+
+	void Update()
+	{
+		if (!stages.IsComingDown)
+			return;
+		stages.Advance(Time.deltaTime);
+		if (stages.IsGone)
+			enabled = false;
+		else
+			Redraw(columns - 2);
+	}
+
+	void Redraw(int barrier)
+	{
+		if (filled == barrier && drawn == stages.Current)
+			return;
+		filled = barrier;
+		drawn = stages.Current;
 		SetVerticesDirty();
 	}
 
 	protected override void OnPopulateMesh(VertexHelper mesh)
 	{
 		mesh.Clear();
-		int deck = rows - 3;
-		Fill(mesh, 0, 0, columns, deck, Behind);
-		Upright(mesh, 0);
-		Upright(mesh, columns - 4);
-		TarpPattern.Paint(columns - 7, deck - 1 - BarrierHeight, 1, (x, y, height, tone) =>
-			Fill(mesh, x + 4, y + BarrierHeight, 1, height, Tarp[(int)tone]));
-		Fill(mesh, 0, deck - 1, columns, 4, Ink);
-		Fill(mesh, 0, deck, columns, 2, Plank);
-		Fill(mesh, 0, deck + 1, columns, 1, PlankLight);
+		for (int storey = 0; storey < plan.Storeys; storey++)
+			if (Hung(storey, out var sheet))
+				Fill(mesh, sheet.xMin, sheet.yMin, sheet.width, sheet.height, Behind);
+		for (int pole = 0; pole <= plan.Bays; pole++)
+			Upright(mesh, PoleAt(pole), PoleHeight(pole));
+		for (int storey = 0; storey < plan.Storeys; storey++)
+			if (Hung(storey, out var sheet))
+				Hang(mesh, sheet, storey);
 		Barrier(mesh);
 	}
 
-	void Upright(VertexHelper mesh, int x)
+	int PoleAt(int pole) => (columns - 4) * pole / plan.Bays;
+
+	int DeckAt(int storey) => BarrierHeight + (rows - 3 - BarrierHeight) * (storey + 1) / plan.Storeys;
+
+	int PoleHeight(int pole)
 	{
-		Fill(mesh, x, 0, 4, rows, Ink);
-		Fill(mesh, x + 1, 0, 1, rows, PoleLight);
-		Fill(mesh, x + 2, 0, 1, rows, Pole);
-		for (int joint = BarrierHeight + 6; joint < rows - 3; joint += 13)
+		int storeys = plan.StoreysAt(pole, drawn);
+		int reached = storeys == 0 ? BarrierHeight : DeckAt(storeys - 1);
+		return storeys == plan.Storeys ? rows : Mathf.Min(rows, reached + ScaffoldPlan.StubOf(pole, drawn));
+	}
+
+	bool Hung(int storey, out RectInt sheet)
+	{
+		var (from, to) = plan.Hung(storey, drawn);
+		int floor = storey == 0 ? BarrierHeight : DeckAt(storey - 1);
+		sheet = new RectInt(PoleAt(from), floor, PoleAt(to) + 4 - PoleAt(from), DeckAt(storey) - floor);
+		return from < to;
+	}
+
+	void Hang(VertexHelper mesh, RectInt sheet, int seed)
+	{
+		TarpPattern.Paint(sheet.width - 7, sheet.height - 3, seed, (x, y, height, tone) =>
+			Fill(mesh, sheet.xMin + x + 4, sheet.yMin + y + 2, 1, height, Tarp[(int)tone]));
+		Fill(mesh, sheet.xMin, sheet.yMax - 1, sheet.width, 4, Ink);
+		Fill(mesh, sheet.xMin, sheet.yMax, sheet.width, 2, Plank);
+		Fill(mesh, sheet.xMin, sheet.yMax + 1, sheet.width, 1, PlankLight);
+	}
+
+	void Upright(VertexHelper mesh, int x, int height)
+	{
+		Fill(mesh, x, 0, 4, height, Ink);
+		Fill(mesh, x + 1, 0, 1, height, PoleLight);
+		Fill(mesh, x + 2, 0, 1, height, Pole);
+		for (int joint = BarrierHeight + 6; joint < height - 3; joint += 13)
 			Fill(mesh, x + 1, joint, 2, 1, PoleShade);
 	}
 

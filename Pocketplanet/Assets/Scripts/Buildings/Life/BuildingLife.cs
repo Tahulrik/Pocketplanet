@@ -3,6 +3,7 @@ using UnityEngine;
 namespace Buildings
 {
     // Homes and shops breathe while somebody is inside. Public buildings are always staffed.
+    // Nothing moves behind scaffolding.
     [DisallowMultipleComponent]
     public sealed class BuildingLife : MonoBehaviour
     {
@@ -58,7 +59,7 @@ namespace Buildings
 
         void LateUpdate()
         {
-            liveliness = Mathf.MoveTowards(liveliness, IsOccupied(building) ? 1f : 0f, Time.deltaTime / WakeSeconds);
+            liveliness = Mathf.MoveTowards(liveliness, IsOccupied(building) && !building.IsUnderWork ? 1f : 0f, Time.deltaTime / WakeSeconds);
             var breath = liveliness * Mathf.Sin(Time.time * BreathsPerSecond * 2f * Mathf.PI + phase);
             graphics.localScale = Vector3.Scale(restScale, new Vector3(1f - Pinch * breath, 1f + Rise * breath, 1f));
         }

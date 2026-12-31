@@ -52,7 +52,7 @@ namespace Buildings
 
         void End(bool completed)
         {
-            scaffold.TakeDown();
+            scaffold.TakeDown(completed);
             Destroy(this);
             ended(completed);
         }

@@ -12,6 +12,7 @@ namespace Buildings
 		SpriteRenderer picture;
 		Sprite bridge;
 		BridgeCurve curve;
+		BridgeCover cover;
 
 		public BridgeKind Kind { get; private set; }
 
@@ -26,8 +27,9 @@ namespace Buildings
 			look.Kind = site.PlannedLook ?? BridgeKinds.TakeUpcoming();
 			look.bridge = BridgeArt.Of(look.curve, look.Kind, false);
 			look.picture = site.GetComponentInChildren<SpriteRenderer>();
+			look.cover = BridgeCover.Raise(look.picture, look.curve, true);
+			look.cover.CatchUp(site.BuildingProgress / site.buildingSpeed);
 			look.LateUpdate();
-			BridgeCover.Raise(look.picture, look.curve, true, false);
 		}
 
 		public bool Covers(Vector2 worldPoint, float margin) =>
@@ -40,6 +42,8 @@ namespace Buildings
 			picture.transform.localPosition = Vector3.zero;
 			picture.transform.localScale = Vector3.one;
 			picture.color = new Color(1f, 1f, 1f, Mathf.Lerp(Faintest, 1f, site.Progress));
+			if (site.Progress >= 1f && cover != null)
+				cover.TakeDown(true);
 		}
 	}
 }
