@@ -14,7 +14,7 @@
 # First, tools/check-unity-messages.js looks for Unity messages with parameters Unity refuses; an offender
 # stops the run before Unity starts (with RUN_TESTS_PROJECT the tests still run, and the run fails at the end).
 #
-# It then takes a place in the shared Unity queue (tools/unity-turn), so it may start late when the PC is busy.
+# It then waits until no other run uses the copy, and takes a place in the shared Unity queue (tools/unity-turn), so it may start late when the PC is busy.
 #
 # The copy is of the working tree as it stands (git-ignored, .superpowers/sdd/pc-tests); the first run imports
 # it, which takes several minutes, later runs only reimport what changed. RUN_TESTS_PROJECT names a project
@@ -24,6 +24,9 @@
 # as HUNG when its log had been silent for 10 minutes, else as OUT OF TIME. A Unity that loses the graphics device hangs
 # after its crash: it is stopped within about 15 seconds and reported as "graphics device lost, no result".
 # Exits 0 only when every platform run passed.
+
+# One compound command, read whole before it runs: an edit may land while a run waits in the queue.
+{
 export MSYS_NO_PATHCONV=1
 root="$(cd "$(dirname "$0")/.." && pwd -W)"
 src="$root/Pocketplanet"
@@ -81,7 +84,13 @@ if ! node "$root/tools/check-unity-messages.js" "${RUN_TESTS_PROJECT:-$src}/Asse
   ok=1
 fi
 . "$(dirname "$0")/claim-copy"
-claim_copy "$dst" || exit 3
+copy_notice=
+until claim_copy "$dst" > /dev/null; do
+  ((SECONDS < 10800)) || { claim_copy "$dst"; exit 3; }
+  [ -n "$copy_notice" ] || echo "waiting: another run uses $dst"
+  copy_notice=shown
+  sleep 15
+done
 . "$(dirname "$0")/unity-turn"
 take_unity_turn tests || exit 4
 generated=()
@@ -159,3 +168,4 @@ done
 
 echo "logs and results XML: $logs"
 exit $ok
+}
