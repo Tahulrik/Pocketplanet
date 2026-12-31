@@ -7,10 +7,14 @@ namespace Buildings
     {
         static readonly Dictionary<string, FacadeMap> BySprite = Catalogue();
         readonly List<Rect> windows = new();
+        List<Rect> glass;
 
         public IReadOnlyList<Rect> Windows => windows;
         public Rect Door { get; }
         public string BoardArt { get; }
+
+        /// <summary>Everything that can light up. The way in comes first.</summary>
+        public IReadOnlyList<Rect> Glass => glass ??= DoorAndWindows();
 
         public static FacadeMap For(string spriteName) => BySprite.GetValueOrDefault(spriteName);
 
@@ -23,6 +27,27 @@ namespace Buildings
         // Measurements are in source pixels from the bottom left, including the frame.
         static Rect Opening(int x, int y, int width, int height) =>
             new Rect(x / 1000f, y / 1000f, width / 1000f, height / 1000f);
+
+        // The upper half of a door is glass. Its handle has the colour of light, so it stays out.
+        List<Rect> DoorAndWindows()
+        {
+            var panes = new List<Rect> { new(Door.x, Door.center.y, Door.width, Door.height / 2) };
+            panes.AddRange(windows);
+            return panes;
+        }
+
+        // The hall is one wall of glass around a glass door.
+        FacadeMap GlassHall(int firstX, int bays, int bayAfterDoor)
+        {
+            glass = new List<Rect> { Door };
+            for (int bay = 0; bay < bays; bay++)
+            {
+                glass.Add(Opening(firstX + bay * 120, 260, 120, 140));
+                if (bay >= bayAfterDoor)
+                    glass.Add(Opening(firstX + bay * 120, 80, 120, 150));
+            }
+            return this;
+        }
 
         FacadeMap Row(int y, params int[] leftEdges)
         {
@@ -85,7 +110,7 @@ namespace Buildings
                 ["SkiHotel"] = hotel, ["BeachHotel"] = hotel, ["CountryHotel"] = hotel,
                 ["SkiGrandHotel"] = grandHotel, ["BeachGrandHotel"] = grandHotel, ["CountryGrandHotel"] = grandHotel,
                 ["Factory"] = new FacadeMap(null, 1360, 40, 140, 200).Row(120, 100, 280, 460, 760).Row(140, 1520).Row(280, 760),
-                ["Airport"] = new FacadeMap(null, 480, 60, 180, 200).Row(250, 710, 950, 1190, 1430, 1670),
+                ["Airport"] = new FacadeMap(null, 480, 60, 180, 200).Row(250, 710, 950, 1190, 1430, 1670).GlassHall(460, 12, 2),
                 ["Harbor"] = new FacadeMap(null, 320, 50, 160, 220).Row(130, 120, 560),
                 ["SubwayStation"] = new FacadeMap(null, 460, 30, 280).Row(110, 130, 290, 790, 950),
                 ["BunkerEntrance"] = entrance,

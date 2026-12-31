@@ -20,8 +20,11 @@ namespace Buildings
         internal IBackupPower Backup { private get; set; }
         public bool OnBackup => !Has(UtilityKind.Power) && Has(UtilityKind.Water) && Backup != null && Backup.Any;
 
-        public bool Supplies(Vector2 place) => Has(UtilityKind.Water)
-            && (Has(UtilityKind.Power) || Backup != null && Backup.Supplies(place));
+        public bool Supplies(Vector2 place) => Has(UtilityKind.Water) && HasPower(place);
+
+        // Generators save their fuel while there is no water.
+        public bool HasPower(Vector2 place) => Has(UtilityKind.Power)
+            || Has(UtilityKind.Water) && Backup != null && Backup.Supplies(place);
 
         public bool Has(UtilityKind service)
         {

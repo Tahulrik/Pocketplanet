@@ -72,6 +72,7 @@ namespace Buildings
 		public virtual bool IsOperational => Ready && Utilities != null && Utilities.Supplies(transform.position);
 		internal SpriteRenderer Facade => transform.Find("Graphics/Building")?.GetComponent<SpriteRenderer>()
 			?? GetComponentInChildren<SpriteRenderer>();
+		internal bool HasLight => Ready && Utilities != null && Utilities.HasPower(transform.position);
 		internal bool IsUnderRepair => repair != null;
 		internal virtual bool IsUnderWork => IsUnderRepair;
 		protected virtual bool CanBurn => true;
@@ -96,6 +97,7 @@ namespace Buildings
 	        Planet.RotateObjectToSurface(gameObject);
 	        Utilities = PlanetUtilities.For(PlanetHost.Active);
 	        SettleIfUnplaced();
+	        WindowLights.Follow(this);
 
 	        //FinishedConstruction ();
 
