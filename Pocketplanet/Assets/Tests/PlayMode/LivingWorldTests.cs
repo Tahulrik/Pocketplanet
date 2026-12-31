@@ -81,6 +81,48 @@ namespace PocketPlanet.PlayTests
             Object.Destroy(silo);
         }
 
+        [UnityTest]
+        public IEnumerator ThePowerPlantSmokesFromAllThreeStacks()
+        {
+            yield return LoadCity();
+            var plant = Resources.Load<GameObject>("Buildings/Utilities/PowerPlant");
+            if (plant == null)
+                Assert.Ignore("This checkout has no power plant yet.");
+            var built = Object.Instantiate(plant);
+            yield return new WaitForSeconds(2f);
+            var plumes = built.GetComponentsInChildren<ParticleSystem>().Where(p => p.name == "Smoke").ToArray();
+            Assert.AreEqual(3, plumes.Length);
+            Assert.IsTrue(plumes.All(plume => plume.particleCount > 0));
+            Object.Destroy(built);
+        }
+
+        [UnityTest]
+        public IEnumerator TheBarbersBulbsBlinkInTurnUntilTheShopIsGrey()
+        {
+            yield return LoadCity();
+            var shop = Build("Special/Building_Normal_Store_Barber");
+            yield return null;
+            yield return null;
+            var facade = shop.transform.Find("Graphics/Building").GetComponent<SpriteRenderer>();
+            if (facade.sprite.name != "Barber")
+                Assert.Ignore("This checkout has no lit shop signs yet.");
+            var lights = facade.transform.Find("Sign lights").GetComponentsInChildren<SpriteRenderer>()
+                .Where(light => light.color.a > 0f).ToArray();
+            Assert.AreEqual(2, lights.Length);
+            var seen = new HashSet<string>();
+            for (float end = Time.time + 1.5f; Time.time < end;)
+            {
+                yield return null;
+                seen.Add($"{lights[0].color.a < 1f} {lights[1].color.a < 1f}");
+            }
+            CollectionAssert.AreEquivalent(new[] { "True False", "False True" }, seen);
+
+            facade.sharedMaterial = new Material(facade.sharedMaterial);
+            yield return null;
+            Assert.IsTrue(lights.All(light => light.color.a == 0f));
+            Object.Destroy(shop);
+        }
+
         static IEnumerator LoadCity() => Wait(EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity",
             new LoadSceneParameters(LoadSceneMode.Single)));
 

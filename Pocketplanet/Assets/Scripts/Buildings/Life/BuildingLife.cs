@@ -1,3 +1,4 @@
+using PocketPlanet.Planet;
 using UnityEngine;
 
 namespace Buildings
@@ -22,8 +23,8 @@ namespace Buildings
         {
             var graphics = building.transform.Find("Graphics");
             var facade = graphics != null ? graphics.Find("Building") : null;
-            if (building.GetComponent<BuildingLife>() != null || !IsLively(building)
-                || facade == null || !facade.TryGetComponent<SpriteRenderer>(out var wall))
+            if (building.GetComponent<BuildingLife>() != null || facade == null
+                || !facade.TryGetComponent<SpriteRenderer>(out var wall) || !IsLively(building, wall))
                 return;
             var life = building.gameObject.AddComponent<BuildingLife>();
             life.building = building;
@@ -31,11 +32,14 @@ namespace Buildings
             life.restScale = graphics.localScale;
             life.phase = Random.value * 2f * Mathf.PI;
             life.rooftop = Rooftop.Furnish(building, wall);
+            if (building is Building_Normal_Service and not Building_Normal_Service_Bank)
+                SignLights.Mount(wall, building.GetComponent<RowDepthStyle>());
         }
 
-        static bool IsLively(Building building) =>
+        static bool IsLively(Building building, SpriteRenderer wall) =>
             building is Building_Normal_Residence or Building_Normal_Service or Building_PublicService
-            && building is not Building_PublicService_MissileSilo;
+                && building is not Building_PublicService_MissileSilo
+            || wall.sprite != null && wall.sprite.name == SmokeStacks.Artwork;
 
         public static bool IsOccupied(Building building) =>
             building is Building_PublicService || building.PeopleInside.Count > 0;
