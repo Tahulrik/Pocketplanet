@@ -7,7 +7,7 @@ namespace Buildings
 		Barber, Bakery, Electric, Hardware, Bank, Restaurant, Fire, Hospital,
 		Police, Power, Water, Control, Stock, Dispatch, Shaft, Vault,
 		Lounge, GuestRoom, Suite, Spa,
-		BeachBar, BeachRoom, BeachSuite, BeachSpa, BeachClub
+		BeachBar, BeachRoom, BeachSuite, BeachSpa, BeachClub, CampShed
 	}
 
 	internal sealed class WorkplaceRoom : InteriorRoom
@@ -175,7 +175,7 @@ namespace Buildings
 			else if (level == ResortLevel.Lodge && kind == ResortKind.Country)
 			{
 				Add(WorkplaceArt.Lounge, "Fireside lounge", "Chatting by the fire", RoomBenefit.Durability, "Timber beams", 25, "Stone hearth", 50);
-				Add(WorkplaceArt.BeachClub, "Garden shed", "Working", RoomBenefit.Chairs, "More sun chairs", 2, "Shaded sun chairs", 4);
+				Add(WorkplaceArt.CampShed, "Camp shed", "Working", RoomBenefit.Chairs, "More log seats", 2, "Tents by the fire", 4);
 			}
 			else if (level == ResortLevel.Lodge)
 			{

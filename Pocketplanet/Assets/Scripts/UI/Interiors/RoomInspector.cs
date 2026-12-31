@@ -143,7 +143,7 @@ internal sealed class RoomInspector
 			RoomBenefit.Protection => "% damage reduction",
 			RoomBenefit.Durability => "building health",
 			RoomBenefit.Capacity => "missile capacity",
-			RoomBenefit.Chairs => house is Resort { Kind: ResortKind.Ski } ? "places on the lift" : "sun chairs",
+			RoomBenefit.Chairs => PlacesAt(house as Resort),
 			RoomBenefit.Guests => "guests",
 			RoomBenefit.Stock => "% for stocked shops",
 			RoomBenefit.CleanAir => "% less smoke",
@@ -190,6 +190,13 @@ internal sealed class RoomInspector
 			_ => "Inside   ·   " + Room.Name
 		};
 	}
+
+	static string PlacesAt(Resort resort) => resort?.Kind switch
+	{
+		ResortKind.Ski => "places on the lift",
+		ResortKind.Country => "seats by the fire",
+		_ => "sun chairs"
+	};
 
 	void SetButton(string text, bool enabled)
 	{

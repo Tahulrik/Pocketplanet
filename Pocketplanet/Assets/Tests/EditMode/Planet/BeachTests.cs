@@ -112,8 +112,8 @@ namespace PocketPlanet.Planet.Tests
         public void ADay_GoesToTheChair_IntoTheSea_AndHome(int seaSide)
         {
             var beach = new BeachShape(2.4f, seaSide, 7.6f);
-            var chairs = new SunChairs(seaSide, SunChairs.Most);
-            for (int chair = 0; chair < SunChairs.Most; chair++)
+            var chairs = new OutdoorSeats(OutdoorSeats.SunChairs, seaSide, 8);
+            for (int chair = 0; chair < chairs.Most; chair++)
             {
                 var day = new BeachDay(beach, chairs.Place(chair));
                 float deepest = 0f;
@@ -137,9 +137,21 @@ namespace PocketPlanet.Planet.Tests
         }
 
         [Test]
+        public void EveryCampLog_StandsClearOfTheFireAndTheOtherLogs()
+        {
+            var places = OutdoorSeats.CampLogs;
+            for (int log = 0; log < places.Count; log++)
+            {
+                Assert.Greater(Mathf.Abs(Mathf.Abs(places[log]) - OutdoorSeats.Campfire), 0.09f);
+                for (int other = 0; other < log; other++)
+                    Assert.Greater(Mathf.Abs(places[log] - places[other]), 0.1f);
+            }
+        }
+
+        [Test]
         public void EverySunChair_IsForOneGuest()
         {
-            var chairs = new SunChairs(1, 2);
+            var chairs = new OutdoorSeats(OutdoorSeats.SunChairs, 1, 2);
             Assert.IsTrue(chairs.TryTake(out var first));
             Assert.IsTrue(chairs.TryTake(out var second));
             Assert.AreNotEqual(first, second);

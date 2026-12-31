@@ -12,7 +12,7 @@ The Upgrade button in the building's menu turns the lodge into a hotel and then 
 
 | Level | Price | Guests | Health | Rooms it adds |
 | --- | --- | --- | --- | --- |
-| Ski lodge / Beach house / Country house | 5 pt, the card | 4 | 60 | Warming hut and Lift engine / Beach bar and Beach club / Fireside lounge and Garden shed |
+| Ski lodge / Beach house / Country house | 5 pt, the card | 4 | 60 | Warming hut and Lift engine / Beach bar and Beach club / Fireside lounge and Camp shed |
 | Ski hotel / Beach hotel / Country hotel | 25 pt | 8 | 120 | Guest rooms, Dining hall |
 | Grand hotel | 35 pt | 12 | 180 | Suites, Spa |
 
@@ -24,7 +24,8 @@ Each room upgrade costs 1 point.
 | --- | --- | --- |
 | Warming hut, Beach bar, Fireside lounge | +25 health | +50 health |
 | Lift engine | 6 chairs | 8 closed cabins |
-| Beach club, Garden shed | 6 sun chairs | 8 shaded sun chairs |
+| Beach club | 6 sun chairs | 8 shaded sun chairs |
+| Camp shed | 6 log seats | 8 log seats and two tents |
 | Guest rooms, Suites | +2 guests each | +4 guests each |
 | Dining hall, Spa | +1 happiness each | +3 happiness each |
 
@@ -34,6 +35,8 @@ When a resort is open and has a free place, a civilian picks it for about one er
 
 On a snowy mountain, a small copy of each visitor takes the lift up and skis down a smooth run that winds down the face of the mountain. Skiers lean with the slope, crouch and throw up snow. Guests who find no free place on the lift stay inside. The lift stands still when nobody is inside.
 
+On green land, the small copy walks to a free log by one of the two campfires, sits down with a marshmallow on a stick, strolls to the edge of the lawn and walks back. The fires burn only while someone is visiting.
+
 By the sea, the small copy walks to a free sun chair, lies down, goes for a swim and walks back. Guests without a chair wait inside.
 
 ## Code
@@ -42,6 +45,6 @@ By the sea, the small copy walks to a free sun chair, lies down, goes for a swim
 
 - **Slope:** `SkiPiste` is the shape of the snow run and `PisteArt` paints it. It must stay inside the outline of all three mountain sprites, so check `SkiLiftTests` when that art changes.
 - **Lift:** `SkiRun` is the path of a lap. `ChairLift` decides which place a skier takes, `LiftCars` draws the chairs or cabins and `SkiSlope` ties them together.
-- **Beach:** `BeachShape` is the strip of sand and `BeachArt` paints it. `BeachDay` is the timetable of one outing and `SunChairs` hands out chairs. Buildings in the back layers are drawn smaller but the coast is not, so `BeachFurniture` stretches positions to match.
+- **Beach:** `BeachShape` is the strip of sand and `BeachArt` paints it. `BeachDay` is the timetable of one outing and `OutdoorSeats` hands out seats. Buildings in the back layers are drawn smaller but the coast is not, so `TerraceFurniture` stretches positions to match.
 - **Levels:** `ResortLevel` holds the numbers, `WorkplaceRooms.GrowResort` the rooms and `ResortFront` changes the picture. A new façade also needs an entry in `FacadeMap`.
 - **Room pictures:** `Resources/ResortRooms.png` (one row per level) and `BeachRooms.png` (two rows per level), found through `RoomAtlas`.

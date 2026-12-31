@@ -269,6 +269,30 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator OnGreenLand_GuestsSitByACampfire_ThatBurnsOnlyForThem()
+		{
+			Component resort = null;
+			yield return OpenAt(MountainArc(snowy: false), r => resort = r);
+			var garden = resort.transform.Find("Garden");
+			Assert.AreEqual(4, garden.Cast<Transform>().Count(t => t.name == "Log"));
+			Assert.IsNull(garden.Find("Sun chair"));
+			var fire = garden.Find("Campfire").GetComponent<SpriteRenderer>();
+			Assert.IsFalse(fire.enabled);
+
+			Send(Resident(), resort);
+			bool sat = false;
+			Time.timeScale = 6f;
+			for (float end = Time.time + 30f; Time.time < end && !sat;)
+			{
+				yield return null;
+				var stick = garden.Find("Camper/Marshmallow");
+				sat = stick != null && stick.gameObject.activeInHierarchy && stick.GetComponent<SpriteRenderer>().enabled;
+			}
+			Assert.IsTrue(sat, "Nobody sat down by the fire");
+			Assert.IsTrue(fire.enabled);
+		}
+
+		[UnityTest]
 		public IEnumerator BesideTheSea_GuestsLieInTheSunAndSwim()
 		{
 			Component resort = null;

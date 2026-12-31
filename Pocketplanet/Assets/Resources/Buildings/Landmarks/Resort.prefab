@@ -172,9 +172,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ed187b82382441f9866e0d7b295ab69, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Buildings.Garden
-  chair: {fileID: 21300000, guid: a1492512cbfb4d17b960735e60a33dbe, type: 3}
-  cabana: {fileID: 21300000, guid: 3e5f0bd64ecc4eae9b749072db80355e, type: 3}
-  parasol: {fileID: 21300000, guid: 38acb3b879a843099e3a4033925ff61c, type: 3}
+  log: {fileID: 21300000, guid: 387f3cad6feb4b1e9651df701d38ab7f, type: 3}
+  firewood: {fileID: 21300000, guid: 6ec303cf1aa44fe8a461cdb7dd663737, type: 3}
+  flames:
+  - {fileID: 21300000, guid: 2b81e798a299412ba6788de20336008f, type: 3}
+  - {fileID: 21300000, guid: c1ea32082f354c26a92fc90f90af5473, type: 3}
+  - {fileID: 21300000, guid: 3a1dcd3a35cb41359fd97d5e15330d26, type: 3}
+  tent: {fileID: 21300000, guid: 2e26102ad59a4783a23ac1d0b3ac9315, type: 3}
+  marshmallow: {fileID: 21300000, guid: 4c3da6817cec4da2aebac4abf1a76544, type: 3}
   palm: {fileID: 21300000, guid: 044c2e9d810c480cbe61ba3a2a04014e, type: 3}
 --- !u!1 &3311017261830508113
 GameObject:

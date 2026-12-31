@@ -28,8 +28,12 @@ namespace Buildings
 
 		public void Show(bool visible) => Root.gameObject.SetActive(visible);
 
-		public void Wear(string name, Sprite sprite) =>
-			AddLayer(name, sprite, Color.white, int.MaxValue).transform.localScale = Vector3.one / Size;
+		public SpriteRenderer Wear(string name, Sprite sprite)
+		{
+			var layer = AddLayer(name, sprite, Color.white, int.MaxValue);
+			layer.transform.localScale = Vector3.one / Size;
+			return layer;
+		}
 
 		public void Remove()
 		{
