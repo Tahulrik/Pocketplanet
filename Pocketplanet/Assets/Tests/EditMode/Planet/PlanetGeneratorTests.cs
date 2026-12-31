@@ -34,7 +34,7 @@ namespace PocketPlanet.Planet.Tests
             Assert.AreEqual(new Vector2(3f, 4f), planet.Frame.Center);
         }
 
-        [Test]
+        [Test, Category("Speed")]
         public void Generate_Circumference500_Under100msInEditor()
         {
             var settings = TestPlanets.Settings(circumference: 500f);

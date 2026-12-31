@@ -28,4 +28,5 @@ Pocket Planet and Pocket Evolution share one queue on this PC, as Ulrik works on
 ## Writing tests
 
 - **A test that draws** (a camera that renders, a picture read back) gets `[Category("NeedsGraphics")]`. Ordinary runs have no graphics and leave it out; `tools/run-tests draw` runs it, also as the last part of the full suite.
+- **A test that measures time** gets `[Category("Speed")]`. A busy PC slows it down, so no ordinary or background run includes it. Run `tools/run-tests speed` after changing the code it measures, ideally while nothing else runs.
 - **Tests are deterministic.** Assert rules (given this state, this happens), with fixed seeds where there is randomness. Never write a pass/fail test for an emergent outcome such as balance: measure it and report the numbers.

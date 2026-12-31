@@ -2,12 +2,13 @@
 # Runs the Unity tests on a private copy of the project (the open editor holds the real project's lock) and
 # prints a short summary: one line per platform, compile errors, and one line per failed test.
 #
-#   tools/run-tests [all|edit|play|draw] [filter]
+#   tools/run-tests [all|edit|play|draw|speed] [filter]
 #
 #   all     EditMode, then PlayMode, then Drawing (default)
 #   edit    EditMode only (planet rules)
 #   play    PlayMode only (scenes and buildings), without graphics
 #   draw    Drawing only: the PlayMode tests marked [Category("NeedsGraphics")], with graphics on (batch mode, so no window)
+#   speed   Speed only: the EditMode tests marked [Category("Speed")], which no other run includes
 #   filter  passed to -testFilter: a namespace, class or test name (regex), e.g. PocketPlanet.Planet.Tests.WeatherTests
 #
 # First, tools/check-unity-messages.js looks for Unity messages with parameters Unity refuses; an offender
@@ -35,8 +36,9 @@ case "${1:-all}" in
   edit) platforms=(EditMode) ;;
   play) platforms=(PlayMode) ;;
   draw) platforms=(Drawing) ;;
-  -h|--help|help) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-  *) echo "unknown run: $1 (all, edit, play or draw)"; exit 2 ;;
+  speed) platforms=(Speed) ;;
+  -h|--help|help) sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  *) echo "unknown run: $1 (all, edit, play, draw or speed)"; exit 2 ;;
 esac
 filter="$2"
 limit=$(( ${RUN_TESTS_MINUTES:-30} * 60 ))
@@ -46,7 +48,7 @@ win() { echo "${1//\//\\}"; }
 
 keep_log() {
   mkdir -p "$logs/runs"
-  find "$logs/runs" '(' -name '*Mode-*.log' -o -name 'Drawing-*.log' ')' -mtime +14 -delete
+  find "$logs/runs" '(' -name '*Mode-*.log' -o -name 'Drawing-*.log' -o -name 'Speed-*.log' ')' -mtime +14 -delete
   cp "$log" "$logs/runs/$platform-$commit-$1.log" 2>/dev/null
 }
 
@@ -91,8 +93,10 @@ for platform in "${platforms[@]}"; do
   log="$logs/$platform.log"
   rm -f "$results" "$log"
   mode=(-nographics -testPlatform "$platform")
+  [ "$platform" = EditMode ] && mode+=(-testCategory "!Speed")
   [ "$platform" = PlayMode ] && mode+=(-testCategory "!NeedsGraphics")
   [ "$platform" = Drawing ] && mode=(-testPlatform PlayMode -testCategory NeedsGraphics)
+  [ "$platform" = Speed ] && mode=(-nographics -testPlatform EditMode -testCategory Speed)
   args=(-batchmode "${mode[@]}" -projectPath "$(win "$dst")" -runTests
         -testResults "$(win "$results")" -logFile "$(win "$log")")
   [ -n "$filter" ] && args+=(-testFilter "$filter")
