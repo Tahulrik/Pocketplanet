@@ -19,12 +19,15 @@ namespace Citizens
 		const float OutingChance = 0.25f;
 		int errands;
 		internal Jobs.Job Job { get; set; }
+		PrivateCar car;
+		internal PrivateCar Car => Needs.OwnsCar && Reach.Land != null ? car ??= new PrivateCar(this) : null;
 		internal float RestedAt { get; set; }
 		protected override void OnDestroy()
 		{
 			if (CurrentAction is TalkAction talk && CurrentState == ActionState.Talking)
 				talk.ReleaseListener();
 			visit?.ForgetGuest();
+			car?.Retire();
 			base.OnDestroy();
 		}
 

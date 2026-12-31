@@ -71,11 +71,20 @@ namespace Citizens
 
 		internal static bool CanReach(CitizenBehaviour person, Component target) =>
 			target != null && (person.Travel.Vehicle is { } vehicle ? !float.IsInfinity(vehicle.Model.Distance(ArcOf(person), ArcOf(target)))
-				: SameLand(person, target) || Transit is { } transit && transit.MayRide(person) && transit.Connects(ArcOf(person), ArcOf(target)));
+				: SameLand(person, target) || ByCar(person, target) || Transit is { } transit && transit.MayRide(person) && ByRide(transit, person, target));
+
+		/// <summary>Whether they can walk to their own car and drive there.</summary>
+		internal static bool ByCar(Component person, Component target) =>
+			PrivateCar.Of(person) is { } car && car.CanDrive(ArcOf(person), ArcOf(target));
+
+		/// <summary>Whether a ride leads there, or to their own car, which does.</summary>
+		static bool ByRide(Transit transit, Component from, Component target) =>
+			transit.Connects(ArcOf(from), ArcOf(target))
+				|| PrivateCar.Of(from) is { } car && car.CanDriveAfterRide(ArcOf(from), ArcOf(target));
 
 		/// <summary>Whether a way exists, even when an alarm keeps people from using it right now.</summary>
 		internal static bool Connected(Component from, Component target) =>
-			target != null && (SameLand(from, target) || Transit is { } transit && transit.Connects(ArcOf(from), ArcOf(target)));
+			target != null && (SameLand(from, target) || ByCar(from, target) || Transit is { } transit && ByRide(transit, from, target));
 
 		/// <summary>For comparing targets only: a ride takes longer than any walk on the same land, and a slow one longer than a quick one.</summary>
 		internal static float Remoteness(Component from, Component target)

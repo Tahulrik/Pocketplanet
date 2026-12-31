@@ -8,7 +8,7 @@ namespace Citizens
 	/// <summary>A car or helicopter. It takes its driver and whoever they bring along to a goal, and waits there.</summary>
 	internal sealed class Vehicle : MonoBehaviour, IRide
 	{
-		const int CarOrder = -1;
+		internal const int CarOrder = -1;
 		const int FlightOrder = 3;
 		const int ParkedOrder = 2;
 		const float Cruise = 1.9f;
@@ -24,6 +24,7 @@ namespace Citizens
 		Transform home;
 		Transform perch;
 		float arc;
+		float? kerb;
 		float height;
 		bool isMoving;
 		bool isRetired;
@@ -31,6 +32,10 @@ namespace Citizens
 		internal VehicleModel Model { get; private set; }
 		internal CitizenBehaviour Driver { get; private set; }
 		internal bool IsMoving => isMoving;
+		/// <summary>Shows who sits inside, for cars with see-through windows.</summary>
+		internal CarWindow Window { get; set; }
+		/// <summary>Where it stands, or where it is going to stop.</summary>
+		internal float Arc => isMoving ? ExitArc : arc;
 		internal bool IsFree => Driver is null && !isMoving && !isRetired;
 		public float ExitArc { get; private set; }
 
@@ -53,9 +58,22 @@ namespace Citizens
 			Stow();
 		}
 
+		/// <summary>It stops this far beside a door, and never on a bridge.</summary>
+		internal void ParkBesideDoors(float distance) => kerb = distance;
+
+		/// <summary>Out of sight at this place.</summary>
+		internal void PutAside(float place)
+		{
+			arc = place;
+			picture.enabled = false;
+		}
+
+		internal void Assign(CitizenBehaviour driver) => Driver = driver;
+
+		/// <summary>For a crew, which then goes everywhere with it.</summary>
 		internal void GiveTo(CitizenBehaviour driver)
 		{
-			Driver = driver;
+			Assign(driver);
 			driver.Travel.Vehicle = this;
 		}
 
@@ -90,6 +108,8 @@ namespace Citizens
 			riders.Add(new SubwayRider(lead));
 			if (errand is PublicServantAction { Passenger: { } passenger } && passenger != null)
 				riders.Add(new SubwayRider(passenger));
+			if (Window != null)
+				Window.Show(lead);
 			foreach (var rider in riders)
 				rider.Board(this);
 			isMoving = true;
@@ -109,6 +129,8 @@ namespace Citizens
 				return Beside(Reach.ArcOf(goal), errand.StandOff);
 			if (IsGoingHome && perch != null)
 				return Reach.Frame.ToCoord(perch.position).Arc;
+			if (kerb is { } beside)
+				return Reach.Land.Ashore(Reach.ArcOf(goal) + beside);
 			return Reach.Land.Shore(goalPerson != null ? Reach.ArcOf(goalPerson) : Reach.ArcOf(goal));
 		}
 
@@ -143,9 +165,11 @@ namespace Citizens
 		void GiveUp()
 		{
 			if (goal != null)
-				ExitArc = Reach.Land.Shore(arc);
+				ExitArc = Ground(arc);
 			goal = null;
 		}
+
+		float Ground(float place) => kerb.HasValue ? Reach.Land.Ashore(place) : Reach.Land.Shore(place);
 
 		void Drive()
 		{
@@ -175,6 +199,8 @@ namespace Citizens
 		{
 			arc = ArcRange.Wrap(arc + heading * distance, Reach.Frame.Circumference);
 			picture.flipX = heading > 0f;
+			if (Window != null)
+				Window.Face(picture.flipX);
 		}
 
 		void Show()
@@ -189,7 +215,11 @@ namespace Citizens
 		void Arrive()
 		{
 			isMoving = false;
-			arc = Reach.Land.Shore(arc);
+			arc = Ground(arc);
+			if (kerb.HasValue)
+				Show();
+			if (Window != null)
+				Window.Clear();
 			var street = Reach.Frame.ToWorld(new PlanetCoord(arc, 0f));
 			foreach (var rider in riders)
 				if (rider.Exists)

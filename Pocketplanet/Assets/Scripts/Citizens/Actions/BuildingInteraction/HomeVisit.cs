@@ -36,6 +36,8 @@ namespace Citizens.Actions
 		protected override void OnArrival()
 		{
 			Room = ChooseRoom();
+			if (Self.HomeBuilding == house)
+				PrivateCar.Of(Self)?.PutAway(house);
 			wasTargetable = target.GetValidTarget();
 			target.SetValidTarget(false);
 			Self.mood.BeginVisit(Room);

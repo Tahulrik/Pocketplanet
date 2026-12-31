@@ -30,6 +30,16 @@ namespace PocketPlanet.Planet.Tests
             Assert.AreEqual(0.5f, map.Walk(3.75f, 0.25f), 1e-4f);
         }
 
+        [Test]
+        public void NaturalGround_IsNeverABridge()
+        {
+            var map = Map("LLLL~~~~LLLL~~~~");
+            map.AddCrossing(new ArcRange(2f, 2f, 8f));
+            Assert.AreEqual(1.25f, map.Ashore(1.25f), 1e-4f);
+            Assert.AreEqual(1.75f, map.Ashore(2.25f), 1e-4f);
+            Assert.AreEqual(4.25f, map.Ashore(3.75f), 1e-4f);
+        }
+
         [TestCase("LLLLLLLL~~~~", 2f, 1f, 1f, 2f)]
         [TestCase("LLLLLLLL~~~~", 1f, 3f, 0f, 4f)]
         [TestCase("LL~~~~LL", 0.25f, 5f, 3f, 2f)]

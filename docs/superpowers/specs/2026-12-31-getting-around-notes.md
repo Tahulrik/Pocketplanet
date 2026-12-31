@@ -38,7 +38,7 @@ Not an approved design. These are Ulrik's decisions from the subway discussion, 
 ## What the game does today (checked 2026-12-31)
 
 - All walking goes straight around the planet, across water.
-- Bridges: built, see [bridges](2026-12-31-bridges-design.md). Residents don't drive yet.
+- Bridges: built, see [bridges](2026-12-31-bridges-design.md). Residents who own a car drive, see [residents' cars](2026-12-31-resident-cars-design.md).
 - Cars: citizens can own one. Nobody drives.
 - Harbors: a coastal placement rule (`CoastalRule`, needs land and water) exists and is tested. Nothing uses it. There are no ships.
 - Seaways, measured with the game's map generator at default settings on 2,000 planets: all three seas joined on 37%, two of three on 40%, none on 23%. A sea that isn't joined still links the two coasts beside it. On the planet saved in the settings (seed 0) all three are joined, so any two harbors connect.

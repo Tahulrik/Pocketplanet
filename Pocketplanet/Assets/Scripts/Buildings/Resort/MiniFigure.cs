@@ -6,14 +6,16 @@ using UnityEngine.Rendering;
 
 namespace Buildings
 {
-	// A small copy of how a visitor looks.
+	// A small copy of how a visitor looks. The style shades it with its building, if it has one.
 	internal sealed class MiniFigure
 	{
 		public const float Size = 0.9f;
 		readonly RowDepthStyle style;
 		readonly List<SpriteRenderer> layers = new();
+		readonly List<Color> colors = new();
 
 		public Transform Root { get; }
+		public float Height { get; private set; }
 
 		public MiniFigure(Transform ground, GameObject visitor, string name, int order, RowDepthStyle style)
 		{
@@ -28,6 +30,13 @@ namespace Buildings
 
 		public void Show(bool visible) => Root.gameObject.SetActive(visible);
 
+		/// <summary>For figures that leave the layer of their building, such as people in flight.</summary>
+		public void Tint(Color shade)
+		{
+			for (int i = 0; i < layers.Count; i++)
+				layers[i].color = colors[i] * shade;
+		}
+
 		public SpriteRenderer Wear(string name, Sprite sprite)
 		{
 			var layer = AddLayer(name, sprite, Color.white, int.MaxValue);
@@ -38,13 +47,15 @@ namespace Buildings
 		public void Remove()
 		{
 			foreach (var layer in layers)
-				style.Forget(layer);
+				if (style != null)
+					style.Forget(layer);
 			Object.Destroy(Root.gameObject);
 		}
 
 		void Copy(Transform body)
 		{
 			float feet = float.PositiveInfinity;
+			float head = float.NegativeInfinity;
 			foreach (var source in CitizenLayers.Visible(body))
 			{
 				var layer = AddLayer(source.name, source.sprite, source.color, source.sortingOrder);
@@ -53,9 +64,11 @@ namespace Buildings
 				layer.transform.localRotation = relative.rotation;
 				layer.transform.localScale = relative.lossyScale;
 				feet = Mathf.Min(feet, relative.MultiplyPoint3x4(source.sprite.bounds.min).y);
+				head = Mathf.Max(head, relative.MultiplyPoint3x4(source.sprite.bounds.max).y);
 			}
 			foreach (var layer in layers)
 				layer.transform.localPosition += Vector3.down * feet;
+			Height = Mathf.Max(.01f, head - feet);
 		}
 
 		SpriteRenderer AddLayer(string name, Sprite sprite, Color color, int order)
@@ -65,8 +78,12 @@ namespace Buildings
 			layer.transform.SetParent(Root, false);
 			layer.sprite = sprite;
 			layer.sortingOrder = Mathf.Min(order, short.MaxValue);
-			style.SetBaseColor(layer, color);
+			if (style != null)
+				style.SetBaseColor(layer, color);
+			else
+				layer.color = color;
 			layers.Add(layer);
+			colors.Add(color);
 			return layer;
 		}
 	}

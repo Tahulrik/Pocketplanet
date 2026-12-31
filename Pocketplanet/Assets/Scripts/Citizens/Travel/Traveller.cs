@@ -11,6 +11,7 @@ namespace Citizens
 		const float PlanInterval = .5f;
 
 		readonly CitizenBehaviour person;
+		readonly CarTrip trip = new();
 		Transform goal;
 		CitizenBehaviour goalPerson;
 		TravelPlan plan;
@@ -54,8 +55,18 @@ namespace Citizens
 				Walk(from, to, degrees);
 				return true;
 			}
-			if (Time.time >= nextPlan)
-				Plan(from, to, Distance(degrees) / Time.deltaTime);
+			var car = PrivateCar.Of(person);
+			ChooseWay(car, from, to, Distance(degrees) / Time.deltaTime);
+			if (trip.IsFetching)
+			{
+				to = car.Arc;
+				if (land.Walk(from, to) <= Close)
+				{
+					trip.SetOff(car, person, goal);
+					nextPlan = 0f;
+					return true;
+				}
+			}
 			if (!plan.Possible)
 				return false;
 			if (!plan.Rides)
@@ -65,6 +76,23 @@ namespace Citizens
 			else if (!Reach.Transit.Board(person, plan))
 				nextPlan = 0f;
 			return true;
+		}
+
+		void ChooseWay(PrivateCar car, float from, float to, float unitsPerSecond)
+		{
+			bool wasFetching = trip.IsFetching;
+			trip.Follow(person.CurrentAction);
+			trip.Check(car, from, to);
+			if (!trip.IsFetching)
+			{
+				if (wasFetching || Time.time >= nextPlan)
+					Plan(from, to, unitsPerSecond);
+				trip.Decide(car, from, to, plan.Seconds, unitsPerSecond);
+				if (trip.IsFetching)
+					nextPlan = 0f;
+			}
+			if (trip.IsFetching && Time.time >= nextPlan)
+				Plan(from, car.Arc, unitsPerSecond);
 		}
 
 		/// <summary>One frame in a fixed direction. False at the shore, where they stay put.</summary>

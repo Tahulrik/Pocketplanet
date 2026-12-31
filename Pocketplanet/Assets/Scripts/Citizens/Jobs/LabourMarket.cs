@@ -14,11 +14,13 @@ namespace Citizens.Jobs
 		{
 			public readonly Citizen_Civilian Person;
 			public readonly float Arc;
+			public readonly PrivateCar Car;
 
 			public Seeker(Citizen_Civilian person)
 			{
 				Person = person;
 				Arc = Reach.ArcOf(person);
+				Car = PrivateCar.Of(person);
 			}
 		}
 
@@ -148,7 +150,7 @@ namespace Citizens.Jobs
 				float pay = JobRules.PayFor(post.Place);
 				foreach (var seeker in seekers)
 				{
-					float score = Score(pay, seeker.Arc, arc);
+					float score = Score(pay, seeker.Arc, arc, seeker.Car);
 					if (score <= bestScore)
 						continue;
 					best = post;
@@ -160,9 +162,11 @@ namespace Citizens.Jobs
 			return best != null;
 		}
 
-		static float Score(float pay, float from, float to)
+		static float Score(float pay, float from, float to, PrivateCar car)
 		{
 			float distance = Reach.Land.Walk(from, to);
+			if (float.IsPositiveInfinity(distance) && car != null)
+				distance = car.Distance(from, to);
 			if (float.IsPositiveInfinity(distance))
 			{
 				if (Reach.Transit is not { } transit || !transit.Connects(from, to))
@@ -177,7 +181,7 @@ namespace Citizens.Jobs
 			var worker = post.Worker;
 			if (!worker.AtWork || !post.Place.CanRelease(worker.Person))
 				return;
-			if (FindBetterPost(post) is { } better)
+			if (FindBetterPost(post, PrivateCar.Of(worker.Person)) is { } better)
 			{
 				post.Dismiss(worker);
 				better.Hire(worker.Person);
@@ -186,7 +190,7 @@ namespace Citizens.Jobs
 				worker.StepOut();
 		}
 
-		JobPost FindBetterPost(JobPost current)
+		JobPost FindBetterPost(JobPost current, PrivateCar car)
 		{
 			JobPost best = null;
 			float from = Reach.ArcOf(current.Place);
@@ -195,7 +199,7 @@ namespace Citizens.Jobs
 			{
 				if (!post.IsOpen || !post.Place.Ready)
 					continue;
-				float score = Score(JobRules.PayFor(post.Place), from, Reach.ArcOf(post.Place));
+				float score = Score(JobRules.PayFor(post.Place), from, Reach.ArcOf(post.Place), car);
 				if (score <= bestScore)
 					continue;
 				best = post;

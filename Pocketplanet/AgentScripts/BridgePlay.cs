@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using Buildings;
+using Citizens;
 using Lean.Touch;
 using PocketPlanet.Planet;
 using UnityEngine;
@@ -29,6 +30,8 @@ public static class BridgePlay
     public static string RunFall() => Begin(FallingUnderfoot());
 
     public static string RunLooks() => Begin(Looks());
+
+    public static string RunCars() => Begin(Cars());
 
     static string Begin(IEnumerator steps)
     {
@@ -204,6 +207,58 @@ public static class BridgePlay
             selector.Selection.Select(null);
             yield return new WaitForSecondsRealtime(.3f);
         }
+    }
+
+    // A resident with a car goes shopping over a bridge without a walkway, and home again.
+    static IEnumerator Cars()
+    {
+        var sea = AllSeas().OrderBy(one => one.Length).First();
+        float length = World.Frame.Circumference, half = sea.Length / 2f;
+        Put("Bridge", sea.Center);
+        var shop = Put("Building_Normal_Store_Donut", ArcRange.Wrap(sea.Center + half + 1.5f, length));
+        yield return new WaitForSeconds(1f);
+        Citizen_Civilian person = null;
+        for (float end = Time.time + 60f; Time.time < end && person == null;)
+        {
+            person = Object.FindObjectsByType<Citizen_Civilian>().FirstOrDefault(one => !one.inBuilding && one.stats.CurrentStatus == Status.Alive);
+            yield return null;
+        }
+        person.CurrentAction?.StopAction();
+        person.transform.position = World.Frame.ToWorld(new PlanetCoord(ArcRange.Wrap(sea.Center - half - 2f, length), 0f));
+        person.stats.MoneyAmount = 500f;
+        typeof(ShoppingNeeds).GetProperty("OwnsCar").SetValue(person.Needs, true);
+        for (int trip = 0; trip < 2; trip++)
+        {
+            Building target = trip == 0 ? shop : person.HomeBuilding;
+            person.CurrentAction = trip == 0 ? new Citizens.Actions.BuyFromStore(person, (Building_Normal_Service)target)
+                : new Citizens.Actions.HomeVisit(person, (Building_Normal_Residence)target);
+            var errand = person.CurrentAction;
+            bool seen = false;
+            Call(GameHandler.Instance.CameraController, "SetZoomLevel", 1f);
+            GameHandler.Instance.CameraController.Follow(person.transform);
+            for (float end = Time.time + 60f; Time.time < end && person.CurrentAction == errand && !target.PeopleInside.Contains(person.gameObject);)
+            {
+                float arc = World.Frame.ToCoord(person.transform.position).Arc;
+                if (!seen && ArcRange.Distance(arc, sea.Center, length) < half * .3f)
+                {
+                    seen = true;
+                    yield return Shoot("car-" + trip);
+                }
+                yield return null;
+            }
+            GameHandler.Instance.CameraController.StopFollowing();
+            log.AppendLine($"trip {trip}: over the sea {seen}, inside {target.PeopleInside.Contains(person.gameObject)}, car {Where(person)}");
+            yield return Look(new ArcRange(World.Frame.ToCoord(target.transform.position).Arc - .1f, .2f, length), .9f);
+            yield return Shoot("car-parked-" + trip);
+            for (float end = Time.time + 30f; Time.time < end && person.inBuilding && trip == 0;)
+                yield return null;
+        }
+    }
+
+    static object Where(Citizen_Civilian person)
+    {
+        var car = typeof(Citizen_Civilian).GetProperty("Car", Any).GetValue(person);
+        return car.GetType().GetProperty("Whereabouts", Any).GetValue(car);
     }
 
     static IEnumerable<string> TextsOf(Component button) => button.GetComponentsInChildren<MaskableGraphic>()

@@ -75,6 +75,21 @@ namespace PocketPlanet.Planet
             return ArcRange.Wrap(land.Center + Direction(FromCentre(arc)) * edge, Circumference);
         }
 
+        /// <summary>The place itself, or the nearest one on natural ground when it lies in the sea or on a bridge.</summary>
+        public float Ashore(float arc)
+        {
+            if (!water[profile.IndexOf(arc)])
+                return arc;
+            for (float away = profile.Spacing; away <= Circumference / 2f; away += profile.Spacing)
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float place = ArcRange.Wrap(arc + side * away, Circumference);
+                    if (!water[profile.IndexOf(place)])
+                        return place;
+                }
+            return arc;
+        }
+
         public bool SameLand(float a, float b) => LandAt(a) == LandAt(b);
 
         /// <summary>Water that blocks the way. A planet without any land has none.</summary>
