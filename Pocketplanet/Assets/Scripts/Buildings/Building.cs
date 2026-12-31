@@ -225,9 +225,9 @@ namespace Buildings
 			FlingOutGuests();
 			RemoveCitizens ();
 
-			anim.SetTrigger ("Destroyed");
 			if (!IsAbandoned)
 			{
+				BuildingCollapse.Begin(this);
 				var facade = Facade;
 				GroundImpact.Play(transform, facade.localBounds.size.x * Mathf.Abs(facade.transform.localScale.x));
 			}

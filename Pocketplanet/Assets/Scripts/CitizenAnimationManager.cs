@@ -6,9 +6,13 @@ using Citizens;
 public class CitizenAnimationManager : MonoBehaviour {
 
 	CitizenBehaviour behaviour;
+	bool flies;
 	// Use this for initialization
 	void Start () {
 		behaviour = GetComponent<CitizenBehaviour> ();	
+		flies = behaviour is Citizen_Blockman;
+		if (!flies)
+			gameObject.AddComponent<CitizenGait> ();
 		gameObject.AddComponent<CitizenLife> ();
 		gameObject.AddComponent<CitizenCheer> ();
 	}
@@ -23,21 +27,8 @@ public class CitizenAnimationManager : MonoBehaviour {
 
 			}
 
-			switch (behaviour.CurrentSubState) {
-			case SubState.Moving:
-				//how the f do you modify playback speed
-				//var state = animator.GetCurrentAnimatorStateInfo (0);
-				//state.speed = Self.CurrentMoveSpeed;
-				int movement = (int)behaviour.CurrentMoveSpeed;
-				behaviour.anim.SetInteger ("Movement", movement);
-				break;
-			case SubState.Waiting:
-				//wait anim play
-				break;
-			case SubState.ExecutingAction:
-				//executing action play
-				break;
-			}
+			if (flies && behaviour.CurrentSubState == SubState.Moving)
+				behaviour.anim.SetInteger ("Movement", (int)behaviour.CurrentMoveSpeed);
 
 		} 
 		else if(behaviour.stats.CurrentStatus == Status.Incapacitated)

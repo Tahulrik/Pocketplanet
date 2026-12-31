@@ -45,7 +45,6 @@ namespace Citizens.Actions
             {
                 Self.CurrentSubState = SubState.Moving;
             }
-			animator.SetInteger ("Movement", 0);
   
             if (!Self.Travel.Stroll((int)direction, 3 * Time.deltaTime * speedModifier))
                 direction = (WalkDirection)(-(int)direction);
