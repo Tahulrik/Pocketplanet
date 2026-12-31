@@ -15,6 +15,10 @@ Judge each stage independently by consequences, regardless of file count. Skip b
 
 Write the tests a rule needs, but don't run them during development. Before committing, only check that everything compiles: `tools/run-tests edit NoTestMatchesThis`. After pushing to `Development`, run `tools/test-status --start` once and go on; it runs the full suite in the background when one is due. Start any other batch-mode Unity through `tools/unity-turn <command>`: Pocket Evolution and Pocket Planet share one queue. Read [verifying and tests](docs/claude/verifying-and-tests.md) before compiling, running or writing tests. This overrides skills that say to run tests while working.
 
+## Builds and versions
+
+`tools/build` makes the Android build; `tools/release` numbers a version, merges it into `master` and tags it there. Use the [build skill](.claude/skills/build/SKILL.md). Never merge into `master` or change `bundleVersion` by hand.
+
 ## Driving the open editor from the command line
 
 The editor runs the Unity Pipeline package (`com.unity.pipeline`), so the open editor can be controlled with the `unity` CLI (`C:\Users\Ulrik\AppData\Local\Unity\bin`, add it to `PATH` in bash). Do not use the Unity window itself. Batch mode can't open the project while the editor has it open.

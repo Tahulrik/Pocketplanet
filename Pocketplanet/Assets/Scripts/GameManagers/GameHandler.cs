@@ -61,6 +61,7 @@ public class GameHandler : MonoBehaviour{
 		gameObject.AddComponent<Buildings.WealthGrowth>();
 		gameObject.AddComponent<Buildings.Rehousing>();
 		gameObject.AddComponent<Citizens.Jobs.LabourMarket>();
+		gameObject.AddComponent<VersionLabel>();
 		gameObject.AddComponent<Saving.CitySaver>();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 		gameObject.AddComponent<DebugMenu>();

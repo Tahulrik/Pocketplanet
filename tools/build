@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Makes the Android build and prints its error lines and the result line. The open editor can stay open: the build is made
+# in a copy of the project (git-ignored, .superpowers/sdd/build). The first build imports it, which takes a while.
+#
+#   tools/build       release build of this folder as it stands: Pocketplanet/Builds/Android/Pocket Planet.apk
+#   tools/build dev   the same with the profiler, the debug menu and the error console: Pocket Planet dev.apk
+#
+# In the checkout that tools/release start makes, the build is named after its version and noted for tools/release check.
+# Takes a place in the shared Unity queue (tools/unity-turn), so it may start late when the PC is busy.
+
+# One compound command, read whole before it runs: an edit may land while a build waits in the queue.
+{
+export MSYS_NO_PATHCONV=1
+here="$(cd "$(dirname "$0")/.." && pwd -W)"
+main="$(dirname "$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)")"
+src="$here/Pocketplanet"
+dst="$main/.superpowers/sdd/build"
+out="$main/Pocketplanet/Builds/Android"
+log="$dst/Logs/build.log"
+unity="/c/Program Files/Unity/Hub/Editor/6000.6.5f1/Editor/Unity.exe"
+win() { echo "${1//\//\\}"; }
+
+case "$1" in
+  "") method=BuildAndroid; made="Android.apk"; name="Pocket Planet" ;;
+  dev) method=BuildAndroidDev; made="Android Dev.apk"; name="Pocket Planet dev" ;;
+  *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac
+release=
+if [ "$here" = "$main/.superpowers/sdd/release" ] && [ -z "$1" ]; then
+  release="$(git -C "$here" rev-parse HEAD)"
+  [ -z "$(git -C "$here" status --porcelain)" ] || { echo "The release checkout has changes of its own: the tag would not hold what players get."; exit 1; }
+  name="Pocket Planet v$("$here/tools/release" version)"
+fi
+
+node "$here/tools/check-unity-messages.js" "$src/Assets" || exit 1
+. "$here/tools/claim-copy"
+claim_copy "$dst" || exit 3
+. "$here/tools/unity-turn"
+take_unity_turn build || exit 4
+
+generated=()
+for folder in Library Temp Logs UserSettings Builds obj .vs; do generated+=("$(win "$src/$folder")" "$(win "$dst/$folder")"); done
+robocopy "$(win "$src")" "$(win "$dst")" /MIR /XD "${generated[@]}" /XF '*.csproj' '*.sln' /NFL /NDL /NJH /NJS /NP > /dev/null
+(($? < 8)) || { echo "Could not copy the project to $dst."; exit 1; }
+mkdir -p "$dst/Logs" "$dst/Builds" "$out"
+rm -f "$dst/Builds/$made" "$log"
+
+"$unity" -batchmode -nographics -quit -buildTarget Android -projectPath "$(win "$dst")" \
+  -executeMethod "GameBuild.$method" -logFile "$(win "$log")" > /dev/null
+status=$?
+grep -aE "error CS|: error|Exception|FAILURE:" "$log" | sort -u | head -20
+grep -aE "^Build Android( Dev)?:" "$log" | tail -1
+[ "$status" = 0 ] && [ -f "$dst/Builds/$made" ] || { echo "No build was made, see $log"; exit 1; }
+mv -f "$dst/Builds/$made" "$out/$name.apk" || exit 1
+[ -z "$release" ] || echo "$release" > "$out/$name.commit"
+echo "$out/$name.apk"
+exit 0
+}

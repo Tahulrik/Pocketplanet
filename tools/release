@@ -1,0 +1,156 @@
+#!/usr/bin/env bash
+# Numbers a version, merges it into master and tags it there. This is how a version is made:
+#
+#   tools/release start major|minor|patch   a checkout of origin/Development with the next version in the game's files
+#                                           (.superpowers/sdd/release). The first version takes no word: it is the number
+#                                           Development already carries
+#   .superpowers/sdd/release/tools/build    builds that checkout
+#   tools/release finish                    merges the built commit into master, tags the merge v1.2.3, pushes both, and
+#                                           brings the number to Development. Safe to run again if it stopped halfway
+#
+#   tools/release version   the version of this checkout's last commit
+#   tools/release check     whether the started version is built and ready for master
+#
+# The version is bundleVersion in ProjectSettings.asset, which the game reads as Application.version. Android also wants a
+# whole number that rises with every version: 1.2.3 is 10203. The main folder's checked-out branch is never touched.
+
+{
+export MSYS_NO_PATHCONV=1
+here="$(cd "$(dirname "$0")/.." && pwd -W)"
+main="$(dirname "$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)")"
+tree="$main/.superpowers/sdd/release"
+settings="Pocketplanet/ProjectSettings/ProjectSettings.asset"
+builds="$main/Pocketplanet/Builds/Android"
+
+fail() { echo "$1" >&2; exit 1; }
+in_tree() { git -C "$tree" "$@"; }
+version_at() { git -C "$1" show "$2:$settings" | sed -n 's/^  bundleVersion: \([^\r]*\).*/\1/p'; }
+fetch() { git -C "$main" fetch -q --tags origin master Development || fail "Could not fetch from GitHub."; }
+latest_tag() { git -C "$main" tag -l 'v[0-9]*' --sort=-v:refname | grep -xE 'v[0-9]+\.[0-9]+\.[0-9]+' | head -1; }
+
+next_version() {
+  local major minor patch
+  IFS=. read -r major minor patch <<< "${2#v}"
+  case "$1" in
+    major) echo "$((major + 1)).0.0" ;;
+    minor) echo "$major.$((minor + 1)).0" ;;
+    patch) echo "$major.$minor.$((patch + 1))" ;;
+  esac
+}
+
+write_version() {
+  local major minor patch
+  IFS=. read -r major minor patch <<< "$2"
+  sed -b -i -e "s/^  bundleVersion: [^\r]*/  bundleVersion: $2/" \
+    -e "s/^  AndroidBundleVersionCode: [^\r]*/  AndroidBundleVersionCode: $((major * 10000 + minor * 100 + patch))/" "$1/$settings"
+}
+
+choose_version() {
+  local last
+  last="$(latest_tag)"
+  if [ -z "$last" ]; then
+    [ -z "$1" ] || fail "There is no version yet: run tools/release start without a word."
+    version_at "$main" origin/Development
+    return
+  fi
+  case "$1" in major|minor|patch) next_version "$1" "$last" ;; *) fail "The last version is $last. Usage: tools/release start major|minor|patch" ;; esac
+}
+
+checkout_development() {
+  git -C "$main" worktree prune
+  if [ -e "$tree/.git" ]; then
+    in_tree checkout -q --force --detach origin/Development && in_tree clean -fdq || return 1
+  else
+    git -C "$main" worktree add -q --detach "$tree" origin/Development || return 1
+  fi
+  [ "$(in_tree rev-parse --show-toplevel)" = "$tree" ] && in_tree lfs pull
+}
+
+start() {
+  local version
+  fetch
+  version="$(choose_version "$1")" || exit 1
+  [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Development carries the version '$version', not one like 1.2.3."
+  checkout_development || fail "Could not set up $tree."
+  write_version "$tree" "$version"
+  in_tree commit -q --allow-empty -m "Release: v$version" -- "$settings" || fail "Could not commit the version."
+  [ "$(version_at "$tree" HEAD)" = "$version" ] || fail "The version did not land in $settings."
+  echo "v$version is ready to build in $tree"
+  "$main/tools/test-status"
+}
+
+started() { [ -e "$tree/.git" ] && [[ "$(in_tree log -1 --format=%s)" = "Release: v"* ]] || fail "No version is started: begin with tools/release start."; }
+
+check() {
+  local version apk
+  started
+  version="$(version_at "$tree" HEAD)"
+  apk="$builds/Pocket Planet v$version"
+  [ -f "$apk.apk" ] && [ "$(cat "$apk.commit" 2>/dev/null)" = "$(in_tree rev-parse HEAD)" ] ||
+    fail "This version is not built yet: run $tree/tools/build."
+  master_ready
+}
+
+# master only ever holds versions of Development, so the merge can take the released commit's files as they are.
+master_ready() {
+  local shared
+  shared="$(in_tree merge-base origin/master HEAD)" &&
+    [ "$(in_tree rev-parse 'origin/master^{tree}')" = "$(in_tree rev-parse "$shared^{tree}")" ] ||
+    fail "master holds changes Development does not have: bring them into Development first."
+}
+
+finish() {
+  local version tag merge published
+  started
+  fetch
+  version="$(version_at "$tree" HEAD)"
+  tag="v$version"
+  published="$(in_tree ls-remote origin "refs/tags/$tag")" || fail "Could not ask GitHub for $tag."
+  if [ -z "$published" ]; then
+    check
+    if in_tree merge-base --is-ancestor HEAD origin/master; then
+      merge="$(in_tree rev-parse origin/master)"
+    else
+      merge="$(in_tree commit-tree 'HEAD^{tree}' -p origin/master -p HEAD -m "Merge Development into master: $tag")" || fail "Could not make the merge."
+    fi
+    in_tree tag -f -a "$tag" -m "Pocket Planet $tag" "$merge" > /dev/null || fail "Could not make the tag."
+    in_tree push -q --atomic origin "$merge:refs/heads/master" "refs/tags/$tag" ||
+      { in_tree tag -d "$tag" > /dev/null; fail "GitHub did not take master and $tag: nothing was released."; }
+  fi
+  in_tree merge-base --is-ancestor HEAD "$tag^{commit}" || fail "$tag is on GitHub, but it is not this checkout's version."
+  echo "master and $tag are at $(in_tree rev-parse --short "$tag^{commit}")"
+  bring_to_development "$version"
+}
+
+bring_to_development() {
+  local release
+  release="$(in_tree rev-parse HEAD)"
+  if ! in_tree merge-base --is-ancestor "$release" origin/Development; then
+    in_tree checkout -q --detach origin/Development &&
+      in_tree merge -q -m "Merge version $1 into Development" "$release" &&
+      in_tree push -q origin HEAD:refs/heads/Development ||
+      { in_tree merge --abort 2>/dev/null; in_tree checkout -q --force --detach "$release"; fail "Development did not take v$1: run tools/release finish again."; }
+    in_tree checkout -q --detach "$release"
+  fi
+  write_version "$main" "$1"
+  tell_open_editor
+  echo "Development is at version $1"
+}
+
+# The open editor would write its old number back into the main folder. No editor open is fine too.
+tell_open_editor() {
+  local unity="$LOCALAPPDATA/Unity/bin/unity"
+  "$unity" pipeline list 2>/dev/null | grep -qF "${main//\//\\}\\Pocketplanet	" || return 0
+  (cd "$main/Pocketplanet" && "$unity" command run_script --file AgentScripts/SyncVersion.cs --entry SyncVersion.Run) 2>&1 | grep -q '"success":true' ||
+    echo "The open editor still has the old version: restart it, or run AgentScripts/SyncVersion.cs in it."
+}
+
+case "$1" in
+  start) start "$2" ;;
+  version) version_at "$here" HEAD ;;
+  check) check && echo "v$(version_at "$tree" HEAD) is built and ready for master" ;;
+  finish) finish ;;
+  *) sed -n '2,/^{/{/^{/!s/^# \{0,1\}//p}' "$0"; exit 2 ;;
+esac
+exit
+}
