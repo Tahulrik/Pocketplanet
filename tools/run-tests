@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+# Runs the Unity tests on a private copy of the project (the open editor holds the real project's lock) and
+# prints a short summary: one line per platform, compile errors, and one line per failed test.
+#
+#   tools/run-tests [all|edit|play|draw] [filter]
+#
+#   all     EditMode, then PlayMode, then Drawing (default)
+#   edit    EditMode only (planet rules)
+#   play    PlayMode only (scenes and buildings), without graphics
+#   draw    Drawing only: the PlayMode tests marked [Category("NeedsGraphics")], with graphics on (batch mode, so no window)
+#   filter  passed to -testFilter: a namespace, class or test name (regex), e.g. PocketPlanet.Planet.Tests.WeatherTests
+#
+# First, tools/check-unity-messages.js looks for Unity messages with parameters Unity refuses; an offender
+# stops the run before Unity starts (with RUN_TESTS_PROJECT the tests still run, and the run fails at the end).
+#
+# It then waits for its turn (tools/unity-turn), so it may start late when the PC is busy.
+#
+# The copy is of the working tree as it stands (git-ignored, .superpowers/sdd/pc-tests); the first run imports
+# it, which takes several minutes, later runs only reimport what changed. RUN_TESTS_PROJECT names a project
+# folder to test as it is, without a copy (tools/test-status uses it). Full results XML and logs stay in the
+# Logs folder: grep them, never read them whole. Each run's log is also kept for two weeks in Logs/runs, named with
+# its commit and start time. A platform run that takes longer than RUN_TESTS_MINUTES (default 30) is killed: reported
+# as HUNG when its log had been silent for 10 minutes, else as OUT OF TIME. A Unity that loses the graphics device hangs
+# after its crash: it is stopped within about 15 seconds and reported as "graphics device lost, no result".
+# Exits 0 only when every platform run passed.
+export MSYS_NO_PATHCONV=1
+root="$(cd "$(dirname "$0")/.." && pwd -W)"
+src="$root/Pocketplanet"
+dst="${RUN_TESTS_PROJECT:-$root/.superpowers/sdd/pc-tests}"
+logs="$dst/Logs"
+unity="/c/Program Files/Unity/Hub/Editor/6000.6.5f1/Editor/Unity.exe"
+
+case "${1:-all}" in
+  all) platforms=(EditMode PlayMode Drawing) ;;
+  edit) platforms=(EditMode) ;;
+  play) platforms=(PlayMode) ;;
+  draw) platforms=(Drawing) ;;
+  -h|--help|help) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  *) echo "unknown run: $1 (all, edit, play or draw)"; exit 2 ;;
+esac
+filter="$2"
+limit=$(( ${RUN_TESTS_MINUTES:-30} * 60 ))
+silent_when_hung=600
+commit=$(git -C "${RUN_TESTS_PROJECT:-$root}" rev-parse --short HEAD)
+win() { echo "${1//\//\\}"; }
+
+keep_log() {
+  mkdir -p "$logs/runs"
+  find "$logs/runs" '(' -name '*Mode-*.log' -o -name 'Drawing-*.log' ')' -mtime +14 -delete
+  cp "$log" "$logs/runs/$platform-$commit-$1.log" 2>/dev/null
+}
+
+# Unity's own message, as a whole line: a test or a log line that only quotes it does not count.
+device_lost() {
+  grep -aqE '^(Fatal Error! )?d3d12: Unrecoverable GPU device error! Run with -force-d3d12-debug and see logs for more info\.'$'\r''?$' "$log" 2>/dev/null
+}
+
+summarise_failures() {
+  node -e '
+    const s = require("fs").readFileSync(process.argv[1], "utf8");
+    const re = /<test-case [^>]*? fullname="([^"]*)"[^>]*result="Failed"[^>]*>([\s\S]*?)<\/test-case>/g;
+    const cdata = (tag, body) => ((new RegExp("<" + tag + "><!\\[CDATA\\[([\\s\\S]*?)\\]\\]>")).exec(body) || [])[1] || "";
+    let m, shown = 0, total = 0;
+    while ((m = re.exec(s))) {
+      total++;
+      if (shown >= 30) continue;
+      shown++;
+      const where = (/in .*?([A-Za-z0-9_]+\.cs:\d+)/.exec(cdata("stack-trace", m[2])) || [])[1] || "";
+      const message = cdata("message", m[2]).replace(/\s+/g, " ").slice(0, 200);
+      console.log("  FAIL " + m[1] + " :: " + message + (where ? " @ " + where : ""));
+    }
+    if (total > shown) console.log("  ... and " + (total - shown) + " more failures");
+  ' "$1"
+}
+
+ok=0
+if ! node "$root/tools/check-unity-messages.js" "${RUN_TESTS_PROJECT:-$src}/Assets"; then
+  [ -n "$RUN_TESTS_PROJECT" ] || exit 1
+  ok=1
+fi
+. "$(dirname "$0")/claim-copy"
+claim_copy "$dst" || exit 3
+. "$(dirname "$0")/unity-turn"
+wait_for_unity_turn || exit 4
+generated=()
+for folder in Library Temp Logs UserSettings Builds obj .vs; do generated+=("$(win "$src/$folder")" "$(win "$dst/$folder")"); done
+[ -n "$RUN_TESTS_PROJECT" ] || robocopy "$(win "$src")" "$(win "$dst")" /MIR /XD "${generated[@]}" /XF '*.csproj' '*.sln' /NFL /NDL /NJH /NJS /NP > /dev/null
+mkdir -p "$logs"
+for platform in "${platforms[@]}"; do
+  results="$logs/$platform-results.xml"
+  log="$logs/$platform.log"
+  rm -f "$results" "$log"
+  mode=(-nographics -testPlatform "$platform")
+  [ "$platform" = PlayMode ] && mode+=(-testCategory "!NeedsGraphics")
+  [ "$platform" = Drawing ] && mode=(-testPlatform PlayMode -testCategory NeedsGraphics)
+  args=(-batchmode "${mode[@]}" -projectPath "$(win "$dst")" -runTests
+        -testResults "$(win "$results")" -logFile "$(win "$log")")
+  [ -n "$filter" ] && args+=(-testFilter "$filter")
+  started=$SECONDS
+  started_at=$(date +%m%d-%H%M)
+  killed=
+  lost=
+  log_size=
+  log_grew=$SECONDS
+  "$unity" "${args[@]}" > /dev/null &
+  pid=$!
+  winpid=$(cat "/proc/$pid/winpid" 2>/dev/null)
+  while kill -0 "$pid" 2>/dev/null; do
+    size=$(stat -c %s "$log" 2>/dev/null)
+    if [ "$size" != "$log_size" ]; then
+      log_size=$size
+      log_grew=$SECONDS
+      if device_lost; then
+        sleep 5 # Unity is still writing the crash to its log
+        kill -0 "$pid" 2>/dev/null && taskkill /F /T /PID "$winpid" > /dev/null 2>&1
+        lost=1
+        break
+      fi
+    fi
+    if (( SECONDS - started > limit )); then
+      taskkill /F /T /PID "$winpid" > /dev/null 2>&1
+      killed=1
+      silent=$((SECONDS - log_grew))
+      break
+    fi
+    sleep 5
+  done
+  wait "$pid" 2>/dev/null
+  wall=$((SECONDS - started))
+  keep_log "$started_at"
+  device_lost && lost=1
+
+  run=$(grep -m1 -o '<test-run [^>]*' "$results" 2>/dev/null)
+  field() { echo "$run" | grep -o " $1=\"[^\"]*\"" | head -1 | cut -d'"' -f2; }
+  if [ -n "$lost" ]; then
+    line="$platform: graphics device lost, no result; ended after ${wall}s, see $log"
+    ok=1
+  elif [ -n "$killed" ] && ((silent >= silent_when_hung)); then
+    line="$platform: HUNG, killed after ${wall}s, log silent for ${silent}s; a test never finished (EditMode logs no test names: bisect with a filter)"
+    ok=1
+  elif [ -n "$killed" ]; then
+    line="$platform: OUT OF TIME, killed after ${wall}s, log still growing ${silent}s before; run it in groups with a filter"
+    ok=1
+  elif [ -z "$run" ]; then
+    line="$platform: no results (Unity failed before the tests ran), ${wall}s"
+    ok=1
+  else
+    line="$platform: $(field result), $(field total) tests, $(field passed) passed, $(field failed) failed, $(field skipped) skipped; tests $(field duration | cut -d, -f1 | cut -d. -f1)s, wall ${wall}s"
+    [ "$(field result)" = Passed ] || ok=1
+  fi
+  echo "$line"
+  grep -E 'error CS[0-9]+|Shader error' "$log" 2>/dev/null | sed 's/^/  /' | sort -u | head -10
+  [ -f "$results" ] && summarise_failures "$results"
+done
+
+echo "logs and results XML: $logs"
+exit $ok

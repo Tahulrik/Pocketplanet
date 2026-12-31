@@ -2,6 +2,10 @@
 
 Unity project in `Pocketplanet/`. Unity **6000.6.5f1**, legacy Input Manager, Lean Touch for gestures.
 
+## Tests
+
+Write the tests a rule needs, but don't run them during development. Before committing, only check that everything compiles: `tools/run-tests edit NoTestMatchesThis`. After pushing to `Development`, run `tools/test-status --start` once and go on; it runs the full suite in the background when one is due. Read [verifying and tests](docs/claude/verifying-and-tests.md) before compiling, running or writing tests. This overrides skills that say to run tests while working.
+
 ## Driving the open editor from the command line
 
 The editor runs the Unity Pipeline package (`com.unity.pipeline`), so the open editor can be controlled with the `unity` CLI (`C:\Users\Ulrik\AppData\Local\Unity\bin`, add it to `PATH` in bash). Do not use the Unity window itself. Batch mode can't open the project while the editor has it open.
@@ -9,7 +13,6 @@ The editor runs the Unity Pipeline package (`com.unity.pipeline`), so the open e
 - `unity pipeline list` shows whether the editor's server is reachable. After installing or updating the package, Unity only imports it once its window has been focused.
 - `unity command set_autotick --enable true` keeps the editor ticking while unfocused.
 - `unity command recompile` then poll `unity command recompile_status` until `completed`.
-- `unity command run_tests --mode editor` (add `--json --verbose` for failure details).
 - `unity command editor_play` / `editor_stop` / `editor_status`.
 - `unity command run_script --file AgentScripts/<File>.cs --entry <Class.Method>` runs C# from `Pocketplanet/AgentScripts/` (outside `Assets`, so no reimport). Only touch scene objects there while `Application.isPlaying`; changes made in edit mode stick to the open scene.
 - `unity command capture_game_view --save_path Temp/<name>.png` (the path must be inside the project).

@@ -44,6 +44,7 @@ Build_Release*/
 # ============================================== #
 .claude/settings.local.json
 .claude/worktrees/
+.superpowers/sdd/
 
 # ============ #
 # OS generated #

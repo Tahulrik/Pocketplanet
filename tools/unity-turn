@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# For the tools that start Unity in the background; source it, then: wait_for_unity_turn || exit 4
+# Waits until another Unity fits on this PC, by the rules Pocket Evolution's sessions share (unity-slots/README.md
+# there): Ulrik is not playing, nobody is queueing, one of the four slots is free and enough commit memory is free.
+# It only reads that folder and takes no ticket or slot. Without the folder only the memory counts.
+# Gives up after UNITY_TURN_MINUTES (default 180).
+unity_slots="${UNITY_SLOTS:-W:/Projects/PocketEvolution/.superpowers/unity-slots}"
+turn_state="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -W)/.superpowers/play-watch"
+
+free_commit_gb() {
+  powershell -NoProfile -Command '[int][math]::Floor((Get-CimInstance Win32_OperatingSystem).FreeVirtualMemory / 1MB)' | tr -d '\r'
+}
+
+# A Unity grows for some minutes after its start, so a recent one asks for more room.
+needed_gb() {
+  [ -n "$(find "$unity_slots"/[1-4] -maxdepth 0 -mmin -5 2>/dev/null)" ] && echo 14 || echo 8
+}
+
+why_not_now() {
+  if [ -d "$unity_slots" ]; then
+    PLAY_STATE="$turn_state" bash "$unity_slots/playing" > /dev/null 2>&1 && { echo "Ulrik is playing"; return; }
+    [ -n "$(ls "$unity_slots/queue" 2>/dev/null)" ] && { echo "others are queueing for Unity"; return; }
+    [ "$(ls -d "$unity_slots"/[1-4] 2>/dev/null | wc -l)" -lt 4 ] || { echo "all Unity slots are taken"; return; }
+  fi
+  local free needed
+  free=$(free_commit_gb); needed=$(needed_gb)
+  [ "${free:-0}" -ge "$needed" ] || echo "only ${free:-0} GB of memory free, $needed needed"
+}
+
+wait_for_unity_turn() {
+  local until=$(( SECONDS + ${UNITY_TURN_MINUTES:-180} * 60 )) reason last=
+  mkdir -p "$(dirname "$turn_state")"
+  while reason="$(why_not_now)"; [ -n "$reason" ]; do
+    ((SECONDS < until)) || { echo "not started: $reason"; return 1; }
+    [ "$reason" = "$last" ] || echo "waiting: $reason"
+    last=$reason
+    sleep $((20 + RANDOM % 20))
+  done
+}
