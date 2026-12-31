@@ -1,4 +1,3 @@
-using PocketPlanet.Planet;
 using UnityEngine;
 
 namespace Buildings
@@ -32,8 +31,6 @@ namespace Buildings
             life.restScale = graphics.localScale;
             life.phase = Random.value * 2f * Mathf.PI;
             life.rooftop = Rooftop.Furnish(building, wall);
-            if (building is Building_Normal_Service and not Building_Normal_Service_Bank)
-                SignLights.Mount(wall, building.GetComponent<RowDepthStyle>());
         }
 
         static bool IsLively(Building building, SpriteRenderer wall) =>

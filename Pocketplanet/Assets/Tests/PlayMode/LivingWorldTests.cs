@@ -97,30 +97,51 @@ namespace PocketPlanet.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator TheBarbersBulbsBlinkInTurnUntilTheShopIsGrey()
+        public IEnumerator EveryShopHasItsOwnGiantOnTheRoof()
         {
             yield return LoadCity();
-            var shop = Build("Special/Building_Normal_Store_Barber");
+            var giants = new HashSet<string>();
+            foreach (var path in new[] { "Normal_Store_Donut", "Normal_Store_Barber", "Normal_Store_Electric",
+                "Normal_Store_Hardware", "Special_ItalianRestaurant" })
+            {
+                var shop = Build("Special/Building_" + path);
+                yield return null;
+                if (!TryGetGiant(shop, out var giant))
+                    Assert.Ignore("This checkout has the old shop artwork.");
+                Assert.IsTrue(giants.Add(giant.sprite.name), path);
+                Object.Destroy(shop);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator AGiantDonutRocksUntilTheShopIsGrey()
+        {
+            yield return LoadCity();
+            var shop = Build("Special/Building_Normal_Store_Donut");
             yield return null;
-            yield return null;
-            var facade = shop.transform.Find("Graphics/Building").GetComponent<SpriteRenderer>();
-            if (facade.sprite.name != "Barber")
-                Assert.Ignore("This checkout has no lit shop signs yet.");
-            var lights = facade.transform.Find("Sign lights").GetComponentsInChildren<SpriteRenderer>()
-                .Where(light => light.color.a > 0f).ToArray();
-            Assert.AreEqual(2, lights.Length);
-            var seen = new HashSet<string>();
+            if (!TryGetGiant(shop, out var donut))
+                Assert.Ignore("This checkout has the old shop artwork.");
+            var first = donut.transform.localRotation;
+            float rocked = 0f;
             for (float end = Time.time + 1.5f; Time.time < end;)
             {
                 yield return null;
-                seen.Add($"{lights[0].color.a < 1f} {lights[1].color.a < 1f}");
+                rocked = Mathf.Max(rocked, Quaternion.Angle(first, donut.transform.localRotation));
             }
-            CollectionAssert.AreEquivalent(new[] { "True False", "False True" }, seen);
+            Assert.Greater(rocked, 1f);
 
-            facade.sharedMaterial = new Material(facade.sharedMaterial);
+            donut.sharedMaterial = new Material(donut.sharedMaterial);
             yield return null;
-            Assert.IsTrue(lights.All(light => light.color.a == 0f));
+            Assert.AreEqual(Quaternion.identity, donut.transform.localRotation);
+            Assert.AreEqual(Vector3.one, donut.transform.localScale);
             Object.Destroy(shop);
+        }
+
+        static bool TryGetGiant(GameObject shop, out SpriteRenderer giant)
+        {
+            var sign = shop.transform.Find("Graphics/Building/Shop sign");
+            giant = sign != null ? sign.GetComponent<SpriteRenderer>() : null;
+            return giant != null;
         }
 
         static IEnumerator LoadCity() => Wait(EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity",
