@@ -351,7 +351,7 @@ namespace PocketPlanet.PlayTests
 			yield return OpenAt(BeachArc(), r => resort = r);
 			var planet = PlanetHost.Active.Planet;
 			float width = PlanetFootprint.For(Prefab).Width;
-			var sand = resort.transform.Find("Beach/Sand").GetComponent<SpriteRenderer>();
+			var sand = resort.transform.Find("Beach/Ground").GetComponent<SpriteRenderer>();
 			foreach (var active in SurfaceRows.FrontToBack)
 			{
 				BuildRowSelection.Active.Select(active);

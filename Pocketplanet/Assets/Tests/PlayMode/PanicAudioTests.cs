@@ -3,6 +3,7 @@ using System.Collections;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using PocketPlanet.Planet;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -111,17 +112,18 @@ namespace PocketPlanet.PlayTests
             var districts = Object.FindAnyObjectByType(System.Type.GetType("PlanetDistricts, Assembly-CSharp"));
             var network = districts.GetType().GetProperty("Network", Instance).GetValue(districts);
             var emergency = districts.GetType().GetProperty("Emergency", Instance).GetValue(districts);
-            var build = network.GetType().GetMethod("Build", Instance);
-            Component bunker = null;
-            float arc = 0;
-            while (!bunker && arc < 60)
-            {
-                arc += .5f;
-                bunker = (Component)build.Invoke(network, new object[] { arc });
-            }
+            var entrance = Resources.Load<GameObject>("Buildings/Landmarks/BunkerEntrance");
+            var planet = PlanetHost.Active.Planet;
+            var land = new LandMap(planet.Surface.Profile);
+            var vacant = network.GetType().GetMethod("Vacant", Instance);
+            var spot = planet.Placement.FindAnywhere(PlanetFootprint.For(entrance), 0f, arc =>
+                Enumerable.Range(-8, 17).All(step => !land.IsSea(arc + step * .4f)) && (bool)vacant.Invoke(network, new object[] { arc }));
+            Assert.IsTrue(spot.HasValue, "Main needs room for an entrance with land around it");
+            float place = spot.Value.Range.Center;
+            var bunker = (Component)network.GetType().GetMethod("Build", Instance).Invoke(network, new object[] { place });
             Assert.IsNotNull(bunker);
-            var position = bunker.transform.position;
-            Object.Instantiate(Resources.Load<GameObject>("Buildings/Landmarks/BunkerEntrance"), position, Quaternion.identity);
+            Vector3 position = planet.Frame.ToWorld(new PlanetCoord(place, 0f));
+            Object.Instantiate(entrance, position, Quaternion.identity);
             yield return null;
             yield return null;
             civilian.transform.position = position + Vector3.Cross(position.normalized, Vector3.forward) * 2.8f;

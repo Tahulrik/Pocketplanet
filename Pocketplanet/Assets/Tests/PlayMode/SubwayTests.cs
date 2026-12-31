@@ -202,13 +202,14 @@ namespace PocketPlanet.PlayTests
 			var other = Made;
 			Set(other, "MaxInhabitants", 50);
 			yield return Until(() => OnTrain(person), 60);
+			Set(Home, "MaxInhabitants", 0);
 			Call(Home, "RemoveCitizens");
 			yield return null;
 			yield return null;
 			Assert.IsTrue(person != null, "The rider vanished with their home");
-			Assert.AreSame(other, Get<Component>(person, "HomeBuilding"));
 			yield return Until(() => !Riding(person), 60);
 			AssertBackOnTheStreet(person);
+			yield return Until(() => Get<Component>(person, "HomeBuilding") == other, 150, "The rider never found a new home");
 		}
 
 		[UnityTest]

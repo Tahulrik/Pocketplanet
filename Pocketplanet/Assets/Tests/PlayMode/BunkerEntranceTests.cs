@@ -12,6 +12,7 @@ namespace PocketPlanet.PlayTests
 	public class BunkerEntranceTests : TownTest
 	{
 		const string Entrance = "BunkerEntrance";
+		const string OwnCamera = "Test camera";
 		static object Network => District("Network");
 		static object Entrances => District("Entrances");
 		static object Emergency => District("Emergency");
@@ -42,9 +43,18 @@ namespace PocketPlanet.PlayTests
 
 		static void LookAt(Vector3 spot)
 		{
-			var camera = Camera.main;
-			camera.transform.position = new Vector3(spot.x, spot.y, camera.transform.position.z);
-			camera.orthographicSize = 1.5f;
+			if (!Camera.main.name.Equals(OwnCamera))
+				TakeOverCamera();
+			Camera.main.transform.position = new Vector3(spot.x, spot.y, -15);
+		}
+
+		// The game keeps returning its own camera to the whole planet, where nobody notices who vanishes.
+		static void TakeOverCamera()
+		{
+			Camera.main.tag = "Untagged";
+			var own = new GameObject(OwnCamera) { tag = "MainCamera" }.AddComponent<Camera>();
+			own.orthographic = true;
+			own.orthographicSize = 1.5f;
 		}
 
 		[UnityTest]
@@ -135,8 +145,8 @@ namespace PocketPlanet.PlayTests
 			var joined = Bunker(arc + 1.4f);
 			Assert.IsTrue((bool)Call(Network, "Link", chosen, joined));
 			yield return Build(Entrance, arc);
-			yield return PlaceHome(Middle(Here) - 1.5f);
-			yield return PlaceHome(Middle(Here) - 3);
+			yield return Build("Building_Medium", Middle(Here) - 1.5f);
+			yield return Build("Building_Medium", Middle(Here) - 3);
 			yield return Until(() => People("Citizen_Civilian").Length >= 5, 90);
 			Call(Emergency, "CallDrill", chosen);
 			yield return Until(() => Stays(joined).Any(stay => Get<bool>(stay, "Inside")), 90);

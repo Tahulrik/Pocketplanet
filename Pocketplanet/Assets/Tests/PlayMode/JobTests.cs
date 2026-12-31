@@ -18,8 +18,9 @@ namespace PocketPlanet.PlayTests
 
 		static bool Trading(Component shop) => Get<bool>(shop, "Trading");
 		static object JobOf(Component person) => Get<object>(person, "Job");
-		static object PostOf(Component place) => Get<IEnumerable>(Get<object>(place, "Staff"), "Posts").Cast<object>().First();
-		static Component WorkerAt(Component place) => Get<object>(PostOf(place), "Worker") is { } job ? Get<Component>(job, "Person") : null;
+		static object PostOf(Component place) => Get<object>(place, "Staff") is { } staff
+			? Get<IEnumerable>(staff, "Posts").Cast<object>().FirstOrDefault() : null;
+		static Component WorkerAt(Component place) => PostOf(place) is { } post && Get<object>(post, "Worker") is { } job ? Get<Component>(job, "Person") : null;
 		static bool SignHangs(Component place) => place.GetComponentsInChildren<Transform>(true)
 			.Any(part => part.name == "Vacancy sign" && part.gameObject.activeSelf);
 		static int Overwork(Component person) => Get<int>(JobOf(person), "Penalty");
@@ -92,9 +93,11 @@ namespace PocketPlanet.PlayTests
 		[UnityTest]
 		public IEnumerator BetterPaidWorkComesFirst()
 		{
+			NeedNoStaff();
 			yield return Build(Shop, Middle(Here) + 1);
 			var shop = Made;
 			yield return Build(FireStation, Middle(Here) - 1.5f);
+			NeedStaff();
 			yield return Until(() => WorkerAt(Made) != null || WorkerAt(shop) != null, 10);
 			Assert.IsNotNull(WorkerAt(Made));
 			Assert.IsNull(WorkerAt(shop));

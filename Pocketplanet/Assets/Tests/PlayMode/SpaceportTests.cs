@@ -48,18 +48,23 @@ namespace PocketPlanet.PlayTests
 			Assert.IsTrue(Fit());
 		}
 
+		// Someone without a home, dressed the way a house dresses its residents.
+		Component Civilian()
+		{
+			var home = Resources.Load<GameObject>("Buildings/SmallHouses/Building_Small_001").GetComponent("Building_Normal_Residence");
+			var person = Object.Instantiate(Get<GameObject>(home, "personPrefab"), silo.transform.position, silo.transform.rotation);
+			var civilian = person.AddComponent(GameType("Citizens.Citizen_Civilian"));
+			Call(person.GetComponent("Citizen"), "CreateCitizen");
+			return civilian;
+		}
+
 		// Before there is a plane, so that nobody books a trip of their own.
 		IEnumerator Invite(int count)
 		{
 			foreach (var resident in Object.FindObjectsByType(GameType("Citizens.Citizen_Civilian")).Cast<MonoBehaviour>())
 				resident.enabled = false;
-			var prefab = Resources.FindObjectsOfTypeAll<GameObject>()
-				.First(candidate => !candidate.scene.IsValid() && candidate.GetComponent("Citizen_Civilian") != null);
 			for (int i = 0; i < count; i++)
-			{
-				var person = Object.Instantiate(prefab, silo.transform.position, silo.transform.rotation).GetComponent("Citizen_Civilian");
-				people.Add(person);
-			}
+				people.Add(Civilian());
 			yield return null;
 			yield return null;
 			foreach (var person in people)

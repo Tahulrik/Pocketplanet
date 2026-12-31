@@ -160,12 +160,12 @@ namespace PocketPlanet.PlayTests
 			Time.timeScale = 1;
 			var rig = (Component)Get<object>(GameType("CameraRig"), "Controller");
 			rig.GetType().GetMethod("FocusOn", new[] { typeof(Vector2) }).Invoke(rig, new object[] { Frame.ToWorld(new PlanetCoord(Middle(Here), 0)) });
-			yield return new WaitForSecondsRealtime(2.2f);
+			yield return new WaitForSeconds(2.2f);
 			TakeOverTouch();
 			yield return Drag(.1f);
 			float shallow = Height;
 			Assert.Less(shallow, -.1f);
-			yield return new WaitForSecondsRealtime(.5f);
+			yield return new WaitForSeconds(.5f);
 			Assert.AreEqual(shallow, Height, .03f, "It drifted after letting go");
 			yield return Drag(.12f);
 			Assert.Less(Height, shallow - .1f);
@@ -181,6 +181,7 @@ namespace PocketPlanet.PlayTests
 			yield return TwoStations();
 			yield return Build("Special_Building_Missile_Silo", Middle(Here) + 3);
 			var underground = Make("UndergroundMap", ((GameObject)parent).transform, Get<object>(GameType("PlanetDistricts"), "Current"));
+			Call(underground, "Fade", 1f);
 			Call(underground, "Build");
 			yield return null;
 			Assert.AreEqual(1, ((GameObject)parent).GetComponentsInChildren<Transform>().Count(one => one.name == "Launch bay"));
@@ -221,7 +222,7 @@ namespace PocketPlanet.PlayTests
 				yield return null;
 				yield return null;
 			}
-			yield return new WaitForSecondsRealtime(.7f);
+			yield return new WaitForSeconds(.7f);
 		}
 	}
 }

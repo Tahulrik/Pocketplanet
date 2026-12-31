@@ -197,8 +197,9 @@ namespace PocketPlanet.PlayTests
 			speaker.transform.position = listener.transform.position;
 			var talk = Activator.CreateInstance(GameType("Citizens.Actions.TalkAction"), speaker, listener, 15f);
 			Set(speaker, "CurrentAction", talk);
-			Call(talk, "ExecuteAction");
-			Assert.AreEqual("Talking", Get<object>(listener, "CurrentState").ToString());
+			for (float end = Time.time + 5; Time.time < end && Get<object>(listener, "CurrentState").ToString() != "Talking";)
+				yield return null;
+			Assert.AreEqual("Talking", Get<object>(listener, "CurrentState").ToString(), "The speaker never stood face to face");
 			Object.Destroy(speaker.gameObject);
 			yield return null;
 			Assert.AreEqual("Idle", Get<object>(listener, "CurrentState").ToString());
