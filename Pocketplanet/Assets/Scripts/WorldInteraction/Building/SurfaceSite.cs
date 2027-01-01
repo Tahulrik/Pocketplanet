@@ -2,7 +2,7 @@ using System;
 using PocketPlanet.Planet;
 using UnityEngine;
 
-/// <summary>Buildings stand on the ground in the active layer.</summary>
+/// <summary>Buildings stand on the ground in the active layer, or in a mountain's own layer.</summary>
 sealed class SurfaceSite : IBuildSite
 {
 	readonly IPlanet planet;
@@ -22,9 +22,9 @@ sealed class SurfaceSite : IBuildSite
 	{
 		float arc = planet.Frame.ToCoord(pointer).Arc;
 		var row = BuildRowSelection.ActiveRow;
-		var result = row.HasValue ? planet.Placement.Check(footprint, arc, row.Value) : planet.Placement.Check(footprint, arc);
+		var result = row.HasValue ? planet.Placement.CheckPointedAt(footprint, arc, row.Value) : planet.Placement.Check(footprint, arc);
 		return new BuildSpot(planet.Frame.ToWorld(new PlanetCoord(result.Range.Center, 0f)), result.Reason, result.Range.Length,
-			preview?.PictureAt(result));
+			preview?.PictureAt(result), row.HasValue ? result.Row : null);
 	}
 
 	public bool Build(BuildSpot spot)

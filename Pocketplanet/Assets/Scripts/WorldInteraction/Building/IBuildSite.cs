@@ -11,12 +11,13 @@ public interface IBuildSite
 /// <summary>Where a held card would land. The position is the real landing place, also when nothing fits there.</summary>
 public readonly struct BuildSpot
 {
-	public BuildSpot(Vector2 position, PlacementReason reason, float width = 0f, Sprite picture = null)
+	public BuildSpot(Vector2 position, PlacementReason reason, float width = 0f, Sprite picture = null, SurfaceRow? row = null)
 	{
 		Position = position;
 		Reason = reason;
 		Width = width;
 		Picture = picture;
+		Row = row;
 	}
 
 	public Vector2 Position { get; }
@@ -24,5 +25,7 @@ public readonly struct BuildSpot
 	public float Width { get; }
 	/// <summary>How the card looks there, or null for its usual picture.</summary>
 	public Sprite Picture { get; }
+	/// <summary>The layer it will stand in, if the site chooses one.</summary>
+	public SurfaceRow? Row { get; }
 	public bool Fits => Reason == PlacementReason.None;
 }

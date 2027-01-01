@@ -81,7 +81,7 @@ public sealed class PlacementShadow : MonoBehaviour
 	void Stand(BuildSpot spot)
 	{
 		var frame = PlanetHost.Active.Planet.Frame;
-		var row = spawner.prefab.TryGetComponent<IStandsAcrossLayers>(out _) ? null : BuildRowSelection.ActiveRow;
+		var row = spawner.prefab.TryGetComponent<IStandsAcrossLayers>(out _) ? null : spot.Row;
 		shadow.SetPositionAndRotation(spot.Position, frame.UprightRotation(frame.ToCoord(spot.Position).Arc));
 		shadow.localScale = Vector3.one * (row.HasValue ? RowDepth.Scale(row.Value) : 1f);
 	}

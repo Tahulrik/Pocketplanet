@@ -42,6 +42,29 @@ namespace PocketPlanet.Planet.Tests
         }
 
         [Test]
+        public void PointingAtAMountain_TakesItsRow_WhicheverRowIsPreferred()
+        {
+            var (planet, mountain) = Planet();
+            foreach (var preferred in SurfaceRows.FrontToBack)
+            {
+                if (preferred != mountain.Row && planet.Surface.MountainAt(preferred, mountain.Range.Center) != null)
+                    continue;
+                var result = planet.Placement.CheckPointedAt(Resort, mountain.Range.Center, preferred);
+                Assert.IsTrue(result.IsValid && result.OnMountain, $"Preferred row {preferred}");
+                Assert.AreEqual(mountain.Row, result.Row);
+            }
+        }
+
+        [Test]
+        public void PointingAtAMountain_KeepsOrdinaryBuildingsInThePreferredRow()
+        {
+            var (planet, mountain) = Planet();
+            var house = new Footprint(0.5f, RowPreference.Any, new LandOnlyRule());
+            foreach (var preferred in SurfaceRows.FrontToBack)
+                Assert.AreEqual(preferred, planet.Placement.CheckPointedAt(house, mountain.Range.Center, preferred).Row);
+        }
+
+        [Test]
         public void OneResortPerMountain_UntilItIsRemoved()
         {
             var (planet, mountain) = Planet();

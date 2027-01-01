@@ -38,6 +38,21 @@ namespace PocketPlanet.Planet
             return Check(footprint, arc, new[] { row });
         }
 
+        /// <summary>A free mountain under the pointer wins, whichever row it stands in. Anything else goes in the preferred row.</summary>
+        public PlacementResult CheckPointedAt(Footprint footprint, float arc, SurfaceRow preferred)
+        {
+            var here = Check(footprint, arc, preferred);
+            if (!footprint.OnMountain || here.OnMountain)
+                return here;
+            foreach (var row in RowsFor(footprint.Row))
+            {
+                var mountain = CheckMountain(footprint, arc, new[] { row });
+                if (mountain.IsValid)
+                    return mountain;
+            }
+            return here;
+        }
+
         public PlacementResult? FindNearestValid(Footprint footprint, float arc, float maxNudge, SurfaceRow? row = null,
             System.Func<float, bool> allowed = null)
         {

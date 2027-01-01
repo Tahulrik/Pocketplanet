@@ -81,7 +81,7 @@ public class ObjectSpawner : MonoBehaviour {
 
 	void PreviewRowDepth()
 	{
-		var row = PocketPlanet.Planet.BuildRowSelection.ActiveRow;
+		var row = Spot.Row;
 		if (!row.HasValue || prefab.TryGetComponent<PocketPlanet.Planet.IStandsAcrossLayers>(out _))
 			return;
 		transform.localScale = cursorBaseScale * PocketPlanet.Planet.RowDepth.Scale (row.Value);

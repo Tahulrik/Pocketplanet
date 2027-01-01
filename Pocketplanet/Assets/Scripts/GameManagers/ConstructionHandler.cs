@@ -103,7 +103,15 @@ public class ConstructionHandler : MonoBehaviour {
 		if (Type != type) {
 			return;
 		}
-		TryPlaceConstructionSite(position, prefab, fromPlayer ? BuildRowSelection.ActiveRow : null);
+		TryPlaceConstructionSite(position, prefab, fromPlayer ? RowPointedAt(position, prefab) : null);
+	}
+
+	static SurfaceRow? RowPointedAt(Vector2 position, GameObject prefab)
+	{
+		if (!BuildRowSelection.ActiveRow.HasValue)
+			return null;
+		var planet = PlanetHost.Active.Planet;
+		return planet.Placement.CheckPointedAt(PlanetFootprint.For(prefab), planet.Frame.ToCoord(position).Arc, BuildRowSelection.ActiveRow.Value).Row;
 	}
 
 	public void CreateNewBuildingAtPosition(Vector2 position, GameObject buildingType)

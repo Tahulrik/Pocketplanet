@@ -20,7 +20,7 @@ sealed class EntranceSite : IBuildSite
 		var spot = street.Find(pointer);
 		return !spot.Fits || entrances.LeadsFrom(frame.ToCoord(spot.Position).Arc).Count > 0
 			? spot
-			: new BuildSpot(spot.Position, PlacementReason.NoBunker, spot.Width, spot.Picture);
+			: new BuildSpot(spot.Position, PlacementReason.NoBunker, spot.Width, spot.Picture, spot.Row);
 	}
 
 	public bool Build(BuildSpot spot) => street.Build(spot);
