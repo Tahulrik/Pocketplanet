@@ -20,7 +20,7 @@ namespace PocketPlanet.PlayTests
 		static int Bonus => Get<int>(Orbit, "Bonus");
 		object Port => ((IEnumerable)Get<object>(silo, "ports")).Cast<object>().First(port => port != null);
 		string State => (string)Call(Port, "Describe");
-		bool Fit() => (bool)Call(silo, "TryFitSpaceplane", game);
+		bool Fit() => Finished("TryFitSpaceplane", silo, game);
 		void Tick(float seconds) => Call(Port, "Tick", seconds);
 		static void Move(float seconds) => Call(Orbit, "Move", seconds);
 		static bool Accepts(object port, Component person) => (bool)Call(port, "Accepts", person);

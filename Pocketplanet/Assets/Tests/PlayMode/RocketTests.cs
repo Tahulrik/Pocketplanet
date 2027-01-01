@@ -254,7 +254,7 @@ namespace PocketPlanet.PlayTests
 			OrderFinished();
 			Component near = null;
 			yield return Build(made => near = made);
-			Assert.IsTrue((bool)Call(near, "TryInstall", SiloPart.RocketPad, game));
+			Assert.IsTrue(InstallAt(near, SiloPart.RocketPad));
 			if (outage)
 				GameObject.Find("PowerPlant").SetActive(false);
 			yield return null;

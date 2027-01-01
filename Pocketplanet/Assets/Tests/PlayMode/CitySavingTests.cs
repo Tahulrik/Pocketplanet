@@ -188,6 +188,30 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator ASiloUpgradeContinuesWithItsMissiles()
+		{
+			yield return Place(Resources.Load<GameObject>("Buildings/Special/Special_Building_Missile_Silo"), Middle(Here) + 2);
+			Call(Game, "AddGamePoints", 100);
+			Assert.IsTrue((bool)Call(Made, "TryInstall", SiloPart.Missiles, Game));
+			FinishWork(Made);
+			yield return null;
+			yield return null;
+			Assert.IsTrue((bool)Call(Made, "TryUpgradeCore", Game));
+			Set(Get<object>(Made, "Work"), "worked", 45f);
+			Get<MissileStock>(Made, "Missiles").Restore(3);
+			yield return SaveAndOpen();
+			var silo = Reopened("Special_Building_Missile_Silo");
+			Assert.AreEqual(3, Get<MissileStock>(silo, "Missiles").Count);
+			Assert.IsFalse(Get<SiloSlots>(silo, "Slots").IsExpanded);
+			Assert.Greater(Get<float>(Get<object>(silo, "Work"), "Progress"), .4f);
+			FinishWork(silo);
+			yield return null;
+			yield return null;
+			Assert.IsTrue(Get<SiloSlots>(silo, "Slots").IsExpanded);
+			Assert.AreEqual(3, Get<MissileStock>(silo, "Missiles").Count);
+		}
+
+		[UnityTest]
 		public IEnumerator AShopKeepsItsTypeAndEverythingItHasBeen()
 		{
 			yield return Build("Shop_Wide", Middle(Here) + 1.5f);

@@ -1,4 +1,5 @@
 using System.Linq;
+using Buildings;
 using PocketPlanet.Planet;
 using Saving;
 
@@ -10,6 +11,11 @@ public partial class Building_PublicService_MissileSilo
 		to.Set("parts", Slots.Parts.Select(part => (int)part));
 		to.Set("rockets", Enumerable.Range(0, SiloSlots.Capacity).Select(slot => Rockets.ProgressAt(slot) ?? -1f));
 		to.Set("missiles", Missiles.Count);
+		if (work == null)
+			return;
+		to.Set("pending", underway.ToString());
+		to.Set("bay", bayUnderWork);
+		to.Set("work", work.Progress);
 	}
 
 	private protected override void LoadUpgrades(SavedValues from)
@@ -26,8 +32,14 @@ public partial class Building_PublicService_MissileSilo
 	}
 
 	// The launch bay has its level back by now, so the stock fits. Older saves know no stock and get a full one.
-	private protected override void ResumeWork(SavedValues from) =>
+	private protected override void ResumeWork(SavedValues from)
+	{
 		Missiles.Restore(from.Whole("missiles", Missiles.Capacity));
+		if (!from.Has("pending"))
+			return;
+		Begin(from.Choice("pending", SiloUpgrade.Missiles), from.Whole("bay", 0));
+		work.Resume(from.Number("work"));
+	}
 
 	// A spaceplane stands on what was a rocket pad.
 	void Restore(SiloPart part, int slot)

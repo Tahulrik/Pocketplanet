@@ -54,7 +54,7 @@ namespace PocketPlanet.PlayTests
 			Call(silo, "StartFire");
 			Assert.IsFalse((bool)Call(silo, "TryUpgradeCore", game));
 			Call(silo, "StopFire");
-			Assert.IsTrue((bool)Call(silo, "TryUpgradeCore", game));
+			Assert.IsTrue(Finished("TryUpgradeCore", silo, game));
 			Assert.IsFalse((bool)Call(silo, "TryUpgradeCore", game));
 			Assert.AreEqual(points - PartCost - CoreUpgradeCost, Points);
 			Assert.AreEqual("Bay", bay.sprite.name);
@@ -141,9 +141,45 @@ namespace PocketPlanet.PlayTests
 			Install(SiloPart.Missiles);
 			Component other = null;
 			yield return Build(made => other = made);
-			Assert.IsTrue((bool)Call(other, "TryInstall", SiloPart.Missiles, game));
+			Assert.IsTrue(InstallAt(other, SiloPart.Missiles));
 			SpawnMeteor();
 			Assert.AreEqual(1, Missiles().Length);
+		}
+
+		[UnityTest]
+		public IEnumerator AnUpgradeTakesTimeBehindAScaffold_AndTheSiloKeepsFiring()
+		{
+			Install(SiloPart.Missiles);
+			FireAt(SpawnMeteor(announce: false), 1);
+			int comingDown = Scaffolds;
+			Assert.IsTrue((bool)Call(silo, "TryInstall", SiloPart.Missiles, game));
+			Assert.IsTrue(Get<bool>(silo, "IsUnderWork"));
+			Assert.AreEqual(comingDown + 1, Scaffolds);
+			Assert.AreEqual(3, Stock.Count, "The stock changed");
+			Assert.AreEqual(4, Stock.Capacity, "The launcher is there already");
+			Assert.IsFalse((bool)Call(silo, "TryInstall", SiloPart.RocketPad, game));
+			FireAt(SpawnMeteor(announce: false), 1);
+			Assert.AreEqual(2, Stock.Count);
+			Set(Get<object>(silo, "Work"), "worked", 1000f);
+			yield return null;
+			yield return null;
+			Assert.IsFalse(Get<bool>(silo, "IsUnderWork"));
+			Assert.AreEqual(6, Stock.Count);
+			Assert.AreEqual(8, Stock.Capacity);
+		}
+
+		int Scaffolds => silo.GetComponentsInChildren<Transform>().Count(part => part.name == "Upgrade scaffold");
+
+		static void Set(object target, string field, object value) => target.GetType().GetField(field, Members).SetValue(target, value);
+
+		[UnityTest]
+		public IEnumerator ARocketPadUnderReconstruction_TakesNoRocket()
+		{
+			Install(SiloPart.RocketPad);
+			Call(game, "AddGamePoints", 20);
+			Assert.IsTrue((bool)Call(silo, "TryFitSpaceplane", game));
+			Assert.IsFalse((bool)Call(silo, "TryBuildRocket", game));
+			yield return null;
 		}
 
 		MissileStock Stock => Get<MissileStock>(silo, "Missiles");
@@ -281,7 +317,7 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual(other, Call(Orbit, "Nearest", here));
 			Component third = null;
 			yield return Build(made => third = made);
-			Assert.IsTrue((bool)Call(third, "TryInstall", SiloPart.RocketPad, game));
+			Assert.IsTrue(InstallAt(third, SiloPart.RocketPad));
 			Assert.AreEqual(third, Call(Orbit, "Nearest", here));
 		}
 	}

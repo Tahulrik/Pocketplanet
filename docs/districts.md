@@ -33,7 +33,9 @@ A missile silo costs 12 points and starts as an empty base that neither fires no
 - **Missiles** stand underground, below two doors. The doors open just before a launch and shut again after it. Each bay holds [four missiles](#missiles) and comes loaded. Two missile bays take turns. The first one unlocks the underground launch bay, which makes room for up to two more.
 - **Rocket pad** lets the silo build one rocket at a time and keep it until launch. A second pad holds a second rocket.
 
-Both bays may hold the same part. The right bay fills first. Parts stay until the silo is demolished or destroyed. They cannot be added during a fire or a repair. **Info** lists what is installed.
+Both bays may hold the same part. The right bay fills first. Parts stay until the silo is demolished or destroyed. **Info** lists what is installed.
+
+Upgrades take time behind a green scaffold, one at a time, like those of any other building: 90 seconds for the second bay, 45 for a part and 60 for a spaceplane pad. The question before it names the time, a tap on the silo shows the progress, a fire pauses it, and god mode keeps it under 10 seconds. The scaffold stands around the bay that changes. Missiles that are there already keep firing, and the stock stays as it is until a new launcher adds its own four.
 
 [New silo](superpowers/previews/silo-bays-new.png) · [Launch](superpowers/previews/silo-bays-launch.png) · [Missiles and a rocket](superpowers/previews/silo-bays-full.png) · [Upgrade menu](superpowers/previews/silo-bays-menu.png) · [Inside](superpowers/previews/silo-bays-inside.png)
 
@@ -65,7 +67,7 @@ A meteor that meets the station takes the newest wing, or the core when there ar
 
 ### Spaceplane
 
-**Upgrade** turns an empty rocket pad into a spaceplane pad for 6 points, plane included. That pad builds no more rockets.
+**Upgrade** turns an empty rocket pad into a spaceplane pad for 6 points, plane included. That pad builds no more rockets, also while the work goes on.
 
 - Trips are free and start by themselves when an idle resident who can walk to the silo feels like an outing. So the silo needs homes on its own continent. Up to four go along. The plane leaves when everyone on the way has boarded, or 40 seconds after the first one did.
 - It stays at the station for 40 seconds and rests for 20 after landing. Every visitor adds 3 happiness to the city, at most 12.

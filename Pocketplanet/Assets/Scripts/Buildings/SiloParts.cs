@@ -31,6 +31,20 @@ namespace Buildings
 		public static void OpenBay(Building silo, int slot) =>
 			silo.Facade.transform.Find($"Bay {slot + 1}").GetComponent<SpriteRenderer>().sprite = Art("Bay");
 
+		/// <summary>A scaffold around one bay, as high as the tallest part.</summary>
+		public static IWorkCover RaiseBayCover(Building silo, int slot, ScaffoldPurpose purpose)
+		{
+			var facade = silo.Facade;
+			var site = new GameObject("Bay site").AddComponent<SpriteRenderer>();
+			site.gameObject.layer = facade.gameObject.layer;
+			site.transform.SetParent(facade.transform, false);
+			site.transform.localPosition = OnBay(facade, slot, Vector2.zero);
+			site.sortingOrder = facade.sortingOrder;
+			var cover = WorkScaffold.Raise(site, silo.transform, purpose, Art("RocketPad"));
+			Object.Destroy(site.gameObject);
+			return cover;
+		}
+
 		public static void MountPad(Building silo, int slot) =>
 			Attach(silo, PadName(slot), "RocketPad", OnBay(silo.Facade, slot, PadStand));
 

@@ -18,11 +18,8 @@ public partial class Building_PublicService_MissileSilo : Building_PublicService
 	internal bool CanRefill => CanBuild && Missiles.Missing > 0;
 	internal bool HasLauncher => Slots.Has(SiloPart.Missiles);
 	internal bool HasPad => Slots.Has(SiloPart.RocketPad);
-	internal bool CanInstall => CanBuild && Slots.HasRoom;
-	internal bool CanUpgradeCore => CanBuild && !Slots.IsExpanded;
 	internal RocketYard Rockets => Pads.Yard;
-	internal bool CanBuildRocket => CanBuild && Rockets.HasFreePad;
-	internal bool CanFitSpaceplane => CanBuild && Rockets.HasFreePad && PlanetDistricts.Current != null;
+	internal bool CanBuildRocket => CanBuild && !IsRebuildingPad && Rockets.HasFreePad;
 	internal bool CanLaunch => IsOperational && CanBuild && Rockets.HasFinished;
 	RocketPads Pads => pads ??= new RocketPads(this, Slots);
 	bool CanBuild => Ready && !IsOnFire && !IsUnderRepair;
@@ -98,17 +95,6 @@ public partial class Building_PublicService_MissileSilo : Building_PublicService
 		return planes;
 	}
 
-	internal bool TryFitSpaceplane(GameHandler payer)
-	{
-		if (!CanFitSpaceplane || payer == null || payer.gamePoints < SpaceplaneCost)
-			return false;
-		int slot = Rockets.FreePad;
-		payer.SpendGamePoint(SpaceplaneCost);
-		FitSpaceplane(slot);
-		RefreshActions();
-		return true;
-	}
-
 	void FitSpaceplane(int slot)
 	{
 		Slots.TryReplace(slot, SiloPart.SpaceplanePad);
@@ -141,32 +127,10 @@ public partial class Building_PublicService_MissileSilo : Building_PublicService
 		return true;
 	}
 
-	internal bool TryUpgradeCore(GameHandler payer)
-	{
-		if (!CanUpgradeCore || payer == null || payer.gamePoints < CoreUpgradeCost)
-			return false;
-		payer.SpendGamePoint(CoreUpgradeCost);
-		OpenSecondBay();
-		RefreshActions();
-		return true;
-	}
-
 	void OpenSecondBay()
 	{
 		Slots.TryExpand();
 		SiloParts.OpenBay(this, SiloSlots.Capacity - 1);
-	}
-
-	internal bool TryInstall(SiloPart part, GameHandler payer)
-	{
-		if (!CanInstall || payer == null || payer.gamePoints < PartCost)
-			return false;
-		payer.SpendGamePoint(PartCost);
-		Install(part);
-		if (part == SiloPart.Missiles)
-			ResumeService();
-		RefreshActions();
-		return true;
 	}
 
 	void Install(SiloPart part)

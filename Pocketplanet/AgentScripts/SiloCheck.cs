@@ -49,7 +49,7 @@ public static class SiloCheck
         for (float end = Time.time + 20f; !silo.IsOperational && Time.time < end;)
             await Awaitable.NextFrameAsync();
         report.Add($"operational {silo.IsOperational} points {game.gamePoints}");
-        report.Add($"core {Call(silo, "TryUpgradeCore", game)} launchers {Call(silo, "TryInstall", SiloPart.Missiles, game)} {Call(silo, "TryInstall", SiloPart.Missiles, game)} points {game.gamePoints}");
+        report.Add($"core {Finished(silo, "TryUpgradeCore", game)} launchers {Finished(silo, "TryInstall", SiloPart.Missiles, game)} {Finished(silo, "TryInstall", SiloPart.Missiles, game)} points {game.gamePoints}");
         await Face(silo);
         await Shoot("full");
 
@@ -101,9 +101,9 @@ public static class SiloCheck
         var game = GameHandler.Instance;
         game.AddGamePoints(100);
         var silo = Object.FindAnyObjectByType<Building_PublicService_MissileSilo>();
-        Call(silo, "TryUpgradeCore", game);
+        Finished(silo, "TryUpgradeCore", game);
         for (int i = 0; i < 2; i++)
-            Call(silo, "TryInstall", SiloPart.Missiles, game);
+            Finished(silo, "TryInstall", SiloPart.Missiles, game);
         for (int i = 0; i < 5; i++)
             ((MissileStock)Get(silo, "Missiles")).TryTake();
         await Face(silo);
@@ -126,6 +126,83 @@ public static class SiloCheck
         BuildRowSelection.Active.Select(building.GetComponent<RowDepthStyle>().Row);
         GameHandler.Instance.CameraController.FocusOn(building.transform);
         await Awaitable.WaitForSecondsAsync(2f);
+    }
+
+    public static string Upgrades() => Begin(WatchUpgrades);
+
+    static async Task WatchUpgrades()
+    {
+        var game = GameHandler.Instance;
+        game.AddGamePoints(100);
+        Building_PublicService_MissileSilo silo = null;
+        for (float end = Time.realtimeSinceStartup + 20f; silo == null && Time.realtimeSinceStartup < end;)
+        {
+            await Awaitable.NextFrameAsync();
+            silo = Object.FindAnyObjectByType<Building_PublicService_MissileSilo>();
+        }
+        if (silo == null)
+            throw new InvalidOperationException("No silo. Standing: " + string.Join(", ", Object.FindObjectsByType<Building>().Select(building => building.name)));
+        for (float end = Time.time + 20f; !silo.IsOperational && Time.time < end;)
+            await Awaitable.NextFrameAsync();
+        var stock = (MissileStock)Get(silo, "Missiles");
+        report.Add($"first launcher {Call(silo, "TryInstall", SiloPart.Missiles, game)}");
+        await Face(silo);
+        Time.timeScale = 4f;
+        await Awaitable.WaitForSecondsAsync(18f);
+        Time.timeScale = 1f;
+        await Shoot("bay-work");
+        await Finish(silo, "launcher");
+        report.Add($"stock {stock.Count} of {stock.Capacity}");
+
+        report.Add($"core {Call(silo, "TryUpgradeCore", game)}, refused meanwhile {!(bool)Call(silo, "TryInstall", SiloPart.RocketPad, game)}");
+        var selection = Object.FindAnyObjectByType<WorldTapSelector>().Selection;
+        Time.timeScale = 4f;
+        await Awaitable.WaitForSecondsAsync(10f);
+        Time.timeScale = 1f;
+        selection.Select(silo.gameObject);
+        await Awaitable.WaitForSecondsAsync(1f);
+        await Shoot("core-work");
+        selection.Clear();
+        game.MeteorHandler.SpawnMeteor(silo.transform.position);
+        await Awaitable.WaitForSecondsAsync(2f);
+        report.Add($"fired during the work, stock {stock.Count}");
+        await Shoot("core-firing");
+
+        var saved = new SavedValues();
+        Call(silo, "SaveUpgrades", saved);
+        report.Add($"saved {saved.Text("pending")} bay {saved.Text("bay")} at {saved.Text("work")} missiles {saved.Text("missiles")}");
+        await Finish(silo, "core");
+
+        SetGodMode(true);
+        float start = Time.time;
+        Call(silo, "TryInstall", SiloPart.RocketPad, game);
+        await Finish(silo, "pad");
+        report.Add($"god mode took {Time.time - start:0.0} s");
+        SetGodMode(false);
+        await Awaitable.WaitForSecondsAsync(3f);
+        await Shoot("upgraded");
+        report.Add($"stock {stock.Count} of {stock.Capacity}");
+    }
+
+    static void SetGodMode(bool on) => typeof(CitizenStats).Assembly.GetType("GodMode").GetProperty("Enabled", Any).SetValue(null, on);
+
+    static async Task Finish(Building silo, string what)
+    {
+        if (what != "pad")
+            Time.timeScale = 8f;
+        float end = Time.time + 100f;
+        while (Get(silo, "Work") != null && Time.time < end)
+            await Awaitable.NextFrameAsync();
+        Time.timeScale = 1f;
+        report.Add($"{what} finished {Get(silo, "Work") == null}");
+    }
+
+    static bool Finished(Building silo, string upgrade, params object[] with)
+    {
+        if (!(bool)Call(silo, upgrade, with))
+            return false;
+        Call(Get(silo, "Work"), "End", true);
+        return true;
     }
 
     static object Get(object from, string name) => from.GetType().GetProperty(name, Any).GetValue(from);

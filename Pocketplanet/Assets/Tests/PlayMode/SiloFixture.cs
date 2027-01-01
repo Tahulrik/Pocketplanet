@@ -30,12 +30,22 @@ namespace PocketPlanet.PlayTests
 			game = (Component)Object.FindAnyObjectByType(GameType("GameHandler"));
 			Call(game, "AddGamePoints", 50 + CoreUpgradeCost);
 			yield return Build(made => silo = made);
-			Assert.IsTrue((bool)Call(silo, "TryUpgradeCore", game));
+			Assert.IsTrue(Finished("TryUpgradeCore", silo, game));
 		}
 
 		protected static object Orbit => Get<object>(GameType("PlanetDistricts").GetProperty("Current", Members).GetValue(null), "Orbit");
 		protected int Points => Get<int>(game, "gamePoints");
-		protected bool Install(SiloPart part) => (bool)Call(silo, "TryInstall", part, game);
+		protected bool Install(SiloPart part) => InstallAt(silo, part);
+		protected bool InstallAt(Component place, SiloPart part) => Finished("TryInstall", place, part, game);
+
+		/// <summary>Starts an upgrade and skips the time it takes.</summary>
+		protected static bool Finished(string upgrade, Component place, params object[] arguments)
+		{
+			if (!(bool)Call(place, upgrade, arguments))
+				return false;
+			Call(Get<object>(place, "Work"), "End", true);
+			return true;
+		}
 		protected object LaunchBay() => ((IEnumerable)Get<object>(silo, "InteriorRooms")).Cast<object>().First();
 		protected string Contents() => (string)GameType("BuildingActionProvider").GetMethod("Contents", Members)
 			.Invoke(null, new[] { Get<object>(silo, "Slots") });

@@ -177,7 +177,7 @@ public class BuildingActionProvider : IContextActionProvider
 		}, $"{GameHandler.Instance.PriceTag(Building_PublicService_MissileSilo.CoreUpgradeCost)} · Second bay", closesMenu: false, icon: ActionIcons.Upgrade,
 			availableWhen: () => silo != null && silo.CanUpgradeCore
 				&& GameHandler.Instance.gamePoints >= Building_PublicService_MissileSilo.CoreUpgradeCost)
-			.AskFirst("Second bay\nRoom for more missiles or another rocket pad");
+			.AskFirst($"Second bay\nRoom for more missiles or another rocket pad\n{WorkOn(SiloUpgrade.SecondBay)}");
 
 	static ContextAction SpaceplaneUpgrade(Building_PublicService_MissileSilo silo) =>
 		new ContextAction("Spaceplane", menu =>
@@ -189,7 +189,7 @@ public class BuildingActionProvider : IContextActionProvider
 		}, $"{Building_PublicService_MissileSilo.SpaceplaneCost} pt", closesMenu: false, icon: SiloParts.Icon(SiloPart.SpaceplanePad),
 			availableWhen: () => silo != null && silo.CanFitSpaceplane
 				&& GameHandler.Instance.gamePoints >= Building_PublicService_MissileSilo.SpaceplaneCost)
-			.AskFirst("Spaceplane\nReplaces a rocket pad\nTakes citizens to a habitation wing");
+			.AskFirst($"Spaceplane\nReplaces a rocket pad\nTakes citizens to a habitation wing\n{WorkOn(SiloUpgrade.Spaceplane)}");
 
 	static ContextAction SiloChoice(Building_PublicService_MissileSilo silo, SiloPart part, string detail) =>
 		new ContextAction(PartName(part), menu =>
@@ -201,7 +201,10 @@ public class BuildingActionProvider : IContextActionProvider
 		}, detail, closesMenu: false, icon: SiloParts.Icon(part),
 			availableWhen: () => silo != null && silo.CanInstall
 				&& GameHandler.Instance.gamePoints >= Building_PublicService_MissileSilo.PartCost)
-			.AskFirst($"{PartName(part)}\n{detail}");
+			.AskFirst($"{PartName(part)}\n{detail}\n{WorkOn(Building_PublicService_MissileSilo.ToInstall(part))}");
+
+	static string WorkOn(SiloUpgrade upgrade) =>
+		$"{WorkTimes.Describe(Building_PublicService_MissileSilo.SecondsFor(upgrade))} of work, for good";
 
 	static string PartName(SiloPart part) => part switch
 	{

@@ -13,6 +13,13 @@ using Object = UnityEngine.Object;
 
 public static class WorkplaceCheck
 {
+    static void Complete(Building_PublicService_MissileSilo silo)
+    {
+        const System.Reflection.BindingFlags any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+        var work = silo.GetType().GetProperty("Work", any).GetValue(silo);
+        work.GetType().GetMethod("Resume", any).Invoke(work, new object[] { 1f });
+    }
+
 	public static async Task<string> Run()
 	{
 		if (!Application.isPlaying)
@@ -40,7 +47,12 @@ public static class WorkplaceCheck
 				Check(building.PeopleInside.Contains(customer.gameObject), "Customer enters " + prefab.name);
 			}
 			if (building is Building_PublicService_MissileSilo empty)
+				{
 				Check(empty.TryInstall(SiloPart.Missiles, GameHandler.Instance), "Launcher installed");
+				Complete(empty);
+				await Awaitable.NextFrameAsync();
+				await Awaitable.NextFrameAsync();
+			}
 			await Inspect(building, prefab.name, customer);
 			if (service != null)
 				customer.CurrentAction?.StopAction();
