@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Buildings
 {
     // Homes and shops breathe while somebody is inside. Public buildings are always staffed.
-    // Nothing moves behind scaffolding.
+    // Nothing moves behind scaffolding, and a selected building stands still inside its highlight.
     [DisallowMultipleComponent]
     public sealed class BuildingLife : MonoBehaviour
     {
@@ -11,6 +11,7 @@ namespace Buildings
         const float Pinch = 0.005f;
         const float BreathsPerSecond = 0.4f;
         const float WakeSeconds = 1.5f;
+        const float SettleSeconds = .2f;
 
         Building building;
         Transform graphics;
@@ -59,7 +60,9 @@ namespace Buildings
 
         void LateUpdate()
         {
-            liveliness = Mathf.MoveTowards(liveliness, IsOccupied(building) && !building.IsUnderWork ? 1f : 0f, Time.deltaTime / WakeSeconds);
+            bool selected = WorldTapSelector.IsSelected(gameObject);
+            bool breathes = !selected && IsOccupied(building) && !building.IsUnderWork;
+            liveliness = Mathf.MoveTowards(liveliness, breathes ? 1f : 0f, Time.deltaTime / (selected ? SettleSeconds : WakeSeconds));
             var breath = liveliness * Mathf.Sin(Time.time * BreathsPerSecond * 2f * Mathf.PI + phase);
             graphics.localScale = Vector3.Scale(restScale, new Vector3(1f - Pinch * breath, 1f + Rise * breath, 1f));
         }

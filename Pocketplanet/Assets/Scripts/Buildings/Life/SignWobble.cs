@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Buildings
 {
     // Rocks the giant model on a shop roof and makes it bounce now and then. The model of an abandoned shop stands still,
-    // and so does one above scaffolding.
+    // and so does one above scaffolding or on a selected shop.
     [RequireComponent(typeof(SpriteRenderer))]
     internal sealed class SignWobble : MonoBehaviour
     {
@@ -13,6 +13,7 @@ namespace Buildings
         const float BounceSeconds = 1.1f;
         const float BouncesPerSecond = 3f;
         const float Squash = 0.09f;
+        const float SettleSeconds = .2f;
 
         SpriteRenderer sign;
         Material lit;
@@ -32,7 +33,8 @@ namespace Buildings
         void LateUpdate()
         {
             bool working = building != null && building.IsUnderWork;
-            liveliness = Mathf.MoveTowards(liveliness, working ? 0f : 1f, Time.deltaTime);
+            bool selected = building != null && WorldTapSelector.IsSelected(building.gameObject);
+            liveliness = Mathf.MoveTowards(liveliness, working || selected ? 0f : 1f, Time.deltaTime / (selected ? SettleSeconds : 1f));
             // Abandoning a shop replaces the material of its whole facade.
             bool open = sign.sharedMaterial == lit;
             float time = Time.time + phase;

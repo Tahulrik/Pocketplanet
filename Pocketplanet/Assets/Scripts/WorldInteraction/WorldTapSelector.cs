@@ -7,13 +7,20 @@ public class WorldTapSelector : MonoBehaviour
 {
 	[SerializeField, Range(0f, 0.1f), Tooltip("Extra tap tolerance around sprites, as a fraction of the camera's view height.")]
 	float tapTolerance = 0.015f;
+	static WorldTapSelector active;
 	Vector2 lastTap;
 	GameObject tapped;
 
 	public Selection Selection { get; private set; }
 	public ContextActionCatalog Actions { get; } = new ContextActionCatalog();
 
-	void Awake() => Selection = new Selection(WorldPicker.IsPickable);
+	internal static bool IsSelected(GameObject target) => active != null && active.Selection.Current == target;
+
+	void Awake()
+	{
+		active = this;
+		Selection = new Selection(WorldPicker.IsPickable);
+	}
 
 	void OnEnable() => LeanTouch.OnFingerTap += OnTap;
 
