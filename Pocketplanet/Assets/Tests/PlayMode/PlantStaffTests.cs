@@ -73,18 +73,12 @@ namespace PocketPlanet.PlayTests
 			yield return Until(() => WorkerAt(plant) != null, 20);
 			var worker = WorkerAt(plant);
 			yield return Build(Shop, town + 2);
+			yield return Until(() => PostOf(Made) != null, 5, "The shop has no post");
 			Call(Get<object>(worker, "Job"), "Quit");
-			Call(PostOf(Made) ?? NewPostAt(Made), "Hire", worker);
+			Call(PostOf(Made), "Hire", worker);
+			Assert.AreSame(worker, WorkerAt(Made));
 			yield return Until(() => WorkerAt(plant) == worker, 20, "The plant stayed without a worker");
 			Assert.IsNull(WorkerAt(Made));
-		}
-
-		static object NewPostAt(Component place)
-		{
-			var staff = Make("Citizens.Jobs.Staff", place);
-			Call(staff, "Resize", 1);
-			Set(place, "Staff", staff);
-			return PostOf(place);
 		}
 
 		[UnityTest]
