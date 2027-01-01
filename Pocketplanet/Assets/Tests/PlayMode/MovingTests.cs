@@ -119,9 +119,10 @@ namespace PocketPlanet.PlayTests
 			yield return null;
 			Call(Home, "Kill");
 			yield return null;
-			yield return null;
-			Assert.AreEqual(0, Stands);
-			Assert.IsTrue(Placement.Check(footprint, plot.Range.Center, plot.Row).IsValid);
+			Assert.IsTrue(Placement.Check(footprint, plot.Range.Center, plot.Row).IsValid, "The new plot is still taken");
+			var saved = Call(Call(Make("Saving.CityArchive", Game), "Collect"), "Find", "Moves");
+			Assert.IsTrue(saved == null || Get<IList>(saved, "records").Count == 0, "The lost move is saved");
+			yield return Until(() => Stands == 0, 5, "The scaffolding stays behind");
 		}
 
 		[UnityTest]
