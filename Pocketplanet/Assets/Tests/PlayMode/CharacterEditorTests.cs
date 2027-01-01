@@ -41,7 +41,7 @@ namespace PocketPlanet.PlayTests
 
 		object Slot(string title)
 		{
-			var wardrobe = Activator.CreateInstance(GameType("CharacterWardrobe"), body);
+			var wardrobe = Activator.CreateInstance(GameType("CharacterWardrobe"), (object)body);
 			return Get<IEnumerable>(wardrobe, "Tabs").Cast<object>().SelectMany(tab => Get<IEnumerable>(tab, "Slots").Cast<object>())
 				.Single(slot => Get<string>(slot, "Title") == title);
 		}
@@ -173,7 +173,7 @@ namespace PocketPlanet.PlayTests
 		{
 			yield return MeetSomebody();
 			var before = Shown();
-			var snapshot = Activator.CreateInstance(GameType("LooksSnapshot"), body);
+			var snapshot = Activator.CreateInstance(GameType("LooksSnapshot"), (object)body);
 			SetAge(Get<int>(style, "Age") > 50 ? 20 : 80);
 			Wear(Slot("Suit, dress"), 2);
 			Wear(Slot("Tie and belt"), 11);
