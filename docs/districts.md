@@ -1,6 +1,6 @@
 # Shelters and orbit
 
-In the Main scene, zoom into the street. One finger drags the planet sideways and pans up or down. The view stays where it is let go, at every height: subway, bunkers, street, sky, space and orbit. A drag up from underground stops at the street. The next drag goes on through the sky to orbit in one movement. Coming down stops at the street too.
+In the Main scene, zoom into the street. One finger drags the planet sideways and pans up or down. A quick sideways swipe keeps the planet turning until it slows down or is touched. The view stays where it is let go, at every height: subway, bunkers, street, sky, space and orbit. The surface resists: pulling down from the street, or up from underground, gives a little and springs back unless the pull goes on for a quarter of the screen. Only then does the ground open or close. A drag up from underground stops at the street. The next drag goes on through the sky to orbit in one movement. Coming down stops at the street too.
 
 The same Build menu, tap menu, pinch and layer swipe work everywhere. On a PC, a right click or Escape cancels what is going on: it lets go of a held card, closes a menu or leaves a room.
 

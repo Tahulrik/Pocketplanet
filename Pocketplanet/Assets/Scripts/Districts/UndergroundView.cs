@@ -35,8 +35,8 @@ internal sealed class UndergroundView : MonoBehaviour
         var camera = Camera.main;
         if (map == null || rig == null || camera == null)
             return;
-        // Zooming in starts at the planet's centre, which is no dive into the ground.
-        float height = Mathf.Max(city.Planet.Frame.ToCoord(camera.transform.position).Height, Mathf.Min(rig.PannedHeight, 0));
+        // Zooming in starts at the planet's centre, which is no dive into the ground. Neither is a pull that has not broken through.
+        float height = Mathf.Max(city.Planet.Frame.ToCoord(camera.transform.position).Height - rig.SurfaceGive, Mathf.Min(rig.PannedHeight, 0));
         float step = RevealSpeed * Time.unscaledDeltaTime;
         Height = rig.IsZoomedIn ? height : 0;
         Sunk = Mathf.MoveTowards(Sunk, Mathf.InverseLerp(StreetHeight, FullDepth, Height), step);

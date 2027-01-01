@@ -61,12 +61,16 @@ public class CameraController : MonoBehaviour
     ZoomScale zoomScale;
     float selectionFloor = 1f;
     readonly SurfaceStop surfaceStop = new SurfaceStop();
+    readonly ViewSpring surfaceGive = new ViewSpring();
     readonly SpinGlide glide = new SpinGlide();
     const float SecondFingerSeconds = .3f;
     bool twoFingers;
     (Quaternion turn, float height, float time)? beforeDrag;
 
+    /// <summary>The height the camera rests at, without <see cref="SurfaceGive"/>.</summary>
     internal float PannedHeight => CameraTarget.transform.localPosition.y;
+    /// <summary>How far a pull through the surface draws the camera from where it rests.</summary>
+    internal float SurfaceGive => surfaceGive.Offset;
     public float ZoomedOutAmount => 1f - CurrentZoomAmount;
 
     bool IsCurrentActionManual => CurrentCameraState != CameraState.EventView && CurrentCameraState != CameraState.MovingTo;
@@ -183,7 +187,10 @@ public class CameraController : MonoBehaviour
         if (LeanTouch.Fingers.Count == 0)
             EndTouch();
         if (CityInterior.IsOpen || !IsCurrentActionManual)
+        {
             glide.Stop();
+            surfaceStop.BeginDrag();
+        }
         if (CityInterior.IsOpen)
             return;
         HandleWheelZoom();
@@ -210,6 +217,7 @@ public class CameraController : MonoBehaviour
                 ZoomCamera();
                 break;
         }
+        SpringAtSurface();
     }
 
     void CommandSetFinger(LeanFinger finger)
@@ -237,11 +245,13 @@ public class CameraController : MonoBehaviour
     void BeginTwoFingers()
     {
         twoFingers = true;
+        surfaceStop.BeginDrag();
         if (beforeDrag is { } start && Time.unscaledTime - start.time < SecondFingerSeconds
             && IsCurrentActionManual && !CityInterior.IsOpen)
         {
             transform.rotation = start.turn;
             SetCameraHeight(start.height);
+            surfaceGive.Clear();
         }
         beforeDrag = null;
     }
@@ -250,6 +260,7 @@ public class CameraController : MonoBehaviour
     {
         twoFingers = false;
         beforeDrag = null;
+        surfaceStop.BeginDrag();
     }
 
     void CommandRemoveFinger(LeanFinger finger)
@@ -306,7 +317,7 @@ public class CameraController : MonoBehaviour
     void SetZoomLevel(float newZoomLevel)
     {
         CurrentZoomAmount = zoomScale.ClampLevel(newZoomLevel);
-        CameraHolder.transform.localPosition = new Vector3(0f, FocusHeightAt(CurrentZoomAmount), 0f);
+        PlaceHolder();
         VCam.m_Lens.OrthographicSize = zoomScale.OrthoAt(CurrentZoomAmount);
 
         if (!IsZoomedIn)
@@ -315,6 +326,9 @@ public class CameraController : MonoBehaviour
             StopFollowing();
         }
     }
+
+    void PlaceHolder() =>
+        CameraHolder.transform.localPosition = new Vector3(0f, FocusHeightAt(CurrentZoomAmount) + surfaceGive.Offset, 0f);
 
     // The whole-planet view looks at the centre; every zoom that can be kept (at or above the snap
     // threshold) looks at the surface, and zooms in between glide from one to the other.
@@ -369,10 +383,21 @@ public class CameraController : MonoBehaviour
 
     void PanHeight(float rise, float slide)
     {
-        var local = CameraTarget.transform.localPosition;
-        local.x = 0f;
-        local.y = Mathf.Clamp(surfaceStop.Move(local.y, rise, slide), CameraMinMoveHeight, CameraMaxMoveHeight);
-        CameraTarget.transform.localPosition = local;
+        float from = PannedHeight;
+        float to = surfaceStop.Move(from, rise, slide, 2f * MainCam.orthographicSize);
+        SetCameraHeight(Mathf.Clamp(to, CameraMinMoveHeight, CameraMaxMoveHeight));
+        if (surfaceStop.BrokeThrough)
+            surfaceGive.RestMoved(PannedHeight - from);
+    }
+
+    void SpringAtSurface()
+    {
+        float before = surfaceGive.Offset;
+        surfaceGive.Step(surfaceStop.Stretch, Time.unscaledDeltaTime);
+        if (surfaceGive.Offset == before)
+            return;
+        PlaceHolder();
+        VCam.PreviousStateIsValid = false;
     }
 
     void FollowTarget()
@@ -389,7 +414,7 @@ public class CameraController : MonoBehaviour
     float HeightToSee(Vector2 worldPoint)
     {
         float distance = (worldPoint - (Vector2)transform.position).magnitude;
-        var heightAboveCameraBase = PlanetRadius + StayAboveRoad(distance - PlanetRadius) - CameraHolder.transform.localPosition.y;
+        var heightAboveCameraBase = PlanetRadius + StayAboveRoad(distance - PlanetRadius) - FocusHeightAt(CurrentZoomAmount);
         return Mathf.Clamp(heightAboveCameraBase, CameraMinMoveHeight, CameraMaxMoveHeight);
     }
 

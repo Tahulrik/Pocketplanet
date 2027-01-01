@@ -102,6 +102,9 @@ public static class ControlsCheck
         for (int i = 0; i < 14 && Mathf.Abs(Height - target) > .15f; i++)
         {
             float share = Mathf.Clamp((Height - target) / (2 * Camera.main.orthographicSize), -.6f, .6f);
+            // Only a firm pull gets through the surface.
+            if (target < -.1f != Height < -.1f)
+                share = Mathf.Sign(share) * Mathf.Max(Mathf.Abs(share), .3f);
             await Drag(share, 12);
             await Awaitable.WaitForSecondsAsync(.5f);
         }
@@ -147,11 +150,11 @@ public static class ControlsCheck
         Rig.FocusOn(Frame.ToWorld(new PlanetCoord(arc, 0)));
         await Awaitable.WaitForSecondsAsync(1.9f);
         float before = Height;
-        await Drag(.06f);
+        await Drag(-.06f);
         await Awaitable.WaitForSecondsAsync(1);
         float rested = Height;
         await Awaitable.WaitForSecondsAsync(.5f);
-        Check(rested < before - .05f && Mathf.Abs(Height - rested) < .02f, $"a small slow drag stays: {before:0.00} -> {rested:0.00} -> {Height:0.00}");
+        Check(rested > before + .05f && Mathf.Abs(Height - rested) < .02f, $"a small slow drag stays: {before:0.00} -> {rested:0.00} -> {Height:0.00}");
         foreach (var (name, target) in new[] { ("bunkers", -.6f), ("subway", -1.6f), ("sky", 3f), ("space", 7.5f), ("top", 10.4f) })
         {
             await PanTo(target);
@@ -170,7 +173,7 @@ public static class ControlsCheck
         await Drag(-.6f);
         await Awaitable.WaitForSecondsAsync(.5f);
         Check(Height > .5f, $"the next drag goes on into the sky: {Height:0.00}");
-        await PanTo(-.4f);
+        await PanTo(-.6f);
         int points = game.gamePoints;
         await HoldCard(arc);
         await Picture("holding");
