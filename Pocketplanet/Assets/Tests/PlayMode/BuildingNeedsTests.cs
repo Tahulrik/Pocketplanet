@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
+using PocketPlanet.Planet;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -47,11 +48,13 @@ namespace PocketPlanet.PlayTests
 		[UnityTest]
 		public IEnumerator TheMenuShowsOneIconPerNeed()
 		{
+			BuildRowSelection.Active.Select(Home.GetComponent<RowDepthStyle>().Row);
+			Call(Get<object>(Game, "CameraController"), "FocusOn", Home.transform);
+			yield return new WaitForSeconds(2);
 			var selector = Object.FindAnyObjectByType(GameType("WorldTapSelector")) as Component;
 			Call(Get<object>(selector, "Selection"), "Select", Home.gameObject);
-			yield return null;
-			yield return null;
-			var icons = selector.GetComponentsInChildren<UnityEngine.UI.Image>(true).Where(image => image.name == "Need" && image.gameObject.activeSelf);
+			yield return new WaitForSeconds(.5f);
+			var icons = selector.GetComponentsInChildren<UnityEngine.UI.Image>().Where(image => image.name == "Need" && image.gameObject.activeInHierarchy);
 			Assert.AreEqual(2, icons.Count());
 		}
 	}
