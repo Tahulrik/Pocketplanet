@@ -74,7 +74,9 @@ namespace Buildings
 			?? GetComponentInChildren<SpriteRenderer>();
 		internal bool HasLight => Ready && Utilities != null && Utilities.HasPower(transform.position);
 		internal bool IsUnderRepair => repair != null;
-		internal virtual bool IsUnderWork => IsUnderRepair;
+		/// <summary>What is being built on it right now, or null.</summary>
+		internal virtual IWorkInProgress Work => repair;
+		internal bool IsUnderWork => Work != null;
 		protected virtual bool CanBurn => true;
 		internal virtual IWorkCover RaiseCover(ScaffoldPurpose purpose) => WorkScaffold.Raise(this, purpose);
 		internal bool NeedsRepair => Ready && !IsUnderWork && Health < MaxHealth;
@@ -258,7 +260,7 @@ namespace Buildings
 					continue;
 				if (Rehousing.Current != null && person.TryGetComponent<Citizen_Civilian>(out var resident))
 				{
-					Rehousing.Current.Displace(resident, this);
+					Rehousing.Current.Displace(resident);
 					continue;
 				}
 				WorldObjects.Targets.Remove(person);
@@ -307,6 +309,16 @@ namespace Buildings
 				AudioManager.Active?.At(Cue.Build, transform.position, .42f);
 			}
 			ConditionChanged?.Invoke(this);
+		}
+
+		/// <summary>As good as new, and as strong as the building it has become.</summary>
+		internal void Renew(float plain)
+		{
+			SettleRooms();
+			MaxHealth += plain - plainMaxHealth;
+			plainMaxHealth = plain;
+			Health = MaxHealth;
+			SettleRooms();
 		}
 
 		public void StartFire()

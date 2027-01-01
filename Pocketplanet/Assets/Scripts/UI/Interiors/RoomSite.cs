@@ -2,7 +2,7 @@ using Buildings;
 using UnityEngine;
 using UnityEngine.UI;
 
-// The construction site that covers a room while it is upgraded: a green tarp, a scaffold and a barrier that fills up.
+// Covers a room with a scaffold and a barrier that fills up. The tarp is green for an upgrade and blue in a new building.
 [RequireComponent(typeof(CanvasRenderer))]
 internal sealed class RoomSite : MaskableGraphic
 {
@@ -11,10 +11,14 @@ internal sealed class RoomSite : MaskableGraphic
 	const int StripeWidth = 6;
 
 	static readonly Color32 Ink = new(39, 49, 74, 255);
-	static readonly Color32 Behind = new(24, 50, 52, 255);
-	static readonly Color32[] Tarp =
+	static readonly Color32[] UpgradeTarp =
 	{
-		new(0, 0, 0, 0), new(27, 82, 66, 255), new(45, 122, 84, 255), new(67, 160, 104, 255), new(112, 198, 134, 255),
+		new(24, 50, 52, 255), new(27, 82, 66, 255), new(45, 122, 84, 255), new(67, 160, 104, 255), new(112, 198, 134, 255),
+		new(255, 245, 219, 255)
+	};
+	static readonly Color32[] NewTarp =
+	{
+		new(22, 34, 72, 255), new(27, 54, 122, 255), new(39, 84, 178, 255), new(60, 118, 214, 255), new(118, 170, 240, 255),
 		new(255, 245, 219, 255)
 	};
 	static readonly Color32 Pole = new(255, 200, 64, 255);
@@ -33,9 +37,10 @@ internal sealed class RoomSite : MaskableGraphic
 	int filled = -1;
 	int drawn = -1;
 	ScaffoldPlan plan;
+	Color32[] tarp;
 	CoverStages stages;
 
-	public static RoomSite Create(RectTransform picture)
+	public static RoomSite Create(RectTransform picture, bool isNew)
 	{
 		var rect = OverlayFactory.CreateRect(picture, "Room site");
 		rect.sizeDelta = picture.rect.size;
@@ -44,6 +49,7 @@ internal sealed class RoomSite : MaskableGraphic
 		site.columns = Mathf.FloorToInt(picture.rect.width / Block);
 		site.rows = Mathf.FloorToInt(picture.rect.height / Block);
 		site.plan = new ScaffoldPlan(2, 2);
+		site.tarp = isNew ? NewTarp : UpgradeTarp;
 		site.enabled = false;
 		return site;
 	}
@@ -87,7 +93,7 @@ internal sealed class RoomSite : MaskableGraphic
 		mesh.Clear();
 		for (int storey = 0; storey < plan.Storeys; storey++)
 			if (Hung(storey, out var sheet))
-				Fill(mesh, sheet.xMin, sheet.yMin, sheet.width, sheet.height, Behind);
+				Fill(mesh, sheet.xMin, sheet.yMin, sheet.width, sheet.height, tarp[0]);
 		for (int pole = 0; pole <= plan.Bays; pole++)
 			Upright(mesh, PoleAt(pole), PoleHeight(pole));
 		for (int storey = 0; storey < plan.Storeys; storey++)
@@ -118,7 +124,7 @@ internal sealed class RoomSite : MaskableGraphic
 	void Hang(VertexHelper mesh, RectInt sheet, int seed)
 	{
 		TarpPattern.Paint(sheet.width - 7, sheet.height - 3, seed, (x, y, height, tone) =>
-			Fill(mesh, sheet.xMin + x + 4, sheet.yMin + y + 2, 1, height, Tarp[(int)tone]));
+			Fill(mesh, sheet.xMin + x + 4, sheet.yMin + y + 2, 1, height, tarp[(int)tone]));
 		Fill(mesh, sheet.xMin, sheet.yMax - 1, sheet.width, 4, Ink);
 		Fill(mesh, sheet.xMin, sheet.yMax, sheet.width, 2, Plank);
 		Fill(mesh, sheet.xMin, sheet.yMax + 1, sheet.width, 1, PlankLight);

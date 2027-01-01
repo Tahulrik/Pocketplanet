@@ -9,7 +9,7 @@ public partial class Building_Normal_Service_Store : Building_Normal_Service
 	ShopUpgrade commitment = ShopUpgrade.Root;
 	internal ShopUpgrade Upcoming { get; private set; }
 	internal float UpgradeProgress => conversion == null ? 0 : conversion.Progress;
-	internal override bool IsUnderWork => base.IsUnderWork || conversion != null;
+	internal override IWorkInProgress Work => conversion != null ? conversion : base.Work;
 	internal ShopUpgrade Branch { get; private set; } = ShopUpgrade.Root;
 	internal override int UpgradeSteps => base.UpgradeSteps + Branch.Depth;
 	internal override Goods Products => ProductsOf(Branch);

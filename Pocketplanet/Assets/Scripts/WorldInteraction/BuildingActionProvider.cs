@@ -25,13 +25,7 @@ public class BuildingActionProvider : IContextActionProvider
 			yield return Repair(building);
 		var house = building as Building_Normal_Residence;
 		if (CityInterior.HasInside(target))
-			yield return new ContextAction("Inside", menu =>
-			{
-				if (CityInterior.Open(target))
-					menu.Close();
-				else
-					menu.ShowInfo("Building unavailable");
-			}, closesMenu: false, icon: ActionIcons.Inside);
+			yield return InsideAction.For(target);
 		if (house != null && house.buildingSize == BuildingSize.Small)
 			yield return Upgrade(house, GameHandler.Instance.MediumHouses, UpgradePrice.SecondLevel);
 		else if (house != null && house.buildingSize == BuildingSize.Medium)
@@ -101,7 +95,7 @@ public class BuildingActionProvider : IContextActionProvider
 					menu.ShowInfo("Upgrade unavailable");
 			}, detail: DetailOf(next, benefit), closesMenu: false, availableWhen: () => GameHandler.Instance.gamePoints >= next.Cost,
 				icon: BuildingSign.Art(next.IsTrade ? ShopFront.Artwork(next).name : next.Name))
-				.AskFirst($"{next.Name}\n{benefit}\n{next.WorkSeconds:0} seconds of work, for good"));
+				.AskFirst($"{next.Name}\n{benefit}\n{WorkTimes.Describe(next.WorkSeconds)} of work, for good"));
 		}
 		return new ContextAction("Upgrade", choices, ActionIcons.Upgrade, PriceOfChoices(shop),
 			() => shop != null && shop.Open && !shop.IsUnderWork && shop.Branch == branch && choices.Any(choice => choice.IsAvailable));
@@ -259,7 +253,7 @@ public class BuildingActionProvider : IContextActionProvider
 
 	static string Describe(Building building)
 	{
-		string status = building.IsOnFire ? "On fire" : building.IsUnderRepair ? "Under repair"
+		string status = building.IsOnFire && building.IsUnderWork ? "On fire, work is paused" : building.IsOnFire ? "On fire" : building.IsUnderRepair ? "Under repair"
 			: building is Building_Normal_Service { Open: true, DoesBusiness: false } ? "No goods" : building.IsOperational ? "Operational" : "Inactive";
 		if (building is Building_Normal_Service_Store shop)
 		{
@@ -312,16 +306,19 @@ public class BuildingActionProvider : IContextActionProvider
 			var sprite = prefab.GetComponentInChildren<SpriteRenderer>()?.sprite;
 			var label = sprite != null ? prefab.name : $"Style {choices.Count + 1}";
 			choices.Add(new ContextAction(label, menu => Build(menu, house, prefab, cost), closesMenu: false, icon: sprite)
-				.AskFirst(HomeQuestion(prefab)));
+				.AskFirst(HomeQuestion(house, prefab)));
 		}
 		choices.Add(new ContextAction("Random", menu => Build(menu, house, options[Random.Range(0, options.Length)], cost),
-			closesMenu: false).AskFirst("Bigger home\nThe style is a surprise"));
+			closesMenu: false).AskFirst($"Bigger home\nThe style is a surprise\n{HomeWork(house, options[0])}"));
 		return new ContextAction("Upgrade", choices, ActionIcons.Upgrade, GameHandler.Instance.PriceTag(cost),
-			() => house != null && house.Ready && !house.IsOnFire && !house.IsUnderRepair && GameHandler.Instance.gamePoints >= cost && options.Length > 0);
+			() => house != null && house.CanRenovate && GameHandler.Instance.gamePoints >= cost && options.Length > 0);
 	}
 
-	static string HomeQuestion(GameObject prefab) =>
-		$"Bigger home\nRoom for {prefab.GetComponent<Building>().MaxInhabitants} residents";
+	static string HomeQuestion(Building house, GameObject prefab) =>
+		$"Bigger home\nRoom for {prefab.GetComponent<Building>().MaxInhabitants} residents\n{HomeWork(house, prefab)}";
+
+	static string HomeWork(Building house, GameObject prefab) =>
+		$"{WorkTimes.Describe(WorkTimes.ToRenovate(house.buildingSize, prefab.GetComponent<Building>().buildingSize))} of work";
 
 	static void Build(IContextMenu menu, Building_Normal_Residence house, GameObject prefab, int cost)
 	{

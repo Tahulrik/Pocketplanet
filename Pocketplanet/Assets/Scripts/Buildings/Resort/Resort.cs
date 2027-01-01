@@ -19,6 +19,7 @@ namespace Buildings
 		[SerializeField] ResortPictures countryPictures;
 		ResortKind? kind;
 		int nextRoom;
+		UpgradeWork rise;
 
 		internal ResortKind Kind => (kind ??= FindKind()) ?? ResortKind.Ski;
 		internal string DisplayName => Level.NameOf(Kind);
@@ -34,7 +35,8 @@ namespace Buildings
 		internal int ExtraChairs { get; set; }
 		internal bool HasCabins { get; set; }
 		internal int GuestPlaces => Level.Guests + ExtraGuests;
-		internal bool CanUpgrade => Level.Next != null && Ready && !IsOnFire && !IsUnderRepair;
+		internal bool CanUpgrade => Level.Next != null && Ready && !IsOnFire && !IsUnderWork;
+		internal override IWorkInProgress Work => rise != null ? rise : base.Work;
 		internal int Chairs => BasicChairs + ExtraChairs;
 		internal bool Open => IsOperational && !IsOnFire && Grounds.IsBuilt;
 		internal bool HasRoom => PeopleInside.Count < GuestPlaces;
@@ -76,6 +78,13 @@ namespace Buildings
 			_ => skiPictures
 		};
 
+		/// <summary>For a resort that has not been built yet.</summary>
+		internal void PlanOn(PlacementResult placement)
+		{
+			kind = KindOn(placement.OnMountain, placement.Row, placement.Range);
+			Facade.sprite = PictureOf(Level);
+		}
+
 		// What it stands on decides, and that is known as soon as its place is reserved.
 		ResortKind? FindKind() => TryGetComponent<PlanetOccupant>(out var place) && place.IsReserved
 			? KindOn(place.OnMountain, place.Row, ReservedRange(PlanetHost.Active.Planet)) : null;
@@ -96,11 +105,32 @@ namespace Buildings
 			if (!CanUpgrade || payer == null || payer.gamePoints < Level.Next.Price)
 				return false;
 			payer.SpendGamePoint(Level.Next.Price);
-			Rise();
-			RefreshActions();
-			RefreshCondition();
+			BeginRise();
 			return true;
 		}
+
+		void BeginRise()
+		{
+			rise = UpgradeWork.Begin(this, WorkTimes.ForResort(Level.Next), EndRise);
+			RefreshActions();
+			RefreshCondition();
+		}
+
+		void EndRise(bool completed)
+		{
+			rise = null;
+			if (!completed)
+				return;
+			Rise();
+			AudioManager.Active?.At(Cue.Build, transform.position, .42f);
+			RefreshActions();
+			RefreshCondition();
+		}
+
+		// Every level is taller than the one before.
+		internal override IWorkCover RaiseCover(ScaffoldPurpose purpose) => purpose == ScaffoldPurpose.Upgrade
+			? WorkScaffold.Raise(this, purpose, PictureOf(Level.Next))
+			: base.RaiseCover(purpose);
 
 		void Rise()
 		{

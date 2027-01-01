@@ -26,6 +26,20 @@ namespace PocketPlanet.Planet
             foundation.sortingOrder = LowestSortingOrder(building) - 1;
         }
 
+        /// <summary>For a building that got a wider plot.</summary>
+        public static void Widen(GameObject building, float from, float to, float radius)
+        {
+            var foundation = building.transform.Find(ChildName);
+            if (foundation == null)
+                return;
+            float before = RimFit.Sag(from, radius) + ExtraDepth;
+            float depth = RimFit.Sag(to, radius) + ExtraDepth;
+            float top = foundation.localPosition.y + foundation.localScale.y / 2f;
+            var size = Vector3.Scale(foundation.localScale, new Vector3(to / from, depth / before, 1f));
+            foundation.localScale = size;
+            foundation.localPosition = new Vector3(0f, top - size.y / 2f, 0f);
+        }
+
         static int LowestSortingOrder(GameObject building)
         {
             var lowest = 0;

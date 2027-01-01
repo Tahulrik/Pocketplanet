@@ -43,6 +43,7 @@ namespace PocketPlanet.PlayTests
 			Assert.IsTrue(Add(hospital, "Garage", Game));
 			Assert.IsFalse(Add(hospital, "Garage", Game));
 			Assert.AreEqual(17, Get<int>(Game, "gamePoints"));
+			FinishWork(hospital);
 			yield return Until(() => Get<int>(Get<object>(hospital, "Fleet"), "Count") == 1, 40);
 			Assert.AreEqual(1, Vehicles.Length);
 		}

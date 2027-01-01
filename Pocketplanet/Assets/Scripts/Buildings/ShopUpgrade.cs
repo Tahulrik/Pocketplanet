@@ -28,9 +28,8 @@ namespace Buildings
 		public ShopUpgrade Parent { get; private set; }
 		public IReadOnlyList<ShopUpgrade> Choices { get; }
 		const int TradeChange = 1;
-		const float SecondsPerStep = 6f;
 		public int Cost => IsTrade ? TradeChange : Depth == 1 ? UpgradePrice.SecondLevel : UpgradePrice.ThirdLevel;
-		public float WorkSeconds => Depth * SecondsPerStep;
+		public float WorkSeconds => WorkTimes.ForShopStep(Depth);
 		public int Depth => Parent == null ? 0 : Parent.Depth + 1;
 		/// <summary>Its names from below the root down. Two upgrades share the name Car plaza.</summary>
 		public string Path => Parent == null ? "" : Parent.Path + "/" + Name;

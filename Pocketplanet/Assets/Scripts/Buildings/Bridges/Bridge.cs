@@ -21,7 +21,7 @@ namespace Buildings
 		DamageStage shown;
 
 		public override bool IsOperational => Ready;
-		internal override bool IsUnderWork => base.IsUnderWork || IsUpgrading;
+		internal override IWorkInProgress Work => work != null ? work : base.Work;
 		internal override int UpgradeSteps => base.UpgradeSteps + (HasWalkway ? 1 : 0);
 		protected override bool CanBurn => false;
 
@@ -95,11 +95,16 @@ namespace Buildings
 			if (!CanUpgrade || Has(upgrade) || payer == null || payer.gamePoints < upgrade.Cost)
 				return false;
 			payer.SpendGamePoint(upgrade.Cost);
+			Begin(upgrade);
+			return true;
+		}
+
+		void Begin(BridgeUpgrade upgrade)
+		{
 			PendingUpgrade = upgrade;
 			work = UpgradeWork.Begin(this, upgrade.Seconds, EndUpgrade);
 			RefreshActions();
 			RefreshCondition();
-			return true;
 		}
 
 		internal bool Has(BridgeUpgrade upgrade) => upgrade.Look is { } look ? look == Kind : HasWalkway;

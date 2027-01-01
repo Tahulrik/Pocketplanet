@@ -37,6 +37,7 @@ namespace PocketPlanet.PlayTests
 		{
 			Call(Game, "AddGamePoints", 5);
 			Assert.IsTrue((bool)Call(bridge, "TryUpgrade", Walkway, Game));
+			FinishWork(bridge);
 			yield return Until(() => Get<bool>(bridge, "HasWalkway"), 20, "The walkway was never finished");
 			yield return null;
 		}
@@ -82,6 +83,8 @@ namespace PocketPlanet.PlayTests
 			{
 				bool isOther = !look.Equals(Get<object>(bridge, "Kind"));
 				Assert.AreEqual(isOther, (bool)Call(bridge, "TryUpgrade", Call(GameType("Buildings.BridgeUpgrade"), "To", look), Game));
+				if (isOther)
+					FinishWork(bridge);
 				yield return Until(() => look.Equals(Get<object>(bridge, "Kind")) && !Get<bool>(bridge, "IsUpgrading"), 20);
 				Assert.IsTrue(Get<bool>(bridge, "HasWalkway"));
 				Assert.IsTrue(PeopleCross);

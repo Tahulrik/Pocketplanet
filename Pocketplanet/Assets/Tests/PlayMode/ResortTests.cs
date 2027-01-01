@@ -216,6 +216,9 @@ namespace PocketPlanet.PlayTests
 			foreach (var (guests, rooms, picture) in new[] { (8, 4, "SkiHotel"), (12, 6, "SkiGrandHotel") })
 			{
 				Assert.IsTrue((bool)Call(resort, "TryUpgrade", game));
+				Assert.Less(Get<int>(resort, "GuestPlaces"), guests, "It is still being built");
+				Assert.IsFalse((bool)Call(resort, "TryUpgrade", game), "One level at a time");
+				Call(Get<object>(resort, "Work"), "End", true);
 				Assert.AreEqual(guests, Get<int>(resort, "GuestPlaces"));
 				Assert.AreEqual(rooms, Rooms(resort).Length);
 				Assert.AreEqual(picture, facade.sprite.name);

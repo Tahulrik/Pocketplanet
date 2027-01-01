@@ -26,7 +26,8 @@ public static class FirstLevelCheck
             var prefab = bigger.FirstOrDefault(option => game.ConstructionHandler.UpgradeSelectedBuilding(home, option));
             if (prefab == null)
                 return log.Append("NO ROOM").ToString();
-            home = await Finished(prefab);
+            home.GetComponent<UpgradeWork>().Resume(1);
+            await Task.Delay(300);
         }
         log.AppendLine($"ended as {home.buildingSize}");
         bool smaller = game.MediumHouses.Any(option => game.ConstructionHandler.UpgradeSelectedBuilding(home, option));

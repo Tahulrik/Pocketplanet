@@ -23,18 +23,11 @@ namespace Buildings
 				Current = null;
 		}
 
-		public void Displace(Citizen_Civilian person, Building lostHome)
+		public void Displace(Citizen_Civilian person)
 		{
 			person.HomeBuilding = null;
 			seekers.RemoveAll(seeker => seeker.Person == person);
-			seekers.Add(new HomeSeeker(person, lostHome));
-		}
-
-		public void WaitFor(Building_ConstructionSite site, Building lostHome)
-		{
-			foreach (var seeker in seekers)
-				if (seeker.LostHome == lostHome)
-					seeker.Site = site;
+			seekers.Add(new HomeSeeker(person));
 		}
 
 		/// <summary>The site somebody waits for because their new home is built there.</summary>
@@ -42,7 +35,7 @@ namespace Buildings
 
 		public void LetWait(Citizen_Civilian person, Building_ConstructionSite site)
 		{
-			Displace(person, null);
+			Displace(person);
 			seekers[^1].Site = site;
 		}
 

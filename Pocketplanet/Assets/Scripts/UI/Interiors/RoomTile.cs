@@ -34,7 +34,7 @@ internal sealed class RoomTile
 		art = Furnish(Bounds, atlas, height);
 		wealth = RoomWealth.Create(art.rectTransform, room.GetHashCode());
 		scars = RoomScars.Create(art.rectTransform, room.GetHashCode());
-		site = RoomSite.Create(art.rectTransform);
+		site = RoomSite.Create(art.rectTransform, room.IsPlanned);
 		light = Panel(art.transform, "Room light", 0, 0, art.rectTransform.rect.width,
 			art.rectTransform.rect.height, new Color32(255, 206, 104, 255), WarmLight());
 		Floor = Occupants(art.rectTransform);

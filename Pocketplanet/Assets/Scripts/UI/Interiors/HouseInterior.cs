@@ -8,6 +8,7 @@ public sealed class HouseInterior : MonoBehaviour
 	static HouseInterior current;
 	InteriorNavigation navigation;
 	Building house;
+	SitePlan plan;
 	Household household;
 	RoomInspector inspector;
 	Camera view;
@@ -27,7 +28,7 @@ public sealed class HouseInterior : MonoBehaviour
 	bool closing;
 
 	public static bool IsOpen => current != null;
-	internal static Building Observed => IsOpen ? current.house : null;
+	internal static Building Observed => IsOpen && current.plan == null ? current.house : null;
 	internal static float Openness => IsOpen ? current.progress : 0;
 	internal static bool AcceptsClick => IsOpen && !current.closing && current.progress == 1 && !current.navigation.BlocksClick;
 
@@ -48,19 +49,37 @@ public sealed class HouseInterior : MonoBehaviour
 			?? house.GetComponentInChildren<SpriteRenderer>();
 		if (facade == null || facade.sprite == null)
 			return false;
-		var canvas = OverlayFactory.CreateOverlay(null, "Building Interior", 200);
-		canvas.GetComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
-		current = canvas.gameObject.AddComponent<HouseInterior>();
-		current.Build(house, facade);
+		Create().Build(house, facade);
 		return true;
 	}
+
+	internal static bool Open(Building_ConstructionSite site)
+	{
+		if (CityInterior.IsOpen || !SitePlan.Exists(site) || !WorldPicker.IsPickable(site.gameObject)
+			|| CameraRig.Controller == null || CameraRig.Controller.MainCam == null)
+			return false;
+		var plan = new SitePlan(site);
+		var view = Create();
+		view.plan = plan;
+		view.Build(plan.Building, plan.Facade);
+		return true;
+	}
+
+	static HouseInterior Create()
+	{
+		var canvas = OverlayFactory.CreateOverlay(null, "Building Interior", 200);
+		canvas.GetComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
+		return current = canvas.gameObject.AddComponent<HouseInterior>();
+	}
+
+	bool IsStanding => plan != null ? plan.IsStanding : Available(house);
 
 	void Build(Building target, SpriteRenderer facade)
 	{
 		house = target;
 		view = CameraRig.Controller.MainCam;
 		focus = new HouseCamera(CameraRig.Controller);
-		fade = new CityFade(view, target.transform.Find("Graphics") ?? facade.transform);
+		fade = new CityFade(view, plan == null ? target.transform.Find("Graphics") ?? facade.transform : facade.transform);
 		city = new CityHudVisibility(GetComponent<Canvas>());
 		var blocker = Panel(transform, "Block city input", 0, 0, 0, 0, Color.clear);
 		blocker.rectTransform.anchorMin = Vector2.zero;
@@ -109,7 +128,7 @@ public sealed class HouseInterior : MonoBehaviour
 
 	void Update()
 	{
-		if (!Available(house) || GameHandler.Instance == null || view == null || cutaway.Facade == null)
+		if (!IsStanding || GameHandler.Instance == null || view == null || cutaway.Facade == null)
 		{
 			Destroy(gameObject);
 			return;
@@ -123,6 +142,7 @@ public sealed class HouseInterior : MonoBehaviour
 		}
 		if (Time.unscaledTime >= nextCheck)
 		{
+			plan?.Refresh();
 			cutaway.RefreshState();
 			if (household.Refresh())
 				inspector.Layout();
@@ -159,6 +179,7 @@ public sealed class HouseInterior : MonoBehaviour
 		float t = Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, progress * 1.2f));
 		focus.Frame(cutaway.Facade, cutaway.Frame, navigation.Area(frame), t);
 		fade.Fade(t);
+		plan?.Show(t);
 		city.Fade(t);
 		cutaway.Project(view);
 		inspector.Layout();
@@ -168,6 +189,7 @@ public sealed class HouseInterior : MonoBehaviour
 
 	void OnDestroy()
 	{
+		plan?.Discard();
 		focus?.Restore();
 		fade?.Restore();
 		city?.Restore();

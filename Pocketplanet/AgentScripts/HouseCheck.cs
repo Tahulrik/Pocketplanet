@@ -381,11 +381,10 @@ public static class HouseCheck
 		await Awaitable.WaitForSecondsAsync(.6f);
 		var rooms = small.Rooms;
 		Check(game.ConstructionHandler.UpgradeSelectedBuilding(small, game.MediumHouses[0]), "Start expansion");
-		var site = Object.FindObjectsByType<Building_ConstructionSite>().First(s => s.buildingPrefab == game.MediumHouses[0]);
-		site.BuildingProgress = 100;
+		small.GetComponent<UpgradeWork>().Resume(1);
 		await Awaitable.WaitForSecondsAsync(.3f);
-		Check(Object.FindObjectsByType<Building_Normal_Residence>().Any(h => h != small && h.Rooms == rooms
-			&& h.Rooms[RoomKind.Kitchen].Level == 2), "Expansion retains kitchen");
+		Check(small.buildingSize == BuildingSize.Medium && small.Rooms == rooms
+			&& small.Rooms[RoomKind.Kitchen].Level == 2, "Expansion retains kitchen");
 	}
 
 	static Button Find(string name) => Object.FindObjectsByType<Button>().First(b => b.name == name);

@@ -155,16 +155,10 @@ namespace PocketPlanet.PlayTests
             var handler = game.GetType().GetField("ConstructionHandler").GetValue(game);
             var medium = Resources.Load<GameObject>("Buildings/MediumHouses/Building_Medium");
             Assert.IsTrue((bool)Call(handler, "UpgradeSelectedBuilding", home, medium));
-            Time.timeScale = 10;
-            object replacement = null;
-            for (float wait = 0; replacement == null && wait < 60; wait += Time.deltaTime)
-            {
-                yield return null;
-                replacement = Object.FindObjectsByType(Game("Buildings.Building"))
-                    .FirstOrDefault(b => b != home && ReferenceEquals(Read(b, "Wealth"), wealth));
-            }
-            Time.timeScale = 1;
-            Assert.IsNotNull(replacement);
+            Call(Read(home, "Work"), "End", true);
+            yield return null;
+            Assert.AreEqual("Medium", home.GetType().GetField("buildingSize", Any).GetValue(home).ToString());
+            Assert.AreSame(wealth, Read(home, "Wealth"));
         }
 
         static IEnumerator LoadCity()

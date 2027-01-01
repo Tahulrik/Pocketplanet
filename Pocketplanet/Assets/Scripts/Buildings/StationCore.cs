@@ -5,7 +5,6 @@ namespace Buildings
 	{
 		// More than the bank's own vault holds, so a bigger station needs an extra vault first.
 		internal const int UpgradeCost = 25;
-		internal const float UpgradeSeconds = 36f;
 		internal const int UpgradeHealth = 100;
 		internal const int UpgradeProtection = 20;
 		internal const float StartingRange = 3f;

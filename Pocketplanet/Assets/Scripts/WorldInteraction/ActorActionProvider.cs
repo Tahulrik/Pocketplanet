@@ -27,6 +27,8 @@ public sealed class ActorActionProvider : IContextActionProvider
 	{
 		if (!target.TryGetComponent<Building_ConstructionSite>(out _))
 			yield return new ContextAction("Follow", _ => CameraRig.Controller.Follow(target.transform), icon: ActionIcons.Follow);
+		if (CityInterior.HasInside(target))
+			yield return InsideAction.For(target);
 		yield return new ContextAction("Info", menu => menu.ShowInfo(Describe(target)), closesMenu: false, icon: ActionIcons.Info);
 	}
 
@@ -35,7 +37,7 @@ public sealed class ActorActionProvider : IContextActionProvider
 		if (target.TryGetComponent<BlockZillaBehaviour>(out var creature))
 			return $"Blockzilla\nHealth {creature.Health:0} / {creature.MaxHealth:0}";
 		if (target.TryGetComponent<Building_ConstructionSite>(out var site))
-			return $"Construction\n{site.BuildingProgress:0}% complete";
+			return $"Construction\n{site.Progress * 100:0}% complete · {WorkTimes.Left(site.SecondsLeft)}";
 		if (target.TryGetComponent<MissileBehaviour>(out var missile))
 			return $"Missile\nSpeed {missile.speed:0.0}";
 		if (target.TryGetComponent<MeteorImpact>(out var meteor))

@@ -19,6 +19,7 @@ public class ConstructionHandler : MonoBehaviour {
 	//TileInfo[] tiles;
 	public int MaxBuilding = 40;
 	const float MaxPlacementNudge = 1.5f;
+	const float PlotTolerance = .001f;
 
 	//resources.load these sites
 	GameObject[] ConstructionSite;
@@ -176,45 +177,30 @@ public class ConstructionHandler : MonoBehaviour {
 		return true;
 	}
 
-	bool TryUpgrade(Building oldBuilding, GameObject newBuilding)
+	bool TryUpgrade(Building_Normal_Residence house, GameObject newBuilding)
 	{
-		if (oldBuilding == null || !oldBuilding.Ready || oldBuilding.IsOnFire || oldBuilding.IsUnderRepair)
+		if (house == null || !house.CanRenovate || !TryMakeRoom(house, newBuilding))
 			return false;
-		var oldOccupant = oldBuilding.GetComponent<PlanetOccupant>();
-		var oldPlacement = CurrentPlacement(oldOccupant);
-		if (oldOccupant != null)
-			oldOccupant.Release();
-
-		var placement = FindPlacement(oldBuilding.transform.position, newBuilding, oldPlacement?.Row);
-		if (!placement.HasValue)
-		{
-			if (oldPlacement.HasValue)
-				oldOccupant.Reserve(oldPlacement.Value);
-			return false;
-		}
-
-		oldBuilding.GetComponentInChildren<Collider2D>().enabled = false;
-		RemoveForUpgradeBuilding(oldBuilding);
-		var site = PlaceConstructionSite(newBuilding, GetConstructionSiteSize(newBuilding), placement.Value);
-		site.IsUpgrade = true;
-		site.InheritedWealth = oldBuilding.Wealth;
-		Rehousing.Current?.WaitFor(site, oldBuilding);
-		if (oldBuilding is Building_Normal_Residence house)
-			site.InheritedRooms = house.Rooms;
+		house.Renovate(newBuilding);
 		return true;
 	}
 
-	PlacementResult? CurrentPlacement(PlanetOccupant occupant)
+	// A house that gets smaller keeps its plot.
+	bool TryMakeRoom(Building_Normal_Residence house, GameObject newBuilding)
 	{
-		if (occupant == null)
-			return null;
-		var surface = PlanetHost.Active.Planet.Surface;
-		foreach (SurfaceRow row in System.Enum.GetValues(typeof(SurfaceRow)))
-		{
-			if (surface.Row(row).TryGetRange(occupant, out var range))
-				return new PlacementResult(PlacementReason.None, row, range);
-		}
-		return null;
+		var occupant = house.GetComponent<PlanetOccupant>();
+		if (occupant.Placement is not { } old)
+			return false;
+		if (newBuilding.GetComponent<Building>().buildingSize < house.buildingSize
+			|| PlanetFootprint.For(newBuilding).Width <= old.Range.Length + PlotTolerance)
+			return true;
+		occupant.Release();
+		var placement = FindPlacement(house.transform.position, newBuilding, old.Row);
+		occupant.Settle(placement ?? old);
+		if (!placement.HasValue)
+			return false;
+		BuildingFoundation.Widen(house.gameObject, old.Range.Length, placement.Value.Range.Length, PlanetHost.Active.Planet.Frame.Radius);
+		return true;
 	}
 
 	internal bool TryPlaceConstructionSite(Vector2 position, GameObject buildingType, SurfaceRow? row = null)
@@ -273,7 +259,7 @@ public class ConstructionHandler : MonoBehaviour {
 	{
 		var newConstructionSite = Instantiate (constructionSize);
 		var site = newConstructionSite.GetComponent<Building_ConstructionSite>();
-		site.buildingPrefab = buildingPrefab;
+		site.Plan(buildingPrefab);
 		if (buildingPrefab.TryGetComponent<IShapesItsGround>(out _))
 			newConstructionSite.AddComponent<ShapedGround>();
 		if (buildingPrefab.TryGetComponent<IStandsAcrossLayers>(out _))
@@ -295,20 +281,4 @@ public class ConstructionHandler : MonoBehaviour {
 		return ConstructionSite [(int)size];
 	}
 
-	public void RemoveForUpgradeBuilding(Building building)
-	{
-		PlanetOccupant.ReleaseFrom(building.gameObject);
-		Destroy (building.gameObject, 5);
-		WorldObjects.ActiveBuildings.Remove (building.gameObject);
-		WorldObjects.Buildings.Remove (building.gameObject);
-
-		if (WorldObjects.BuildingsOnFire.Contains (building.gameObject)) {
-			WorldObjects.BuildingsOnFire.Remove (building.gameObject);
-		}
-
-		WorldObjects.Targets.Remove (building.gameObject);
-
-		building.RemoveCitizens ();
-
-	}
 }

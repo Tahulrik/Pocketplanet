@@ -4,7 +4,7 @@ using UnityEngine;
 
 internal static class StationActions
 {
-	const string Question = "Bigger building\nRange +{0:0}% · Health +{1}\n{2:0} seconds of work, for good";
+	const string Question = "Bigger building\nRange +{0:0}% · Health +{1}\n{2} of work, for good";
 
 	public static ContextAction Upgrade(EmergencyStation station) =>
 		station.IsUpgraded ? ModuleChoices(station) : CoreUpgrade(station);
@@ -24,7 +24,7 @@ internal static class StationActions
 			else
 				menu.ShowInfo("Upgrade unavailable");
 		}, $"{StationFleet.ModuleCost} pt", closesMenu: false, icon: Resources.Load<Sprite>($"StationVehicles/{station.Livery}{vehicle}"))
-			.AskFirst($"{module}\n{benefit}\n{StationFleet.ModuleSeconds:0} seconds of work, for good");
+			.AskFirst($"{module}\n{benefit}\n{WorkTimes.Describe(WorkTimes.StationModule)} of work, for good");
 
 	static ContextAction CoreUpgrade(EmergencyStation station)
 	{
@@ -38,7 +38,7 @@ internal static class StationActions
 		}, GameHandler.Instance.PriceTag(StationCore.UpgradeCost), closesMenu: false, icon: ActionIcons.Upgrade,
 			availableWhen: () => station != null && station.CanUpgradeCore && GameHandler.Instance.gamePoints >= StationCore.UpgradeCost)
 			.AskFirst(string.Format(Question, GrowthPercent, StationCore.UpgradeHealth,
-				StationCore.UpgradeSeconds), open =>
+				WorkTimes.Describe(WorkTimes.StationCore)), open =>
 			{
 				if (open)
 					view = ShowGrowth(station);

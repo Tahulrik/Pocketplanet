@@ -32,5 +32,5 @@ internal static class BridgeActions
 			});
 
 	static string Question(BridgeUpgrade upgrade) =>
-		$"{upgrade.Name}\n{(upgrade.Look.HasValue ? "Only the look changes" : "People can cross on foot, for good")}\n{upgrade.Seconds:0} seconds of work";
+		$"{upgrade.Name}\n{(upgrade.Look.HasValue ? "Only the look changes" : "People can cross on foot, for good")}\n{WorkTimes.Describe(upgrade.Seconds)} of work";
 }

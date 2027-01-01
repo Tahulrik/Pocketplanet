@@ -97,18 +97,42 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator ResidentsReturnToAHouseThatWasJustFinished()
+		public IEnumerator AHouseUpgradeContinuesWithItsResidentsAtHome()
 		{
 			yield return Until(() => People("Citizen_Civilian").Length > 0, 30);
 			var names = People("Citizen_Civilian").Select(person => person.name).OrderBy(name => name).ToArray();
 			Assert.IsTrue((bool)Call(Get<object>(Game, "ConstructionHandler"), "UpgradeSelectedBuilding", Home, Get<GameObject[]>(Game, "MediumHouses")[0]));
-			var site = (Component)Object.FindAnyObjectByType(GameType("Buildings.Building_ConstructionSite"));
-			yield return Until(() => Get<bool>(site, "buildingConstructed"), 60);
+			Set(Get<object>(Home, "Work"), "worked", 20f);
 			yield return SaveAndOpen();
-			yield return Until(() => People("Citizen_Civilian").All(person => Get<Component>(person, "HomeBuilding") != null), 90);
+			CollectionAssert.AreEqual(names, People("Citizen_Civilian").Select(person => person.name).OrderBy(name => name).ToArray());
+			var home = Get<Component>(People("Citizen_Civilian")[0], "HomeBuilding");
+			Assert.IsNotNull(home);
+			Assert.Greater(Get<float>(Get<object>(home, "Work"), "Progress"), .3f);
+			FinishWork(home);
+			yield return null;
+			yield return null;
+			yield return SaveAndOpen();
+			home = Get<Component>(People("Citizen_Civilian")[0], "HomeBuilding");
+			Assert.AreEqual("Medium", Get<object>(home, "buildingSize").ToString());
 			CollectionAssert.IsSubsetOf(names, People("Citizen_Civilian").Select(person => person.name).ToArray());
-			int places = Get<int>(People("Citizen_Civilian").Select(person => Get<Component>(person, "HomeBuilding")).First(), "MaxInhabitants");
-			Assert.LessOrEqual(People("Citizen_Civilian").Length, places);
+		}
+
+		[UnityTest]
+		public IEnumerator AResortUpgradeContinues()
+		{
+			yield return Place(Resources.Load<GameObject>("Buildings/Landmarks/Resort"), Middle(Here) + 2);
+			Call(Game, "AddGamePoints", 100);
+			Assert.IsTrue((bool)Call(Made, "TryUpgrade", Game));
+			int guests = Get<int>(Made, "GuestPlaces");
+			Set(Get<object>(Made, "Work"), "worked", 30f);
+			yield return SaveAndOpen();
+			var resort = Reopened("Resort");
+			Assert.AreEqual(guests, Get<int>(resort, "GuestPlaces"));
+			Assert.Greater(Get<float>(Get<object>(resort, "Work"), "Progress"), .4f);
+			FinishWork(resort);
+			yield return null;
+			yield return null;
+			Assert.Greater(Get<int>(resort, "GuestPlaces"), guests);
 		}
 
 		[UnityTest]

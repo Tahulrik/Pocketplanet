@@ -8,15 +8,10 @@ namespace Buildings
 	internal sealed class HomeSeeker
 	{
 		public readonly Citizen_Civilian Person;
-		public readonly Building LostHome;
 		public Building_ConstructionSite Site;
 		public Building_Normal_Residence Promised;
 
-		public HomeSeeker(Citizen_Civilian person, Building lostHome)
-		{
-			Person = person;
-			LostHome = lostHome;
-		}
+		public HomeSeeker(Citizen_Civilian person) => Person = person;
 
 		public bool HasPromise => Promised != null && !Promised.IsAbandoned;
 

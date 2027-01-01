@@ -39,7 +39,7 @@ public abstract partial class EmergencyStation : Building_PublicService
 
 	internal float ServiceRange => core.Range;
 	internal bool IsUpgraded => core.IsUpgraded;
-	internal override bool IsUnderWork => base.IsUnderWork || work != null;
+	internal override IWorkInProgress Work => work != null ? work : base.Work;
 	internal float? WorkProgress => work != null ? work.Progress : null;
 	internal StationFleet Fleet => fleet;
 	internal bool CanAddModule => core.IsUpgraded && fleet.HasRoom && Ready && !IsOnFire && !IsUnderWork;
@@ -83,7 +83,7 @@ public abstract partial class EmergencyStation : Building_PublicService
 
 	void BeginCoreUpgrade()
 	{
-		work = UpgradeWork.Begin(this, StationCore.UpgradeSeconds, EndCoreUpgrade);
+		work = UpgradeWork.Begin(this, WorkTimes.StationCore, EndCoreUpgrade);
 		RefreshActions();
 	}
 
@@ -108,7 +108,7 @@ public abstract partial class EmergencyStation : Building_PublicService
 	void BeginModule(StationModule module)
 	{
 		pendingModule = module;
-		work = UpgradeWork.Begin(this, StationFleet.ModuleSeconds, completed => EndModule(module, completed));
+		work = UpgradeWork.Begin(this, WorkTimes.StationModule, completed => EndModule(module, completed));
 		RefreshActions();
 	}
 

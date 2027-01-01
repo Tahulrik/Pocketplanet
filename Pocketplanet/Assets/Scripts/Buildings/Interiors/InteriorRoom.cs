@@ -6,7 +6,6 @@ namespace Buildings
 	{
 		public const int Price = 1;
 		public const int MaxLevel = 3;
-		const float SecondsPerLevel = 6f;
 		readonly string[] upgrades;
 		readonly int[] bonuses;
 
@@ -35,9 +34,11 @@ namespace Buildings
 
 		bool closed;
 		float worked;
-		public float WorkNeeded => Level * SecondsPerLevel;
+		float firstWork;
+		public float WorkNeeded => IsPlanned ? firstWork : WorkTimes.ForRoomAfter(Level);
 		public bool IsUnderConstruction { get; private set; }
 		public float Progress => IsUnderConstruction ? worked / WorkNeeded : 0;
+		public float SecondsLeft => IsUnderConstruction ? WorkNeeded - worked : 0;
 		protected virtual bool IsGone => false;
 
 		internal void Close()
@@ -66,6 +67,17 @@ namespace Buildings
 			worked += seconds;
 			if (worked >= WorkNeeded)
 				FinishWork();
+		}
+
+		/// <summary>It comes with a building that is not there yet, and so takes no upgrade.</summary>
+		public bool IsPlanned => firstWork > 0;
+
+		internal void PlanWork(float seconds) => firstWork = seconds;
+
+		internal void WorkedFor(float seconds)
+		{
+			worked = seconds;
+			IsUnderConstruction = worked < firstWork;
 		}
 
 		public void FinishWork()

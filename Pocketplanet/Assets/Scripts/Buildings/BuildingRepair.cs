@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Buildings
 {
-    internal sealed class BuildingRepair : MonoBehaviour
+    internal sealed class BuildingRepair : MonoBehaviour, IWorkInProgress
     {
         const float LightSeconds = 5f;
         const float HeavySeconds = 10f;
@@ -11,6 +11,10 @@ namespace Buildings
         IWorkCover scaffold;
         float healthPerSecond;
         float mended;
+        float damage;
+
+        public float Progress => damage <= 0 ? 1 : 1 - Mathf.Clamp01((building.MaxHealth - building.Health) / damage);
+        public float SecondsLeft => healthPerSecond <= 0 ? 0 : (building.MaxHealth - building.Health) / healthPerSecond;
 
         public static int PriceOf(Building building) =>
             BuildingDamage.StageOf(building) == DamageStage.Heavy ? 2 : 1;
@@ -35,7 +39,8 @@ namespace Buildings
         void Plan()
         {
             float seconds = BuildingDamage.StageOf(building) == DamageStage.Heavy ? HeavySeconds : LightSeconds;
-            healthPerSecond = (building.MaxHealth - building.Health) / seconds;
+            damage = building.MaxHealth - building.Health;
+            healthPerSecond = damage / seconds;
             mended = building.Health;
         }
 

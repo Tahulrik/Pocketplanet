@@ -154,6 +154,9 @@ namespace PocketPlanet.PlayTests
 		protected static Component[] People(string type) =>
 			Object.FindObjectsByType(GameType("Citizens." + type)).Cast<Component>().ToArray();
 
+		/// <summary>Whatever is being built on it is done in the next frame.</summary>
+		protected static void FinishWork(Component building) => Set(Get<object>(building, "Work"), "worked", 1000f);
+
 		protected static IEnumerator Until(Func<bool> done, float gameSeconds, string message = "Took too long")
 		{
 			float limit = Time.time + gameSeconds;

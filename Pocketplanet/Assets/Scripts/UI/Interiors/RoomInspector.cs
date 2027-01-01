@@ -20,9 +20,9 @@ internal sealed class RoomInspector
 	CitizenPortrait portrait;
 	CitizenBehaviour Person => portrait?.Person;
 	int points = -1;
-	int percent;
+	int secondsLeft;
 	bool asking;
-	int Percent => Room.IsUnderConstruction ? Mathf.FloorToInt(Room.Progress * 100) : -1;
+	int SecondsLeft => Room.IsUnderConstruction ? Mathf.CeilToInt(Room.SecondsLeft) : -1;
 
 	InteriorRoom Room { get; set; }
 	RoomTile Tile => tiles[Room.Index];
@@ -89,7 +89,7 @@ internal sealed class RoomInspector
 			return;
 		if (portrait != null && (portrait.Root == null || Person == null || !house.PeopleInside.Contains(Person.gameObject)))
 			Dismiss();
-		else if (points != GameHandler.Instance.gamePoints || percent != Percent)
+		else if (points != GameHandler.Instance.gamePoints || secondsLeft != SecondsLeft)
 			Refresh();
 	}
 
@@ -110,7 +110,7 @@ internal sealed class RoomInspector
 		Tile.Refresh(true);
 		var person = Person;
 		points = GameHandler.Instance.gamePoints;
-		percent = Percent;
+		secondsLeft = SecondsLeft;
 		wallet.gameObject.SetActive(person == null);
 		wallet.text = $"{points} pt{(points == 1 ? "" : "s")}";
 		viewRoom.gameObject.SetActive(person != null);
@@ -122,6 +122,11 @@ internal sealed class RoomInspector
 			effect.text = person.mood != null
 				? $"Comfort  +{person.mood.Comfort}     Happiness  {person.mood.Happiness}/100"
 				: Room.Name;
+			return;
+		}
+		if (Room.IsPlanned)
+		{
+			DescribePlan();
 			return;
 		}
 		if (Room.LockReason != null)
@@ -156,14 +161,14 @@ internal sealed class RoomInspector
 		effect.text = benefit.StartsWith("%") ? change + benefit : $"{change} {benefit}";
 		if (Room.IsUnderConstruction)
 		{
-			SetButton($"Building   ·   {percent}%", false);
+			SetButton(WorkTimes.Left(Room.SecondsLeft), false);
 			return;
 		}
 		bool affordable = points >= InteriorRoom.Price;
 		asking &= affordable && !Room.Complete;
 		if (asking)
 		{
-			heading.text = $"{Room.WorkNeeded:0} seconds of work";
+			heading.text = $"{WorkTimes.Describe(Room.WorkNeeded)} of work";
 			item.text = $"{Room.UpgradeName}?";
 		}
 		SetButton(Room.Complete ? "Fully upgraded" : affordable ? $"{(asking ? "Confirm" : "Upgrade")}   ·   {InteriorRoom.Price} pt" : "Need 1 point",
@@ -197,6 +202,15 @@ internal sealed class RoomInspector
 		ResortKind.Country => "seats by the fire",
 		_ => "sun chairs"
 	};
+
+	void DescribePlan()
+	{
+		heading.text = Room.Name;
+		item.text = Room.IsUnderConstruction ? "Under construction" : "Ready";
+		effect.text = Room.IsUnderConstruction ? "" : "Opens with the rest of the building";
+		wallet.text = "";
+		SetButton(Room.IsUnderConstruction ? WorkTimes.Left(Room.SecondsLeft) : "Ready", false);
+	}
 
 	void SetButton(string text, bool enabled)
 	{

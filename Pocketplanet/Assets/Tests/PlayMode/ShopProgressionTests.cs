@@ -216,11 +216,10 @@ namespace PocketPlanet.PlayTests
 			UpgradeRoom(rooms[0]);
 			Simulate(4);
 			StringAssert.Contains("House downsized", Get<string>(days, "Outcome"));
-			Assert.IsFalse(Get<bool>(home.GetComponent("PlanetOccupant"), "IsReserved"));
-			var site = Object.FindObjectsByType(GameType("Buildings.Building_ConstructionSite"))
-				.Single(b => Get<object>(b, "InheritedRooms") == Get<object>(home, "Rooms"));
-			var replacement = Get<GameObject>(site, "buildingPrefab").GetComponent("Building_Normal_Residence");
-			Assert.AreEqual("Small", Get<object>(replacement, "buildingSize").ToString());
+			Assert.AreEqual("Medium", Get<object>(home, "buildingSize").ToString(), "It stands until the work is done");
+			Call(Get<object>(home, "Work"), "End", true);
+			Assert.AreEqual("Small", Get<object>(home, "buildingSize").ToString());
+			Assert.IsTrue(Get<bool>(home.GetComponent("PlanetOccupant"), "IsReserved"));
 			Assert.AreEqual(2, Get<int>(rooms[0], "Level"));
 		}
 
@@ -293,7 +292,8 @@ namespace PocketPlanet.PlayTests
 			yield return new WaitForSeconds(.5f);
 			Assert.AreEqual(paused, Get<float>(shop, "UpgradeProgress"), "A fire pauses the work");
 			Call(shop, "StopFire");
-			yield return new WaitForSeconds(6.3f);
+			Set(Get<object>(shop, "conversion"), "worked", 1000f);
+			yield return new WaitForSeconds(.3f);
 			Assert.AreEqual("Doughnuts", Get<string>(shop, "DisplayName"));
 			Assert.IsTrue(HasScaffold(), "Comes down step by step");
 			yield return new WaitForSeconds(2);
@@ -363,7 +363,9 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual(points - 1, Get<int>(game, "gamePoints"));
 			Assert.AreEqual(1, Get<int>(rooms[0], "Level"));
 			Assert.AreEqual(1, rooms.Count(room => Get<bool>(room, "IsUnderConstruction")));
-			yield return new WaitForSeconds(6.3f);
+			yield return new WaitForSeconds(1f);
+			Assert.AreEqual(1, Get<int>(rooms[0], "Level"), "It takes longer than that");
+			Call(rooms[0], "Work", 1000f);
 			Assert.AreEqual(2, Get<int>(rooms[0], "Level"));
 			Assert.IsFalse(Get<bool>(rooms[0], "IsUnderConstruction"));
 		}

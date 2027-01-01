@@ -65,7 +65,7 @@ internal static class BuildingEvents
 
 		Building_Normal_Residence home = null;
 		foreach (var candidate in Object.FindObjectsByType<Building_Normal_Residence>())
-			if (candidate.IsOperational && !candidate.IsOnFire && !candidate.IsUnderRepair &&
+			if (candidate.IsOperational && candidate.CanRenovate &&
 				candidate.buildingSize is BuildingSize.Medium or BuildingSize.Large && Random.Range(0, ++count) == 0)
 				home = candidate;
 		if (home == null)

@@ -162,7 +162,8 @@ internal sealed class Household
 			PlacePortrait(tiles[index].Floor, citizen, counts[index]++);
 		}
 		int visitors = portraits.Count - home;
-		summary.text = house is Building_Normal_Residence
+		summary.text = house.InteriorRooms[0].IsPlanned ? "Under construction"
+			: house is Building_Normal_Residence
 			? $"{home} of {total} home   ·   {visitors} visitor{(visitors == 1 ? "" : "s")}"
 			: $"{inside.Count} inside   ·   {(operating ? "Open" : "Offline")}";
 		if (roster.gameObject.activeSelf)

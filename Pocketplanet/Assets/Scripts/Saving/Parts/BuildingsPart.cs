@@ -44,9 +44,19 @@ namespace Saving
 			var building = Object.Instantiate(prefab).GetComponent<Building>();
 			building.Prepare(record);
 			load.Links.Remember(building, record);
-			load.Plots.Claim(PlanetOccupant.On(building.gameObject, OccupantKind.Building), PlanetFootprint.For(prefab), record);
+			load.Plots.Claim(PlanetOccupant.On(building.gameObject, OccupantKind.Building), FootprintOf(prefab, record), record);
 			WorldObjects.Targets.Add(building.gameObject);
 		});
+
+		// A house that is being made bigger already has the plot for it.
+		Footprint FootprintOf(GameObject prefab, SavedValues record)
+		{
+			var now = PlanetFootprint.For(prefab);
+			if (!record.Has("renovation") || catalog.Find(record.Text("renovation")) is not { } plan)
+				return now;
+			var later = PlanetFootprint.For(plan);
+			return later.Width > now.Width ? later : now;
+		}
 
 		public void Restore(SavedSection from, CityLoad load) => load.Each(from, record =>
 		{

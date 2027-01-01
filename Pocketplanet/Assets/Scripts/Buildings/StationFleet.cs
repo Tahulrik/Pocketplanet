@@ -11,7 +11,6 @@ namespace Buildings
 	{
 		internal const int Places = 2;
 		internal const int ModuleCost = 3;
-		internal const float ModuleSeconds = 18f;
 		internal const float DriveRange = 8f;
 
 		readonly List<StationModule> modules = new();

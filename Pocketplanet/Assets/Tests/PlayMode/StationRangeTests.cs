@@ -29,7 +29,8 @@ namespace PocketPlanet.PlayTests
 			Assert.IsEmpty(People("Citizen_PublicServant_Paramedic"));
 			GivePoints(40);
 			Assert.IsTrue(Upgrade(hospital, Game));
-			yield return Until(() => Get<bool>(hospital, "IsUpgraded"), 60);
+			FinishWork(hospital);
+			yield return Until(() => Get<bool>(hospital, "IsUpgraded"), 10);
 			yield return Until(() => People("Citizen_PublicServant_Paramedic").Length == 1, 10);
 		}
 
@@ -57,7 +58,8 @@ namespace PocketPlanet.PlayTests
 			Assert.IsFalse(Upgrade(station, Game));
 			Assert.AreEqual(15, Get<int>(Game, "gamePoints"));
 			Assert.IsFalse(Get<bool>(station, "IsUpgraded"));
-			yield return Until(() => Get<bool>(station, "IsUpgraded"), 60);
+			FinishWork(station);
+			yield return Until(() => Get<bool>(station, "IsUpgraded"), 10);
 			Assert.AreEqual(health + 100, Get<float>(station, "Health"));
 			Assert.IsTrue(Get<bool>(Core(station), "IsUpgraded"));
 			Assert.IsTrue(Get<SpriteRenderer>(station, "Facade").sprite.name.EndsWith("Large"));

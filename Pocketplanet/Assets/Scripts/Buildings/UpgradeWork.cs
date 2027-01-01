@@ -4,10 +4,8 @@ using UnityEngine;
 namespace Buildings
 {
     // Reports true when the work is done, false when the building was lost first.
-    internal sealed class UpgradeWork : MonoBehaviour
+    internal sealed class UpgradeWork : MonoBehaviour, IWorkInProgress
     {
-        const float SecondsPerPoint = 6f;
-
         Building building;
         IWorkCover scaffold;
         Action<bool> ended;
@@ -15,6 +13,7 @@ namespace Buildings
         float worked;
 
         public float Progress => Mathf.Min(1, worked / seconds);
+        public float SecondsLeft => Mathf.Max(0, seconds - worked);
 
         /// <summary>Goes on from where the work was when the city was saved.</summary>
         public void Resume(float progress)
@@ -22,8 +21,6 @@ namespace Buildings
             worked = Mathf.Clamp01(progress) * seconds;
             scaffold.CatchUp(worked);
         }
-
-        public static float SecondsFor(int points) => points * SecondsPerPoint;
 
         public static UpgradeWork Begin(Building building, float seconds, Action<bool> ended)
         {

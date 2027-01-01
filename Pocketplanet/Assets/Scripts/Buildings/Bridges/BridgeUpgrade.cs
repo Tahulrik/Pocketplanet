@@ -15,7 +15,7 @@ namespace Buildings
 		/// <summary>The new look, or nothing for the walkway.</summary>
 		public BridgeKind? Look { get; }
 		public int Cost => Look.HasValue ? LookCost : WalkwayCost;
-		public float Seconds => UpgradeWork.SecondsFor(Cost);
+		public float Seconds => Look.HasValue ? WorkTimes.BridgeLook : WorkTimes.BridgeWalkway;
 		public string ShortName => Look?.ToString() ?? Name;
 		public string Name => Look is { } look ? BridgeKinds.NameOf(look) : "Walkway";
 	}

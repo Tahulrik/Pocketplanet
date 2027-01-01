@@ -15,7 +15,20 @@ namespace Buildings
 			}
 		}
 
-		private protected override void SaveUpgrades(SavedValues to) => to.Set("level", StepsRisen);
+		private protected override void SaveUpgrades(SavedValues to)
+		{
+			to.Set("level", StepsRisen);
+			if (rise != null)
+				to.Set("rise", rise.Progress);
+		}
+
+		private protected override void ResumeWork(SavedValues from)
+		{
+			if (!from.Has("rise") || Level.Next == null)
+				return;
+			BeginRise();
+			rise.Resume(from.Number("rise"));
+		}
 
 		private protected override void LoadUpgrades(SavedValues from)
 		{
@@ -32,11 +45,24 @@ namespace Buildings
 
 	public sealed partial class Bridge
 	{
-		// What is being built on it takes seconds and is paid for, so it is simply there after loading.
+		const string PendingWalkway = "Walkway";
+
 		private protected override void SaveUpgrades(SavedValues to)
 		{
-			to.Set("look", (PendingUpgrade?.Look ?? Kind).ToString());
-			to.Set("walkway", HasWalkway || PendingUpgrade is { Look: null });
+			to.Set("look", Kind.ToString());
+			to.Set("walkway", HasWalkway);
+			if (PendingUpgrade is not { } pending)
+				return;
+			to.Set("pending", pending.Look?.ToString() ?? PendingWalkway);
+			to.Set("work", work.Progress);
+		}
+
+		private protected override void ResumeWork(SavedValues from)
+		{
+			if (!from.Has("pending"))
+				return;
+			Begin(from.Text("pending") == PendingWalkway ? BridgeUpgrade.Walkway : BridgeUpgrade.To(from.Choice("pending", Kind)));
+			work.Resume(from.Number("work"));
 		}
 
 		internal override void Prepare(SavedValues from)

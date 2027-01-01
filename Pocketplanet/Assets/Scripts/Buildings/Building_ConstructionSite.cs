@@ -4,7 +4,7 @@ using UnityEngine;
 using PocketPlanet.Planet;
 
 namespace Buildings{
-	public partial class Building_ConstructionSite : MonoBehaviour {
+	public partial class Building_ConstructionSite : MonoBehaviour, IWorkInProgress {
 
 		const float BuildingCompletionAmount = 100f;
 		public static int ActiveCount { get; private set; }
@@ -25,7 +25,14 @@ namespace Buildings{
 		internal bool IsUpgrade { get; set; }
 		/// <summary>The look a bridge gets here, instead of a random one.</summary>
 		internal BridgeKind? PlannedLook { get; set; }
-		internal float Progress => Mathf.Clamp01(BuildingProgress / BuildingCompletionAmount);
+		public float Progress => Mathf.Clamp01(BuildingProgress / BuildingCompletionAmount);
+		public float SecondsLeft => Mathf.Max(0, BuildingCompletionAmount - BuildingProgress) / buildingSpeed;
+		internal void Plan(GameObject prefab)
+		{
+			buildingPrefab = prefab;
+			buildingSpeed = BuildingCompletionAmount / WorkTimes.ToBuild(prefab);
+		}
+
 		Building building;
 		bool buildingConstructed = false;
 		Animator anim;
@@ -41,18 +48,13 @@ namespace Buildings{
 
 		}
 
-		// Update is called once per frame
-		void Update () {
-			if (Saving.CitySaver.IsLoading)
+		void Update()
+		{
+			if (Saving.CitySaver.IsLoading || buildingConstructed)
 				return;
 			BuildingProgress += Time.deltaTime * buildingSpeed;
-
-			//anim.SetFloat ("BuildingProgress", BuildingProgress);
-			if (BuildingProgress >= BuildingCompletionAmount) {
-				if (!buildingConstructed) {
-					ConstructBuilding ();
-				}
-			}
+			if (BuildingProgress >= BuildingCompletionAmount)
+				ConstructBuilding();
 		}
 
 		void ConstructBuilding()

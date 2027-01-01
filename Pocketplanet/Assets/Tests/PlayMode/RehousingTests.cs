@@ -119,24 +119,43 @@ namespace PocketPlanet.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator AnUpgradeGivesResidentsTheirHomeBack()
+        public IEnumerator ResidentsStayAtHomeDuringAnUpgrade()
         {
             yield return EmptyCity();
             var home = Home(Small);
             yield return Until(() => Residents(home).Count == 1, "Home fills");
             var resident = Residents(home)[0];
-            var spare = Home(Medium);
-            yield return Until(() => Residents(spare).Count == 3, "Spare home fills");
-            Object.Destroy(Residents(spare)[0]);
             var game = Game("GameHandler").GetField("Instance", Any).GetValue(null);
             var medium = Resources.Load<GameObject>("Buildings/" + Medium);
             Assert.IsTrue((bool)Call(Get(game, "ConstructionHandler"), "UpgradeSelectedBuilding", home, medium));
+            Assert.IsFalse((bool)Call(Get(game, "ConstructionHandler"), "UpgradeSelectedBuilding", home, medium), "One upgrade at a time");
             Time.timeScale = 5;
-            TakeOverCamera();
-            yield return Until(() => LookAway(resident) && !Homeless(resident), "Home again", 40);
-            Assert.IsFalse(LivesIn(resident, spare), "Waited for the site");
-            var rebuilt = (Component)Get(Person(resident), "HomeBuilding");
-            Assert.AreEqual(3, Residents(rebuilt).Count);
+            yield return Until(() => ((IList)Get(home, "PeopleInside")).Contains(resident), "Goes home during the work", 40);
+            Assert.AreEqual("Small", Get(home, "buildingSize").ToString());
+            Set(Get(home, "Work"), "worked", 1000f);
+            yield return null;
+            yield return null;
+            Assert.AreEqual("Medium", Get(home, "buildingSize").ToString());
+            Assert.IsTrue(LivesIn(resident, home));
+            Assert.IsTrue(((IList)Get(home, "PeopleInside")).Contains(resident), "Nobody is put out when it is finished");
+            yield return Until(() => Residents(home).Count == 3, "Newcomers move in");
+        }
+
+        [UnityTest]
+        public IEnumerator WhoeverNoLongerFitsLooksForAnotherHome()
+        {
+            yield return EmptyCity();
+            var home = Home(Medium);
+            yield return Until(() => Residents(home).Count == 3, "Home fills");
+            var people = Residents(home).ToArray();
+            var game = Game("GameHandler").GetField("Instance", Any).GetValue(null);
+            Assert.IsTrue((bool)Call(Get(game, "ConstructionHandler"), "UpgradeSelectedBuilding", home, Resources.Load<GameObject>("Buildings/" + Small)));
+            Assert.AreEqual(3, people.Count(person => LivesIn(person, home)), "Until it is done");
+            Set(Get(home, "Work"), "worked", 1000f);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(1, people.Count(person => LivesIn(person, home)));
+            Assert.AreEqual(2, people.Count(Homeless));
         }
 
         [UnityTest]
