@@ -5,7 +5,8 @@ using Object = UnityEngine.Object;
 
 internal sealed partial class SpaceStation
 {
-    const float Altitude = 7.5f;
+    internal const float Altitude = 7.5f;
+    internal const float Width = 7f;
     const float UnfoldSeconds = .6f;
     const float FoldedScale = .3f;
     const float BobHeight = .05f;
@@ -26,7 +27,8 @@ internal sealed partial class SpaceStation
     internal int Wings => plan.Count(StationPart.Habitation);
     internal float Arc { get; private set; }
     internal Vector2 Position => frame.ToWorld(new PlanetCoord(Arc, Altitude));
-    internal StationPart NextPart => plan.HasCore ? StationPart.Habitation : StationPart.Core;
+    /// <summary>Its core is there or on its way.</summary>
+    internal bool IsClaimed => !plan.CanSend(StationPart.Core);
     internal bool CanSend(StationPart part) => plan.CanSend(part);
     internal bool HasFreeBerth => plan.HasFreeBerth;
     internal Berth Reserve() => plan.Reserve();
@@ -34,12 +36,12 @@ internal sealed partial class SpaceStation
     internal Vector2 BerthPoint(Berth berth) => PointAt(StationArt.Berth(berth.Dock));
     internal bool Is(GameObject target) => body != null && body.gameObject == target;
 
-    internal bool TrySend(StationPart part, float launchArc, out int dock)
+    internal bool TrySend(StationPart part, float arc, out int dock)
     {
         if (!plan.TrySend(part, out dock))
             return false;
         if (part == StationPart.Core)
-            Arc = launchArc;
+            Arc = arc;
         return true;
     }
 

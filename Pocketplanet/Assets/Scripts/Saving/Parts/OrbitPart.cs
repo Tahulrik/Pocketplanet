@@ -1,6 +1,6 @@
 namespace Saving
 {
-	/// <summary>Satellites and the space station. What a rocket is still bringing up has arrived after loading.</summary>
+	/// <summary>Satellites and the space stations. What a rocket is still bringing up has arrived after loading.</summary>
 	internal sealed class OrbitPart : ISavedPart
 	{
 		public string Name => "Orbit";

@@ -15,7 +15,7 @@ internal sealed partial class OrbitFleet : IRocketLoad
     readonly RocketCourse satelliteCourse;
     int satellitesClimbing;
     internal float Altitude { get; }
-    internal SpaceStation Station { get; }
+    internal SpaceStations Stations { get; }
     internal int Count => satellites.Count + satellitesClimbing;
     /// <summary>Those that have reached orbit.</summary>
     internal int Satellites => satellites.Count;
@@ -30,8 +30,8 @@ internal sealed partial class OrbitFleet : IRocketLoad
         var band = planet.Air.Bands[planet.Air.Bands.Count - 1];
         Altitude = Mathf.Lerp(band.Min, band.Max, .35f);
         satelliteCourse = new SatelliteCourse(frame, Altitude);
-        Station = new SpaceStation(frame);
-        Station.CoreChanged += RefreshSites;
+        Stations = new SpaceStations(frame);
+        Stations.CoreChanged += RefreshSites;
     }
 
     internal void Register(Building_PublicService_MissileSilo site) => sites.Add(site);
@@ -84,7 +84,7 @@ internal sealed partial class OrbitFleet : IRocketLoad
     /// <summary>A spaceplane this person can still catch, or null.</summary>
     internal Spaceport PortFor(CitizenBehaviour person)
     {
-        if (!Station.Exists)
+        if (!Stations.Any)
             return null;
         foreach (var site in sites)
             if (site != null && site.PortFor(person) is { } port)
@@ -97,7 +97,7 @@ internal sealed partial class OrbitFleet : IRocketLoad
     internal bool CanLaunch(Building_PublicService_MissileSilo site) => site != null && site.CanLaunch && !Full;
 
     internal bool CanLaunchPart(Building_PublicService_MissileSilo site, StationPart part) =>
-        site != null && site.CanLaunch && Station.CanSend(part);
+        site != null && site.CanLaunch && Stations.CanSend(part);
 
     internal bool Launch(Building_PublicService_MissileSilo site)
     {
@@ -113,8 +113,8 @@ internal sealed partial class OrbitFleet : IRocketLoad
         if (!CanLaunchPart(site, part) || !site.TryReleaseRocket(out var rocket))
             return false;
         float arc = frame.ToCoord(rocket.Root.position).Arc;
-        Station.TrySend(part, arc, out int dock);
-        LiftOff(rocket, new DockCourse(frame, Station.DockAt(dock), arc), new StationLoad(this, dock));
+        Stations.TrySend(part, arc, out var station, out int dock);
+        LiftOff(rocket, new DockCourse(frame, station.DockAt(dock), arc), new StationLoad(this, station, dock));
         return true;
     }
 
@@ -126,7 +126,7 @@ internal sealed partial class OrbitFleet : IRocketLoad
 
     internal void Move(float delta)
     {
-        Station.Move(delta);
+        Stations.Move(delta);
         foreach (var satellite in satellites)
             satellite.Move(delta);
         for (int i = shells.Count - 1; i >= 0; i--)
@@ -162,6 +162,8 @@ internal sealed partial class OrbitFleet : IRocketLoad
     internal bool Intercept(Vector2 before, Vector2 after, float radius)
     {
         var meteor = new MeteorPath(before, after, radius);
+        bool wasFull = Full;
+        bool stationsWereFull = Stations.Full;
         if (TryDestroy(satellites, meteor, out _))
             LastLoss = "Satellite";
         else if (TryDestroy(climbing, meteor, out var flight))
@@ -169,10 +171,13 @@ internal sealed partial class OrbitFleet : IRocketLoad
             LastLoss = "Rocket";
             flight.Load.Lose();
         }
-        else if (Station.Hit(meteor) is { } part)
+        else if (Stations.Hit(meteor) is { } part)
             LastLoss = part;
         else
             return false;
+        // Only when it frees a place: a refresh closes the panel the player is using.
+        if (wasFull != Full || stationsWereFull != Stations.Full)
+            RefreshSites();
         return true;
     }
 
@@ -193,8 +198,8 @@ internal sealed partial class OrbitFleet : IRocketLoad
 
     internal void Dispose()
     {
-        Station.CoreChanged -= RefreshSites;
-        Station.Remove();
+        Stations.CoreChanged -= RefreshSites;
+        Stations.Remove();
         RemoveAll(satellites);
         RemoveAll(climbing);
         RemoveAll(shells);
@@ -213,20 +218,22 @@ internal sealed partial class OrbitFleet : IRocketLoad
     sealed class StationLoad : IRocketLoad
     {
         readonly OrbitFleet fleet;
+        readonly SpaceStation station;
         readonly int dock;
 
-        internal StationLoad(OrbitFleet fleet, int dock)
+        internal StationLoad(OrbitFleet fleet, SpaceStation station, int dock)
         {
             this.fleet = fleet;
+            this.station = station;
             this.dock = dock;
         }
 
         public void Release(PlanetCoord place)
         {
-            if (!fleet.Station.TryDock(dock))
+            if (!station.TryDock(dock))
                 fleet.LastLoss = "Core and wing";
         }
 
-        public void Lose() => fleet.Station.Cancel(dock);
+        public void Lose() => station.Cancel(dock);
     }
 }

@@ -31,6 +31,7 @@ internal sealed class Spaceport
     readonly List<BoardPlane> bookings = new();
     List<SpaceTrip> passengers = new();
     Stage stage = Stage.Home;
+    SpaceStation station;
     Berth berth;
     RocketCourse course;
     float clock = RestSeconds;
@@ -54,14 +55,15 @@ internal sealed class Spaceport
     internal bool InTheAir => stage is Stage.Climbing or Stage.Landing;
 
     bool IsOpenForBooking => stage == Stage.Boarding ? bookings.Count < Seats
-        : stage == Stage.Home && clock >= RestSeconds && orbit.Station.HasFreeBerth;
+        : stage == Stage.Home && clock >= RestSeconds && NextStation != null;
 
     /// <summary>Only for someone the port accepts. The first booking keeps a wing for the whole trip.</summary>
     internal BoardPlane Book(Citizen_Civilian person)
     {
         if (stage == Stage.Home)
         {
-            berth = orbit.Station.Reserve();
+            station = NextStation;
+            berth = station.Reserve();
             stage = Stage.Boarding;
             clock = 0;
         }
@@ -120,6 +122,8 @@ internal sealed class Spaceport
         }
     }
 
+    SpaceStation NextStation => orbit.Stations.WithFreeBerth(frame.ToCoord(plane.PadCentre).Arc);
+
     // Everyone inside or on the way finds that the port no longer expects them, and leaves.
     void CancelBoarding()
     {
@@ -140,7 +144,7 @@ internal sealed class Spaceport
             passengers.Add(new SpaceTrip(person));
         }
         bookings.Clear();
-        course = new DockCourse(frame, frame.ToCoord(orbit.Station.BerthPoint(berth)), frame.ToCoord(plane.PadCentre).Arc);
+        course = new DockCourse(frame, frame.ToCoord(station.BerthPoint(berth)), frame.ToCoord(plane.PadCentre).Arc);
         plane.LiftOff();
         AudioManager.Active?.At(Cue.Launch, plane.Centre, .49f);
         flight = 0;
@@ -171,7 +175,7 @@ internal sealed class Spaceport
             return;
         }
         berth.Visitors = Aboard;
-        plane.Fly(orbit.Station.BerthPoint(berth), frame.UprightRotation(orbit.Station.Arc), 1, 0, seconds);
+        plane.Fly(station.BerthPoint(berth), frame.UprightRotation(station.Arc), 1, 0, seconds);
         clock += seconds;
         if (clock < StaySeconds)
             return;
@@ -234,7 +238,7 @@ internal sealed class Spaceport
         if (berth == null)
             return;
         berth.Visitors = 0;
-        orbit.Station.Release(berth);
+        station.Release(berth);
         berth = null;
     }
 
@@ -258,6 +262,6 @@ internal sealed class Spaceport
         Stage.Climbing => $"Spaceplane flying up · {Aboard} on board",
         Stage.Docked => $"Spaceplane at the station · {Aboard} visiting",
         Stage.Landing => "Spaceplane flying home",
-        _ => orbit.Station.HasFreeBerth ? "Spaceplane ready" : "Spaceplane needs a free habitation wing"
+        _ => NextStation != null ? "Spaceplane ready" : "Spaceplane needs a free habitation wing"
     };
 }

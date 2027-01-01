@@ -44,7 +44,7 @@ public sealed class ActorActionProvider : IContextActionProvider
 			return robot.Describe();
 		if (target.TryGetComponent<MeteorImpact>(out var meteor))
 			return $"Meteor\nImpact radius {meteor.HitRadius:0.0}";
-		if (PlanetDistricts.Current?.Orbit.Station is { } station && station.Is(target))
+		if (PlanetDistricts.Current?.Orbit.Stations.At(target) is { } station)
 			return station.Describe();
 		if (target.TryGetComponent<AirborneAgent>(out var agent))
 			return $"Altitude {agent.Position.Height:0.0} · Speed {agent.Velocity.magnitude:0.0}";

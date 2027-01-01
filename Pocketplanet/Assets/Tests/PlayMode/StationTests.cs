@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using PocketPlanet.Planet;
 using UnityEngine;
@@ -11,7 +12,11 @@ namespace PocketPlanet.PlayTests
 	{
 		const string StationName = "Space station";
 
-		static object Station => Get<object>(Orbit, "Station");
+		static object Stations => Get<object>(Orbit, "Stations");
+		static object[] All => ((IEnumerable)Get<object>(Stations, "All")).Cast<object>().ToArray();
+		static object Station => All[0];
+		static int Count => Get<int>(Stations, "Count");
+		static float ArcOf(object station) => Get<float>(station, "Arc");
 		static int Satellites => Get<int>(Orbit, "Count");
 		static int Wings => Get<int>(Station, "Wings");
 		static bool Exists => Get<bool>(Station, "Exists");
@@ -19,6 +24,9 @@ namespace PocketPlanet.PlayTests
 		bool Send(StationPart part) => (bool)Call(Orbit, "LaunchPart", silo, part);
 		static void Fly(float seconds) => Call(Orbit, "Move", seconds);
 		static bool Meteor(Vector2 point) => (bool)Call(Orbit, "Intercept", point, point, .1f);
+
+		static object Make(string type, params object[] arguments) =>
+			System.Activator.CreateInstance(GameType(type), Members, null, arguments, null);
 
 		void PrepareRocket()
 		{
@@ -68,7 +76,6 @@ namespace PocketPlanet.PlayTests
 			}
 			PrepareRocket();
 			Assert.IsFalse(Send(StationPart.Habitation));
-			Assert.IsFalse(Send(StationPart.Core));
 			var size = Extent();
 			Assert.LessOrEqual(size.x, 7.01f);
 			Assert.LessOrEqual(size.y, 3f);
@@ -89,6 +96,77 @@ namespace PocketPlanet.PlayTests
 				max = Vector2.Max(max, centre + half);
 			}
 			return max - min;
+		}
+
+		[UnityTest]
+		public IEnumerator TwoStationsFit_SideBySide_AndNeverMore()
+		{
+			Install(SiloPart.RocketPad);
+			Add(StationPart.Core);
+			PrepareRocket();
+			Assert.IsTrue(Send(StationPart.Core));
+			Assert.AreEqual(2, Count, "A core on its way counts");
+			Fly(8.1f);
+			Assert.IsTrue(All.All(station => Get<bool>(station, "Exists")));
+			var frame = PlanetHost.Active.Planet.Frame;
+			float apart = ArcRange.Distance(ArcOf(All[0]), ArcOf(All[1]), frame.Circumference) * (frame.Radius + 7.5f) / frame.Radius;
+			Assert.Greater(apart, 7f, "They don't overlap");
+			PrepareRocket();
+			Assert.IsFalse(Send(StationPart.Core));
+			var centre = (Vector2)Body.transform.position;
+			Assert.IsTrue(Meteor(centre));
+			Assert.AreEqual(1, Count);
+			Assert.IsTrue(Send(StationPart.Core), "A lost one can be replaced");
+			yield return null;
+		}
+
+		[UnityTest]
+		public IEnumerator WingsGoToTheOtherStation_WhenTheNearestIsFull()
+		{
+			Install(SiloPart.RocketPad);
+			Add(StationPart.Core);
+			Add(StationPart.Core);
+			for (int i = 1; i <= 4; i++)
+				Add(StationPart.Habitation);
+			Assert.AreEqual(4, Wings);
+			Add(StationPart.Habitation);
+			Assert.AreEqual(4, Wings);
+			Assert.AreEqual(1, Get<int>(All[1], "Wings"));
+			Assert.AreSame(All[1], Get<object>(Stations, "Shown"));
+			yield return null;
+		}
+
+		[UnityTest]
+		public IEnumerator BothStationsAreStillThereAfterLoading()
+		{
+			Install(SiloPart.RocketPad);
+			Add(StationPart.Core);
+			Add(StationPart.Core);
+			Add(StationPart.Habitation);
+			var arcs = All.Select(ArcOf).ToArray();
+			var saved = Make("Saving.SavedValues");
+			Call(Orbit, "Save", saved);
+			Call(Orbit, "Dispose");
+			var loaded = Make("SpaceStations", PlanetHost.Active.Planet.Frame);
+			Call(loaded, "Load", saved);
+			var stations = ((IEnumerable)Get<object>(loaded, "All")).Cast<object>().ToArray();
+			CollectionAssert.AreEqual(arcs, stations.Select(ArcOf).ToArray());
+			CollectionAssert.AreEqual(new[] { 1, 0 }, stations.Select(station => Get<int>(station, "Wings")).ToArray());
+			Call(loaded, "Remove");
+			yield return null;
+		}
+
+		[UnityTest]
+		public IEnumerator ACityWithMoreSatellitesKeepsThem_ButGetsNoMore()
+		{
+			Install(SiloPart.RocketPad);
+			var saved = Make("Saving.SavedValues");
+			saved.GetType().GetMethod("Set", new[] { typeof(string), typeof(string) }).Invoke(saved, new object[] { "satellites", "0 5 10 15 20 25" });
+			Call(Orbit, "Load", saved);
+			Assert.AreEqual(6, Satellites);
+			PrepareRocket();
+			Assert.IsFalse((bool)Call(Orbit, "Launch", silo));
+			yield return null;
 		}
 
 		[UnityTest]

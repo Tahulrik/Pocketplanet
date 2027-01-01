@@ -51,7 +51,7 @@ A silo with a free pad shows **Rocket** in its menu. A rocket costs 3 points and
 
 [Under construction](superpowers/previews/rocket-assembly.png) · [One on each pad](superpowers/previews/rocket-both.png) · [Silo menu](superpowers/previews/rocket-menu.png) · [Liftoff](superpowers/previews/rocket-liftoff.png) · [Orbit view](superpowers/previews/rocket-orbit.png)
 
-**Launch** is free. It is in the silo's menu, and asks what the rocket carries: a satellite, or a part of the space station. It needs power and water, no fire, no repair and room for the load. A satellite's rocket climbs for four seconds, releases a satellite and shrinks away. The satellite makes everybody 3 happier at that moment, and everybody who moves in later. Losing it costs them the same. Four satellites fit in orbit, counting rockets on their way up. A fifth rocket can wait as a spare. A meteor that collides with a satellite or a climbing rocket destroys both. Its surface blast is skipped and the satellite bonus ends.
+**Launch** is free. It is in the silo's menu, and asks what the rocket carries: a satellite, or a part of the space station. It needs power and water, no fire, no repair and room for the load. A satellite's rocket climbs for four seconds, releases a satellite and shrinks away. The satellite makes everybody 3 happier at that moment, and everybody who moves in later. Losing it costs them the same. Four satellites fit in orbit, counting rockets on their way up. At the limit the Launch menu greys the satellite out and says "Full · 4 / 4". A saved city with more keeps them. A fifth rocket can wait as a spare. A meteor that collides with a satellite or a climbing rocket destroys both. Its surface blast is skipped and the satellite bonus ends.
 
 The silo's **Info** shows how many satellites and station wings are up, and what the last meteor took.
 
@@ -59,7 +59,7 @@ The silo's **Info** shows how many satellites and station wings are up, and what
 
 The first station rocket builds the core. It makes nobody happier by itself, only people who visit it. Each later one adds a habitation wing, up to four. Each wing has room for the four visitors of one spaceplane. The rocket flies to its dock in four to eight seconds, also from the far side of the planet. Satellites and station parts have separate limits.
 
-There is one station. It stays above the pad its core was launched from, below the satellites. The camera turns to it when a part is launched. **Find station** under **Launch** turns back to it later. Tap it for **Follow** and **Info**.
+At most two stations fit in orbit, counting a core on its way. At the limit the Launch menu greys the core out and says "Full · 2 / 2". A lost station can be replaced. Each stays above the pad its core was launched from, below the satellites; when the other one hangs there, the new one goes right beside it. Wings and spaceplanes go to the nearest station that has room for them. The camera turns to it when a part is launched. **Find station** under **Launch** turns back to it later. With two stations it goes to the other one each time. Tap it for **Follow** and **Info**.
 
 A meteor that meets the station takes the newest wing, or the core when there are no wings. Without a core, wings still on their way are lost too.
 
@@ -77,7 +77,7 @@ A meteor that meets the station takes the newest wing, or the core when there ar
 
 [Plane on its pad](superpowers/previews/spaceplane-pad.png) · [Liftoff](superpowers/previews/spaceplane-liftoff.png) · [At the station](superpowers/previews/spaceplane-docked.png) · [Landing](superpowers/previews/spaceplane-landing.png) · [Back home](superpowers/previews/spaceplane-home.png)
 
-`StationPlan` holds the rules, `SpaceStation` the picture and hits, and `OrbitFleet` the flights. `Spaceport` flies one plane, `BoardPlane` and `SpaceTrip` are its passengers' actions, and `Berth` is the wing it keeps. The garden dome and shield are designed in the [space station spec](superpowers/specs/2026-12-31-space-station-design.md) and not built.
+`StationPlan` holds the rules, `SpaceStation` the picture and hits of one station, `SpaceStations` the two of them, and `OrbitFleet` the flights. `Spaceport` flies one plane, `BoardPlane` and `SpaceTrip` are its passengers' actions, and `Berth` is the wing it keeps. The garden dome and shield are designed in the [space station spec](superpowers/specs/2026-12-31-space-station-design.md) and not built.
 
 All structures, occupancy and upgrades use the live city session.
 

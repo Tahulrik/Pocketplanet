@@ -54,7 +54,7 @@ namespace Citizens
 			if (old.IsLive)
 			{
 				Budget = morale;
-				happiness += morale + Buffs.Total + (orbit is { Station: { Exists: true } } ? HappinessRules.Satellite : 0) - life.NoticeTroubles(0f);
+				happiness += morale + Buffs.Total + (orbit is { Stations: { Any: true } } ? HappinessRules.Satellite : 0) - life.NoticeTroubles(0f);
 			}
 			int rest = Mathf.Clamp(happiness, CityScale.Lowest, HappinessRules.SpaceLimit) - Sum;
 			if (old.WasInSpace)

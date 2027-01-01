@@ -16,7 +16,7 @@ namespace PocketPlanet.PlayTests
 		const float LongestFlight = 8.1f;
 		readonly List<Component> people = new();
 
-		static object Station => Get<object>(Orbit, "Station");
+		static object Station => ((IEnumerable)Get<object>(Get<object>(Orbit, "Stations"), "All")).Cast<object>().First();
 		object Port => ((IEnumerable)Get<object>(silo, "ports")).Cast<object>().First(port => port != null);
 		string State => (string)Call(Port, "Describe");
 		bool Fit() => Finished("TryFitSpaceplane", silo, game);

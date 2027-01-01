@@ -101,7 +101,7 @@ internal sealed class PlanetDistricts : MonoBehaviour
         Generators.Tick(Time.deltaTime);
     }
 
-    internal void FaceStation() => CameraRig.Controller.FocusOn(Orbit.Station.Position);
+    internal void FaceStation() => CameraRig.Controller.FocusOn(Orbit.Stations.Shown.Position);
 
     void OnDestroy()
     {

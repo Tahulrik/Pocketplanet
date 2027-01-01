@@ -95,7 +95,7 @@ public class BuildingActionProvider : IContextActionProvider
 			}, $"{Building_PublicService_MissileSilo.RocketCost} pt", closesMenu: false, icon: SiloParts.RocketArt(),
 				availableWhen: () => silo != null && silo.CanBuildRocket
 					&& GameHandler.Instance.gamePoints >= Building_PublicService_MissileSilo.RocketCost);
-		if (silo.Rockets.HasFinished || PlanetDistricts.Current?.Orbit.Station.Exists == true)
+		if (silo.Rockets.HasFinished || PlanetDistricts.Current?.Orbit.Stations.Any == true)
 			yield return LaunchChoices(silo);
 	}
 
@@ -112,21 +112,28 @@ public class BuildingActionProvider : IContextActionProvider
 
 	static ContextAction LaunchChoices(Building_PublicService_MissileSilo silo)
 	{
-		var part = PlanetDistricts.Current?.Orbit.Station.NextPart ?? StationPart.Core;
 		var choices = new List<ContextAction>
 		{
-			LaunchChoice("Satellite", "+3 happiness", DistrictArt.Tile(11), orbit => orbit.Launch(silo), orbit => orbit.CanLaunch(silo)),
-			LaunchChoice(part.ToString(), LoadDetail(part), StationArt.Icon(part),
-				orbit => orbit.LaunchPart(silo, part) && ShowStation(), orbit => orbit.CanLaunchPart(silo, part))
+			LaunchChoice("Satellite", SatelliteDetail, DistrictArt.Tile(11), orbit => orbit.Launch(silo), orbit => orbit.CanLaunch(silo))
 		};
-		if (PlanetDistricts.Current?.Orbit.Station.Exists == true)
-			choices.Add(new ContextAction("Find station", _ => ShowStation(), icon: ActionIcons.Follow));
+		if (PlanetDistricts.Current?.Orbit.Stations is { } stations)
+			choices.AddRange(stations.Loads.Select(part => LaunchChoice(part.ToString(), LoadDetail(part), StationArt.Icon(part),
+				orbit => orbit.LaunchPart(silo, part) && ShowStation(), orbit => orbit.CanLaunchPart(silo, part))));
+		if (PlanetDistricts.Current?.Orbit.Stations.Any == true)
+			choices.Add(new ContextAction("Find station", _ => FindStation(), icon: ActionIcons.Follow));
 		return new ContextAction("Launch", choices, SiloParts.RocketArt("Launch"),
 			available: () => choices.Any(choice => choice.IsAvailable));
 	}
 
-	static string LoadDetail(StationPart part) => part == StationPart.Core ? "To visit later"
-		: PlanetDistricts.Current.Orbit.HasSpaceport ? $"{Spaceport.Seats} visitors" : "No plane yet";
+	static string SatelliteDetail => PlanetDistricts.Current?.Orbit is { Full: true } orbit
+		? $"Full · {orbit.Count} / {OrbitFleet.Limit}" : "+3 happiness";
+
+	static string LoadDetail(StationPart part) => part switch
+	{
+		StationPart.Core when PlanetDistricts.Current.Orbit.Stations is { Full: true } stations => $"Full · {stations.Count} / {SpaceStations.Limit}",
+		StationPart.Core => "To visit later",
+		_ => PlanetDistricts.Current.Orbit.HasSpaceport ? $"{Spaceport.Seats} visitors" : "No plane yet"
+	};
 
 	static bool ShowStation()
 	{
@@ -134,13 +141,19 @@ public class BuildingActionProvider : IContextActionProvider
 		return true;
 	}
 
+	static void FindStation()
+	{
+		PlanetDistricts.Current.Orbit.Stations.ShowNext();
+		ShowStation();
+	}
+
 	static string OrbitState()
 	{
 		if (PlanetDistricts.Current?.Orbit is not { } orbit)
 			return "";
 		string state = $"\nSatellites {orbit.Count} / {OrbitFleet.Limit}{(orbit.Full ? " · Full" : "")}";
-		if (orbit.Station.Exists)
-			state += $" · Wings {orbit.Station.Wings} / {StationPlan.Places - 1}";
+		if (orbit.Stations is { Count: > 0 } stations)
+			state += $"\nSpace stations {stations.Count} / {SpaceStations.Limit}{(stations.Full ? " · Full" : "")} · Wings {stations.Wings}";
 		return orbit.LastLoss != null ? $"{state}\n{orbit.LastLoss} lost to a meteor" : state;
 	}
 
