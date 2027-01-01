@@ -31,6 +31,12 @@ namespace Buildings{
 
 		public delegate void DispatchedUnit (bool value);
 
+		protected override void Start()
+		{
+			base.Start();
+			WindowWatch.Follow(this);
+		}
+
 		void OnEnable()
 		{
 			All.Add(this);

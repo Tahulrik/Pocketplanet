@@ -20,6 +20,9 @@ namespace Buildings
         Color tint;
         float nextCheck;
 
+        /// <summary>Counts like the windows of the facade. The door comes before them.</summary>
+        public bool IsLit(int window) => lit != null && window + 1 < lit.Length && lit[window + 1];
+
         /// <summary>The glass of the door is the first pane.</summary>
         public bool DoorIsLit => lit is { Length: > 0 } && lit[0];
 

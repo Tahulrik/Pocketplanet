@@ -9,6 +9,8 @@ namespace Buildings
     {
         public const float Noon = 0f;
         public const float FullTurn = 360f;
+        const float Sunset = 90f;
+        const float Sunrise = 270f;
 
         Transform sun;
         float turning = 1f;
@@ -30,6 +32,8 @@ namespace Buildings
                 turning = Mathf.Sign(backdrop.RotationSpeed);
             }
         }
+
+        public bool IsDay(Vector2 place) => HourAt(place) is < Sunset or > Sunrise;
 
         /// <summary>Degrees the sun has moved since noon at this place: 90 is sunset, 180 midnight and 270 sunrise.</summary>
         public float HourAt(Vector2 place)
