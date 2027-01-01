@@ -69,9 +69,10 @@ public static class AirCheck
             await Next(plane);
         plane = Find("Airliner");
         await Flight(plane, 3f);
+        await Until(() => (float)Get(plane, "SecondsLeft") < 2.3f, 10f, "halfway");
         Call(plane, "BringDown");
         var fall = FallOf(plane);
-        await Look(fall.Place, .5f, "falling", () => fall.Place);
+        await Look(fall.Place, .6f, "falling", () => fall.Place);
         await Until(() => FallOf(plane) == null, 5f, "hit the ground");
         await Look(fall.Place, .3f, "crashed");
         await Look(fall.Place, 2f, "burning");
@@ -81,7 +82,7 @@ public static class AirCheck
         var storm = Find("Thunderstorm");
         report.Add("storm " + (storm != null));
         int bolts = 0;
-        for (float end = Time.time + 16f; Time.time < end && bolts < 2;)
+        for (float end = Time.time + 16f; Time.time < end && bolts < 3;)
         {
             Aim(storm.transform.position);
             if (Find("LightningBolt") != null)
@@ -168,7 +169,7 @@ public static class AirCheck
         var camera = Camera.main;
         camera.transform.rotation = frame.UprightRotation(frame.ToCoord(place).Arc);
         camera.transform.position = new Vector3(place.x, place.y, camera.transform.position.z);
-        camera.orthographicSize = 3f;
+        camera.orthographicSize = 4.5f;
     }
 
     static Type Game(string type) => typeof(GameHandler).Assembly.GetType(type, true);

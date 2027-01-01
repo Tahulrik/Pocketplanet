@@ -1,7 +1,7 @@
 using PocketPlanet.Planet;
 using UnityEngine;
 
-/// <summary>One jagged bolt that flickers and is gone.</summary>
+/// <summary>One bolt of upright steps that flickers and is gone.</summary>
 internal sealed class LightningBolt : MonoBehaviour
 {
     const int Order = 31;
@@ -10,17 +10,19 @@ internal sealed class LightningBolt : MonoBehaviour
     const float Sway = .22f;
     const float Thickness = .09f;
     static readonly Color Core = new(1f, .98f, .8f);
-    static readonly Color Glow = new(.62f, .7f, 1f, .45f);
+    static readonly Color Glow = new(.42f, .5f, .86f);
 
     Vector2[] points;
+    Vector2 up;
     EffectMesh mesh;
     float age;
 
-    internal static void Show(Vector2 from, Vector2 to)
+    internal static void Show(Vector2 from, Vector2 to, Vector2 up)
     {
         var bolt = new GameObject("Lightning").AddComponent<LightningBolt>();
         bolt.mesh = EffectMesh.Create(bolt.transform, "Bolt", Order);
         bolt.points = Jagged(from, to);
+        bolt.up = up;
     }
 
     static Vector2[] Jagged(Vector2 from, Vector2 to)
@@ -46,7 +48,7 @@ internal sealed class LightningBolt : MonoBehaviour
         // Twice: a bright stroke, a dark moment, and a weaker one.
         float strength = age < .35f ? 1f : age < .5f ? 0f : 1f - age;
         mesh.GetComponent<Renderer>().enabled = !PlanetDistricts.IsUnderground;
-        Draw(Glow, Thickness * 3f, strength);
+        Draw(Glow, Thickness * 2.2f, strength);
         Draw(Core, Thickness, strength);
         mesh.Present();
     }
@@ -56,8 +58,10 @@ internal sealed class LightningBolt : MonoBehaviour
         color.a *= strength;
         for (int i = 1; i < points.Length; i++)
         {
-            var side = Vector2.Perpendicular((points[i] - points[i - 1]).normalized) * (width / 2f);
-            mesh.Quad(points[i - 1] - side, points[i - 1] + side, points[i] + side, points[i] - side, color);
+            var drop = Vector2.Dot(points[i] - points[i - 1], up) * up;
+            var corner = points[i - 1] + drop;
+            Blocks.Box(mesh, points[i - 1] + drop / 2f, up, width, drop.magnitude + width, color);
+            Blocks.Box(mesh, (corner + points[i]) / 2f, up, Vector2.Distance(corner, points[i]) + width, width, color);
         }
     }
 }

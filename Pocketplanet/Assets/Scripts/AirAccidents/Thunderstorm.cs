@@ -58,7 +58,7 @@ internal sealed class Thunderstorm : MonoBehaviour
     void Flash(float above, Vector2 target)
     {
         float aside = Mathf.Clamp(ArcRange.SignedDelta(cloud.Arc, above, frame.Circumference), -cloud.Width / 2.5f, cloud.Width / 2.5f);
-        LightningBolt.Show(frame.ToWorld(new PlanetCoord(cloud.Arc + aside, cloud.Height)), target);
+        LightningBolt.Show(frame.ToWorld(new PlanetCoord(cloud.Arc + aside, cloud.Height)), target, frame.Outward(cloud.Arc));
         AudioManager.Active?.At(Cue.Impact, target, .35f);
     }
 
