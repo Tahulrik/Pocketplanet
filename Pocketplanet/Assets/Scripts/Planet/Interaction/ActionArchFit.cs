@@ -96,11 +96,10 @@ namespace PocketPlanet.Planet
                 return (margin, margin, radial == Vector2.zero ? 0f : Mathf.Abs(radial.normalized.x) * margin);
             if (radial == Vector2.zero)
                 return (margin, 0f, margin);
-            // Each end extends from the rotated diameter down to the planet.
-            Vector2 up = radial.normalized;
-            float drop = -ArchSector.Ground(margin, radial.magnitude);
-            float side = Mathf.Max(margin, Mathf.Abs(up.y) * margin + Mathf.Abs(up.x) * drop);
-            return (side, Mathf.Abs(up.x) * margin + Mathf.Max(0f, up.y) * drop, margin);
+            // The lower of the two ends, where the circle meets the ground.
+            float end = Mathf.PI * 0.5f + Mathf.Asin(Mathf.Clamp01(margin / (2f * radial.magnitude)));
+            float tilt = Vector2.Angle(Vector2.up, radial) * Mathf.Deg2Rad;
+            return (margin, Mathf.Max(0f, -Mathf.Cos(Mathf.Min(Mathf.PI, end + tilt))) * margin, margin);
         }
     }
 }

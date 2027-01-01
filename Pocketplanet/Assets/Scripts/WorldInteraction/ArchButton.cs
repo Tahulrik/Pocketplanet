@@ -10,6 +10,8 @@ sealed class ArchButton
 	static readonly Color PaleGold = new Color32(255, 237, 181, 255);
 	static readonly Color Disabled = new Color32(183, 187, 190, 255);
 	const float HangingTextShift = 16f;
+	const float WideTextShift = 14f;
+	const float WideAngle = Mathf.PI / 3f;
 	const float FullSizeAngle = Mathf.PI / 5f;
 	readonly Button button;
 	readonly ArchGraphic graphic;
@@ -19,6 +21,7 @@ sealed class ArchButton
 
 	public ContextAction Action { get; }
 	public ArchSector Sector { get; }
+	float Span => (Sector.End - Sector.Start) * Sector.HalfSpan;
 
 	public ArchButton(RectTransform parent, ContextAction action, ArchSector sector, bool secondary,
 		System.Action<ArchButton> press)
@@ -37,7 +40,7 @@ sealed class ArchButton
 		content = OverlayFactory.CreateRect(rect, "Content");
 		CreateContent();
 		if (!secondary)
-			content.localScale = Vector3.one * Mathf.Min(1f, (sector.End - sector.Start) * sector.HalfSpan / FullSizeAngle);
+			content.localScale = Vector3.one * Mathf.Min(1f, Span / FullSizeAngle);
 		if (action.Children != null)
 		{
 			var marker = OverlayFactory.CreateImage(rect, "Expand", UiShapes.Arrow, new Vector2(19f, 11f), Ink);
@@ -106,9 +109,10 @@ sealed class ArchButton
 	}
 
 	// A hanging slice narrows towards its lowest line of text, so the text moves towards the middle of the menu.
+	// The corner of the text in a wide slice would touch the health bar, so that text moves outwards.
 	Vector2 TextShift() => Sector.Shape == ArchShape.Hanging && Action.Detail != null
 		? -HangingTextShift * Sector.Point(1f, .5f)
-		: Vector2.zero;
+		: Sector.Shape == ArchShape.Surface && !secondary && Span > WideAngle ? WideTextShift * Sector.Point(1f, .5f) : Vector2.zero;
 
 	public void Remove()
 	{

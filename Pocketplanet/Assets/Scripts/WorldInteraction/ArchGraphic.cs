@@ -46,46 +46,8 @@ public sealed class ArchGraphic : MaskableGraphic, ICanvasRaycastFilter
 	void Fill(VertexHelper mesh, float start, float end, float inset, Color32 tint)
 	{
 		int steps = Mathf.CeilToInt((sector.End - sector.Start) * (sector.Circular ? 96f : 48f));
-		Vector2 origin = rectTransform.rect.center;
-		for (int row = 0; row < 2; row++)
-		{
-			float radius = row == 0 ? start : end;
-			var angles = sector.Angles(radius, inset, planetRadius);
-			for (int i = 0; i <= steps; i++)
-			{
-				float angle = Mathf.Lerp(angles.start, angles.end, (float)i / steps);
-				Vector2 point = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * radius;
-				int index = mesh.currentVertCount;
-				mesh.AddVert(point + origin, tint, Vector2.zero);
-				if (i == 0 || row == 0)
-					continue;
-				int previous = index - steps - 1;
-				mesh.AddTriangle(previous - 1, index - 1, index);
-				mesh.AddTriangle(previous - 1, index, previous);
-			}
-		}
-		if (sector.Shape != ArchShape.Surface)
-			return;
-		if (sector.LeftFoot)
-			Foot(mesh, -end, -start, inset, tint, origin);
-		if (sector.RightFoot)
-			Foot(mesh, start, end, inset, tint, origin);
-	}
-
-	void Foot(VertexHelper mesh, float left, float right, float inset, Color32 tint, Vector2 origin)
-	{
-		const int steps = 6;
-		for (int i = 0; i <= steps; i++)
-		{
-			float x = Mathf.Lerp(left, right, (float)i / steps);
-			float y = Mathf.Min(0f, ArchSector.Ground(x, planetRadius) + inset);
-			int index = mesh.currentVertCount;
-			mesh.AddVert(new Vector2(x, 0f) + origin, tint, Vector2.zero);
-			mesh.AddVert(new Vector2(x, y) + origin, tint, Vector2.zero);
-			if (i == 0)
-				continue;
-			mesh.AddTriangle(index - 2, index, index + 1);
-			mesh.AddTriangle(index - 2, index + 1, index - 1);
-		}
+		bool onGround = sector.LeftFoot || sector.RightFoot;
+		RingMesh.Add(mesh, rectTransform.rect.center, start, end,
+			radius => sector.Angles(radius, inset, planetRadius), tint, steps, onGround ? 6 : 1);
 	}
 }

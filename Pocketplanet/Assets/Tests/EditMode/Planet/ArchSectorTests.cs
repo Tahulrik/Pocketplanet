@@ -204,6 +204,16 @@ namespace PocketPlanet.Planet.Tests
             }
         }
 
+        [TestCase(600f)]
+        [TestCase(330f)]
+        public void TheMenuStaysOneCircle_HoweverSmallThePlanetIs(float planetRadius)
+        {
+            const float outer = 300f;
+            var wedge = ArchSector.Surface.Slice(0, 4);
+            Assert.IsTrue(wedge.Contains(new Vector2(-outer + 2f, 0f), 150f, outer, planetRadius));
+            Assert.IsFalse(wedge.Contains(new Vector2(-outer + 2f, -60f), 150f, outer, planetRadius));
+        }
+
         [Test]
         public void FramingAllowsRoomForUpgradeChoicesNearEitherEdge()
         {
@@ -221,11 +231,12 @@ namespace PocketPlanet.Planet.Tests
             foreach (float radius in new[] { 226f, 301f, 376f, 514f })
                 foreach (float end in new[] { 0f, 1f })
                 {
-                    float x = end == 0f ? -radius : radius;
-                    Vector2 point = new Vector2(x, ArchSector.Ground(x, planetRadius));
                     var wedge = ArchSector.Surface.Slice(end == 0f ? 0 : 3, 4);
-                    Assert.IsTrue(wedge.Contains(point, 226f, 514f, planetRadius));
-                    Assert.IsFalse(wedge.Contains(point + Vector2.down, 226f, 514f, planetRadius));
+                    var angles = wedge.Angles(radius, 0f, planetRadius);
+                    float angle = end == 0f ? angles.start : angles.end;
+                    Vector2 point = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * radius;
+                    Assert.IsTrue(wedge.Contains(point * 0.9999f + Vector2.up * 0.1f, 225f, 515f, planetRadius));
+                    Assert.IsFalse(wedge.Contains(point + Vector2.down * 2f, 225f, 515f, planetRadius));
                     Assert.That((point + Vector2.up * planetRadius).magnitude, Is.EqualTo(planetRadius).Within(0.001f));
                 }
         }

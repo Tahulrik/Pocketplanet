@@ -48,23 +48,21 @@ namespace PocketPlanet.Planet
         public bool LeftFoot => !Circular && Start == -1f;
         public bool RightFoot => !Circular && End == 1f;
 
-        // The surface drops below the horizontal diameter at the two ends of the semicircle.
-        public static float Ground(float x, float planetRadius) =>
-            Mathf.Sqrt(Mathf.Max(0f, planetRadius * planetRadius - x * x)) - planetRadius;
-
         // Where a circle around a point on the ground meets that ground, seen from the way down.
         static float GroundAngle(float radius, float planetRadius) => Mathf.Acos(Mathf.Clamp01(radius / (2f * planetRadius)));
 
+        // The menu stays one circle and ends where it meets the ground, however small the planet is on screen.
+        float Limit(float radius, float planetRadius) => Shape == ArchShape.Hanging
+            ? GroundAngle(radius, planetRadius) : Mathf.PI - GroundAngle(radius, planetRadius);
+
         public (float start, float end) Angles(float radius, float inset, float planetRadius)
         {
-            if (Shape == ArchShape.Hanging)
-            {
-                float gap = inset / radius;
-                float limit = GroundAngle(radius, planetRadius);
-                return (Mathf.Max(Start * HalfSpan, -limit) + gap, Mathf.Min(End * HalfSpan, limit) - gap);
-            }
-            return (Start * HalfSpan + (LeftFoot ? 0f : inset / radius),
-                End * HalfSpan - (RightFoot ? 0f : inset / radius));
+            float gap = inset / radius;
+            if (Circular)
+                return (Start * HalfSpan + gap, End * HalfSpan - gap);
+            float limit = Limit(radius, planetRadius);
+            return ((LeftFoot ? -limit : Mathf.Max(Start * HalfSpan, -limit)) + gap,
+                (RightFoot ? limit : Mathf.Min(End * HalfSpan, limit)) - gap);
         }
 
         public Vector2 Point(float radius, float fraction)
@@ -75,21 +73,15 @@ namespace PocketPlanet.Planet
 
         public bool Contains(Vector2 position, float inner, float outer, float planetRadius)
         {
-            if (Shape == ArchShape.Surface && position.y < 0f)
-            {
-                float x = Mathf.Abs(position.x);
-                return (position.x < 0f ? LeftFoot : RightFoot) && x >= inner && x <= outer
-                    && position.y >= Ground(x, planetRadius);
-            }
             float radius = position.magnitude;
             if (radius < inner || radius > outer)
                 return false;
             float angle = Mathf.Atan2(position.x, position.y);
-            if (Shape == ArchShape.Hanging && Mathf.Abs(angle) > GroundAngle(radius, planetRadius))
-                return false;
             float fraction = angle / HalfSpan;
-            if (Circular)
-                fraction -= 2f * Mathf.Round((fraction - Middle) * 0.5f);
+            if (!Circular)
+                return Mathf.Abs(angle) <= Limit(radius, planetRadius)
+                    && (LeftFoot || fraction >= Start) && (RightFoot || fraction <= End);
+            fraction -= 2f * Mathf.Round((fraction - Middle) * 0.5f);
             return fraction >= Start && fraction <= End;
         }
     }

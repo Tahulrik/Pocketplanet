@@ -18,6 +18,7 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 	ActionArch arch;
 	SelectionNameplate nameplate;
 	WorkProgressBar progress;
+	HealthArc health;
 	InfoPanel info;
 	ContextAction running;
 	ContextAction infoOwner;
@@ -42,6 +43,7 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 		arch = new ActionArch(root, Run, ShowInfo, HideInfo);
 		nameplate = new SelectionNameplate(root);
 		progress = new WorkProgressBar(root);
+		health = HealthArc.Create(root);
 		info = new InfoPanel(root, fontSize);
 		root.gameObject.SetActive(false);
 	}
@@ -172,6 +174,7 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 		progress.Follow(target);
 		arch.Clear();
 		arch.Show(selector.Actions.For(target), ArchSector.Whole(shape));
+		health.Follow(target, shape);
 		HideInfo();
 		root.gameObject.SetActive(true);
 	}
@@ -191,7 +194,9 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 			nameplate.Width, targetHeight, CameraRig.Controller.PlanetRadius,
 			hud != null ? size.y * hud.MaxRadiusFraction : float.PositiveInfinity, nameplate.Height);
 		UpdateFrame(camera, stand.Focus, screen, radial, fit, size);
-		arch.Place(circular ? 0f : radial.magnitude / canvas.scaleFactor, fit);
+		float planetOnScreen = circular ? 0f : radial.magnitude / canvas.scaleFactor;
+		arch.Place(planetOnScreen, fit);
+		health.Place(fit.Opening, planetOnScreen / fit.Scale);
 		nameplate.Place(fit.NameOffset, shape == ArchShape.Hanging);
 		PlaceInfo(screen, fit);
 		PlaceProgress(screen, fit);
