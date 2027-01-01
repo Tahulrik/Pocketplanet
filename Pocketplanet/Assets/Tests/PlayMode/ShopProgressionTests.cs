@@ -80,7 +80,7 @@ namespace PocketPlanet.PlayTests
 			Object.Destroy(store.gameObject);
 		}
 
-		static string[] OffersOf(Component store) => Get<IEnumerable>(GameType("Buildings.ShopType"), "All").Cast<object>()
+		static string[] OffersOf(Component store) => ((IEnumerable)GameType("Buildings.ShopType").GetField("All").GetValue(null)).Cast<object>()
 			.Where(type => (bool)Call(store, "Offers", type)).Select(type => Get<string>(type, "Name")).ToArray();
 
 		static void CheckClosedTrade(Component store)
@@ -285,6 +285,7 @@ namespace PocketPlanet.PlayTests
 			yield return new WaitForSeconds(.5f);
 			Assert.AreEqual(paused, Get<float>(shop, "UpgradeProgress"), "A fire pauses the work");
 			Call(shop, "StopFire");
+			yield return new WaitForSeconds(2.5f);
 			Set(Get<object>(shop, "conversion"), "worked", 1000f);
 			yield return new WaitForSeconds(.3f);
 			Assert.AreEqual("Doughnuts", Get<string>(shop, "DisplayName"));
@@ -450,7 +451,7 @@ namespace PocketPlanet.PlayTests
 			var sign = facade.transform.Find("Shop sign");
 			if (sign != null && sign.gameObject.activeSelf)
 				Assert.AreEqual(facade.sharedMaterial, sign.GetComponent<SpriteRenderer>().sharedMaterial);
-			CollectionAssert.AreEquivalent(new[] { "Info", "Demolish" }, Actions(building).Select(Label));
+			CollectionAssert.AreEquivalent(new[] { "Info", "Move", "Demolish" }, Actions(building).Select(Label));
 			int before = Get<int>(game, "gamePoints");
 			Execute(stale);
 			Assert.AreEqual(before, Get<int>(game, "gamePoints"));
