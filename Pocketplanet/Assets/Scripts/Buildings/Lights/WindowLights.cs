@@ -20,6 +20,9 @@ namespace Buildings
         Color tint;
         float nextCheck;
 
+        /// <summary>The glass of the door is the first pane.</summary>
+        public bool DoorIsLit => lit is { Length: > 0 } && lit[0];
+
         public static void Follow(Building building)
         {
             var facade = building.Facade;

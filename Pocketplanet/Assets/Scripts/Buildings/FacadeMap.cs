@@ -8,9 +8,13 @@ namespace Buildings
         static readonly Dictionary<string, FacadeMap> BySprite = Catalogue();
         readonly List<Rect> windows = new();
         List<Rect> glass;
+        const int SingleDoor = 140;
 
         public IReadOnlyList<Rect> Windows => windows;
         public Rect Door { get; }
+
+        /// <summary>None for an opening that always stands open.</summary>
+        public int DoorLeaves { get; private set; }
         public string BoardArt { get; }
 
         /// <summary>Everything that can light up. The way in comes first.</summary>
@@ -22,6 +26,7 @@ namespace Buildings
         {
             BoardArt = boardArt;
             Door = Opening(doorX, doorY, width, height);
+            DoorLeaves = width > SingleDoor ? 2 : 1;
         }
 
         // Measurements are in source pixels from the bottom left, including the frame.
@@ -46,6 +51,12 @@ namespace Buildings
                 if (bay >= bayAfterDoor)
                     glass.Add(Opening(firstX + bay * 120, 80, 120, 150));
             }
+            return this;
+        }
+
+        FacadeMap WithLeaves(int leaves)
+        {
+            DoorLeaves = leaves;
             return this;
         }
 
@@ -80,11 +91,11 @@ namespace Buildings
             var utility = new FacadeMap(null, 228, 30).Row(120, 48, 428);
             var hardware = new FacadeMap("Hardware", 68, 30);
             hardware.windows.Add(Opening(278, 110, 240, 200));
-            var silo = new FacadeMap(null, 530, 0, 140, 160);
+            var silo = new FacadeMap(null, 530, 0, 140, 160).WithLeaves(2);
             foreach (int x in new[] { 440, 550, 660 })
                 silo.windows.Add(Opening(x, 200, 100, 100));
 
-            var entrance = new FacadeMap(null, 200, 30, 200, 230);
+            var entrance = new FacadeMap(null, 200, 30, 200, 230).WithLeaves(0);
             foreach (int x in new[] { 90, 440 })
                 entrance.windows.Add(Opening(x, 160, 70, 90));
 
@@ -112,7 +123,7 @@ namespace Buildings
                 ["Factory"] = new FacadeMap(null, 1360, 40, 140, 200).Row(120, 100, 280, 460, 760).Row(140, 1520).Row(280, 760),
                 ["Airport"] = new FacadeMap(null, 480, 60, 180, 200).Row(250, 710, 950, 1190, 1430, 1670).GlassHall(460, 12, 2),
                 ["Harbor"] = new FacadeMap(null, 320, 50, 160, 220).Row(130, 120, 560),
-                ["SubwayStation"] = new FacadeMap(null, 460, 30, 280).Row(110, 130, 290, 790, 950),
+                ["SubwayStation"] = new FacadeMap(null, 460, 30, 280).WithLeaves(0).Row(110, 130, 290, 790, 950),
                 ["BunkerEntrance"] = entrance,
                 ["Bank"] = new FacadeMap(null, 350, 90, 280)
                     .Row(170, 130, 730).Row(320, 130, 330, 530, 730).Row(470, 130, 330, 530, 730),

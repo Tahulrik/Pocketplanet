@@ -99,6 +99,7 @@ namespace Buildings
 			guest.transform.position = station.transform.position;
 			guest.inBuilding = false;
 			guest.SetPersonActive(true);
+			DoorstepWalk.Out(guest, station);
 		}
 	}
 }

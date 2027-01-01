@@ -60,6 +60,7 @@ namespace Citizens
 		public float ViewRange = 10f;
 
 		bool isActive = false;
+		bool onDoorstep;
 		public bool isRunning = false;
 		public bool inBuilding;
 		public bool isStunned = false;
@@ -127,7 +128,7 @@ namespace Citizens
 				Planet.RotateObjectToSurface(gameObject);
 			}
 
-			if (!Travel.Riding && (stats.CurrentStatus == Status.Alive || stats.CurrentStatus == Status.Injured)) {
+			if (!onDoorstep && !Travel.Riding && (stats.CurrentStatus == Status.Alive || stats.CurrentStatus == Status.Injured)) {
 				
 				if (CurrentAction != null) {
 					//Debug.Log (name + " " + CurrentAction.ToString());
@@ -178,6 +179,15 @@ namespace Citizens
 			}
 
 			isActive = value;
+		}
+
+		/// <summary>They are still on their way out of a door, so they stay unseen and do nothing yet.</summary>
+		internal void WaitOnDoorstep(bool value)
+		{
+			onDoorstep = value;
+			transform.GetChild(0).gameObject.SetActive(isActive && !value);
+			if (!value && (isStunned || stats.CurrentStatus == Status.Incapacitated) && anim.isInitialized)
+				anim.SetBool("Stunned", true);
 		}
 
 		public virtual void GetNewTask()

@@ -170,6 +170,7 @@ namespace Citizens.Actions{
 			Self.inBuilding = true;
 			Self.CurrentSubState = SubState.Waiting;
 
+			DoorstepWalk.In(Self, target);
 			Self.SetPersonActive(false);
 			isBusy = false;
 		}
@@ -181,6 +182,7 @@ namespace Citizens.Actions{
 			Self.inBuilding = false;
 
 			Self.SetPersonActive(true);
+			DoorstepWalk.Out(Self, target);
 		}
 			
 		public virtual void PauseAction(bool value)
