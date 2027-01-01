@@ -1,6 +1,6 @@
 # Happiness as buffs (2027-01-01)
 
-Ulrik: "there should be a happiness debuff that can only be reduced by fixing the overspend. But the total accumulation is fine if it goes above if you have enough sources. At least for now. [Buildings always give their benefit:] Yes that is how it should be. The satellite function immediately, but space station doesnt give its bonus until you go there and visit it. I imagine these buffs as "permanent" or until something bad happens. Fainting should definitely remove buffs. Lets start with robbers just reducing happiness when robbing someone. And mafias extorting a business will remove all buffs from characters in there." Blockman needs an average of 60 instead of 40.
+Ulrik: "there should be a happiness debuff that can only be reduced by fixing the overspend. But the total accumulation is fine if it goes above if you have enough sources. At least for now. [Buildings always give their benefit:] Yes that is how it should be. The satellite function immediately, but space station doesnt give its bonus until you go there and visit it. I imagine these buffs as "permanent" or until something bad happens. Fainting should definitely remove buffs. Lets start with robbers just reducing happiness when robbing someone. And mafias extorting a business will remove all buffs from characters in there." Blockman needs an average of 80 instead of 40 (first 60, raised by Ulrik the same day).
 
 Happiness of a resident = 10 + sum of buffs + budget - setbacks, shown between -100 and 100 (130 with the space station buff).
 
@@ -11,4 +11,4 @@ Happiness of a resident = 10 + sum of buffs + budget - setbacks, shown between -
 5. **Satellites:** each person remembers how many they have seen in orbit, and notices a difference once a second. So newcomers get them at once, and a lost one costs 3 of that buff. The station core gives nothing at launch.
 6. **Saves:** buffs, setbacks, budget, seen satellites and lost shop kinds are stored. A save without "buffs" is converted at the end of `ResidentsPart.Restore`: known shops, satellites and budget become what they are, and the rest of the old number becomes an Earlier buff (or SpaceStation, up to 30, for people who have been there) or setbacks, so everybody starts at the happiness they had. Even older saves first go through the existing conversion of live moods.
 7. **Info** of a person gets a line with the buffs by kind and one with overspending and setbacks.
-8. `PersonMood.Feel(change, limit)` is replaced by `Enjoy(kind, name, strength)` and `Suffer(amount)`. `HeroRules.Happiness` = 60.
+8. `PersonMood.Feel(change, limit)` is replaced by `Enjoy(kind, name, strength)` and `Suffer(amount)`. `HeroRules.Happiness` = 80.

@@ -43,9 +43,9 @@ namespace PocketPlanet.PlayTests
 			}
 		}
 
-		[TestCase(20, 60f, 75f, true)]
+		[TestCase(20, 80f, 75f, true)]
 		[TestCase(19, 100f, 100f, false)]
-		[TestCase(50, 59f, 100f, false)]
+		[TestCase(50, 79f, 100f, false)]
 		[TestCase(50, 100f, 74f, false)]
 		public void ACity_HasToBeBigHappyAndWealthy(int buildings, float happiness, float wealth, bool enough) =>
 			Assert.AreEqual(enough, Call(GameType("HeroRules"), "AreMet", buildings, happiness, wealth));
