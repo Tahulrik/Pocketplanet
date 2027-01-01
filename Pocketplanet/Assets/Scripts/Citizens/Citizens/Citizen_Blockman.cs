@@ -31,6 +31,7 @@ public class Citizen_Blockman : CitizenBehaviour {
 
 		EventHandler.BlockzillaSpawned += BlockzillaSpawned;
 		BlockZillaBehaviour.BlockZillaDeath += CheckForNewBlockzilla;
+		BlockZillaBehaviour.BlockZillaDespawn += CheckForNewBlockzilla;
 
 
 	}
@@ -39,6 +40,7 @@ public class Citizen_Blockman : CitizenBehaviour {
 	{
 		EventHandler.BlockzillaSpawned -= BlockzillaSpawned;
 		BlockZillaBehaviour.BlockZillaDeath -= CheckForNewBlockzilla;
+		BlockZillaBehaviour.BlockZillaDespawn -= CheckForNewBlockzilla;
 
 
 	}
@@ -139,15 +141,7 @@ public class Citizen_Blockman : CitizenBehaviour {
 
 	void BlockzillaSpawned()
 	{
-		if (fighting) {
-			return;
-		}
-
 		CheckForBlockzilla ();
-
-
-
-		moveIdle = false;
 	}
 	public BlockZillaBehaviour FindClosestBlockzilla(BlockZillaBehaviour[] targets, BlockZillaBehaviour currentTarget)
 	{
@@ -175,9 +169,9 @@ public class Citizen_Blockman : CitizenBehaviour {
 
 	void CheckForBlockzilla()
 	{
-		if (currentTarget != null)
+		if (fighting || (currentTarget != null && currentTarget.IsThreat))
 			return;
-		
+
 		currentTarget = FindClosestBlockzilla(FindObjectsByType<BlockZillaBehaviour>(), currentTarget);
 		if (currentTarget != null) {
 			moveIdle = false;
@@ -225,7 +219,7 @@ public class Citizen_Blockman : CitizenBehaviour {
 		endingfight = false;
 		fighting = false;
 		punches.End();
-
+		CheckForBlockzilla ();
 	}
 	void StartFight()
 	{

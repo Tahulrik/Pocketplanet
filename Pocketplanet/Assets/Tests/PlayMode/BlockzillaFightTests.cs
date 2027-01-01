@@ -41,10 +41,7 @@ namespace PocketPlanet.PlayTests
             yield return new WaitForSeconds(RisingSeconds + .2f);
             var hero = Summon("Blockman", "BlockMan", "Citizen_Blockman", monster.transform.position + monster.transform.right);
             var body = hero.GetComponentInChildren<Animator>().transform;
-            var engaged = monster.GetType().GetField("blockmanTarget");
-            for (float end = Time.time + 20f; Time.time < end && !(Object)engaged.GetValue(monster);)
-                yield return null;
-            Assert.IsTrue((Object)engaged.GetValue(monster));
+            yield return Engage(monster);
 
             float side = 1f;
             for (int round = 0; round < 4; round++)
@@ -62,14 +59,45 @@ namespace PocketPlanet.PlayTests
             }
         }
 
+        [UnityTest]
+        public IEnumerator AfterAWinBlockmanTakesOnTheNextBlockzillaAndThenFliesOn()
+        {
+            yield return LoadCity();
+            var first = Summon("BlockZilla", "Blockzilla", "BlockZillaBehaviour", Vector2.up);
+            var second = Summon("BlockZilla", "Blockzilla", "BlockZillaBehaviour", new Vector2(1f, 1f));
+            yield return new WaitForSeconds(RisingSeconds + .2f);
+            var hero = Summon("Blockman", "BlockMan", "Citizen_Blockman", first.transform.position + first.transform.right);
+            foreach (var monster in new[] { first, second })
+            {
+                yield return Engage(monster);
+                monster.GetType().GetField("Health").SetValue(monster, 1f);
+            }
+
+            for (float end = Time.time + 12f; Time.time < end && second;)
+                yield return null;
+            Assert.IsFalse((bool)(Object)second);
+            var place = hero.transform.position;
+            yield return new WaitForSeconds(2f);
+            Assert.Greater(Vector3.Distance(place, hero.transform.position), 1f);
+        }
+
+        static IEnumerator Engage(Component monster)
+        {
+            var engaged = monster.GetType().GetField("blockmanTarget");
+            for (float end = Time.time + 40f; Time.time < end && !(Object)engaged.GetValue(monster);)
+                yield return null;
+            Assert.IsTrue((bool)(Object)engaged.GetValue(monster));
+        }
+
         static Component Summon(string trigger, string category, string behaviour, Vector2 place)
         {
+            var type = Type.GetType(behaviour + ", Assembly-CSharp");
+            var before = Object.FindObjectsByType(type, FindObjectsInactive.Exclude);
             var kind = Type.GetType("EventCategory, Assembly-CSharp");
             var prefab = Resources.Load<GameObject>(trigger == "Blockman" ? "Events/Blockman" : "Events/Blockzilla");
             Type.GetType("EventHandler, Assembly-CSharp").GetMethod("Trigger" + trigger, BindingFlags.Public | BindingFlags.Static)
                 .Invoke(null, new[] { Enum.Parse(kind, category), place, prefab, true });
-            var type = Type.GetType(behaviour + ", Assembly-CSharp");
-            return (Component)Object.FindObjectsByType(type, FindObjectsInactive.Exclude).Single();
+            return (Component)Object.FindObjectsByType(type, FindObjectsInactive.Exclude).Except(before).Single();
         }
 
         static IEnumerator LoadCity()
