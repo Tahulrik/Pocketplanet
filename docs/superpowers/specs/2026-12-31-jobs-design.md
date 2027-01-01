@@ -63,3 +63,17 @@ Up to 100 citizens and about 30 posts. A tick compares jobless citizens with ope
 ## The starting city
 
 Main starts with four small homes, so four residents share two workplaces. With two residents both worked without relief and the mood fell to 10 in ten minutes; with four it stays at 40.
+
+## Power and water plants
+
+Ulrik, 2027-01-01: "please make sure that water and power supply buildings requires workers to actually function".
+
+- Each plant has one post and supplies the city while its worker is there. It hangs the same sign as a shop when nobody is.
+- *Default:* a plant **runs on for 90 seconds** without anybody (`JobRules.UnattendedSeconds`), refilled as soon as someone is at work. That covers the walk to work in a new or loaded city and a meal. It is saved and doesn't count down while a city loads. The info text says how long is left.
+- Plants in saves from before this rule run without limit until their first worker arrives, so an old city whose plant nobody can reach stays lit.
+- `Building.AdmitsStaff` decides who may work somewhere: `IsOperational` for all, `Ready` for a plant, or a dark plant could never take its worker back. Plant workers stay on duty in alarms, like station crews.
+- **The city's only working plant of a kind comes first** (`Building.IsVital`, `VitalPosts`). Its open post is filled before all others, also by someone who is resting or injured, and if no jobless citizen can get there, by someone from another job that isn't vital. Once it has stopped, a worker who can't come (fainted, sheltering, trains stopped) is replaced. Its worker doesn't leave for a better paid job and doesn't go overseas for a meal.
+- Pay is 40 per shift, like a station. Spare plants compete as ordinary workplaces.
+- New homes only got residents once they had power and water. Without people that would never come back, so residents also move in when the plants stand and only lack workers.
+- A plant nobody can reach stays dark until the player connects it or builds another. The readout on the main screen says "Plants need staff".
+- Watched in the game: with four residents and four workplaces the power never failed, but everybody was overworked after one shift (mood 30). With six residents the mood held at 40 for 15 minutes. A dark, empty city came back 10 seconds after new homes. A saved city with everybody employed elsewhere staffed both plants within 40 seconds.

@@ -52,7 +52,7 @@ internal sealed class ShelterExit
 
     static bool TryGoHome(SeekShelter stay, Building_Normal_Residence home)
     {
-        if (!home.IsOperational || home.IsOnFire)
+        if (!home.Ready || home.IsOnFire)
             return false;
         var person = stay.Self;
         stay.LeaveAt(home.transform.position);

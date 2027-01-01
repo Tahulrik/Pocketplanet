@@ -23,7 +23,7 @@ namespace Citizens.Jobs
 		public int Penalty => post.Worker == this ? JobRules.PenaltyFor(post.ExtraShifts) : 0;
 		public bool IsCutOff => cutOff >= JobRules.CutOffSeconds;
 
-		public WorkVisit Commute() => Place != null && Place.IsOperational && (!Place.IsOnFire || Place.StaffStaysOnDuty)
+		public WorkVisit Commute() => Place != null && Place.AdmitsStaff && (!Place.IsOnFire || Place.StaffStaysOnDuty)
 			&& Reach.CanReach(Person, Place) ? new WorkVisit(this) : null;
 
 		public void NoteReach(bool reachable, float seconds) => cutOff = reachable ? 0f : cutOff + seconds;
@@ -33,6 +33,8 @@ namespace Citizens.Jobs
 			if (Person.CurrentAction is WorkVisit visit)
 				visit.StopAction();
 		}
+
+		public void Quit() => post.Dismiss(this);
 
 		public void End(float restSeconds)
 		{

@@ -100,6 +100,16 @@ namespace PocketPlanet.PlayTests
 		protected float HeightOf(Component thing) => Frame.ToCoord(thing.transform.position).Height;
 		protected bool OnLand(Component thing, int land) => !Land.IsSea(ArcOf(thing)) && Land.LandAt(ArcOf(thing)) == land;
 
+		// They would take the few people a test has.
+		protected void MovePlantsOutOfReach()
+		{
+			foreach (Component plant in Object.FindObjectsByType(GameType("Buildings.UtilityPlant")))
+			{
+				Set(plant, "reserve", float.PositiveInfinity);
+				plant.transform.position = Frame.ToWorld(new PlanetCoord(Shores(There)[0] + .3f, 0));
+			}
+		}
+
 		protected IEnumerator PlaceHome(float arc) => Place(Get<GameObject[]>(Game, "SmallHouses")[0], arc);
 		protected IEnumerator Build(string name, float arc) => Place(Prefab(name), arc);
 

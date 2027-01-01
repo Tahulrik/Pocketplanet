@@ -9,8 +9,8 @@ namespace Citizens.Jobs
 		{
 			if (!LabourMarket.StaffNeeded || building.Staff is not { } staff || staff.Posts.Count == 0)
 				return "";
-			string state = staff.AnyoneAtWork ? $"Staff {staff.Present} / {staff.Posts.Count}" : IsHired(staff) ? "Waiting for staff" : "No employees";
-			return $"\n{state} · Pays {JobRules.PayFor(building):0}";
+			string state = staff.AnyoneAtWork ? $"Staff {staff.Present} / {staff.Posts.Count}" : staff.AnyoneHired ? "Waiting for staff" : "No employees";
+			return $"\n{state} · Pays {JobRules.PayFor(building):0}{RunsOn(building)}";
 		}
 
 		public static string Of(Citizen_Civilian person)
@@ -21,12 +21,7 @@ namespace Citizens.Jobs
 			return $"\n{(job.AtWork ? "At work" : "Works")}: {SelectionNameplate.BuildingName(job.Place)}{overtime}";
 		}
 
-		static bool IsHired(Staff staff)
-		{
-			foreach (var post in staff.Posts)
-				if (!post.IsOpen)
-					return true;
-			return false;
-		}
+		static string RunsOn(Building building) =>
+			building is UtilityPlant { RunsOnFor: > 0f and var seconds } ? $"\nRuns on for {seconds:0} s" : "";
 	}
 }

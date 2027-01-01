@@ -36,6 +36,37 @@ namespace Buildings
 
         internal IEnumerable<UtilityPlant> Plants => plants;
 
+        /// <summary>Whether the city would keep this service without the plant.</summary>
+        internal bool HasOtherWorkers(UtilityPlant plant)
+        {
+            foreach (var other in plants)
+                if (other != plant && other.Service == plant.Service && other.IsOperational && other.Staff is { AnyoneHired: true })
+                    return true;
+            return false;
+        }
+
+        /// <summary>A service is out although its plant stands.</summary>
+        internal bool LacksStaff => LacksStaffFor(UtilityKind.Power) || LacksStaffFor(UtilityKind.Water);
+
+        /// <summary>Everything would work if somebody went to work.</summary>
+        internal bool LacksOnlyStaff => LacksStaff
+            && (Has(UtilityKind.Power) || LacksStaffFor(UtilityKind.Power) || Backup is { Any: true })
+            && (Has(UtilityKind.Water) || LacksStaffFor(UtilityKind.Water));
+
+        bool LacksStaffFor(UtilityKind service)
+        {
+            bool stands = false;
+            foreach (var plant in plants)
+            {
+                if (plant.Service != service || !plant.Ready)
+                    continue;
+                if (plant.IsOperational)
+                    return false;
+                stands = true;
+            }
+            return stands;
+        }
+
         public void Register(UtilityPlant plant) => plants.Add(plant);
         public void Unregister(UtilityPlant plant) => plants.Remove(plant);
     }

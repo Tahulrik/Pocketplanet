@@ -141,7 +141,7 @@ namespace Buildings
 			return best;
 		}
 
-		static bool IsOpen(Building_Normal_Residence home) => home.IsOperational && !home.IsOnFire;
+		static bool IsOpen(Building_Normal_Residence home) => home.TakesResidents && !home.IsOnFire;
 
 		static bool CanTravel(Citizen_Civilian person, Building home) =>
 			Reach.Connected(person, home);

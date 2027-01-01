@@ -56,7 +56,7 @@ public sealed class UtilityReadout : MonoBehaviour
 		bool supplied = utilities.Has(UtilityKind.Water);
 		Show(power, powered, "Power on", utilities.OnBackup ? "Backup power" : "No power");
 		Show(water, supplied, "Water on", "No water");
-		var incident = Incident() ?? (powered && supplied ? null : "Service outage");
+		var incident = Incident() ?? (powered && supplied ? null : utilities.LacksStaff ? "Plants need staff" : "Service outage");
 		activity.text = incident ?? "City calm";
 		activity.color = incident == null ? HudFrame.Mint : HudFrame.Gold;
 	}

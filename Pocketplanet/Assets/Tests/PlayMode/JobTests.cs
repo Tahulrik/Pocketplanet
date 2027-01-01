@@ -11,7 +11,13 @@ namespace PocketPlanet.PlayTests
 	public class JobTests : TownTest
 	{
 		[SetUp]
-		public void NeedStaff() => StaffingOffDuringTests.Switch(true);
+		public void BeginWithStaff()
+		{
+			MovePlantsOutOfReach();
+			NeedStaff();
+		}
+
+		static void NeedStaff() => StaffingOffDuringTests.Switch(true);
 
 		[TearDown]
 		public void NeedNoStaff() => StaffingOffDuringTests.Switch(false);
@@ -87,7 +93,7 @@ namespace PocketPlanet.PlayTests
 			yield return Until(() => PostOf(shop) != null && WorkerAt(shop) != null, 10);
 			var person = WorkerAt(shop);
 			Put(person, Middle(There));
-			yield return Until(() => JobOf(person) == null, 60, "Still employed");
+			yield return Until(() => JobOf(person) is not { } job || Get<Component>(job, "Place") != shop, 60, "Still employed there");
 		}
 
 		[UnityTest]

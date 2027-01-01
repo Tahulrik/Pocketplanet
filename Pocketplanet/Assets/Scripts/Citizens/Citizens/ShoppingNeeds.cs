@@ -38,7 +38,10 @@ namespace Citizens
 					continue;
 				if ((product != Goods.None && !CanBuy(person, shop, product)) || !shop.Trading || !Reach.CanReach(person, shop))
 					continue;
-				float own = Reach.SameLand(person, shop) || Reach.ByCar(person, shop) ? 1 : OverseasAppeal;
+				bool near = Reach.SameLand(person, shop) || Reach.ByCar(person, shop);
+				if (!near && person.Job is { Place: { IsVital: true } })
+					continue;
+				float own = near ? 1 : OverseasAppeal;
 				appeal += own;
 				if (selected == null || Random.value * appeal < own)
 					selected = shop;

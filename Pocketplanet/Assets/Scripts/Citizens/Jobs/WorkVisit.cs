@@ -21,7 +21,7 @@ namespace Citizens.Actions
 		public bool AtWork => Inside;
 		public bool StaysOnDuty => Inside && Job.Place != null && Job.Place.StaffStaysOnDuty;
 
-		protected override bool CanStay => ((Citizen_Civilian)Self).Job == Job && Job.Place.IsOperational && (!Job.Place.IsOnFire || Job.Place.StaffStaysOnDuty);
+		protected override bool CanStay => ((Citizen_Civilian)Self).Job == Job && Job.Place.AdmitsStaff && (!Job.Place.IsOnFire || Job.Place.StaffStaysOnDuty);
 
 		protected override void OnArrival()
 		{

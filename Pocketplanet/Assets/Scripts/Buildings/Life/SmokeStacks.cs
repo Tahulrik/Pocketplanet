@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Buildings
 {
-    // The chimneys painted on the power plant and the factory. The plant never stops: the city always needs power.
+    // The chimneys painted on the power plant and the factory. They smoke while it works.
     internal sealed class SmokeStacks : RooftopPiece
     {
         // Mouths as fractions of the artwork, with the size and pace of each plume.
@@ -42,7 +42,7 @@ namespace Buildings
         protected override void Animate()
         {
             foreach (var plume in plumes)
-                plume.Update(Owner is not Factory factory || factory.Running, Tint);
+                plume.Update(Owner is Factory factory ? factory.Running : Owner.IsOperational, Tint);
         }
     }
 }

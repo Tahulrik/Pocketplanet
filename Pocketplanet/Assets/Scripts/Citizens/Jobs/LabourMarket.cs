@@ -58,6 +58,7 @@ namespace Citizens.Jobs
 				post.Work(seconds);
 				post.HandOver();
 			}
+			VitalPosts.Fill(posts);
 			Hire();
 			foreach (var post in posts)
 				if (post.TryBeginExtraShift())
@@ -82,6 +83,8 @@ namespace Citizens.Jobs
 				Employ(service);
 			foreach (var station in EmergencyStation.All)
 				Employ(station);
+			foreach (var plant in PlanetUtilities.For(PlanetHost.Active).Plants)
+				Employ(plant);
 		}
 
 		void Employ(Building place)
@@ -162,7 +165,7 @@ namespace Citizens.Jobs
 			return best != null;
 		}
 
-		static float Score(float pay, float from, float to, PrivateCar car)
+		internal static float Score(float pay, float from, float to, PrivateCar car)
 		{
 			float distance = Reach.Land.Walk(from, to);
 			if (float.IsPositiveInfinity(distance) && car != null)
@@ -181,7 +184,7 @@ namespace Citizens.Jobs
 			var worker = post.Worker;
 			if (!worker.AtWork || !post.Place.CanRelease(worker.Person))
 				return;
-			if (FindBetterPost(post, PrivateCar.Of(worker.Person)) is { } better)
+			if (!post.Place.IsVital && FindBetterPost(post, PrivateCar.Of(worker.Person)) is { } better)
 			{
 				post.Dismiss(worker);
 				better.Hire(worker.Person);

@@ -78,6 +78,7 @@ namespace PocketPlanet.PlayTests
 		[UnityTest]
 		public IEnumerator SomeoneFromADarkHome_GoesToALitWorkplace()
 		{
+			MovePlantsOutOfReach();
 			StaffingOffDuringTests.Switch(true);
 			try
 			{

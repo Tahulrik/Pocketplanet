@@ -43,6 +43,10 @@ namespace Buildings
 		internal Staff Staff { get; set; }
 		internal virtual int Posts => 0;
 		internal virtual bool StaffStaysOnDuty => false;
+		/// <summary>Whether its employees can come in and stay.</summary>
+		internal virtual bool AdmitsStaff => IsOperational;
+		/// <summary>Whether the whole city depends on somebody working here.</summary>
+		internal virtual bool IsVital => false;
 		internal virtual bool DoesBusiness => IsOperational;
 		internal virtual int UpgradeSteps => Workplace?.UpgradeSteps ?? 0;
 		internal virtual bool CanRelease(Citizen_Civilian worker) => true;

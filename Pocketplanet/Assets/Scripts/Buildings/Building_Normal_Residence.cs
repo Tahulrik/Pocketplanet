@@ -9,6 +9,8 @@ namespace Buildings{
 		internal static readonly List<Building_Normal_Residence> All = new();
 		internal int Vacancies => MaxInhabitants - Inhabitants.Count(person => person != null) -
 			(Rehousing.Current != null ? Rehousing.Current.PromisedPlaces(this) : 0);
+		/// <summary>Plants without workers don't keep people out, or nobody would ever come to work there.</summary>
+		internal bool TakesResidents => IsOperational || Ready && Utilities != null && Utilities.LacksOnlyStaff;
 		public HomeRooms Rooms { get; internal set; } = new HomeRooms();
 
 		public delegate void DispatchedUnit (bool value);
@@ -43,7 +45,7 @@ namespace Buildings{
 		protected override void Update ()
 		{
 			base.Update ();
-			if (populated || !IsOperational || Saving.CitySaver.IsLoading)
+			if (populated || !TakesResidents || Saving.CitySaver.IsLoading)
 				return;
 			populated = true;
 			SpawnCitizens();
