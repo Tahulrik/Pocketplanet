@@ -1,0 +1,82 @@
+#if UNITY_EDITOR
+using System;
+using System.Collections;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using PocketPlanet.Planet;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace PocketPlanet.PlayTests
+{
+    public class BlockzillaFightTests
+    {
+        const int PlanetOrder = -2;
+        const float RisingSeconds = 3f;
+        const float SecondsPerRound = 2.5f;
+
+        [UnityTest]
+        public IEnumerator BlockzillaRisesBehindThePlanetAndWalksInFrontOfIt()
+        {
+            yield return LoadCity();
+            var monster = Summon("BlockZilla", "Blockzilla", "BlockZillaBehaviour", Vector2.up);
+            var picture = monster.GetComponentInChildren<SpriteRenderer>();
+            yield return null;
+            Assert.AreEqual(RowDepth.BehindPlanet, picture.sortingOrder);
+            Assert.Less(picture.sortingOrder, PlanetOrder);
+
+            yield return new WaitForSeconds(RisingSeconds + .2f);
+            Assert.Greater(picture.sortingOrder, PlanetOrder);
+        }
+
+        [UnityTest]
+        public IEnumerator BlockmanKeepsStrikingInEveryRound()
+        {
+            yield return LoadCity();
+            var monster = Summon("BlockZilla", "Blockzilla", "BlockZillaBehaviour", Vector2.up);
+            yield return new WaitForSeconds(RisingSeconds + .2f);
+            var hero = Summon("Blockman", "BlockMan", "Citizen_Blockman", monster.transform.position + monster.transform.right);
+            var body = hero.GetComponentInChildren<Animator>().transform;
+            var engaged = monster.GetType().GetField("blockmanTarget");
+            for (float end = Time.time + 20f; Time.time < end && !(Object)engaged.GetValue(monster);)
+                yield return null;
+            Assert.IsTrue((Object)engaged.GetValue(monster));
+
+            float side = 1f;
+            for (int round = 0; round < 4; round++)
+            {
+                int crossings = 0;
+                for (float end = Time.time + SecondsPerRound; Time.time < end;)
+                {
+                    yield return null;
+                    float now = Vector3.Dot(body.position - monster.transform.position, monster.transform.right);
+                    if (now * side < 0f)
+                        crossings++;
+                    side = now;
+                }
+                Assert.GreaterOrEqual(crossings, 2, $"round {round}");
+            }
+        }
+
+        static Component Summon(string trigger, string category, string behaviour, Vector2 place)
+        {
+            var kind = Type.GetType("EventCategory, Assembly-CSharp");
+            var prefab = Resources.Load<GameObject>(trigger == "Blockman" ? "Events/Blockman" : "Events/Blockzilla");
+            Type.GetType("EventHandler, Assembly-CSharp").GetMethod("Trigger" + trigger, BindingFlags.Public | BindingFlags.Static)
+                .Invoke(null, new[] { Enum.Parse(kind, category), place, prefab, true });
+            var type = Type.GetType(behaviour + ", Assembly-CSharp");
+            return (Component)Object.FindObjectsByType(type, FindObjectsInactive.Exclude).Single();
+        }
+
+        static IEnumerator LoadCity()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+        }
+    }
+}
+#endif

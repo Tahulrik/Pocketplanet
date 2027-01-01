@@ -102,7 +102,7 @@ public class BlockZillaBehaviour : Damageable {
 	{
 		isSpawning = true;
 		var rend = GetComponentInChildren<SpriteRenderer> ();
-		rend.sortingOrder = -1;
+		rend.sortingOrder = PocketPlanet.Planet.RowDepth.BehindPlanet;
 
 		yield return new WaitForSeconds (3f);
 
@@ -127,7 +127,7 @@ public class BlockZillaBehaviour : Damageable {
 	public void Despawn()
 	{
 		isDespawning = true;
-		GetComponentInChildren<SpriteRenderer> ().sortingOrder = -1;
+		GetComponentInChildren<SpriteRenderer> ().sortingOrder = PocketPlanet.Planet.RowDepth.BehindPlanet;
 
 		if (BlockZillaDespawn != null) {
 			BlockZillaDespawn (gameObject);

@@ -19,6 +19,9 @@ namespace PocketPlanet.Planet
         // Just in front of the planet, still behind characters.
         public const int AcrossLayers = -1;
 
+        // Just behind the planet, still in front of the sky, so the rim hides whatever rises from below it.
+        public const int BehindPlanet = -3;
+
         static readonly int[] SortingBases = { -5, -8, -11 };
         static readonly float[] Scales = { 1f, 0.91f, 0.82f };
         static readonly float[] Shades = { 1f, 0.72f, 0.5f };

@@ -8,6 +8,9 @@ using Buildings;
 
 public class Citizen_Blockman : CitizenBehaviour {
 
+	const string AttackState = "Citizen_Executing Action";
+	const float AttackBlend = 0.2f;
+	const float RestBetweenBlows = 0.5f;
 
 	bool moveIdle = false;
 	bool fighting = false;
@@ -108,7 +111,7 @@ public class Citizen_Blockman : CitizenBehaviour {
 			Planet.RotateObjectToSurface(gameObject);
 
 			//Find threshold such that it fits with the target
-			if (dist < 0.1f)
+			if (dist < 0.1f && currentTarget.IsThreat)
 			{
 				walkDirection = WalkDirection.Stationary;
 				StartFight ();
@@ -193,19 +196,12 @@ public class Citizen_Blockman : CitizenBehaviour {
 
 	IEnumerator Fight()
 	{
-	 	
-		while (fighting) {
+		anim.SetBool ("ExecutingAction", true);
+		anim.CrossFadeInFixedTime (AttackState, AttackBlend);
+		while (fighting && !endingfight) {
 			DealDamage ();
-			anim.SetBool ("ExecutingAction", true);
-			//print(gameObject.name + "Delt Damage");
-			yield return new WaitForSeconds (AttackCooldown);
-
-			anim.SetBool ("ExecutingAction", false);
-
-			yield return new WaitForSeconds (0.5f);
+			yield return new WaitForSeconds (AttackCooldown + RestBetweenBlows);
 		}
-
-
 	}
 
 
@@ -223,9 +219,9 @@ public class Citizen_Blockman : CitizenBehaviour {
 	IEnumerator StopFighting()
 	{
 		endingfight = true;
+		anim.SetBool ("ExecutingAction", false);
 		yield return new WaitForSeconds (3f);
 		anim.SetInteger("Movement", 0);
-		anim.SetBool ("ExecutingAction", false);
 		endingfight = false;
 		fighting = false;
 		punches.End();
