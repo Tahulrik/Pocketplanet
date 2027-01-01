@@ -222,13 +222,15 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator AMoveOutOfReachOfABunker_IsRefusedForAnEntrance()
+		public IEnumerator AnEntrance_MayMoveOutOfReachOfItsBunker_AndBack()
 		{
 			var city = Get<object>(GameType("PlanetDistricts"), "Current");
 			Assert.IsNotNull(Call(city, "Dig", Prefab("Bunker").GetComponent(GameType("BuriedBuilding")), Middle(Here)));
 			yield return Build("BunkerEntrance", Middle(Here) + 1.5f);
-			Assert.IsFalse(Move(Made, FreePlotFor(Made, Middle(There))));
+			yield return MoveTo(Made, FreePlotFor(Made, Middle(There)));
+			Assert.AreEqual(0, ((ICollection)Call(District("Entrances"), "ReachedFrom", Made)).Count);
 			yield return MoveTo(Made, FreePlotFor(Made, Middle(Here) - 1.5f));
+			Assert.AreEqual(1, ((ICollection)Call(District("Entrances"), "ReachedFrom", Made)).Count);
 		}
 	}
 }

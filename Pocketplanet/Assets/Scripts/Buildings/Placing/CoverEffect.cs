@@ -12,7 +12,7 @@ namespace Buildings
 
 		public void OnOthers(Candidate candidate, IReadOnlyList<Building> city, List<BuildingEffect> found)
 		{
-			if (candidate.Building is not ICoversBuildings cover)
+			if (candidate.Building is not ICoversBuildings cover || cover.ObstacleAt(candidate.Arc) != null)
 				return;
 			FindOthersLike(candidate.Building);
 			var range = cover.ReachedFrom(candidate.Arc);
@@ -24,14 +24,24 @@ namespace Buildings
 			}
 		}
 
-		public void OnItself(Candidate candidate, IReadOnlyList<Building> city, List<BuildingEffect> found) { }
+		public void OnItself(Candidate candidate, IReadOnlyList<Building> city, List<BuildingEffect> found)
+		{
+			if (candidate.Building is ICoversBuildings cover && cover.ObstacleAt(candidate.Arc) is { } obstacle)
+				found.Add(new BuildingEffect(null, EffectKind.Cover, obstacle, false));
+		}
 
 		void FindOthersLike(Component building)
 		{
 			covered.Clear();
 			foreach (var other in Object.FindObjectsByType(building.GetType()))
 				if (other != building && other is Damageable { Health: > 0f } standing)
-					covered.Add(((ICoversBuildings)other).ReachedFrom(Reach.Frame.ToCoord(Buried.PositionOf(standing.gameObject)).Arc));
+					AddRange((ICoversBuildings)other, Reach.Frame.ToCoord(Buried.PositionOf(standing.gameObject)).Arc);
+		}
+
+		void AddRange(ICoversBuildings cover, float arc)
+		{
+			if (cover.ObstacleAt(arc) == null)
+				covered.Add(cover.ReachedFrom(arc));
 		}
 
 		bool IsCovered(float arc)

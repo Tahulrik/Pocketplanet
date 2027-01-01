@@ -27,6 +27,7 @@ public static class EntranceCheck
         target.GetType().GetMethods(Hidden).First(m => m.Name == name && m.GetParameters().Length == with.Length).Invoke(target, with);
 
     public static string Run() => Begin(Play);
+    public static string RunNowhere() => Begin(Nowhere);
 
     static string Begin(Func<Task> play)
     {
@@ -173,10 +174,10 @@ public static class EntranceCheck
         await Look(far, 0);
         points = game.gamePoints;
         await HoldCard(far, "BunkerEntrance", .2f);
-        Check(Held.Spot.Reason == PlacementReason.NoBunker, "out of range is refused: " + Held.Spot.Reason);
-        await Picture("refused");
+        Check(Held.Spot.Fits, "it fits out of reach of a bunker too: " + Held.Spot.Reason);
+        await Picture("nowhere");
         await Lift();
-        Check(points == game.gamePoints, "a refused entrance is free");
+        Check(points - game.gamePoints == 1, "that one costs 1 as well");
         Time.timeScale = 6;
         await Until(() => (bool)Tell(entrances, "HasEntrance", bunker), 120, "the finished entrance reaches the bunker");
         Check((bool)Tell(entrances, "HasEntrance", second), "it reaches the second, unjoined bunker too");
@@ -201,6 +202,70 @@ public static class EntranceCheck
         foreach (var one in people)
             Check(one != null && one.inBuilding && one.HomeBuilding != null && Vector2.Distance(one.transform.position, one.HomeBuilding.transform.position) < .1f,
                 $"{(one != null ? one.name + " home " + (one.HomeBuilding != null) + " indoors " + one.inBuilding : "gone")}");
+        log.Add("DONE");
+    }
+
+    // Places an entrance with no bunker on the planet, then builds one below and takes it away again. Needs Starting Town.
+    static async Task Nowhere()
+    {
+        var game = GameHandler.Instance;
+        game.AddGamePoints(20);
+        object network = Of(City, "Network"), entrances = Of(City, "Entrances"), emergency = Of(City, "Emergency");
+        foreach (var old in ((System.Collections.IEnumerable)Of(network, "Shelters")).Cast<object>().ToArray()) Tell(network, "Remove", old);
+        var planet = PlanetHost.Active.Planet;
+        var footprint = PlanetFootprint.For(Resources.Load<GameObject>("Buildings/Landmarks/BunkerEntrance"));
+        await Until(() => Object.FindAnyObjectByType<Citizens.Citizen_Civilian>() != null, 60, "someone lives here");
+        float town = Frame.ToCoord(Object.FindAnyObjectByType<Citizens.Citizen_Civilian>().transform.position).Arc;
+        float spot = Enumerable.Range(0, 100).Select(i => town + (i % 2 == 0 ? .05f : -.05f) * i).First(a =>
+            (bool)Tell(network, "Vacant", a) && (BuildRowSelection.ActiveRow is { } row ? planet.Placement.Check(footprint, a, row) : planet.Placement.Check(footprint, a)).IsValid);
+        await Look(spot, 0);
+        touch = LeanTouch.Instances[0];
+        touch.enabled = false;
+        LeanTouch.Instances.Add(touch);
+        int points = game.gamePoints;
+        await HoldCard(spot, "BunkerEntrance", .2f);
+        for (int i = 0; i < 90; i++) await Step(true);
+        Check(Held.Spot.Fits, "the entrance fits without any bunker: " + Held.Spot.Reason);
+        Check(Object.FindObjectsByType<UnityEngine.UI.Text>().Any(t => t.text.Contains("No bunker yet")), "the preview says so");
+        Check(!Object.FindObjectsByType<UnityEngine.UI.Text>().Any(t => t.text.Contains("Shelter +")), "and promises no shelter");
+        await Picture("nowhere-held");
+        await Lift();
+        Check(points - game.gamePoints == 1, $"it cost {points - game.gamePoints}");
+        Time.timeScale = 6;
+        Buildings.BunkerEntrance Made() => Object.FindAnyObjectByType<Buildings.BunkerEntrance>();
+        await Until(() => Made() != null && Made().IsOperational, 200, "it gets finished");
+        Time.timeScale = 1;
+        var entrance = Made();
+        await Awaitable.WaitForSecondsAsync(.3f);
+        bool Sign() => entrance.GetComponentsInChildren<Transform>().Any(part => part.name == "Dead end sign");
+        bool Runs() => Object.FindObjectsByType<Citizens.Citizen_Civilian>().Any(one => one.CurrentAction?.GetType().Name == "SeekShelter");
+        Check(Sign(), "a sign hangs on its door");
+        float arc = Frame.ToCoord(entrance.transform.position).Arc;
+        await Look(arc, 0);
+        await Picture("nowhere-sign");
+        var selection = Object.FindAnyObjectByType<WorldTapSelector>().Selection;
+        selection.Select(entrance.gameObject);
+        await Awaitable.WaitForSecondsAsync(1.5f);
+        foreach (var button in Object.FindObjectsByType<UnityEngine.UI.Button>().Where(b => b.name == "Info")) button.onClick.Invoke();
+        await Awaitable.WaitForSecondsAsync(.5f);
+        await Picture("nowhere-info");
+        Tell(emergency, "Alert", 8f);
+        await Awaitable.WaitForSecondsAsync(6f);
+        Check(!Runs(), "in danger nobody runs to it");
+        await Awaitable.WaitForSecondsAsync(3f);
+        object bunker = null;
+        for (float step = 0; bunker == null && step < 3; step += .1f) bunker = Tell(network, "Build", arc + step) ?? Tell(network, "Build", arc - step);
+        await Awaitable.WaitForSecondsAsync(.3f);
+        Check((bool)Tell(entrances, "HasEntrance", bunker) && !Sign(), "with a bunker below it works by itself and the sign is gone");
+        await Picture("nowhere-works");
+        Time.timeScale = 6;
+        Tell(emergency, "CallDrill", bunker);
+        var beds = (System.Collections.IList)Of(bunker, "Beds");
+        await Until(() => beds.Cast<object>().Any(one => (bool)Of(one, "Inside")), 120, "people come in");
+        Time.timeScale = 1;
+        Tell(network, "Remove", bunker);
+        await Awaitable.WaitForSecondsAsync(1f);
+        Check(Sign() && !Runs(), "once the bunker is gone the sign is back and nobody heads there");
         log.Add("DONE");
     }
 }

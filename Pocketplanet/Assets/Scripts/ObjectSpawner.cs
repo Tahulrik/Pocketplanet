@@ -115,10 +115,7 @@ public class ObjectSpawner : MonoBehaviour {
 		var districts = PlanetDistricts.Current;
 		if (districts != null && prefab.TryGetComponent<BuriedBuilding>(out var room))
 			return new BuriedSite(districts, room);
-		var street = new SurfaceSite(PocketPlanet.Planet.PlanetHost.Active.Planet, prefab, Release);
-		return districts != null && prefab.TryGetComponent<Buildings.BunkerEntrance>(out _)
-			? new EntranceSite(street, districts.Entrances, districts.Planet.Frame)
-			: street;
+		return new SurfaceSite(PocketPlanet.Planet.PlanetHost.Active.Planet, prefab, Release);
 	}
 
 	void Release(Vector2 position) => Released?.Invoke (currentType, position, prefab, true);

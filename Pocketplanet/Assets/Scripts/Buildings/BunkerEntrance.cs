@@ -4,7 +4,7 @@ using PocketPlanet.Planet;
 
 namespace Buildings
 {
-	/// <summary>The way down to every bunker in reach. It needs no power or water.</summary>
+	/// <summary>The way down to every bunker in reach. It may stand before there is one, and needs no power or water.</summary>
 	public sealed class BunkerEntrance : Building, ILandmark, ICoversBuildings
 	{
 		/// <summary>How far away people still run to it when danger comes.</summary>
@@ -16,12 +16,9 @@ namespace Buildings
 		internal bool Open => Ready && !IsOnFire;
 		public override bool IsOperational => Ready;
 
-		internal override PlacementReason ObjectionTo(PlacementResult plot) =>
-			plot.IsValid && PlanetDistricts.Current is { } districts && districts.Entrances.LeadsFrom(plot.Range.Center).Count == 0
-				? PlacementReason.NoBunker : plot.Reason;
-
 		string ICoversBuildings.Cover => "Shelter";
 		bool ICoversBuildings.Covers(Building building) => BuildingNeeds.UsesUtilities(building);
+		string ICoversBuildings.ObstacleAt(float arc) => PlanetDistricts.Current is { } city && city.Entrances.LeadsFrom(arc).Count == 0 ? "No bunker yet" : null;
 		ArcRange IHasRange.ReachedFrom(float arc) => Reach.Land.Within(arc, AlarmRange);
 
 		void OnEnable() => entrances.Add(this);

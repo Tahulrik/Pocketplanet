@@ -32,6 +32,8 @@ The camera zooms out until the widest range of the building fits, lights up ever
 | No goods | The shop would close, as some factory makes its goods but none supplies it. The factory also tells how many, as they may be far away | `GoodsEffect` |
 | Fire safety, Police, Medical care, Defense, Shelter, Backup power | ++ for a building nobody of the kind covers yet, + where there is one already | `CoverEffect`, the range of the building |
 
+A bunker entrance covers nobody where it leads to no bunker. It says "No bunker yet" in red there instead.
+
 Green is good, red is bad. The label below the street is for the building itself. While moving, what the old neighbours lose shows too. Wealth already reached is never lost this way.
 
 A card held near the side of the screen turns the planet. Only the direction from the planet's centre decides the spot, so the finger can stay in the sky and leave the ground in view.

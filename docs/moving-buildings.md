@@ -8,7 +8,7 @@ The selector at the left edge lights the layer it lands in. Hovering over anothe
 - Green scaffolding stands around the building and on the new plot. The building keeps working at the old place until the time is up, then it stands at the new one with everything it had.
 - Both plots stay taken until then. The old one is free afterwards.
 - A move can't start during a fire or other work. A fire, somebody looking inside or a spaceplane in the air makes it wait.
-- The usual placement rules apply. A resort keeps its kind: ski needs a mountain with snow, a garden resort needs grassland. A bunker entrance needs a bunker in reach.
+- The usual placement rules apply. A resort keeps its kind: ski needs a mountain with snow, a garden resort needs grassland. A bunker entrance may stand anywhere, but leads nowhere without a bunker in reach.
 - A building that is destroyed during its move frees the new plot. The points are gone.
 - Bunkers, vaults and generators don't move, as tunnels are tied to them.
 

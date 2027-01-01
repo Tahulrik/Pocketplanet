@@ -27,6 +27,8 @@ internal sealed class PlanetDistricts : MonoBehaviour
     internal IPlanet Planet { get; private set; }
     internal UndergroundView Below { get; private set; }
 
+    DeadEndSigns deadEnds;
+
     void Start()
     {
         var host = PlanetHost.Active;
@@ -41,6 +43,7 @@ internal sealed class PlanetDistricts : MonoBehaviour
         Generators = new GeneratorYard(Ground, Planet.Frame, PlanetUtilities.For(host));
         Gold = new GoldPile(GameHandler.Instance, Vaults);
         Entrances = new EntranceRoutes(Network, Planet.Underground.Track(0));
+        deadEnds = new DeadEndSigns(Entrances);
         Emergency = new Evacuation(Network, Entrances, Planet.Frame);
         Transit = new Transit(Planet, Emergency);
         Orbit = new OrbitFleet(Planet);
@@ -108,6 +111,7 @@ internal sealed class PlanetDistricts : MonoBehaviour
         MeteorHandler.MeteorFired -= Warn;
         Building.FireStarted -= WarnOfFire;
         EventHandler.BlockzillaSpawned -= Monster;
+        deadEnds.Dispose();
         Entrances.Dispose();
         Network.Dispose();
         Vaults.Dispose();

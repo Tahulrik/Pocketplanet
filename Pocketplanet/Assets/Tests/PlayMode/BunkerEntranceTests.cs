@@ -70,6 +70,31 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual(0, Leads(arc - 1));
 		}
 
+		static bool SignHangs(Component entrance) => entrance.GetComponentsInChildren<Transform>(true)
+			.Any(part => part.name == "Dead end sign" && part.gameObject.activeSelf);
+
+		[UnityTest]
+		public IEnumerator AnEntranceWithoutABunker_WaitsForOne()
+		{
+			float arc = Middle(Here) + 1.5f;
+			yield return Build(Entrance, arc);
+			yield return null;
+			Assert.IsTrue(SignHangs(Made));
+			yield return Until(() => People("Citizen_Civilian").Any(), 60);
+			Call(Emergency, "Alert", 5f);
+			yield return new WaitForSeconds(3);
+			Assert.IsFalse(People("Citizen_Civilian").Any(one => ActionOf(one)?.GetType().Name == "SeekShelter"));
+			var bunker = Bunker(arc);
+			yield return null;
+			yield return null;
+			Assert.IsTrue(HasEntrance(bunker));
+			Assert.IsFalse(SignHangs(Made));
+			Call(Network, "Remove", bunker);
+			yield return null;
+			yield return null;
+			Assert.IsTrue(SignHangs(Made));
+		}
+
 		[UnityTest]
 		public IEnumerator LaunchShaftBetween_BlocksTheWay()
 		{

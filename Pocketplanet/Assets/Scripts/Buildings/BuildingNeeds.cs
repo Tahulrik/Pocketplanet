@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Buildings
 {
-	internal enum NeedKind { Power, Water, Workers, Goods, Missiles }
+	internal enum NeedKind { Power, Water, Workers, Goods, Missiles, Bunker }
 
 	/// <summary>Short means it still works, but not fully or not for long.</summary>
 	internal enum NeedLevel { Supplied, Short, Missing }
@@ -44,6 +44,8 @@ namespace Buildings
 				needs.Add(Stock(shop));
 			if (building is Building_PublicService_MissileSilo { HasLauncher: true } silo)
 				needs.Add(Ammunition(silo.Missiles));
+			if (building is BunkerEntrance entrance && PlanetDistricts.Current is { } city)
+				needs.Add(WayDown(city.Entrances, entrance));
 			return needs;
 		}
 
@@ -88,6 +90,16 @@ namespace Buildings
 		static BuildingNeed Ammunition(MissileStock stock) => new(NeedKind.Missiles,
 			stock.Count == 0 ? NeedLevel.Missing : stock.Count * 2 <= stock.Capacity ? NeedLevel.Short : NeedLevel.Supplied,
 			$"{stock.Count} of {stock.Capacity} left{(stock.Count == 0 ? ", refill them" : "")}");
+
+		static BuildingNeed WayDown(EntranceRoutes routes, BunkerEntrance entrance)
+		{
+			int bunkers = routes.ReachedFrom(entrance).Count;
+			if (bunkers > 0)
+				return new BuildingNeed(NeedKind.Bunker, NeedLevel.Supplied, bunkers == 1 ? "Leads to a bunker" : $"Leads to {bunkers} bunkers");
+			return routes.AwaitsBunker(entrance)
+				? new BuildingNeed(NeedKind.Bunker, NeedLevel.Short, "Its bunker is still being built")
+				: new BuildingNeed(NeedKind.Bunker, NeedLevel.Missing, "No bunker nearby, leads nowhere yet");
+		}
 
 		static BuildingNeed Stock(Building_Normal_Service shop) => GoodsSupply.Covers(shop)
 			? new BuildingNeed(NeedKind.Goods, NeedLevel.Supplied, "Has goods to sell")

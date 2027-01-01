@@ -267,11 +267,9 @@ public class BuildingActionProvider : IContextActionProvider
 
 	static string WayDown(EntranceRoutes entrances, BunkerEntrance entrance)
 	{
-		if (entrances.AwaitsBunker(entrance))
-			return "Its bunker is still being built";
 		var reached = entrances.ReachedFrom(entrance);
 		return reached.Count == 0
-			? "Leads nowhere · Build a bunker nearby"
+			? entrances.AwaitsBunker(entrance) ? "Opens when its bunker is finished" : "Build a bunker nearby to use it"
 			: $"Bunkers {reached.Count} · Beds {reached.Sum(bunker => bunker.Beds.Count)} / {reached.Sum(bunker => bunker.Capacity)}";
 	}
 

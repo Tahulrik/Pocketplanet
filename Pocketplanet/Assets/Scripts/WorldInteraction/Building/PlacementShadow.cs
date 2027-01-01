@@ -59,7 +59,6 @@ public sealed class PlacementShadow : MonoBehaviour
 		PlacementReason.Water => "Can't build on water",
 		PlacementReason.Occupied => "Too close to another building",
 		PlacementReason.RowNotAllowed => "Not allowed in this layer",
-		PlacementReason.NoBunker => "No bunker within reach",
 		PlacementReason.NoMountain => "Needs a mountain",
 		PlacementReason.NoMountainOrBeach => "Needs a mountain or a beach",
 		PlacementReason.NoSnow => "Needs a mountain with snow",
