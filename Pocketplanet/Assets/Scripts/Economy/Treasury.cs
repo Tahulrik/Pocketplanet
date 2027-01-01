@@ -5,6 +5,7 @@ using Buildings;
 internal sealed class Treasury
 {
     internal const int Pocket = 10;
+    /// <summary>At level 1. LevelRules has the others.</summary>
     internal const int BankRoom = 20;
     internal const int VaultRoom = 10;
 
@@ -12,16 +13,18 @@ internal sealed class Treasury
 
     internal Treasury(CityFinances city) => this.city = city;
 
-    /// <summary>The bank with the vault below it. It is the only one, except in old cities, where a second one adds nothing.</summary>
+    /// <summary>The bank with the vault below it. It is the only one, except in old cities, where a second one adds nothing. There it is the one that grew or is growing.</summary>
     internal Building_Normal_Service_Bank Bank
     {
         get
         {
             var services = city.Services;
+            Building_Normal_Service_Bank best = null;
             for (int i = 0; i < services.Count; i++)
-                if (services[i] is Building_Normal_Service_Bank bank && bank != null && bank.Ready)
-                    return bank;
-            return null;
+                if (services[i] is Building_Normal_Service_Bank bank && bank != null && bank.Ready
+                    && (best == null || bank.Outranks(best)))
+                    best = bank;
+            return best;
         }
     }
 
@@ -29,7 +32,7 @@ internal sealed class Treasury
 
     static int ExtraRoom => PlanetDistricts.Current != null ? PlanetDistricts.Current.Vaults.Standing * VaultRoom : 0;
 
-    internal int BaseRoom => Bank != null ? BankRoom : Pocket;
+    internal int BaseRoom => Bank is { } bank ? bank.PointRoom : Pocket;
 
     internal int Fitting(int points, int held) => Math.Clamp(Capacity - held, 0, points);
 

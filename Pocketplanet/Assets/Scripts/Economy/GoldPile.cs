@@ -16,7 +16,8 @@ internal sealed class GoldPile
     }
 
     internal int Bars => Mathf.RoundToInt(shown);
-    internal int BarsInBank => Mathf.Clamp(Bars, 0, Treasury.BankRoom);
+    /// <summary>A bigger bank has the same shelves, so its bars are worth more.</summary>
+    internal int BarsInBank => Mathf.CeilToInt(Mathf.Clamp01(Bars / (float)game.Treasury.BaseRoom) * Treasury.BankRoom);
 
     internal void Move(float seconds)
     {

@@ -75,7 +75,7 @@ namespace Citizens.Jobs
 			foreach (var place in employers)
 				if (place == null)
 					place.Staff.Resize(0);
-				else if (place.IsAbandoned)
+				else if (place.IsAbandoned || place.Posts == 0)
 				{
 					place.Staff.Resize(0);
 					VacancySign.Show(place, false);

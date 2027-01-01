@@ -15,6 +15,18 @@ namespace Buildings
                 (new Vector2(0.555f, 0.865f), 1.8f, 1.8f),
                 (new Vector2(0.825f, 0.705f), 1f, 1.2f)
             },
+            ["PowerPlant2"] = new[]
+            {
+                (new Vector2(0.22f, 0.992f), 2.2f, 2.2f),
+                (new Vector2(0.555f, 0.887f), 1.8f, 1.8f),
+                (new Vector2(0.825f, 0.754f), 1f, 1.2f)
+            },
+            ["PowerPlant3"] = new[]
+            {
+                (new Vector2(0.22f, 0.993f), 2.2f, 2.2f),
+                (new Vector2(0.555f, 0.903f), 1.8f, 1.8f),
+                (new Vector2(0.85f, 0.94f), 1.8f, 2f)
+            },
             ["Factory"] = new[]
             {
                 (new Vector2(0.77f, 0.985f), 1.9f, 1.8f),

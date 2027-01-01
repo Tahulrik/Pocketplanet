@@ -1,4 +1,5 @@
-# Draws the small fronts that the harbor, airport, factory and subway station start with and the taller ones they and the missile silo end with,
+# Draws the small fronts that the harbor, airport, factory and subway station start with, the taller ones they and the missile silo end with,
+# and the two taller ones of the power plant, water plant and bank,
 # put together from pieces of the full pictures. Run again after changing a full front. Measurements are in art pixels of 10 source pixels, from the top left.
 import importlib.util, os
 
@@ -39,7 +40,7 @@ class TallerPicture(Picture):
     """The full picture with room for one more storey. What is above the cut moves up."""
     def __init__(self, name, storey):
         full = art.read(f"{FOLDER}{name}.png")
-        super().__init__(name, len(full[0]) // 4 // CELL, len(full) // CELL + storey)
+        super().__init__(name, -(-len(full[0]) // (4 * CELL)), len(full) // CELL + storey)
         self.storey = storey
 
     def open(self, left, right, cut):
@@ -177,6 +178,52 @@ def tall_silo():
     tall.fill(66, 4, 79, 8, 3, 1)
     tall.fill(69, 3, 80, 6, 1, 2)
     tall.save()
+
+class RaisedPicture(TallerPicture):
+    """The full picture with one more storey for every level above the first."""
+    def __init__(self, name, level, storey, cut):
+        super().__init__(name, storey * (level - 1))
+        self.level, self.one, self.cut = level, storey, cut
+        self.open(0, len(self.cells[0]), cut)
+
+    def storeys(self):
+        return range(self.cut, self.cut + self.storey, self.one)
+
+    def save(self):
+        Picture.save(self, f"Resources/StationFronts/{self.name}{self.level}.png")
+
+def plant_storeys(tall):
+    for top in tall.storeys():
+        for row in range(top, top + tall.one):
+            tall.copy(0, 54, 60, 1, 0, row)
+        tall.copy(4, 58, 15, 13, 4, top + 2)
+        tall.copy(42, 58, 15, 13, 42, top + 2)
+        tall.copy(5 if top == tall.cut else 43, 58, 12, 10, 24, top + 2)
+        tall.copy(4, 68, 14, 2, 23, top + 12)
+
+def tall_power(level):
+    tall = RaisedPicture("PowerPlant", level, 16, 55)
+    plant_storeys(tall)
+    if level == 3:
+        tall.copy(26, 10, 16, 21, 43, 6)
+        for row in range(27, 39):
+            tall.copy(26, 19 + (row - 27) % 12, 16, 1, 43, row)
+    tall.save()
+
+def tall_water(level):
+    tall = RaisedPicture("WaterPlant", level, 16, 55)
+    plant_storeys(tall)
+    tall.save()
+
+def tall_bank(level):
+    tall = RaisedPicture("Bank", level, 15, 54)
+    for top in tall.storeys():
+        tall.copy(0, 39, 98, 15, 0, top)
+    tall.save()
+
+for raised in (tall_power, tall_water, tall_bank):
+    for level in (2, 3):
+        raised(level)
 
 for draw in (harbor, subway, airport, factory, tall_harbor, tall_subway, tall_airport, tall_factory, tall_silo):
     draw()

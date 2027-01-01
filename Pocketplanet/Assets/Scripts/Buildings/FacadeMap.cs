@@ -87,6 +87,22 @@ namespace Buildings
         static FacadeMap SmallStation(int firstX) =>
             new FacadeMap(null, firstX + 160, 30, 280).Row(80, firstX + 10, firstX + 470);
 
+        static FacadeMap Plant(params int[] upperFloors)
+        {
+            var map = new FacadeMap(null, 228, 30).Row(120, 48, 428);
+            foreach (int y in upperFloors)
+                map.Row(y, 48, 238, 428);
+            return map;
+        }
+
+        static FacadeMap Bank(int floors)
+        {
+            var map = new FacadeMap(null, 350, 90, 280).Row(170, 130, 730);
+            for (int floor = 1; floor < floors; floor++)
+                map.Row(170 + floor * 150, 130, 330, 530, 730);
+            return map;
+        }
+
         static void AddShops(Dictionary<string, FacadeMap> maps)
         {
             var medium = new FacadeMap("ShopMedium", 400, 30).Row(80, 130, 250, 570).Floors(90, 160, 4, 1);
@@ -136,7 +152,7 @@ namespace Buildings
                 .Row(80, 65, 405).Row(220, 65, 405).Row(360, 65, 235, 405);
             var apartment = new FacadeMap("Apartment", 220, 20).Row(80, 60, 410).Floors(60, 170, 3, 7);
             var tower = new FacadeMap("Highrise", 250, 20, 280).Row(80, 60, 600).Floors(70, 170, 4, 14);
-            var utility = new FacadeMap(null, 228, 30).Row(120, 48, 428);
+            var utility = Plant();
             var hardware = new FacadeMap("Hardware", 68, 30);
             hardware.windows.Add(Opening(278, 110, 240, 200));
             var silo = new FacadeMap(null, 530, 0, 140, 160).WithLeaves(2);
@@ -193,8 +209,7 @@ namespace Buildings
                 ["HarborSmall"] = new FacadeMap(null, 300, 50, 160, 220).Row(130, 110),
                 ["SubwayStationSmall"] = new FacadeMap(null, 140, 30, 280).WithLeaves(0),
                 ["BunkerEntrance"] = entrance,
-                ["Bank"] = new FacadeMap(null, 350, 90, 280)
-                    .Row(170, 130, 730).Row(320, 130, 330, 530, 730).Row(470, 130, 330, 530, 730),
+                ["Bank"] = Bank(3),
                 ["FireStationSmall"] = SmallStation(44),
                 ["HospitalSmall"] = SmallStation(102),
                 ["PoliceSmall"] = SmallStation(63),
@@ -208,6 +223,9 @@ namespace Buildings
                 ["PoliceLarge"] = Station(63, 5),
                 ["MilitaryBaseLarge"] = Station(63, 5),
                 ["PowerPlant"] = utility, ["WaterPlant"] = utility,
+                ["PowerPlant2"] = Plant(290), ["WaterPlant2"] = Plant(290),
+                ["PowerPlant3"] = Plant(290, 450), ["WaterPlant3"] = Plant(290, 450),
+                ["Bank2"] = Bank(4), ["Bank3"] = Bank(5),
                 ["Silo"] = silo,
                 ["SiloLarge"] = tallSilo,
                 ["RobotHangar"] = robotHangar, ["RobotHangarEmpty"] = robotHangar

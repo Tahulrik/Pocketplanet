@@ -33,7 +33,7 @@ public static class LandmarkSizeCheck
 		await Shoot(name + "-fire");
 		landmark.StopFire();
 		await Awaitable.WaitForSecondsAsync(.5f);
-		log.AppendLine($"{name}: paid {Call(landmark, "TryGrow", GameHandler.Instance)} health {landmark.Health}/{landmark.MaxHealth}");
+		log.AppendLine($"{name}: paid {Call(Hidden(landmark, "Growth"), "TryGrow", GameHandler.Instance)} health {landmark.Health}/{landmark.MaxHealth}");
 		await Awaitable.WaitForSecondsAsync(4f);
 		await Shoot(name + "-scaffold");
 		var work = landmark.GetComponent("UpgradeWork");

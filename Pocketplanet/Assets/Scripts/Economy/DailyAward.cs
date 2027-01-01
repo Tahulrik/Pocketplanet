@@ -2,15 +2,17 @@ using System;
 using Saving;
 using UnityEngine;
 
-/// <summary>The points for opening the game on a new day: one part for keeping the budget, one for the city.</summary>
+/// <summary>The points for opening the game on a new day: one part for keeping the budget, one for the city, one for saving.</summary>
 internal readonly struct DailyAward
 {
     internal int Economy { get; }
     internal int Buildings { get; }
-    internal int Total => Economy + Buildings;
+    internal int Interest { get; }
+    internal int Total => Economy + Buildings + Interest;
 
-    DailyAward(int economy, int buildings)
+    DailyAward(int economy, int buildings, int interest = 0)
     {
+        Interest = interest;
         Economy = economy;
         Buildings = buildings;
     }
@@ -22,13 +24,17 @@ internal readonly struct DailyAward
         return new DailyAward(economy, Math.Min(worth / PointRates.WorthPerAwardPoint, PointRates.MostFromBuildings));
     }
 
-    public static DailyAward operator +(DailyAward a, DailyAward b) => new(a.Economy + b.Economy, a.Buildings + b.Buildings);
+    internal static DailyAward OfInterest(int points) => new(0, 0, points);
+
+    public static DailyAward operator +(DailyAward a, DailyAward b) => new(a.Economy + b.Economy, a.Buildings + b.Buildings, a.Interest + b.Interest);
 
     internal void Save(SavedValues to)
     {
         to.Set("awardEconomy", Economy);
         to.Set("awardBuildings", Buildings);
+        to.Set("awardInterest", Interest);
     }
 
-    internal static DailyAward Load(SavedValues from) => new(from.Whole("awardEconomy"), from.Whole("awardBuildings"));
+    internal static DailyAward Load(SavedValues from) => 
+        new(from.Whole("awardEconomy"), from.Whole("awardBuildings"), from.Whole("awardInterest"));
 }

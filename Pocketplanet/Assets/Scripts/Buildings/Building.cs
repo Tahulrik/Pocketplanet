@@ -89,8 +89,8 @@ namespace Buildings
 		internal bool NeedsRepair => Ready && !IsUnderWork && Health < MaxHealth;
 		internal static event System.Action<Building> ActionsChanged;
 		internal static event System.Action<Building> ConditionChanged;
-		protected void RefreshActions() => ActionsChanged?.Invoke(this);
-		protected void RefreshCondition() => ConditionChanged?.Invoke(this);
+		internal void RefreshActions() => ActionsChanged?.Invoke(this);
+		internal void RefreshCondition() => ConditionChanged?.Invoke(this);
 		protected Animator anim;
 		public BuildingSize buildingSize;
         public GameObject SoundHolder;
@@ -374,11 +374,14 @@ namespace Buildings
 			}
 		}
 
+		float FireShare => Utilities != null && Utilities.BestLevel(UtilityKind.Water) is var level and > 0
+			? LevelRules.At(LevelRules.FireShare, level) : 1f;
+
 		IEnumerator OnFire()
 		{	
 			while (IsOnFire) 
 			{
-				TakeDamage (FireDamage);
+				TakeDamage (FireDamage * FireShare);
 				yield return new WaitForSeconds (2);
 			}
 		}

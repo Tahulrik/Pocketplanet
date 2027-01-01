@@ -8,6 +8,9 @@ namespace Buildings
 		/// <summary>The picture of a level above the first.</summary>
 		public static Sprite At(Sprite full, int level) => level < LevelRules.Highest ? full : TallerThan(full);
 
+		/// <summary>For one whose first picture is its smallest: two taller ones by its name.</summary>
+		public static Sprite Raised(string name, int level) => Resources.Load<Sprite>($"StationFronts/{name}{level}");
+
 		static Sprite TallerThan(Sprite front) => Resources.Load<Sprite>($"StationFronts/{front.name}Large");
 
 		public static void Show(Building building, Sprite picture)

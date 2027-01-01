@@ -5,7 +5,7 @@ Ulrik (1 January 2027): "All buildings should come in 3 levels initially." Ulrik
 ## Steps
 
 1. The nine buildings that had two levels: harbor, airport, subway station, factory, fire station, hospital, police, military base, missile silo. The silo has its own section below.
-2. Power plant, water plant and bank. Parked.
+2. Power plant, water plant and bank. They have their own section below.
 3. Bunker, vault, generator and entrance. Parked.
 
 Homes, shops and the resort have three levels already.
@@ -34,7 +34,7 @@ Homes, shops and the resort have three levels already.
 - Whoever has no window on the ship or plane travels below deck. The report counts them.
 - Seats are added while it is under way. When a terminal is lost, the extra seats close to new passengers and go once the last one in them has left, whole carriages at a time.
 - Nothing gets worse for a city that stands: level 1 is as good as today.
-- A building counts for one daily point per level (`BuildingWorth`).
+- A building is worth 1 per level (`BuildingWorth`). Two worth make one point of the daily award.
 - Waiting rooms take two full loads. They are not on `Development` yet. When they come they have to follow `TransitNetwork.Seats` instead of `TransitSettings.Windows`.
 
 ## Old cities
@@ -59,3 +59,32 @@ Saved as `level` (`SavedLevel`). Older saves have `small`, `grown` and `core`, w
 Level 2 is the second bay it already had. Level 3 costs 35 and 150 seconds of work and adds a third bay. The two bays fill the plot, so the third one stands on the roof of a bunker that is one storey taller. It takes the same parts as the others: missiles, a rocket pad or a spaceplane. Its missiles rise through the building, behind its front. It gets no extra health, as the second bay gives none either.
 
 `SiloSlots.Bays` counts the open bays (1 to 3) and is saved as `bays`. Older saves only have `core`, which means two. Earlier versions still read `core`.
+
+## Power plant, water plant and bank
+
+Level 1 stays exactly what it is today: one plant of each kind supplies the whole city, and the bank works as before. Nothing ever needs a higher level, so a new city can't get stuck on an upgrade it can't pay. During the work everything keeps running. Prices and work times are those of the other buildings (25 and 35 points, 90 and 150 seconds).
+
+| | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| Both plants: run on without staff | 90 s | 5 min | for ever |
+| Both plants: health | as built | 100 more | 100 more |
+| Both plants: workers needed | 1 | 1 | none |
+| Water plant: damage by fire in the whole city | | 25% less | 50% less |
+| Bank: room for points | 20 | 30 | 40 |
+| Bank: interest with the daily award | none | 1 for every 10 points saved, at most 3 | 2 for every 10, at most 5 |
+
+- **A plant at level 3** has no job any more, so its worker is free for another place. Keeping the job would hold them there, because a plant pays twice what a shop does. Losing the building still cuts the service.
+- **Water** helps with fires only while a plant supplies water. The best working water plant counts, several don't add up.
+- **Interest** is worked out once, when a new day starts, from the points held then. It is a third part of `DailyAward`, saved with it, shown in the award message, and limited by the vaults like every other point. Missed days give none. Somebody who keeps the vaults nearly full loses some of it, so it pays to have room to spare.
+- **Only one bank counts.** In old cities with a spare bank it is the one with the highest level, then the one that is being raised, so a paid upgrade always belongs to the bank that counts. Only that one offers the upgrade.
+- The bank can't be damaged, so it gets no health.
+- The gold below the bank fills its shelves by how full its own room is. At level 1 a bar is one point, as today.
+- Worth: one more per level, like every building. Two worth make one point of the daily award.
+
+### Building it
+
+- `BuildingGrowth`: the level, the work, its scaffold, saving and resuming. `IGrows` is what a building tells it: fronts, the benefit for the question, and what happens when it grows. Landmarks, both plants and the bank have one. Saved as `level` and `growth`; a plant or bank without them is level 1.
+- `UtilityPlant.RunsAlone` is true at level 3. Its `Posts` are 0 then, and `LabourMarket` lets the worker go. `PlanetUtilities`, `IsVital` and `SupplyRisk` ask it.
+- `PlanetUtilities.BestLevel` gives the level of the best working plant. `Building.OnFire` uses it for water.
+- `Treasury.BaseRoom` follows the bank, `Interest` works out what it pays, `BankEventHandler.CatchUp` adds it to the award.
+- `make-landmark-art.py` draws `StationFronts/PowerPlant2`, `PowerPlant3` and so on, with one and two more storeys. `FacadeMap` and `SmokeStacks` know them.

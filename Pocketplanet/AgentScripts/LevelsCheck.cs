@@ -13,6 +13,9 @@ public static class LevelsCheck
 	const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
 	static readonly StringBuilder log = new();
 
+	public static Task<string> Power() => Life("Utilities/PowerPlant");
+	public static Task<string> Water() => Life("Utilities/WaterPlant");
+	public static Task<string> Bank() => Life("Special/Building_Small_Bank");
 	public static Task<string> Harbor() => Life("Landmarks/Harbor");
 	public static Task<string> Airport() => Life("Landmarks/Airport");
 	public static Task<string> Factory() => Life("Landmarks/Factory");
@@ -21,6 +24,60 @@ public static class LevelsCheck
 	public static Task<string> Hospital() => Life("Special/Special_Building_Hospital_White");
 	public static Task<string> Police() => Life("Special/Special_Building_Politi");
 	public static Task<string> Military() => Life("Special/Special_Building_MilitaryBase");
+
+	/// <summary>Raises the plants and the bank of the city itself, and looks at workers, points and saving.</summary>
+	public static async Task<string> Utilities()
+	{
+		Begin();
+		var city = Object.FindObjectsByType<Building>().Where(one => one is UtilityPlant or Building_Normal_Service_Bank).ToList();
+		foreach (var building in city)
+		{
+			foreach (var action in new BuildingActionProvider().ActionsFor(building.gameObject))
+				log.Append(Hidden(action, "Label")).Append(" · ");
+			log.AppendLine();
+		}
+		for (int level = 2; level <= 3; level++)
+		{
+			foreach (var building in city)
+				Call(Hidden(building, "Growth"), "End", true);
+			await Awaitable.WaitForSecondsAsync(2f);
+			foreach (var building in city)
+			{
+				string info = (string)typeof(BuildingActionProvider).GetMethod("Describe", Any).Invoke(null, new object[] { building });
+				var saved = new Saving.SavedValues();
+				Call(building, "SaveUpgrades", saved);
+				var copy = Object.Instantiate(Resources.Load<GameObject>("Buildings/" + (building is Building_Normal_Service_Bank ? "Special/Building_Small_Bank" : "Utilities/" + building.GetComponentInChildren<SpriteRenderer>().sprite.name[..^1])), building.transform.position, Quaternion.identity).GetComponent<Building>();
+				Call(copy, "Prepare", saved);
+				await Awaitable.WaitForSecondsAsync(.3f);
+				Call(copy, "LoadUpgrades", saved);
+				log.AppendLine($"{building.name} {LevelOf(building)}: {info.Replace("\n", " | ")} || posts {Hidden(building, "Posts")} copy {LevelOf(copy)} {copy.GetComponentInChildren<SpriteRenderer>().sprite.name} works {copy.IsOperational}");
+				Object.Destroy(copy.gameObject);
+			}
+			log.AppendLine($"capacity {Hidden(Hidden(GameHandler.Instance, "Treasury"), "Capacity")} fire share {Hidden(Object.FindAnyObjectByType<Building_Normal_Residence>(), "FireShare")}");
+		}
+		var award = typeof(Building).Assembly.GetType("DailyAward");
+		var bothParts = award.GetMethod("op_Addition").Invoke(null, new[] { award.GetMethod("For", Any).Invoke(null, new object[] { 5, 12 }), award.GetMethod("OfInterest", Any).Invoke(null, new object[] { 5 }) });
+		typeof(Building).Assembly.GetType("AwardToast").GetMethod("Show", Any).Invoke(null, new[] { GameHandler.Instance.transform, bothParts, "+17" });
+		await Awaitable.WaitForSecondsAsync(1f);
+		await Shoot("Utilities-award");
+		return log.Append("done").ToString();
+	}
+
+	/// <summary>Whether somebody at a power plant is let go once it needs nobody.</summary>
+	public static async Task<string> FreedWorker()
+	{
+		Begin();
+		var plant = Object.FindObjectsByType<UtilityPlant>().First(one => one.Service == UtilityKind.Power);
+		Time.timeScale = 8f;
+		for (int i = 0; i < 120 && !(bool)Hidden(plant, "IsStaffed"); i++)
+			await Awaitable.WaitForSecondsAsync(1f);
+		log.AppendLine($"at work {Hidden(plant, "IsStaffed")} inside {plant.PeopleInside.Count}");
+		Call(Hidden(plant, "Growth"), "End", true);
+		Call(Hidden(plant, "Growth"), "End", true);
+		await Awaitable.WaitForSecondsAsync(3f);
+		log.AppendLine($"posts {Hidden(plant, "Posts")} staffed {Hidden(plant, "IsStaffed")} inside {plant.PeopleInside.Count} works {plant.IsOperational} sign {plant.transform.GetComponentsInChildren<Transform>().Any(one => one.name.Contains("acancy"))}");
+		return log.Append("done").ToString();
+	}
 
 	static async Task<string> Life(string path)
 	{
@@ -43,7 +100,7 @@ public static class LevelsCheck
 				await AddModule(building, 1);
 			if (level == 3)
 				break;
-			log.AppendLine($"paid {Call(building, station ? "TryUpgradeCore" : "TryGrow", GameHandler.Instance)}");
+			log.AppendLine($"paid {(station ? Call(building, "TryUpgradeCore", GameHandler.Instance) : Call(Hidden(building, "Growth"), "TryGrow", GameHandler.Instance))}");
 			await Awaitable.WaitForSecondsAsync(3f);
 			await Shoot($"{name}-{level}-scaffold");
 			await Finish(building);
@@ -158,16 +215,18 @@ public static class LevelsCheck
 		await Awaitable.WaitForSecondsAsync(2.5f);
 	}
 
+	static int LevelOf(Building building) => (int)(Hidden(building, "Level") ?? Hidden(Hidden(building, "Growth"), "Level"));
+
 	static void Tell(Building building)
 	{
-		log.AppendLine($"level {Hidden(building, "Level")} health {building.Health}/{building.MaxHealth} front {building.GetComponentInChildren<SpriteRenderer>().sprite.name}"
+		log.AppendLine($"level {LevelOf(building)} health {building.Health}/{building.MaxHealth} front {building.GetComponentInChildren<SpriteRenderer>().sprite.name}"
 			+ $" worth {typeof(Building).Assembly.GetType("BuildingWorth").GetMethod("Of", Any).Invoke(null, new object[] { building })}"
 			+ $" vans {Object.FindObjectsByType<MonoBehaviour>().Count(one => one.GetType().Name == "DeliveryVan")}");
 		string actions = building is EmergencyStation ? "StationActions" : "LandmarkActions";
-		if (building is GrowingLandmark && (int)Hidden(building, "Level") == 3)
+		if (building is not EmergencyStation && LevelOf(building) == 3)
 			return;
 		var action = (ContextAction)typeof(Building).Assembly.GetType(actions).GetMethod(building is EmergencyStation ? "Upgrade" : "Grow", Any)
-			.Invoke(null, new object[] { building });
+			.Invoke(null, building is EmergencyStation ? new object[] { building } : new object[] { building, building });
 		Describe(action, "  ");
 	}
 
@@ -277,7 +336,7 @@ public static class LevelsCheck
 		var shop = Object.FindObjectsByType<Building_Normal_Service>().OrderByDescending(one => (bool)Hidden(one, "Open")).First();
 		log.AppendLine($"{shop.name} open {Hidden(shop, "Open")}");
 		var factory = Object.Instantiate(Resources.Load<GameObject>("Buildings/Landmarks/Factory"), shop.transform.position, Quaternion.identity).GetComponent<Factory>();
-		Call(factory, "ShowLevel", 3);
+		Call(Hidden(factory, "Growth"), "Restore", 3);
 		await Awaitable.WaitForSecondsAsync(1f);
 		foreach (object goods in System.Enum.GetValues(Hidden(factory, "Product").GetType()))
 			if (Call(factory, "NextCustomer") == null)

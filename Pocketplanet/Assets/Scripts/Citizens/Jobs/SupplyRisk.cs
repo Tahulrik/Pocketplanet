@@ -42,6 +42,8 @@ namespace Citizens.Jobs
 			int supplied = 0;
 			foreach (var service in Services)
 			{
+				if (PlanetUtilities.For(PlanetHost.Active).RunsAlone(service))
+					continue;
 				var plants = PlantsOf(service);
 				if (plants.Count == 0)
 					continue;

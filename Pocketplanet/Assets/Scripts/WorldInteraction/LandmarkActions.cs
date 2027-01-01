@@ -1,21 +1,24 @@
 using Buildings;
+using UnityEngine;
 
 internal static class LandmarkActions
 {
-	public static ContextAction Grow(GrowingLandmark landmark)
+	public static ContextAction Grow(Building building, IGrows plan)
 	{
-		int next = landmark.Level + 1;
+		var growth = plan.Growth;
+		int next = growth.Level + 1;
+		string health = building.TakesDamage ? $"Health +{LevelRules.HealthPerLevel}\n" : "";
 		int price = LevelRules.PriceOf(next);
 		return new ContextAction("Upgrade", menu =>
 			{
-				if (landmark != null && landmark.TryGrow(GameHandler.Instance))
+				if (building != null && growth.TryGrow(GameHandler.Instance))
 					menu.Close();
 				else
 					menu.ShowInfo("Upgrade unavailable");
 			}, GameHandler.Instance.PriceTag(price), closesMenu: false, icon: ActionIcons.Upgrade,
-				availableWhen: () => landmark != null && landmark.CanGrow && GameHandler.Instance.gamePoints >= price)
-			.AskFirst($"Level {next}\n{landmark.NextBenefit}\nHealth +{LevelRules.HealthPerLevel}\n"
+				availableWhen: () => building != null && growth.CanGrow && GameHandler.Instance.gamePoints >= price)
+			.AskFirst($"Level {next}\n{plan.NextBenefit}\n{health}"
 				+ $"{WorkTimes.Describe(LevelRules.SecondsFor(next))} of work, for good", open =>
-				SelectedRange.Preview(open ? landmark : null, landmark.NextReach));
+				SelectedRange.Preview(open ? building : null, plan.NextReach));
 	}
 }

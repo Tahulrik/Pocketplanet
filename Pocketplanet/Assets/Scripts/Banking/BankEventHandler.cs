@@ -79,8 +79,10 @@ public sealed class BankEventHandler : MonoBehaviour
 		foreach (int day in played.NumbersUntil(date, DayCount))
 			if (replay.Seek(day))
 				days.Add((replay.Points, replay.Event));
-		news.Add(days, DailyAward.For(replay.Morale, BuildingWorth.OfStandingCity()));
-		GameHandler.Instance.Income.BeginDay();
+		var game = GameHandler.Instance;
+		news.Add(days, DailyAward.For(replay.Morale, BuildingWorth.OfStandingCity())
+			+ DailyAward.OfInterest(Interest.On(game.gamePoints, game.Treasury.Bank)));
+		game.Income.BeginDay();
 		played = played.Next(date, DayCount);
 		pointsNote = null;
 		Outcome = BudgetEffects.StatusOf(replay);

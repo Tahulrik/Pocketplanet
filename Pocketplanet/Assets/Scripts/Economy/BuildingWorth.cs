@@ -37,7 +37,7 @@ internal static class BuildingWorth
         Building_Normal_Residence home => OfHome(home.buildingSize),
         Building_Normal_Service_Store shop => shop.Type.Level,
         EmergencyStation station => station.Level,
-        GrowingLandmark landmark => landmark.Level,
+        IGrows plan => plan.Growth.Level,
         Building_PublicService_MissileSilo silo => silo.Slots.Bays,
         Resort resort => OfResort(resort.Level),
         _ => 1

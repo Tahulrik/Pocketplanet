@@ -12,6 +12,7 @@ namespace PocketPlanet.PlayTests
 		const string Station = "SubwayStation";
 		const string Airport = "Airport";
 
+		bool TryGrow() => (bool)Call(Get<object>(Made, "Growth"), "TryGrow", Game);
 		void GivePoints(int points) => Set(Game, "gamePoints", points);
 
 		[UnityTest]
@@ -30,21 +31,21 @@ namespace PocketPlanet.PlayTests
 			yield return Build(Factory, Middle(Here) + 1);
 			float health = Get<float>(Made, "Health");
 			GivePoints(24);
-			Assert.IsFalse((bool)Call(Made, "TryGrow", Game));
+			Assert.IsFalse(TryGrow());
 			GivePoints(25);
-			Assert.IsTrue((bool)Call(Made, "TryGrow", Game));
+			Assert.IsTrue(TryGrow());
 			Assert.IsTrue(Get<bool>(Made, "IsSmall"));
-			Call(Made, "EndGrowth", true);
+			FinishGrowth();
 			Assert.AreEqual(Factory, Picture(Made));
 			Assert.AreEqual(health + 100, Get<float>(Made, "Health"));
 			GivePoints(34);
-			Assert.IsFalse((bool)Call(Made, "TryGrow", Game));
+			Assert.IsFalse(TryGrow());
 			GivePoints(35);
-			Assert.IsTrue((bool)Call(Made, "TryGrow", Game));
-			Call(Made, "EndGrowth", true);
+			Assert.IsTrue(TryGrow());
+			FinishGrowth();
 			Assert.AreEqual(Factory + "Large", Picture(Made));
 			Assert.AreEqual(health + 200, Get<float>(Made, "Health"));
-			Assert.IsFalse(Get<bool>(Made, "CanGrow"));
+			Assert.IsFalse(Get<bool>(Get<object>(Made, "Growth"), "CanGrow"));
 		}
 
 		[UnityTest]
@@ -128,9 +129,11 @@ namespace PocketPlanet.PlayTests
 			Call(Made, "ResumeWork", record);
 			Assert.IsTrue(Get<bool>(Made, "IsSmall"));
 			Assert.AreEqual(.5f, Get<float>(Get<object>(Made, "Work"), "Progress"), .01f);
-			Call(Made, "EndGrowth", true);
+			FinishGrowth();
 			Assert.AreEqual(Factory, Picture(Made));
 		}
+
+		void FinishGrowth() => Call(Get<object>(Made, "Growth"), "End", true);
 
 		static string Picture(Component landmark) => Get<SpriteRenderer>(landmark, "Facade").sprite.name;
 	}

@@ -38,8 +38,8 @@ public class BuildingActionProvider : IContextActionProvider
 			yield return ResortActions.Upgrade(resort);
 		if (building is Factory factory)
 			yield return FactoryActions.ChooseProduct(factory);
-		if (building is GrowingLandmark { Level: < LevelRules.Highest } landmark)
-			yield return LandmarkActions.Grow(landmark);
+		if (building is IGrows { Growth: { Level: < LevelRules.Highest } } plan and not Building_Normal_Service_Bank { IsSpare: true })
+			yield return LandmarkActions.Grow(building, plan);
 		if (building is EmergencyStation { HasUpgrades: true } station)
 			yield return StationActions.Upgrade(station);
 		if (building is Building_PublicService_MissileSilo silo)
@@ -252,6 +252,8 @@ public class BuildingActionProvider : IContextActionProvider
 			occupancy = $"Guests {resort.PeopleInside.Count} / {resort.GuestPlaces}";
 		if (building is Building_PublicService_MissileSilo silo)
 			occupancy = string.Join("\n", Contents(silo.Slots), MissileState(silo.Missiles), string.Join(" + ", RocketStates(silo.Rockets))).TrimEnd() + silo.DescribePlanes() + OrbitState();
+		if (building is Building_Normal_Service_Bank { IsSpare: false } bank)
+			occupancy += $"\nRoom for {bank.PointRoom} points{Interest.Report(bank)}";
 		if (building is EmergencyStation station)
 			occupancy = StationActions.Describe(station);
 		if (building is SubwayStation && PlanetDistricts.Current != null)

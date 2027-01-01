@@ -36,11 +36,30 @@ namespace Buildings
 
         internal IEnumerable<UtilityPlant> Plants => plants;
 
+        /// <summary>The level of the best plant that works, or 0 without one.</summary>
+        internal int BestLevel(UtilityKind service)
+        {
+            int best = 0;
+            foreach (var plant in plants)
+                if (plant.Service == service && plant.Growth.Level > best && plant.IsOperational)
+                    best = plant.Growth.Level;
+            return best;
+        }
+
+        /// <summary>Whether the city gets this service without anybody at work.</summary>
+        internal bool RunsAlone(UtilityKind service)
+        {
+            foreach (var plant in plants)
+                if (plant.Service == service && plant.RunsAlone && plant.IsOperational)
+                    return true;
+            return false;
+        }
+
         /// <summary>Whether the city would keep this service without the plant.</summary>
         internal bool HasOtherWorkers(UtilityPlant plant)
         {
             foreach (var other in plants)
-                if (other != plant && other.Service == plant.Service && other.IsOperational && other.Staff is { AnyoneHired: true })
+                if (other != plant && other.Service == plant.Service && other.IsOperational && (other.RunsAlone || other.Staff is { AnyoneHired: true }))
                     return true;
             return false;
         }
@@ -55,13 +74,13 @@ namespace Buildings
 
         bool LacksStaffFor(UtilityKind service)
         {
+            if (Has(service))
+                return false;
             bool stands = false;
             foreach (var plant in plants)
             {
                 if (plant.Service != service || !plant.Ready || plant.Staff is { IsClosed: true })
                     continue;
-                if (plant.IsOperational)
-                    return false;
                 stands = true;
             }
             return stands;

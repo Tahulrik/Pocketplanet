@@ -1,6 +1,6 @@
 namespace Buildings
 {
-	/// <summary>Everything to tune about the three levels of stations and landmarks. Lists start at level 1.</summary>
+	/// <summary>Everything to tune about the three levels of stations, landmarks, plants and the bank. Lists start at level 1.</summary>
 	internal static class LevelRules
 	{
 		internal const int Highest = 3;
@@ -21,6 +21,16 @@ namespace Buildings
 		internal static readonly int[] StationModules = { 0, 2, 3 };
 		internal const int MostOfOneModule = 2;
 		internal const int HelipadLevel = 3;
+
+		/// <summary>How long a power or water plant runs on after its worker left.</summary>
+		internal static readonly float[] PlantReserve = { Citizens.Jobs.JobRules.UnattendedSeconds, 300f, float.PositiveInfinity };
+		/// <summary>The share of its damage that a fire still does, by the best water plant.</summary>
+		internal static readonly float[] FireShare = { 1f, .75f, .5f };
+
+		internal static readonly int[] BankRoom = { Treasury.BankRoom, 30, 40 };
+		/// <summary>Points a day for every ten saved.</summary>
+		internal static readonly int[] InterestPerTen = { 0, 1, 2 };
+		internal static readonly int[] MostInterest = { 0, 3, 5 };
 
 		static readonly float[] WorkSeconds = { 0f, 90f, 150f };
 
