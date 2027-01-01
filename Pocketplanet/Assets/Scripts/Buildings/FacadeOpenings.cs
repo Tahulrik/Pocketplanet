@@ -23,7 +23,7 @@ namespace Buildings
                 return null;
             }
 
-            var mesh = EffectMesh.Create(facade.transform, "Openings", facade.sortingOrder + 1);
+            var mesh = EffectMesh.Create(facade.transform, "Openings", facade.sortingOrder + 2);
             mesh.transform.localPosition = facade.localBounds.min;
             mesh.gameObject.layer = facade.gameObject.layer;
             var openings = mesh.gameObject.AddComponent<FacadeOpenings>();

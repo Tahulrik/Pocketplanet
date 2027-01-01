@@ -39,7 +39,7 @@ namespace Buildings
 			part.gameObject.layer = facade.gameObject.layer;
 			part.sprite = Resources.Load<Sprite>(Folder + picture);
 			part.sortingLayerID = facade.sortingLayerID;
-			part.sortingOrder = facade.sortingOrder + 1;
+			part.sortingOrder = facade.sortingOrder + 2;
 			if (facade.GetComponentInParent<RowDepthStyle>() is { } layer)
 				layer.SetBaseColor(part, Color.white);
 			part.transform.SetParent(facade.transform, false);

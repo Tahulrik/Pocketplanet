@@ -6,8 +6,8 @@ Shader "PocketPlanet/WindowGlass"
     }
     SubShader
     {
-        // One step after the facade, which has the same sorting order.
-        Tags { "RenderType" = "Transparent" "Queue" = "Transparent+1" "RenderPipeline" = "UniversalPipeline" }
+        // A later queue would draw the glass over everything in the building's layer, such as planes and buildings in front of it.
+        Tags { "RenderType" = "Transparent" "Queue" = "Transparent" "RenderPipeline" = "UniversalPipeline" }
         Blend SrcAlpha OneMinusSrcAlpha
         ZWrite Off
         Cull Off

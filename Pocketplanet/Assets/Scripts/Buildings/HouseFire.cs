@@ -18,7 +18,7 @@ namespace Buildings
 
         public static HouseFire Create(Building house, SpriteRenderer facade)
         {
-            var mesh = EffectMesh.Create(facade.transform, "Flames", facade.sortingOrder + 3);
+            var mesh = EffectMesh.Create(facade.transform, "Flames", facade.sortingOrder + 4);
             var fire = mesh.gameObject.AddComponent<HouseFire>();
             fire.house = house;
             fire.mesh = mesh;

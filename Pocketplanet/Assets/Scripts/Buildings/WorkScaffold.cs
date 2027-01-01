@@ -43,7 +43,7 @@ namespace Buildings
         public static WorkScaffold Raise(Building building, ScaffoldPurpose purpose)
         {
             var facade = building.Facade;
-            var mesh = EffectMesh.Create(facade.transform, $"{purpose} scaffold", facade.sortingOrder + 2);
+            var mesh = EffectMesh.Create(facade.transform, $"{purpose} scaffold", facade.sortingOrder + 3);
             mesh.gameObject.layer = facade.gameObject.layer;
             var bounds = facade.localBounds;
             mesh.transform.localPosition = bounds.min;

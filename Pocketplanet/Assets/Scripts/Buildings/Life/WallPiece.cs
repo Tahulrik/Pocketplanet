@@ -44,7 +44,7 @@ namespace Buildings
             skin.sharedMaterial = wall.sharedMaterial;
             skin.color = wall.color;
             skin.sortingLayerID = wall.sortingLayerID;
-            skin.sortingOrder = wall.sortingOrder + 1;
+            skin.sortingOrder = wall.sortingOrder + 2;
         }
 
         void Update()

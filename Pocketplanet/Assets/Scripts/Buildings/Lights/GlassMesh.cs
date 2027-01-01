@@ -25,7 +25,7 @@ namespace Buildings
             glass.skin = glass.gameObject.AddComponent<MeshRenderer>();
             glass.skin.sharedMaterial = Resources.Load<Material>("WindowGlass");
             glass.skin.sortingLayerID = facade.sortingLayerID;
-            glass.skin.sortingOrder = facade.sortingOrder;
+            glass.skin.sortingOrder = facade.sortingOrder + 1;
             glass.skin.shadowCastingMode = ShadowCastingMode.Off;
             glass.skin.receiveShadows = false;
             return glass;

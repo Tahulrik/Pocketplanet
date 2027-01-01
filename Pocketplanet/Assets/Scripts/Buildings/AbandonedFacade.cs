@@ -22,7 +22,7 @@ namespace Buildings
 			var damage = new GameObject("Boarded windows").AddComponent<SpriteRenderer>();
 			damage.transform.SetParent(facade.transform, false);
 			damage.gameObject.layer = facade.gameObject.layer;
-			damage.sortingOrder = facade.sortingOrder + 2;
+			damage.sortingOrder = facade.sortingOrder + 3;
 			damage.sprite = Resources.Load<Sprite>("Abandoned/" + openings.Map.BoardArt);
 			var size = facade.sprite.bounds.size;
 			var mask = damage.sprite.bounds.size;
