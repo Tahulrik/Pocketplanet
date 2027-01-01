@@ -40,7 +40,7 @@ public class MeteorImpact : MonoBehaviour {
 
 	internal float Radius => collisionRadius;
 
-	/// <summary>It bursts in the air and harms nobody.</summary>
+	/// <summary>It bursts in the air and harms nobody, as when two of them collide.</summary>
 	internal void ShootDown()
 	{
 		if (!dealtDamage)
@@ -49,10 +49,12 @@ public class MeteorImpact : MonoBehaviour {
 
 	void OnCollisionEnter2D(Collision2D col)
 	{
-		//apparently meteor is hitting more than just the ground
-		if (!dealtDamage) {
+		if (col.collider.TryGetComponent<MeteorImpact> (out var other)) {
+			ShootDown ();
+			other.ShootDown ();
+		}
+		else if (!dealtDamage)
 			MeteorHit (col.contacts [0].point);
-		}	
 	}
 
 	void MeteorHit(Vector2 hitPos, bool intercepted = false)
