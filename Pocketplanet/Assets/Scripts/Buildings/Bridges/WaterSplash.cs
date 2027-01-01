@@ -23,7 +23,7 @@ namespace Buildings
 		{
 			var mesh = EffectMesh.Create(bridge.transform, "Water splash", bridge.sortingOrder + 1);
 			mesh.gameObject.layer = bridge.gameObject.layer;
-			RoadLayer.Attach(mesh.gameObject);
+			mesh.GetComponent<Renderer>().forceRenderingOff = bridge.forceRenderingOff;
 			var splash = mesh.gameObject.AddComponent<WaterSplash>();
 			splash.mesh = mesh;
 			splash.curve = curve;
