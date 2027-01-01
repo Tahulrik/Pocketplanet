@@ -23,6 +23,15 @@ namespace PocketPlanet.Planet.Tests
         }
 
         [Test]
+        public void Cracks_StayNearTheRim()
+        {
+            var map = SurfaceCrackMap.Trace(Below, 7f, _ => true);
+            for (int i = 0; i < map.Length; i++)
+                if (Below.DepthAt(i % Size + 0.5f, i / Size + 0.5f) / Below.Radius * 7f > 2f)
+                    Assert.AreEqual(0, map[i]);
+        }
+
+        [Test]
         public void Sea_StaysWhole()
         {
             var map = SurfaceCrackMap.Trace(Below, 7f, position => position.x < 0f);
