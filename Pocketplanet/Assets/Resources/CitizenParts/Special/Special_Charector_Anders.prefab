@@ -46,6 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 1
+  displayName: Anders
 --- !u!212 &212587771166346272
 SpriteRenderer:
   serializedVersion: 3

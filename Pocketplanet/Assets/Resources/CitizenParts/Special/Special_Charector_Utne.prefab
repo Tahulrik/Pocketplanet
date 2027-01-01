@@ -46,6 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 1
+  displayName: Utne
 --- !u!212 &212723240521398802
 SpriteRenderer:
   serializedVersion: 3

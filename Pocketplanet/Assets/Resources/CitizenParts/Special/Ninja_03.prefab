@@ -46,6 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 1
+  displayName: Ninja
 --- !u!212 &212248639157347740
 SpriteRenderer:
   serializedVersion: 3

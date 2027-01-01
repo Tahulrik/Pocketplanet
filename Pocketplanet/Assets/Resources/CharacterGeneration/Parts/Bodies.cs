@@ -137,9 +137,10 @@ public class Bodies : MonoBehaviour
 		}
 
 		var chosen = matches[Random.Range(0, matches.Count)];
+		if (bonus || type == Special.SpecialType.Blockman)
+			citizen.gameObject.name = chosen.name;
 		if (bonus)
 		{
-			citizen.gameObject.name = chosen.name;
 			CitizenManager.instance.spawnedBonusCitizens.Add(citizen.gameObject);
 		}
 		chosen.SetSpecial(transform.GetChild(2).GetComponent<SpriteRenderer>());

@@ -46,6 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 1
+  displayName: Ulrik
 --- !u!212 &212236566018669408
 SpriteRenderer:
   serializedVersion: 3

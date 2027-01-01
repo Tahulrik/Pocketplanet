@@ -91,7 +91,7 @@ sealed class SelectionNameplate
 			return "Meteor";
 		if (target.TryGetComponent<MissileBehaviour>(out _))
 			return "Missile";
-		return target.name.Replace("(Clone)", "").Trim();
+		return CharacterNames.Of(target);
 	}
 
 	static string Condition(Building building)

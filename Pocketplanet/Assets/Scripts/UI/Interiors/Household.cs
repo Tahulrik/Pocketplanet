@@ -73,7 +73,7 @@ internal sealed class Household
 			var row = Frame(roster.transform, "Member", 0, -Padding - 41 - index++ * 82, RowWidth, 78, HudFrame.Light, RowPixel);
 			row.enabled = room != null;
 			row.rectTransform.anchorMin = row.rectTransform.anchorMax = new Vector2(.5f, 1);
-			Label(row.transform, $"{member.name}   ·   {status}", 32, room == null ? Cream : Ink, RowPixel);
+			Label(row.transform, $"{CharacterNames.Of(member)}   ·   {status}", 32, room == null ? Cream : Ink, RowPixel);
 			if (room != null)
 				Click(row, () => Inspect(person));
 		}

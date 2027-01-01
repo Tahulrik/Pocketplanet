@@ -118,7 +118,7 @@ internal sealed class RoomInspector
 		if (person != null)
 		{
 			heading.text = Activity(person);
-			item.text = person.name;
+			item.text = CharacterNames.Of(person.gameObject);
 			effect.text = person.mood != null
 				? $"Comfort  +{person.mood.Comfort}     Happiness  {person.mood.Happiness}/100"
 				: Room.Name;

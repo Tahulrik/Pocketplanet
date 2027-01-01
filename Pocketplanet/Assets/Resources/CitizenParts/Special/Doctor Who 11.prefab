@@ -46,6 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 1
+  displayName: Doctor Who
 --- !u!212 &212042790510500506
 SpriteRenderer:
   serializedVersion: 3

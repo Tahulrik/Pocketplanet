@@ -21,6 +21,10 @@ public class Special : MonoBehaviour
 
 	public SpecialType type;
 	public Headgear headgear;
+	[SerializeField] string displayName;
+
+	/// <summary>What players read. The object's own name is the key that saved cities use, so it never changes.</summary>
+	public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
 
 	public void SetSpecial(SpriteRenderer go)
 	{
