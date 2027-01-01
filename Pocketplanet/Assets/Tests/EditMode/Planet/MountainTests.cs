@@ -54,10 +54,41 @@ namespace PocketPlanet.Planet.Tests
             for (int seed = 1; seed <= 20; seed++)
             {
                 var planet = TestPlanets.GenerateWithMountains(seed);
-                var hasRoom = planet.Surface.Profile.Segments.Any(s =>
-                    planet.Biomes[s.Biome].HasTag("Cold") && s.Range.Length > planet.Settings.MountainWidth.x + planet.Surface.Profile.Spacing);
+                var profile = planet.Surface.Profile;
+                var width = planet.Settings.MountainWidth.x + profile.Spacing;
+                var hasRoom = Enumerable.Range(0, profile.SampleCount).Select(i => (i + 0.5f) * profile.Spacing).Any(arc =>
+                    profile.IsAll(ArcRange.Centered(arc, width, profile.Circumference), s => planet.Biomes[s.Biome].HasTag("Cold"))
+                    && profile.IsAll(ArcRange.Centered(arc, width + 2f * planet.Settings.MountainToCoast, profile.Circumference),
+                        s => s.Terrain == TerrainKind.Land));
                 if (hasRoom)
                     Assert.IsTrue(planet.Surface.Mountains.Any(m => m.IsSnowy), $"Seed {seed}");
+            }
+        }
+
+        [Test]
+        public void Mountains_KeepTheirDistanceFromTheCoast()
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var planet = TestPlanets.GenerateWithMountains(seed);
+                var margin = planet.Settings.MountainToCoast - planet.Surface.Profile.Spacing;
+                foreach (var mountain in planet.Surface.Mountains)
+                    Assert.IsTrue(planet.Surface.Profile.IsAll(
+                        ArcRange.Centered(mountain.Range.Center, mountain.Range.Length + 2f * margin, mountain.Range.Circumference),
+                        s => s.Terrain == TerrainKind.Land), $"Seed {seed}, {mountain.Id}");
+            }
+        }
+
+        [Test]
+        public void Mountains_KeepTheirDistanceFromTheCity_WhereverItStands([Values(0f, 7f, 23.9f, 47.5f)] float cityStart)
+        {
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var settings = TestPlanets.Settings(seed, mountainsPerLandUnit: 0.15f);
+                var city = new ArcRange(cityStart, 3f, settings.Circumference);
+                var wide = new ArcRange(cityStart - settings.MountainToCity + 0.01f, 3f + 2f * settings.MountainToCity - 0.02f, settings.Circumference);
+                foreach (var mountain in PlanetGenerator.Generate(settings, city: new[] { city }).Surface.Mountains)
+                    Assert.IsFalse(mountain.Range.Overlaps(wide), $"Seed {seed}, {mountain.Id}");
             }
         }
 

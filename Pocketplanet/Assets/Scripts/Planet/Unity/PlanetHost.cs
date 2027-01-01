@@ -31,7 +31,8 @@ namespace PocketPlanet.Planet
             if (settings == null)
                 throw new InvalidOperationException($"{name} has no {nameof(PlanetSettings)} assigned.");
             regenerateRequested = false;
-            planet = PlanetGenerator.Generate(settings, transform.position);
+            planet = PlanetGenerator.Generate(settings, transform.position,
+                StartingCity.Find(transform.position, settings.Radius));
             if (view != null)
                 view.Render(planet);
             GetComponent<CircleCollider2D>().radius = planet.Frame.Radius;

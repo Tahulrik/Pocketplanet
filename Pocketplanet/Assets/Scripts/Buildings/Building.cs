@@ -14,7 +14,7 @@ namespace Buildings
 	}
 
 //	[RequireComponent(typeof(BuildingSelectHandler))]
-	public abstract partial class Building : Damageable {
+	public abstract partial class Building : Damageable, IStandsOnRim {
 
 		public delegate void ConstructedBuilding (GameObject GO);
 		public delegate void DestroyedBuilding (GameObject GO);

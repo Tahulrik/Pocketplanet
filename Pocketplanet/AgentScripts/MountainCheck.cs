@@ -24,11 +24,42 @@ public static class MountainCheck
         return log.ToString();
     }
 
+    // Runs the mountain tests' planets and names what stands too close. The city is a stand-in of three units.
+    public static string Distances()
+    {
+        var log = new StringBuilder();
+        foreach (var cityStart in new[] { 0f, 7f, 23.9f, 47.5f })
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                var settings = ScriptableObject.CreateInstance<PlanetSettings>();
+                settings.Seed = seed;
+                settings.BiomeTable = AssetDatabase.LoadAssetAtPath<PlanetSettings>("Assets/Planet/DefaultPlanetSettings.asset").BiomeTable;
+                settings.MountainsPerLandUnit = 0.15f;
+                var city = new ArcRange(cityStart, 3f, settings.Circumference);
+                var near = new ArcRange(cityStart - settings.MountainToCity + .01f, 3f + 2f * settings.MountainToCity - .02f, settings.Circumference);
+                var free = PlanetGenerator.Generate(settings);
+                var planet = PlanetGenerator.Generate(settings, city: new[] { city });
+                var margin = settings.MountainToCoast - planet.Surface.Profile.Spacing;
+                if (cityStart == 0f)
+                    log.Append($"{seed}:{free.Surface.Mountains.Count} ");
+                foreach (var mountain in planet.Surface.Mountains.Concat(free.Surface.Mountains))
+                    if (!planet.Surface.Profile.IsAll(ArcRange.Centered(mountain.Range.Center, mountain.Range.Length + 2f * margin, settings.Circumference), s => s.Terrain == TerrainKind.Land))
+                        log.AppendLine($"seed {seed} {mountain.Id} COAST");
+                foreach (var mountain in planet.Surface.Mountains)
+                    if (mountain.Range.Overlaps(near))
+                        log.AppendLine($"seed {seed} {mountain.Id} CITY");
+                Object.DestroyImmediate(settings);
+            }
+        return log.Append("done").ToString();
+    }
+
     // Play Mode: builds a resort on a mountain in the snow and on one outside it. Pictures land in Temp/mountain-*.png.
     public static string Build()
     {
         if (!Application.isPlaying)
             return "skipped: not playing";
+        // These resorts must not end up in the player's saved city.
+        System.Type.GetType("Saving.CitySaver, Assembly-CSharp", true).GetMethod("Stop").Invoke(null, new object[] { "mountain check" });
         var log = new StringBuilder();
         var planet = PlanetHost.Active.Planet;
         var prefab = Resources.Load<GameObject>("Buildings/Landmarks/Resort");

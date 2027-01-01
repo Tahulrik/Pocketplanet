@@ -20,6 +20,10 @@ namespace PocketPlanet.Planet
         public float MountainsPerLandUnit = 0.08f;
         public Vector2 MountainWidth = new Vector2(2.4f, 4.2f);
         public Vector2 MountainHeight = new Vector2(1.4f, 2.6f);
+        [Min(0f), Tooltip("Free land between a mountain and the nearest water.")]
+        public float MountainToCoast = 1f;
+        [Min(0f), Tooltip("Distance between a mountain and the nearest building of the starting city.")]
+        public float MountainToCity = 5f;
 
         public List<BandDefinition> UndergroundBands = new List<BandDefinition>
         {
