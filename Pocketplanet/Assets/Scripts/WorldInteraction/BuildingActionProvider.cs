@@ -18,6 +18,7 @@ public class BuildingActionProvider : IContextActionProvider
 			yield return new ContextAction("Info", menu => menu.ShowInfo(
 				$"Abandoned\nNearby happiness −{AbandonedLots.Penalty}\nDemolish to clear the plot"),
 				closesMenu: false, icon: ActionIcons.Info);
+			yield return MoveActions.For(building);
 			yield return Demolish(building);
 			yield break;
 		}
@@ -54,6 +55,7 @@ public class BuildingActionProvider : IContextActionProvider
 				else
 					menu.ShowInfo("Bank unavailable");
 			}, closesMenu: false, icon: ActionIcons.Inside);
+		yield return MoveActions.For(building);
 		yield return Demolish(building);
 	}
 

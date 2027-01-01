@@ -76,5 +76,5 @@ public class WorldTapSelector : MonoBehaviour
 		return below != null && below.Covers(point) ? below.Pick(point) : WorldPicker.Pick(point, margin);
 	}
 
-	static bool IsPlacingSomething => ObjectSpawner.Active != null;
+	static bool IsPlacingSomething => ObjectSpawner.Active != null || MoveSpotPicker.IsOpen;
 }

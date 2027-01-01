@@ -71,6 +71,13 @@ namespace Citizens
 			vehicle.PutAside(Reach.Land.Ashore(garage));
 		}
 
+		/// <summary>The garage stands somewhere else now, with the car inside.</summary>
+		internal void MoveWith(Building home)
+		{
+			if (isGaraged && !vehicle.IsMoving)
+				vehicle.PutAside(Reach.Land.Ashore(Reach.ArcOf(home)));
+		}
+
 		bool IsJoinedByRide(float from) => Reach.Transit is { } transit && transit.Connects(from, Arc);
 
 		internal void Retire()

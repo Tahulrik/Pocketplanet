@@ -75,7 +75,7 @@ namespace Buildings
 		internal bool HasLight => Ready && Utilities != null && Utilities.HasPower(transform.position);
 		internal bool IsUnderRepair => repair != null;
 		/// <summary>What is being built on it right now, or null.</summary>
-		internal virtual IWorkInProgress Work => repair;
+		internal virtual IWorkInProgress Work => Move != null ? Move : repair;
 		internal bool IsUnderWork => Work != null;
 		protected virtual bool CanBurn => true;
 		internal virtual IWorkCover RaiseCover(ScaffoldPurpose purpose) => WorkScaffold.Raise(this, purpose);

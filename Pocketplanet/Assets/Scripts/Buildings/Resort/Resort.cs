@@ -42,6 +42,41 @@ namespace Buildings
 		internal bool HasRoom => PeopleInside.Count < GuestPlaces;
 		internal float StaySeconds(int outings) => Grounds.StaySeconds(outings);
 
+		internal override PlacementReason ObjectionTo(PlacementResult plot)
+		{
+			if (!plot.IsValid || KindOn(plot.OnMountain, plot.Row, plot.Range) == Kind)
+				return plot.Reason;
+			return Kind switch
+			{
+				ResortKind.Beach => PlacementReason.NoBeach,
+				ResortKind.Country => PlacementReason.NoCountryside,
+				_ => PlacementReason.NoSnow
+			};
+		}
+
+		// The old grounds were shaped for the old place, so new ones come from the prefab.
+		protected override void OnRelocated()
+		{
+			if (!new Saving.BuildingCatalog().Find(Saving.BuildingCatalog.NameOf(gameObject)).TryGetComponent<Resort>(out var original))
+				return;
+			switch (Kind)
+			{
+				case ResortKind.Beach: Renew(ref beach, original.beach); break;
+				case ResortKind.Country: Renew(ref garden, original.garden); break;
+				default: Renew(ref slope, original.slope); break;
+			}
+			Grounds.Build(this);
+		}
+
+		static void Renew<T>(ref T grounds, T original) where T : ResortGrounds
+		{
+			var old = grounds.gameObject;
+			grounds = Instantiate(original, old.transform.parent, false);
+			grounds.name = old.name;
+			old.SetActive(false);
+			Destroy(old);
+		}
+
 		// Everyone who is here or on the way.
 		int Guests
 		{

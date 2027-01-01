@@ -107,13 +107,29 @@ namespace PocketPlanet.PlayTests
 			spawner.gameObject.AddComponent(GameType("PlacementShadow"));
 			yield return null;
 			yield return null;
-			var shadow = Get<Transform>(spawner.GetComponent(GameType("PlacementShadow")), "shadow");
+			var shadow = Get<Transform>(Get<object>(spawner.GetComponent(GameType("PlacementShadow")), "shadow"), "root");
 			var landing = Get<Vector2>(Get<object>(spawner, "Spot"), "Position");
 			Assert.AreEqual(0f, Vector2.Distance(landing, shadow.position), .001f);
 			Assert.AreEqual(0f, Frame.ToCoord(shadow.position).Height, .01f);
 			Object.Destroy(spawner.gameObject);
 			yield return null;
 			Assert.IsTrue(shadow == null, "The shadow stayed behind");
+		}
+
+		[UnityTest]
+		public IEnumerator HoveringOverALayer_SwitchesToItAtOnce()
+		{
+			yield return null;
+			var owner = new GameObject("Choosing");
+			Func<PocketPlanet.Planet.SurfaceRow?> unknown = () => null;
+			Call(GameType("LayerPicker"), "Open", owner, unknown);
+			yield return null;
+			var picker = owner.GetComponent(GameType("LayerPicker"));
+			var back = owner.GetComponentsInChildren<Image>().Single(one => one.name == "Back layer");
+			Call(picker, "Hover", Call(picker, "At", (Vector2)back.transform.position));
+			Assert.AreEqual(PocketPlanet.Planet.SurfaceRow.Back, PocketPlanet.Planet.BuildRowSelection.ActiveRow);
+			Object.Destroy(owner);
+			PocketPlanet.Planet.BuildRowSelection.Active.Select(PocketPlanet.Planet.SurfaceRow.Front);
 		}
 	}
 }

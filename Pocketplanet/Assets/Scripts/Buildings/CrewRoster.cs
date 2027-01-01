@@ -15,6 +15,9 @@ namespace Buildings
 
 		public bool HasFreeWorker => FreeWorker() != null;
 
+		/// <summary>Those on duty who stay out of sight while somebody else goes out as them.</summary>
+		public IEnumerable<GameObject> Replaced => standIns.Values.Where(worker => worker != null).Select(worker => worker.gameObject);
+
 		public bool IsOut(Citizen_Civilian worker) => standIns.ContainsValue(worker);
 
 		public void SendOut(GameObject member)

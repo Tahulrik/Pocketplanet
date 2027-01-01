@@ -118,6 +118,26 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator AMoveContinuesToTheSamePlot()
+		{
+			var validator = PlanetHost.Active.Planet.Placement;
+			var footprint = (Footprint)Call(GameType("Buildings.MoveRules"), "FootprintOf", Home);
+			float old = ArcOf(Home);
+			var plot = validator.FindAnywhere(footprint, old + 4f).Value;
+			Call(Game, "AddGamePoints", 10);
+			Assert.IsTrue((bool)Call(Home, "TryMove", plot, Game));
+			Set(Get<object>(Home, "Move"), "worked", 10f);
+			yield return SaveAndOpen();
+			var home = Reopened(Get<GameObject[]>(Game, "SmallHouses")[0].name);
+			Assert.AreEqual(old, ArcOf(home), .01f);
+			Assert.Greater(Get<float>(Get<object>(home, "Move"), "Progress"), .4f);
+			Assert.IsFalse(PlanetHost.Active.Planet.Placement.Check(footprint, plot.Range.Center, plot.Row).IsValid, "The plot was given away");
+			FinishWork(home);
+			yield return Until(() => Get<object>(home, "Move") == null, 5);
+			Assert.AreEqual(plot.Range.Center, ArcOf(home), .01f);
+		}
+
+		[UnityTest]
 		public IEnumerator AResortUpgradeContinues()
 		{
 			yield return Place(Resources.Load<GameObject>("Buildings/Landmarks/Resort"), Middle(Here) + 2);

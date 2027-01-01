@@ -109,7 +109,7 @@ internal sealed class PairRoute : ITransitCarrier
     {
         closed.Clear();
         foreach (var terminal in stops.Keys)
-            if (terminal == null || !terminal.Open)
+            if (terminal == null || !terminal.Open || !Reach.StandsAt(terminal, stops[terminal].Street))
                 closed.Add(terminal);
         foreach (var terminal in closed)
         {

@@ -19,15 +19,11 @@ namespace Buildings
         static readonly Color Knob = new Color32(255, 214, 110, 255);
 
         readonly Transform[] columns = new Transform[Columns];
-        float arc;
 
         protected override void Assemble(SpriteRenderer facade)
         {
             Block("Pole", new Vector2(0f, (PoleHeight - Sunk) / 2f), new Vector2(2 * Pixel, PoleHeight + Sunk), Pole);
             Block("Knob", new Vector2(0f, PoleHeight), new Vector2(4 * Pixel, 2 * Pixel), Knob);
-            var host = PlanetHost.Active;
-            if (host != null)
-                arc = host.Planet.Frame.ToCoord(Owner.transform.position).Arc;
         }
 
         public void Paint(Color color)
@@ -43,7 +39,7 @@ namespace Buildings
 
         protected override void Animate()
         {
-            var gust = Wind.Gust(arc, Time.time);
+            var gust = Wind.Gust(Arc, Time.time);
             var slack = (1f - gust) * 1.2f * Pixel;
             var top = PoleHeight - 3 * Pixel - FlagHeight / 2f;
             for (int i = 0; i < Columns; i++)
@@ -54,6 +50,8 @@ namespace Buildings
                 columns[i].localPosition = new Vector3(ColumnX(i), top + drop, 0f);
             }
         }
+
+        float Arc => PlanetHost.Active != null ? PlanetHost.Active.Planet.Frame.ToCoord(Owner.transform.position).Arc : 0f;
 
         static float ColumnX(int index) => Pixel + (index + 0.5f) * ColumnWidth;
     }

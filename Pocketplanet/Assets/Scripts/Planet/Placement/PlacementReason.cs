@@ -15,6 +15,8 @@ namespace PocketPlanet.Planet
         NoBeach,
         NoSea,
         AlreadyBridged,
-        NoBunker
+        NoBunker,
+        NoSnow,
+        NoCountryside
     }
 }

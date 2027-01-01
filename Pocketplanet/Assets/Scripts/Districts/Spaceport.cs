@@ -50,6 +50,9 @@ internal sealed class Spaceport
     internal bool Accepts(CitizenBehaviour person) =>
         !closed && silo.IsOperational && !silo.IsOnFire && !silo.IsUnderRepair && IsOpenForBooking && Reach.SameLand(person, silo);
 
+    /// <summary>On its way to or from the station.</summary>
+    internal bool InTheAir => stage is Stage.Climbing or Stage.Landing;
+
     bool IsOpenForBooking => stage == Stage.Boarding ? bookings.Count < Seats
         : stage == Stage.Home && clock >= RestSeconds && orbit.Station.HasFreeBerth;
 

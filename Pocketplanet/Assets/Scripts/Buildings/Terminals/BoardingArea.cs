@@ -28,6 +28,7 @@ namespace Buildings
 		Terminal terminal;
 		RowDepthStyle style;
 		Transform ground;
+		Vector3 builtAt;
 		SpriteRenderer deck;
 		Vessel vessel;
 		FigureCrowd queue;
@@ -52,6 +53,8 @@ namespace Buildings
 		{
 			if (!terminal.Open)
 				return;
+			if (ground != null && builtAt != transform.position)
+				Dismantle();
 			if (ground == null)
 				Build();
 			ground.localScale = Vector3.one / RowDepth.Scale(style.Row);
@@ -60,8 +63,19 @@ namespace Buildings
 			ShowVessel(route);
 		}
 
+		// The terminal has moved, and the sea may be on its other side now.
+		void Dismantle()
+		{
+			vessel.Seat(null);
+			foreach (var part in ground.GetComponentsInChildren<SpriteRenderer>(true))
+				style.Forget(part);
+			Destroy(ground.gameObject);
+			ground = null;
+		}
+
 		void Build()
 		{
+			builtAt = transform.position;
 			var planet = PlanetHost.Active.Planet;
 			radius = planet.Frame.Radius;
 			// Arcs grow counter-clockwise, which is to the left for someone standing on the planet.

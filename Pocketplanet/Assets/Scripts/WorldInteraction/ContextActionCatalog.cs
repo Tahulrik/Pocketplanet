@@ -13,6 +13,7 @@ public class ContextActionCatalog
 		new GeneratorActionProvider(),
 		new TunnelActionProvider(),
 		new TrainActionProvider(),
+		new MoveStandActionProvider(),
 		new ActorActionProvider()
 	};
 

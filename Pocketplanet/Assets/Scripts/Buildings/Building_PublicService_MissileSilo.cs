@@ -32,6 +32,18 @@ public partial class Building_PublicService_MissileSilo : Building_PublicService
 	readonly Spaceport[] ports = new Spaceport[SiloSlots.Capacity];
 	int lastLauncher = -1;
 
+	/// <summary>A plane finds its way back to the pad it left from.</summary>
+	internal override bool CanLeaveNow
+	{
+		get
+		{
+			foreach (var port in ports)
+				if (port is { InTheAir: true })
+					return false;
+			return true;
+		}
+	}
+
 	protected override void OnEnable()
 	{
 		base.OnEnable ();

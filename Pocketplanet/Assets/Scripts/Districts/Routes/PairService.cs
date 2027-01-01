@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Buildings;
 using Citizens;
 using PocketPlanet.Planet;
@@ -13,7 +12,7 @@ internal abstract class PairService
     readonly Predicate<CitizenBehaviour> mayRide;
     readonly List<PairRoute> routes = new();
     readonly List<Terminal> free = new();
-    readonly List<Terminal> stranded = new();
+    readonly List<(Terminal, float)> stranded = new();
 
     protected PairService(IPlanet planet, Predicate<CitizenBehaviour> mayRide)
     {
@@ -45,16 +44,27 @@ internal abstract class PairService
         PairUp();
     }
 
-    // Finding a way is slow, so terminals that found no partner only try again once others are free.
+    // Finding a way is slow, so terminals that found no partner only try again once others are free or one has moved.
     void PairUp()
     {
         FindFree();
-        if (free.Count < 2 || free.SequenceEqual(stranded))
+        if (free.Count < 2 || AreStillStranded())
             return;
         while (TryOpenBest())
             FindFree();
         stranded.Clear();
-        stranded.AddRange(free);
+        foreach (var terminal in free)
+            stranded.Add((terminal, Reach.ArcOf(terminal)));
+    }
+
+    bool AreStillStranded()
+    {
+        if (free.Count != stranded.Count)
+            return false;
+        for (int i = 0; i < free.Count; i++)
+            if (stranded[i] != (free[i], Reach.ArcOf(free[i])))
+                return false;
+        return true;
     }
 
     void FindFree()

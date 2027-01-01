@@ -56,7 +56,7 @@ public static class WorldPicker
 			if (node.TryGetComponent<CloudFormation>(out _))
 				return null;
 			if (node.TryGetComponent<CitizenBehaviour>(out _) || node.TryGetComponent<Building>(out _)
-				|| ActorActionProvider.IsActor(node.gameObject))
+				|| node.TryGetComponent<MoveStand>(out _) || ActorActionProvider.IsActor(node.gameObject))
 				return node.gameObject;
 		}
 		return VehicleSprites.Contains(sprite.sprite) ? sprite.gameObject : null;
@@ -75,7 +75,8 @@ public static class WorldPicker
 	{
 		if (target == null || !target.activeInHierarchy)
 			return false;
-		if (target.TryGetComponent<Building>(out _) || target.TryGetComponent<Building_ConstructionSite>(out _))
+		if (target.TryGetComponent<Building>(out _) || target.TryGetComponent<Building_ConstructionSite>(out _)
+			|| target.TryGetComponent<MoveStand>(out _))
 			return !target.TryGetComponent<PlanetOccupant>(out var occupant) || occupant.IsReserved;
 		if (target.TryGetComponent<BlockZillaBehaviour>(out var creature))
 			return !creature.isDespawning && creature.Health > 0;

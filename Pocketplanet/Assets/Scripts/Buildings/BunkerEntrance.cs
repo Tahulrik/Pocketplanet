@@ -13,6 +13,10 @@ namespace Buildings
 		internal bool Open => Ready && !IsOnFire;
 		public override bool IsOperational => Ready;
 
+		internal override PlacementReason ObjectionTo(PlacementResult plot) =>
+			plot.IsValid && PlanetDistricts.Current is { } districts && districts.Entrances.LeadsFrom(plot.Range.Center).Count == 0
+				? PlacementReason.NoBunker : plot.Reason;
+
 		void OnEnable() => entrances.Add(this);
 		void OnDisable() => entrances.Remove(this);
 	}

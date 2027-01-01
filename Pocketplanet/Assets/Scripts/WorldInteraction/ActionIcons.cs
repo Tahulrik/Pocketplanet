@@ -11,6 +11,7 @@ static class ActionIcons
 	static Sprite info;
 	static Sprite inside;
 	static Sprite repair;
+	static Sprite move;
 
 	public static Sprite Inside => inside != null ? inside : inside = UiShapes.Create(Door);
 
@@ -30,6 +31,19 @@ static class ActionIcons
 	public static Sprite Info => info != null ? info : info = UiShapes.Create(Information);
 
 	public static Sprite Repair => repair != null ? repair : repair = UiShapes.Create(Hammer);
+
+	public static Sprite Move => move != null ? move : move = UiShapes.Create(Arrows);
+
+	// Two arrowheads that point away from each other, joined by a bar.
+	static Color Arrows(Vector2 point)
+	{
+		float x = Mathf.Abs(point.x);
+		float y = Mathf.Abs(point.y);
+		float head = Mathf.Min((.95f - x - y) * .7f, x - .35f);
+		float bar = x < .5f ? .2f - y : -1f;
+		float inside = Mathf.Max(head, bar);
+		return inside < 0f ? Color.clear : inside < .09f ? Ink : Mint;
+	}
 
 	static Color Hammer(Vector2 point)
 	{

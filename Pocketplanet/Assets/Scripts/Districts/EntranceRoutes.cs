@@ -9,7 +9,7 @@ internal sealed class EntranceRoutes
 {
     readonly ShelterNetwork network;
     readonly OccupancyTrack ground;
-    readonly List<(BunkerEntrance entrance, bool ready, bool open)> known = new();
+    readonly List<(BunkerEntrance entrance, bool ready, bool open, float arc)> known = new();
     readonly List<EntranceRoute> routes = new();
     bool stale = true;
 
@@ -50,7 +50,7 @@ internal sealed class EntranceRoutes
         routes.Clear();
         foreach (var entrance in BunkerEntrance.All)
         {
-            known.Add((entrance, entrance.Ready, entrance.Open));
+            known.Add(StateOf(entrance));
             if (entrance.Ready)
                 routes.Add(RouteFrom(entrance));
         }
@@ -63,10 +63,13 @@ internal sealed class EntranceRoutes
         if (all.Count != known.Count)
             return true;
         for (int i = 0; i < all.Count; i++)
-            if (known[i] != (all[i], all[i].Ready, all[i].Open))
+            if (known[i] != StateOf(all[i]))
                 return true;
         return false;
     }
+
+    static (BunkerEntrance, bool, bool, float) StateOf(BunkerEntrance entrance) =>
+        (entrance, entrance.Ready, entrance.Open, Reach.ArcOf(entrance));
 
     EntranceRoute RouteFrom(BunkerEntrance entrance)
     {

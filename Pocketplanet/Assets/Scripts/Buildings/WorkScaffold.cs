@@ -44,19 +44,22 @@ namespace Buildings
             Raise(building, purpose, building.Facade.sprite);
 
         /// <summary>As big as the given picture, for a building that is about to get it.</summary>
-        public static WorkScaffold Raise(Building building, ScaffoldPurpose purpose, Sprite picture)
+        public static WorkScaffold Raise(Building building, ScaffoldPurpose purpose, Sprite picture) =>
+            Raise(building.Facade, building.transform, purpose, picture);
+
+        /// <summary>In front of any picture, also where the building itself is yet to come.</summary>
+        public static WorkScaffold Raise(SpriteRenderer facade, Transform ground, ScaffoldPurpose purpose, Sprite picture)
         {
-            var facade = building.Facade;
             var mesh = EffectMesh.Create(facade.transform, $"{purpose} scaffold", facade.sortingOrder + 3);
             mesh.gameObject.layer = facade.gameObject.layer;
             var bounds = picture.bounds;
             mesh.transform.localPosition = bounds.min;
             var scaffold = mesh.gameObject.AddComponent<WorkScaffold>();
             scaffold.mesh = mesh;
-            scaffold.row = building.GetComponent<RowDepthStyle>();
+            scaffold.row = ground.GetComponent<RowDepthStyle>();
             scaffold.Fit(FacadeMap.For(picture.name), bounds.size);
             // The finished work may change the picture. The scaffold keeps its own size until it is down.
-            mesh.transform.SetParent(building.transform, true);
+            mesh.transform.SetParent(ground, true);
             return scaffold;
         }
 

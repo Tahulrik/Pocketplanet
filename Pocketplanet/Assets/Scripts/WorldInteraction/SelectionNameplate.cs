@@ -85,6 +85,8 @@ sealed class SelectionNameplate
 			return "Blockzilla";
 		if (target.TryGetComponent<Building_ConstructionSite>(out var site))
 			return site.IsUpgrade ? "Renovation" : "Construction site";
+		if (target.TryGetComponent<MoveStand>(out _))
+			return "Moving here";
 		if (target.TryGetComponent<MeteorImpact>(out _))
 			return "Meteor";
 		if (target.TryGetComponent<MissileBehaviour>(out _))
@@ -94,6 +96,8 @@ sealed class SelectionNameplate
 
 	static string Condition(Building building)
 	{
+		if (building.Move != null)
+			return " · Moving";
 		if (building.IsUnderWork && !building.IsUnderRepair)
 			return " · Upgrading";
 		var stage = BuildingDamage.StageOf(building);

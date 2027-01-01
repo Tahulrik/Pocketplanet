@@ -70,6 +70,7 @@ public class DragObjectToWorld : MonoBehaviour
 		placement.costScript = cost;
 		placement.gameObject.AddComponent<PlacementShadow>();
 		RangePreview.Attach(placement, prefab);
+		LayerPicker.Attach(placement, prefab);
 		scroller.enabled = false;
 		Refresh();
 	}

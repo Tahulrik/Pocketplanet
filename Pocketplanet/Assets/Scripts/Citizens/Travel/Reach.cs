@@ -7,6 +7,7 @@ namespace Citizens
 	internal static class Reach
 	{
 		const float Overseas = 1e5f;
+		const float SamePlace = .01f;
 		static IPlanet planet;
 		static LandMap land;
 		static LandMap roads;
@@ -50,6 +51,10 @@ namespace Citizens
 				return ride.ExitArc;
 			return Frame.ToCoord(thing.transform.position).Arc;
 		}
+
+		/// <summary>Whether it is still where something was set up for it.</summary>
+		internal static bool StandsAt(Component thing, float arc) =>
+			Mathf.Abs(ArcRange.SignedDelta(arc, ArcOf(thing), Frame.Circumference)) < SamePlace;
 
 		internal static bool SameLand(Component a, Component b) => Land == null || Land.SameLand(ArcOf(a), ArcOf(b));
 

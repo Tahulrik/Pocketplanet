@@ -43,6 +43,11 @@ namespace Buildings
 		{
 			base.Start();
 			transform.position += Vector3.forward * (Depth - transform.position.z);
+			CrossSea();
+		}
+
+		void CrossSea()
+		{
 			if (SeaAt(PlanetHost.Active.Planet.Frame.ToCoord(transform.position).Arc) is not { } found)
 				return;
 			sea = found;
@@ -137,14 +142,30 @@ namespace Buildings
 			Facade.sprite = BridgeArt.Of(Curve, previewed ?? Kind, HasWalkway, shown);
 		}
 
+		internal override Sprite LookAt(PlacementResult plot) =>
+			SeaAt(plot.Range.Center) is { } crossed ? BridgeArt.Of(BridgeCurve.Across(crossed), Kind, HasWalkway) : base.LookAt(plot);
+
+		internal override IWorkCover RaiseCoverOn(SpriteRenderer picture, PlacementResult plot) =>
+			SeaAt(plot.Range.Center) is { } crossed ? BridgeCover.Raise(picture, BridgeCurve.Across(crossed), false) : base.RaiseCoverOn(picture, plot);
+
+		protected override void OnRelocated()
+		{
+			Clear(false);
+			CrossSea();
+		}
+
 		void CollapseWith(GameObject destroyed)
 		{
-			if (destroyed != gameObject)
-				return;
+			if (destroyed == gameObject)
+				Clear(true);
+		}
+
+		void Clear(bool byFalling)
+		{
 			bool peopleCross = footpath is { IsOpen: true };
 			Close();
 			if (peopleCross)
-				BringAshore();
+				BringAshore(byFalling);
 		}
 
 		void Close()
@@ -153,8 +174,8 @@ namespace Buildings
 			footpath?.Set(null, false);
 		}
 
-		// Nobody ends up in the sea. They land on the nearest shore and need a moment.
-		void BringAshore()
+		// Nobody ends up in the sea. They land on the nearest shore, and need a moment after a fall.
+		void BringAshore(bool byFalling)
 		{
 			foreach (var person in new List<CitizenBehaviour>(WorldObjects.People))
 			{
@@ -164,7 +185,7 @@ namespace Buildings
 				Vector3 shore = Reach.Frame.ToWorld(new PlanetCoord(Reach.Land.Shore(Reach.ArcOf(person)), 0f));
 				shore.z = person.transform.position.z;
 				person.transform.position = shore;
-				if (person.CurrentAction is not StunAction)
+				if (byFalling && person.CurrentAction is not StunAction)
 					person.CurrentAction = new StunAction(person, person.gameObject, Random.Range(5f, 10f), transform.position, person.CurrentAction);
 			}
 		}

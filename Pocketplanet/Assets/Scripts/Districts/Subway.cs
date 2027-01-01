@@ -52,7 +52,7 @@ internal sealed class Subway : ITransitCarrier
     {
         closed.Clear();
         foreach (var station in stops.Keys)
-            if (station == null || !station.Open)
+            if (station == null || !station.Open || !Reach.StandsAt(station, stops[station].Street))
                 closed.Add(station);
         foreach (var station in closed)
         {
