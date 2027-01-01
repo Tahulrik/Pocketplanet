@@ -12,7 +12,7 @@ namespace PocketPlanet.PlayTests
 		static object Selection => Get<object>(Object.FindAnyObjectByType(GameType("WorldTapSelector")), "Selection");
 
 		[UnityTest]
-		public IEnumerator ASelectedBuildingStandsStill_AndMovesAgainAfterwards()
+		public IEnumerator ASelectedShopStandsStill_AndOnlyItsSignMovesAfterwards()
 		{
 			yield return Build(Shop, ArcOf(Home) + 2);
 			var guest = new GameObject("Guest");
@@ -33,7 +33,8 @@ namespace PocketPlanet.PlayTests
 			}
 
 			Call(Selection, "Clear");
-			yield return Until(() => graphics.localScale != size && sign.localRotation != tilt, 5);
+			yield return Until(() => sign.localRotation != tilt, 5);
+			Assert.AreEqual(size, graphics.localScale);
 			Object.Destroy(guest);
 		}
 	}

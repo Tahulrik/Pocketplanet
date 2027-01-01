@@ -37,7 +37,8 @@ namespace PocketPlanet.PlayTests
             var camera = Field(game, "CameraController");
             var interactive = Type.GetType("PocketPlanet.Planet.RowDepthStyle, PocketPlanet.Planet", true).GetMethod("IsInteractiveObject", Any);
             var building = Object.FindObjectsByType(Game("Buildings.Building")).Cast<Component>()
-                .First(candidate => (bool)interactive.Invoke(null, new object[] { candidate.gameObject }));
+                .First(candidate => (bool)Property(candidate, "CanBeDemolished")
+                    && (bool)interactive.Invoke(null, new object[] { candidate.gameObject }));
             camera.GetType().GetMethod("FocusOn", new[] { typeof(Transform) }).Invoke(camera, new object[] { building.transform });
             yield return new WaitForSeconds(2);
             var selection = Property(Object.FindAnyObjectByType(Game("WorldTapSelector")), "Selection");
