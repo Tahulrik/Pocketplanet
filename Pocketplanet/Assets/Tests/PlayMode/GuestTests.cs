@@ -284,6 +284,9 @@ namespace PocketPlanet.PlayTests
 			Assert.IsFalse(Get<bool>(circus, "TakesVisitors"));
 			Call(Get<object>(Game, "CameraController"), "Follow", Home.transform);
 			circus.transform.position = -circus.transform.position;
+			// It waits for its artists, and those in view would not go.
+			foreach (var artist in Artists)
+				artist.transform.position = circus.transform.position;
 			yield return Until(() => circus == null, 5);
 		}
 
