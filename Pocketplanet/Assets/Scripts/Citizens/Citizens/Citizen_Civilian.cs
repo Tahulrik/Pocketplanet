@@ -41,6 +41,7 @@ namespace Citizens
 
 			base.Start ();
 			Needs.Start();
+			gameObject.AddComponent<WealthOutfit>();
 
 			targetScript.SetValidTarget (true);
 			if (AwaitsSavedState)

@@ -23,6 +23,8 @@ namespace Buildings
 		/// <summary>The average of all working buildings, from 0 for abysmal to 4 for wealthy. Nothing while there are none.</summary>
 		internal float? Average { get; private set; }
 
+		internal System.Collections.Generic.IReadOnlyList<Building> Buildings => city.Buildings;
+
 		static bool IsOverBudget(BankEventHandler bank) => bank != null && bank.Current is { Remaining: < 0 };
 
 		void Start() => bank = FindAnyObjectByType<BankEventHandler>();

@@ -107,6 +107,7 @@ namespace Buildings
 	        SettleIfUnplaced();
 	        WindowLights.Follow(this);
 	        RoofSnow.Follow(this);
+	        WealthFacade.Follow(this);
 
 	        //FinishedConstruction ();
 
