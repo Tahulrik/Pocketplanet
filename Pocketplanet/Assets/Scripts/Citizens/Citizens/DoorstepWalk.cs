@@ -16,6 +16,7 @@ namespace Citizens
 		const float StepSeconds = .15f;
 		const float ShutSeconds = .3f;
 		const float SizeInside = .9f;
+		const float FloorInside = .03f;
 		static readonly int Movement = Animator.StringToHash("Movement");
 
 		FrontDoor door;
@@ -25,6 +26,7 @@ namespace Citizens
 		SortingGroup sorting;
 		Vector2 street;
 		Vector2 step;
+		Vector2 hall;
 		bool holding;
 
 		/// <summary>Call while they are still visible in the street.</summary>
@@ -56,6 +58,7 @@ namespace Citizens
 			walk.figure = Copy(original, walk.transform);
 			walk.street = door.Wall.InverseTransformPoint(OutsideTheDoor(door, person.transform.position));
 			walk.step = door.Step - Vector2.up * walk.Feet();
+			walk.hall = walk.step + Vector2.up * FloorInside;
 			walk.body = walk.figure.GetComponentInChildren<Animator>();
 			walk.door.Hold();
 			walk.holding = true;
@@ -110,6 +113,7 @@ namespace Citizens
 			transform.SetParent(door.Wall, true);
 			sorting = gameObject.AddComponent<SortingGroup>();
 			sorting.sortingOrder = door.VisitorOrder;
+			SortingGroup.UpdateAllSortingGroups();
 		}
 
 		void DrawInStreet()
@@ -124,7 +128,7 @@ namespace Citizens
 			yield return WaitForDoor();
 			yield return Walk(street, step, ClimbSeconds);
 			DrawInDoorway();
-			yield return Resize(1f, SizeInside);
+			yield return Cross(step, hall, 1f, SizeInside);
 			Stand();
 			LetGo();
 			yield return new WaitForSeconds(ShutSeconds);
@@ -134,12 +138,15 @@ namespace Citizens
 		IEnumerator GoOut()
 		{
 			waiting.transform.position = OutsideTheDoor(door, waiting.transform.position);
-			Place = step;
+			Place = hall;
 			DrawInDoorway();
 			figure.localScale = Vector3.one * SizeInside;
-			Stand();
+			figure.gameObject.SetActive(false);
+			yield return null;
+			figure.gameObject.SetActive(true);
+			SortingGroup.UpdateAllSortingGroups();
 			yield return WaitForDoor();
-			yield return Resize(SizeInside, 1f);
+			yield return Cross(hall, step, SizeInside, 1f);
 			DrawInStreet();
 			yield return Walk(step, street, ClimbSeconds);
 			Destroy(gameObject);
@@ -155,14 +162,19 @@ namespace Citizens
 			yield return Walk(from, street, seconds);
 		}
 
-		IEnumerator Resize(float from, float to)
+		// The floor inside lies further back and so a little higher, which keeps their feet behind the door when it shuts.
+		IEnumerator Cross(Vector2 from, Vector2 to, float size, float finalSize)
 		{
 			for (float passed = 0f; passed < StepSeconds; passed += Time.deltaTime)
 			{
+				float share = passed / StepSeconds;
 				body.SetInteger(Movement, 1);
-				figure.localScale = Vector3.one * Mathf.Lerp(from, to, passed / StepSeconds);
+				Place = Vector2.Lerp(from, to, share);
+				figure.localScale = Vector3.one * Mathf.Lerp(size, finalSize, share);
 				yield return null;
 			}
+			Place = to;
+			figure.localScale = Vector3.one * finalSize;
 		}
 
 		IEnumerator Walk(Vector2 from, Vector2 to, float seconds)
