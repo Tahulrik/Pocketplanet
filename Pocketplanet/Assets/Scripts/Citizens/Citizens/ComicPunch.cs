@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>A comic book word that bursts out where a punch lands.</summary>
 internal sealed class ComicPunch : MonoBehaviour
 {
-    const int Order = BlockmanDepth.InFront + 1;
+    const int Order = BlockmanDepth.InFront - 2;
     const float PopSeconds = .09f;
     const float SettleSeconds = .17f;
     const float FadeStart = .42f;
@@ -12,7 +12,7 @@ internal sealed class ComicPunch : MonoBehaviour
     const float Overshoot = 1.3f;
     const float Rise = .12f;
     const float Tilt = 14f;
-    const float Scatter = .12f;
+    const float Distance = .27f;
 
     static Sprite[] words;
     static int last = -1;
@@ -30,7 +30,7 @@ internal sealed class ComicPunch : MonoBehaviour
         punch.picture = punch.gameObject.AddComponent<SpriteRenderer>();
         punch.picture.sprite = words[last];
         punch.picture.sortingOrder = Order;
-        punch.start = place + (Vector3)(Random.insideUnitCircle * Scatter);
+        punch.start = place + (Vector3)(Random.insideUnitCircle.normalized * Distance);
         punch.up = up;
         punch.transform.rotation = Quaternion.LookRotation(Vector3.forward, up) * Quaternion.Euler(0f, 0f, Random.Range(-Tilt, Tilt));
         punch.Place();

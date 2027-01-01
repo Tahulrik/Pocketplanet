@@ -8,8 +8,6 @@ using Buildings;
 
 public class Citizen_Blockman : CitizenBehaviour {
 
-	const string AttackState = "Citizen_Executing Action";
-	const float AttackBlend = 0.2f;
 	const float RestBetweenBlows = 0.5f;
 
 	bool moveIdle = false;
@@ -24,6 +22,7 @@ public class Citizen_Blockman : CitizenBehaviour {
 	public BlockZillaBehaviour currentTarget;
 	BlockmanPunches punches;
 	BlockmanDepth depth;
+	BlockmanAttacks attacks;
 
 	WalkDirection walkDirection = WalkDirection.Stationary;
 
@@ -61,6 +60,7 @@ public class Citizen_Blockman : CitizenBehaviour {
 
 		depth = gameObject.AddComponent<BlockmanDepth>();
 		depth.Follow(transform.GetChild(0), anim.transform);
+		attacks = new BlockmanAttacks(anim, depth);
 		gameObject.AddComponent<BlockmanTrail>().Follow(anim.transform, depth);
 		punches = gameObject.AddComponent<BlockmanPunches>();
 		punches.Follow(anim.transform);
@@ -195,9 +195,10 @@ public class Citizen_Blockman : CitizenBehaviour {
 	IEnumerator Fight()
 	{
 		anim.SetBool ("ExecutingAction", true);
-		anim.CrossFadeInFixedTime (AttackState, AttackBlend);
 		while (fighting && !endingfight) {
 			DealDamage ();
+			if (!endingfight)
+				attacks.Strike ();
 			yield return new WaitForSeconds (AttackCooldown + RestBetweenBlows);
 		}
 	}

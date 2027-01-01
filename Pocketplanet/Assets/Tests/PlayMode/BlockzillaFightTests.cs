@@ -46,10 +46,10 @@ namespace PocketPlanet.PlayTests
 
             var picture = monster.GetComponentInChildren<SpriteRenderer>();
             float side = 1f;
-            for (int round = 0; round < 4; round++)
+            bool inFront = false, behind = false;
+            for (int round = 0; round < 5; round++)
             {
                 int crossings = 0;
-                bool inFront = false, behind = false;
                 for (float end = Time.time + SecondsPerRound; Time.time < end;)
                 {
                     yield return null;
@@ -65,8 +65,8 @@ namespace PocketPlanet.PlayTests
                     side = now;
                 }
                 Assert.GreaterOrEqual(crossings, 2, $"round {round}");
-                Assert.IsTrue(inFront && behind, $"round {round}");
             }
+            Assert.IsTrue(inFront && behind);
         }
 
         [UnityTest]

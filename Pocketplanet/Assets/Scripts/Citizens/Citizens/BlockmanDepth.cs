@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-/// <summary>Lets Blockman circle his opponent: after every strike he swaps between passing in front and passing behind.</summary>
+/// <summary>Draws Blockman in front of his opponent, or in turn in front and behind for moves that circle it.</summary>
 internal sealed class BlockmanDepth : MonoBehaviour
 {
     internal const int InFront = 5000;
@@ -10,6 +10,17 @@ internal sealed class BlockmanDepth : MonoBehaviour
     Transform body;
     SpriteRenderer opponent;
     bool swapping;
+    bool circles;
+
+    /// <summary>He only changes sides once he is clear of the opponent.</summary>
+    public bool Circles
+    {
+        set
+        {
+            circles = value;
+            swapping = !circles && IsBehind;
+        }
+    }
 
     /// <summary>What he leaves behind in the air belongs just below him.</summary>
     public bool IsBehind => group.sortingOrder == Behind;
@@ -23,7 +34,7 @@ internal sealed class BlockmanDepth : MonoBehaviour
 
     public void Begin(Transform target) => opponent = target.GetComponentInChildren<SpriteRenderer>();
 
-    public void Strike() => swapping = true;
+    public void Strike() => swapping = circles || IsBehind;
 
     public void End()
     {
