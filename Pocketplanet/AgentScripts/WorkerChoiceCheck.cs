@@ -100,18 +100,23 @@ public static class WorkerChoiceCheck
 
 	static bool WindowIsOpen => (bool)T("JobWindow").GetProperty("IsOpen", Any).GetValue(null);
 
-	public static string Run()
+	public static string Run() => Start(Live());
+
+	/// <summary>Only the question when somebody is kept away from the plants.</summary>
+	public static string Warning() => Start(KeptAway());
+
+	static string Start(IEnumerator check)
 	{
 		log.Clear();
 		File.Delete("Temp/workers.txt");
-		GameHandler.Instance.StartCoroutine(Guarded());
+		GameHandler.Instance.StartCoroutine(Guarded(check));
 		return "Started, see Temp/workers.txt";
 	}
 
-	static IEnumerator Guarded()
+	static IEnumerator Guarded(IEnumerator check)
 	{
 		var steps = new Stack<IEnumerator>();
-		steps.Push(Live());
+		steps.Push(check);
 		while (steps.Count > 0)
 		{
 			object next = null;
@@ -215,5 +220,32 @@ public static class WorkerChoiceCheck
 		yield return Settle(3);
 		Check(Worker(Posts(shop)[0]) == null && Get(shop, "Trading") is false, $"{shop.name} stays closed");
 		Say("power " + State(power) + "  police " + State(police) + "  shop " + State(shop));
+	}
+
+	static IEnumerator KeptAway()
+	{
+		var bank = Object.FindObjectsByType<Building_Normal_Service>().First(one => Get(one, "Staff") != null);
+		var power = Object.FindObjectsByType<UtilityPlant>().First(plant => plant.Service == UtilityKind.Power);
+		yield return Until(() => Get(power, "Staff.AnyoneAtWork") is true, 120, "Somebody runs the power plant");
+		var people = Object.FindObjectsByType<Citizen_Civilian>();
+		var bankName = Call(T("CharacterNames"), "Of", bank.gameObject) as string;
+		yield return Choose(people[0], bank, bankName, asked: false, "With everybody well there is no question");
+		Call(Get(people[0], "KeptAt"), "Release", people[0]);
+		foreach (var person in people.Skip(2))
+			person.stats.TakeDamage(person.stats.Health + 1);
+		yield return Choose(people[0], bank, bankName, asked: true, "With two people left the question comes");
+		yield return Shoot("10-kept-away");
+		Check(Get(people[0], "KeptAt") == null, "Nobody is kept before the answer");
+	}
+
+	static IEnumerator Choose(Citizen_Civilian person, Building place, string placeName, bool asked, string what)
+	{
+		Call(T("JobWindow"), "Open", person);
+		yield return Settle();
+		var row = Object.FindObjectsByType<Button>().Where(one => one.transform.parent.name == "Rows").Select(one => one.name).ToList();
+		Say($"{person.name} could go to {string.Join(", ", row)}");
+		Tap(row.Contains(placeName) ? placeName : "Planet Bank");
+		yield return Settle();
+		Check((GameObject.Find("Question") != null) == asked, what);
 	}
 }

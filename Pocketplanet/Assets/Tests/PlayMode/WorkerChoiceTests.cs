@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
+using PocketPlanet.Planet;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -34,6 +35,13 @@ namespace PocketPlanet.PlayTests
 		static Component PowerPlant => Plant("PowerPlant");
 		static Component WaterPlant => Plant("WaterPlant");
 		static Component Plant(string name) => GameObject.Find(name).GetComponent(GameType("Buildings.UtilityPlant"));
+
+		// The city has them on a continent that nobody from this town can walk to.
+		void MovePlantsHere()
+		{
+			PowerPlant.transform.position = Frame.ToWorld(new PlanetCoord(town - 3, 0));
+			WaterPlant.transform.position = Frame.ToWorld(new PlanetCoord(town - 5, 0));
+		}
 
 		IEnumerator ShopAt(float arc, Action<Component> made)
 		{
@@ -97,6 +105,7 @@ namespace PocketPlanet.PlayTests
 		[UnityTest]
 		public IEnumerator ThePlayerIsWarned_WhenNobodyWouldBeLeftForAPlant()
 		{
+			MovePlantsHere();
 			yield return PlaceHome(town + .8f);
 			Component shop = null;
 			yield return ShopAt(town + 2, made => shop = made);
