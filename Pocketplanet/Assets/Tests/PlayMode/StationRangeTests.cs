@@ -11,7 +11,6 @@ namespace PocketPlanet.PlayTests
 {
 	public class StationRangeTests : TownTest
 	{
-		static object Core(Component station) => Get<object>(station, "core");
 		static bool Upgrade(Component station, Component game) => (bool)Call(station, "TryUpgradeCore", game);
 
 		void GivePoints(int points) => Set(Game, "gamePoints", points);
@@ -62,7 +61,7 @@ namespace PocketPlanet.PlayTests
 			FinishWork(station);
 			yield return Until(() => Get<bool>(station, "IsUpgraded"), 10);
 			Assert.AreEqual(health + 100, Get<float>(station, "Health"));
-			Assert.IsTrue(Get<bool>(Core(station), "IsUpgraded"));
+			Assert.AreEqual(2, Get<int>(station, "Level"));
 			Assert.AreEqual(FullFront(station), Picture(station));
 			Assert.IsNotNull(Get<object>(station, "Openings"));
 			yield return null;
@@ -84,25 +83,44 @@ namespace PocketPlanet.PlayTests
 			yield return Build(Police, Middle(Here) + 2);
 			var record = Make("Saving.SavedValues");
 			Call(record, "Set", "core", upgraded ? "1" : "0");
+			Call(record, "Set", "extraHealth", upgraded ? "100" : "0");
 			Call(Made, "Prepare", record);
-			Assert.AreEqual(FullFront(Made), Picture(Made));
 			Call(Made, "LoadUpgrades", record);
 			Assert.AreEqual(FullFront(Made) + (upgraded ? "Large" : ""), Picture(Made));
+			Assert.AreEqual(upgraded ? 3 : 2, Get<int>(Made, "Level"));
+			Assert.AreEqual(upgraded ? 200f : 100f, (float)Call(record, "Number", "extraHealth", 0f));
 		}
 
 		[UnityTest]
-		public IEnumerator ASavedStation_ComesBackAsBigAsItWas([Values(false, true)] bool upgraded)
+		public IEnumerator AStationSavedWithTwoLevels_KeepsItsLevelAndHelipad([Values(false, true)] bool upgraded)
+		{
+			yield return Build(Police, Middle(Here) + 2);
+			var record = Make("Saving.SavedValues");
+			Call(record, "Set", "small", "1");
+			Call(record, "Set", "core", upgraded ? "1" : "0");
+			if (upgraded)
+				Call(record, "Set", "modules", "1");
+			Call(Made, "Prepare", record);
+			Call(Made, "LoadUpgrades", record);
+			Assert.AreEqual(upgraded ? 2 : 1, Get<int>(Made, "Level"));
+			Assert.IsFalse((bool)Call(record, "Has", "extraHealth"));
+			Assert.AreEqual(upgraded ? 1 : 0, Get<int>(Get<object>(Made, "Fleet"), "Count"));
+		}
+
+		[UnityTest]
+		public IEnumerator ASavedStation_ComesBackAsBigAsItWas([Values(1, 2, 3)] int level)
 		{
 			yield return Build(Police, Middle(Here) + 2);
 			var saved = Made;
-			if (upgraded)
+			for (int i = 1; i < level; i++)
 				Call(saved, "EnlargeCore");
 			var record = Make("Saving.SavedValues");
 			Call(saved, "SaveUpgrades", record);
 			yield return Build(Police, Middle(Here) - 2);
 			Call(Made, "Prepare", record);
 			Call(Made, "LoadUpgrades", record);
-			Assert.AreEqual(FullFront(saved) + (upgraded ? "" : "Small"), Picture(saved));
+			Assert.AreEqual(FullFront(saved) + new[] { "Small", "", "Large" }[level - 1], Picture(saved));
+			Assert.IsFalse((bool)Call(record, "Has", "extraHealth"));
 			Assert.AreEqual(Picture(saved), Picture(Made));
 		}
 

@@ -30,10 +30,30 @@ internal sealed class Subway : ITransitCarrier
     {
         CloseStops();
         OpenStops();
+        FitStations();
         rides.Advance(seconds);
     }
 
     Vector2 PlaceOf(TransitTrip trip) => frame.ToWorld(new PlanetCoord(trip.Arc, -Depth));
+
+    void FitStations()
+    {
+        foreach (var (station, stop) in stops)
+            stop.StairSeconds = station.StairSeconds;
+        Network.FitSeats((Settings.Carriages + ExtraCarriages) * Settings.WindowsPerCarriage);
+    }
+
+    /// <summary>All trains share one tunnel, so every station that grew adds to them, until they are at their longest.</summary>
+    internal int ExtraCarriages
+    {
+        get
+        {
+            int extra = 0;
+            foreach (var station in stops.Keys)
+                extra += station.ExtraCarriages;
+            return Mathf.Min(extra, LevelRules.MostExtraCarriages);
+        }
+    }
 
     void OpenStops()
     {

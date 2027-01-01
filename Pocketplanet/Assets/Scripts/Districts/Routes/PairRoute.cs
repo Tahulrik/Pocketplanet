@@ -22,6 +22,7 @@ internal sealed class PairRoute : ITransitCarrier
     readonly float firstStreet;
     readonly float secondStreet;
     readonly float speed;
+    readonly int plainSeats;
     bool isClosing;
     float replacedAt;
 
@@ -32,6 +33,7 @@ internal sealed class PairRoute : ITransitCarrier
         Course = course;
         First = first;
         speed = settings.Speed;
+        plainSeats = settings.Windows;
         firstStreet = Reach.ArcOf(first);
         secondStreet = Reach.ArcOf(second);
         Network = new TransitNetwork(2f * course.Length, settings);
@@ -135,6 +137,7 @@ internal sealed class PairRoute : ITransitCarrier
             return;
         }
         CloseStops();
+        FitSeats();
         rides.Advance(seconds * Pace);
         Repair(seconds);
     }
@@ -155,6 +158,15 @@ internal sealed class PairRoute : ITransitCarrier
         Trouble?.Tick(Underway != null, seconds);
         if (Trouble is { IsRepaired: true })
             Trouble = null;
+    }
+
+    // Both terminals add to the one vessel they share.
+    void FitSeats()
+    {
+        int extra = 0;
+        foreach (var terminal in stops.Keys)
+            extra += terminal.ExtraSeats;
+        Network.FitSeats(plainSeats + extra);
     }
 
     void CloseStops()

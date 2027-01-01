@@ -9,12 +9,14 @@ namespace PocketPlanet.Planet
     {
         readonly int windowsPerCarriage;
         TransitTrip[] seats;
+        int open;
         TransitStop behind;
 
-        internal TransitTrain(TransitSettings settings, int direction)
+        internal TransitTrain(int seats, int windowsPerCarriage, int direction)
         {
-            windowsPerCarriage = settings.WindowsPerCarriage;
-            seats = new TransitTrip[settings.Windows];
+            this.windowsPerCarriage = windowsPerCarriage;
+            this.seats = new TransitTrip[seats];
+            open = seats;
             Direction = direction;
         }
 
@@ -30,7 +32,21 @@ namespace PocketPlanet.Planet
         internal int StopsSinceTurn { get; set; }
         internal float UntilNextEvent(float speed) => At != null ? Countdown : Remaining / speed;
 
-        public void AddCarriage() => Array.Resize(ref seats, seats.Length + windowsPerCarriage);
+        /// <summary>Call it again until it fits: seats too many stay as long as somebody sits in one of them.</summary>
+        internal void Fit(int count)
+        {
+            open = count;
+            if (seats.Length != count && IsEmptyFrom(count))
+                Array.Resize(ref seats, count);
+        }
+
+        bool IsEmptyFrom(int first)
+        {
+            for (int i = first; i < seats.Length; i++)
+                if (seats[i] != null)
+                    return false;
+            return true;
+        }
 
         internal void Arrive(TransitStop stop)
         {
@@ -87,7 +103,7 @@ namespace PocketPlanet.Planet
             if (FreeSeats() < trip.Size)
                 return false;
             var left = trip.Size;
-            for (int i = 0; i < seats.Length && left > 0; i++)
+            for (int i = 0; i < open && left > 0; i++)
             {
                 if (seats[i] != null)
                     continue;
@@ -110,8 +126,8 @@ namespace PocketPlanet.Planet
         int FreeSeats()
         {
             var free = 0;
-            foreach (var seat in seats)
-                if (seat == null)
+            for (int i = 0; i < open; i++)
+                if (seats[i] == null)
                     free++;
             return free;
         }

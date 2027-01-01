@@ -15,11 +15,11 @@ public abstract partial class EmergencyStation : Building_PublicService, ICovers
 
 	[SerializeField] Sprite fullFront;
 
-	readonly StationCore core = new();
 	readonly StationFleet fleet = new();
 	UpgradeWork work;
 	StationModule? pendingModule;
 	CrewRoster roster;
+	StationModules parts;
 	int crewSize;
 	float recheck;
 
@@ -33,12 +33,12 @@ public abstract partial class EmergencyStation : Building_PublicService, ICovers
 	internal abstract Special.SpecialType Uniform { get; }
 	internal override int Posts => MaxWorkers;
 	internal override bool StaffStaysOnDuty => true;
-	internal override int UpgradeSteps => base.UpgradeSteps + (IsUpgraded ? 1 : 0);
+	internal override int UpgradeSteps => base.UpgradeSteps + Level - 1;
 	internal Citizen_Civilian ResidentBehind(GameObject member) => Roster.WorkerFor(member);
 	internal override bool CanRelease(Citizen_Civilian worker) => !Roster.IsOut(worker);
 	CrewRoster Roster => roster ??= new CrewRoster(this);
 
-	internal float ServiceRange => core.Range;
+	internal float ServiceRange => LevelRules.At(LevelRules.StationRange, Level);
 	private protected virtual float DriveRange => StationFleet.DriveRange;
 
 	string ICoversBuildings.Cover => Cover;
@@ -51,15 +51,22 @@ public abstract partial class EmergencyStation : Building_PublicService, ICovers
 		: fleet.Has(StationModule.Garage) ? Reach.Roads.Within(arc, DriveRange)
 		: Reach.Land.Within(arc, ServiceRange);
 
-	internal bool IsUpgraded => core.IsUpgraded;
-	public bool IsSmall => core.StartedSmall && !core.IsUpgraded;
+	/// <summary>How far it would reach with its next level. A vehicle takes the crew further than they ever go on foot.</summary>
+	internal ArcRange? NextReach(float arc) => fleet.Count > 0 ? null
+		: Reach.Land.Within(arc, LevelRules.At(LevelRules.StationRange, Level + 1));
+
+	internal int Level { get; private set; } = 1;
+	public bool IsSmall => Level == 1;
+	internal bool IsUpgraded => !IsSmall;
 	internal override IWorkInProgress Work => work != null ? work : base.Work;
 	internal float? WorkProgress => work != null ? work.Progress : null;
 	internal StationFleet Fleet => fleet;
 
-	/// <summary>What it looks like after its next upgrade.</summary>
-	Sprite NextFront => core.StartedSmall ? fullFront : StationFront.TallerThan(fullFront);
-	internal bool CanAddModule => core.IsUpgraded && fleet.HasRoom && Ready && !IsOnFire && !IsUnderWork;
+	Sprite NextFront => StationFront.At(fullFront, Level + 1);
+	StationModules Parts => parts ??= new StationModules(this);
+	internal bool HasPlaceFor(StationModule module) => fleet.HasPlaceFor(module, Level);
+	internal bool CanAddModule(StationModule module) => HasPlaceFor(module) && Ready && !IsOnFire && !IsUnderWork;
+	internal bool HasUpgrades => Level < LevelRules.Highest || HasPlaceFor(StationModule.Garage) || HasPlaceFor(StationModule.Helipad);
 
 	/// <summary>Whose colours its vehicles wear.</summary>
 	internal abstract string Livery { get; }
@@ -77,7 +84,7 @@ public abstract partial class EmergencyStation : Building_PublicService, ICovers
 		return vehicle;
 	}
 
-	internal bool CanUpgradeCore => !core.IsUpgraded && Ready && !IsOnFire && !IsUnderWork;
+	internal bool CanUpgradeCore => Level < LevelRules.Highest && Ready && !IsOnFire && !IsUnderWork;
 
 	protected bool HasFreeCrew => IsOperational && (LabourMarket.StaffNeeded
 		? Roster.HasFreeWorker
@@ -105,16 +112,16 @@ public abstract partial class EmergencyStation : Building_PublicService, ICovers
 
 	internal bool TryUpgradeCore(GameHandler payer)
 	{
-		if (!CanUpgradeCore || payer == null || payer.gamePoints < StationCore.UpgradeCost)
+		if (!CanUpgradeCore || payer == null || payer.gamePoints < LevelRules.PriceOf(Level + 1))
 			return false;
-		payer.SpendGamePoint(StationCore.UpgradeCost);
+		payer.SpendGamePoint(LevelRules.PriceOf(Level + 1));
 		BeginCoreUpgrade();
 		return true;
 	}
 
 	void BeginCoreUpgrade()
 	{
-		work = UpgradeWork.Begin(this, WorkTimes.StationCore, EndCoreUpgrade);
+		work = UpgradeWork.Begin(this, LevelRules.SecondsFor(Level + 1), EndCoreUpgrade);
 		RefreshActions();
 	}
 
@@ -129,7 +136,7 @@ public abstract partial class EmergencyStation : Building_PublicService, ICovers
 
 	internal bool TryAddModule(StationModule module, GameHandler payer)
 	{
-		if (!CanAddModule || payer == null || payer.gamePoints < StationFleet.ModuleCost)
+		if (!CanAddModule(module) || payer == null || payer.gamePoints < StationFleet.ModuleCost)
 			return false;
 		payer.SpendGamePoint(StationFleet.ModuleCost);
 		BeginModule(module);
@@ -148,28 +155,28 @@ public abstract partial class EmergencyStation : Building_PublicService, ICovers
 		work = null;
 		pendingModule = null;
 		if (completed)
-			fleet.Add(module, StationModules.Build(this, module, fleet.Count));
+			fleet.Add(module, Parts.Build(module));
 		RefreshActions();
 	}
 
 	/// <summary>As big as what comes out from behind it.</summary>
-	internal override IWorkCover RaiseCover(ScaffoldPurpose purpose) => purpose == ScaffoldPurpose.Upgrade && !core.IsUpgraded
+	internal override IWorkCover RaiseCover(ScaffoldPurpose purpose) => purpose == ScaffoldPurpose.Upgrade && pendingModule == null
 		? WorkScaffold.Raise(this, purpose, NextFront)
 		: base.RaiseCover(purpose);
 
-	void StartFull()
-	{
-		core.StartFull();
-		StationFront.Show(this, fullFront);
-	}
-
 	void EnlargeCore()
 	{
-		core.Upgrade();
-		MaxHealth += StationCore.UpgradeHealth;
-		Health += StationCore.UpgradeHealth;
-		DamageReduction = StationCore.UpgradeProtection;
-		StationFront.Show(this, NextFront);
+		MaxHealth += LevelRules.HealthPerLevel;
+		Health += LevelRules.HealthPerLevel;
+		ShowLevel(Level + 1);
+	}
+
+	void ShowLevel(int level)
+	{
+		Level = level;
+		DamageReduction = LevelRules.At(LevelRules.StationProtection, level);
+		StationFront.Show(this, StationFront.At(fullFront, level));
+		Parts.Refit();
 	}
 
 	// A call is announced once. Checking again picks up the ones nobody was free to answer.

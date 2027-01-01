@@ -1,6 +1,7 @@
 using Buildings;
 using Citizens;
 using PocketPlanet.Planet;
+using System;
 using UnityEngine;
 
 /// <summary>Shows how far the selected building reaches, and what an upgrade would add while the player is asked about it.</summary>
@@ -12,7 +13,7 @@ public sealed class SelectedRange : MonoBehaviour
 	WorldTapSelector selector;
 	RangeView view;
 	GameObject growing;
-	float grownRange;
+	Func<float, ArcRange?> grownReach;
 
 	void Awake()
 	{
@@ -20,18 +21,13 @@ public sealed class SelectedRange : MonoBehaviour
 		selector = GetComponent<WorldTapSelector>();
 	}
 
-	internal static void ShowGrowth(Component building, float range)
+	/// <summary>Shows how far a building would reach from its place. Nothing for none.</summary>
+	internal static void Preview(Component building, Func<float, ArcRange?> reach)
 	{
 		if (active == null)
 			return;
-		active.growing = building.gameObject;
-		active.grownRange = range;
-	}
-
-	internal static void HideGrowth()
-	{
-		if (active != null)
-			active.growing = null;
+		active.growing = building != null ? building.gameObject : null;
+		active.grownReach = reach;
 	}
 
 	void LateUpdate()
@@ -46,7 +42,7 @@ public sealed class SelectedRange : MonoBehaviour
 			view = RangeView.Create();
 		float arc = Reach.Frame.ToCoord(Buried.PositionOf(target)).Arc;
 		var current = building.ReachedFrom(arc);
-		view.Show(arc, current, target == growing ? Reach.Land.Within(arc, grownRange) : current);
+		view.Show(arc, current, (target == growing ? grownReach(arc) : null) ?? current);
 	}
 
 	static bool CanShow => Reach.Land != null && !CityInterior.IsOpen && !MoveSpotPicker.IsOpen && ObjectSpawner.Active == null && CameraRig.IsInCityView();

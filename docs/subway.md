@@ -4,7 +4,7 @@ People can't walk across the sea. To reach another continent they ride the subwa
 
 ## Playing with it
 
-- Drag a **Subway station** from the Build menu. It costs 3 points, needs land, and its stairwell takes the ground below, so a bunker can't share the spot. It starts as just the [entrance](building-scale.md#station-sizes); an upgrade builds the hall.
+- Drag a **Subway station** from the Build menu. It costs 3 points, needs land, and its stairwell takes the ground below, so a bunker can't share the spot. It starts as just the [entrance](building-scale.md#station-sizes); its upgrades build the hall, make its stairs faster and the trains longer.
 - Stations join on their own. Two make a line, three or more make a loop around the planet. A continent without a station stays cut off.
 - To watch the trains, drag down past the bunkers. Dragging up stops at the street. The station's **Info** counts stations, riders and people waiting.
 - Every window is one seat, and shows the person sitting there. The sign counts down to departure.
@@ -32,7 +32,7 @@ People can't walk across the sea. To reach another continent they ride the subwa
 | Stations opening and closing | `Districts/Subway`, `Buildings/Subway/SubwayStation` |
 | Underground view | `Districts/SubwayView` |
 
-Speed, stop time, trains, carriages and windows per carriage are in `TransitSettings`. `TransitTrain.AddCarriage()` lengthens a train, and the view follows.
+Speed, stop time, trains, carriages and windows per carriage are in `TransitSettings`. `TransitNetwork.FitSeats(seats)` makes all trains longer or shorter, and the view follows. `Subway` calls it with the carriages its stations add, at most two.
 
 `Reach.Connected` says whether a way exists; `Reach.CanReach` also asks whether that person may ride right now, which residents may not during an alarm. Crews and their stations pick the nearest target on their own land before anything overseas.
 

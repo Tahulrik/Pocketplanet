@@ -17,9 +17,24 @@ The electricity and water plants use the same single doorway and window modules.
 
 ## Station sizes
 
-Fire station, hospital, police and military base start with only their ground floor, about as wide as a small house and lower. Their first upgrade gives them the full front (`fullFront` on the prefab). The plot is as wide as the full front from the start (`width` of `PlanetFootprint`), so an upgrade never lacks room. Stations saved before this keep the size they had, and their upgrade still gives them the taller front in `Resources/StationFronts`. `AgentScripts/make-station-art.py` draws the small fronts from the full ones, and `AgentScripts/StationSizeCheck.cs` takes pictures of every step in Play Mode.
+Fire station, hospital, police and military base start with only their ground floor, about as wide as a small house and lower. Level 2 gives them the full front (`fullFront` on the prefab) and level 3 the taller one in `Resources/StationFronts`. The plot is as wide as the full front from the start (`width` of `PlanetFootprint`), so an upgrade never lacks room. `AgentScripts/make-station-art.py` draws the small fronts from the full ones.
 
-Harbor, airport, factory and subway station ([GrowingLandmark](../Pocketplanet/Assets/Scripts/Buildings/GrowingLandmark.cs)) work the same way. One upgrade for 25 points and 90 seconds of work gives them the full front and 100 more health. Nothing else depends on the size: seats, waiting places, range and rooms are the same from the start. One saved before this counts as grown. `make-landmark-art.py` draws their small fronts and `LandmarkSizeCheck.cs` takes the pictures.
+Harbor, airport, factory and subway station ([GrowingLandmark](../Pocketplanet/Assets/Scripts/Buildings/GrowingLandmark.cs)) work the same way. `make-landmark-art.py` draws their small and their taller fronts.
+
+Every level adds 100 health and something of its own:
+
+| | Level 1 | Level 2 | Level 3 |
+| --- | --- | --- | --- |
+| Price / work | | 25 / 90 s | 35 / 150 s |
+| Harbor, airport | | 2 more seats on its ship or plane | 2 more |
+| Subway station: time on its stairs | 1.6 s | 1.1 s | 0.6 s |
+| Subway station: trains | | 1 carriage longer, at most 2 in the whole city | |
+| Factory: range / shops / vans | 8 / 4 / 1 | 10 / 5 / 2 | 12 / 6 / 3 |
+| Stations: range on foot | 3 | 5 | 7 |
+| Stations: damage kept out | 0 | 20% | 30% |
+| Stations: garages and helipads | none | 2 garages | 3 in all, at most 2 of a kind |
+
+The numbers are in [LevelRules](../Pocketplanet/Assets/Scripts/Buildings/LevelRules.cs). In a city saved before there were three levels, the front decides the level. A helipad that a station already has stays and works. `AgentScripts/LevelsCheck.cs` takes each of them through its levels in Play Mode, with pictures.
 
 ## Façade openings
 

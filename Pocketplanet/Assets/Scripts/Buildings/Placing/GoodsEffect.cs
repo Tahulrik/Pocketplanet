@@ -18,7 +18,7 @@ namespace Buildings
 			for (int i = 0; i < inReach.Count; i++)
 				if (!HasOtherSource(inReach[i], factory))
 				{
-					if (i < Factory.MostCustomers)
+					if (i < factory.MostCustomers)
 						found.Add(new BuildingEffect(inReach[i], EffectKind.Goods, $"Income +{factory.StockBonus}%", true));
 					else if (!GoodsSupply.Covers(inReach[i]))
 						found.Add(new BuildingEffect(inReach[i], EffectKind.Goods, "Gets goods", true));

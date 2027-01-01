@@ -38,9 +38,9 @@ public class BuildingActionProvider : IContextActionProvider
 			yield return ResortActions.Upgrade(resort);
 		if (building is Factory factory)
 			yield return FactoryActions.ChooseProduct(factory);
-		if (building is GrowingLandmark { IsSmall: true } landmark)
+		if (building is GrowingLandmark { Level: < LevelRules.Highest } landmark)
 			yield return LandmarkActions.Grow(landmark);
-		if (building is EmergencyStation station && (!station.IsUpgraded || station.Fleet.HasRoom))
+		if (building is EmergencyStation { HasUpgrades: true } station)
 			yield return StationActions.Upgrade(station);
 		if (building is Building_PublicService_MissileSilo silo)
 			foreach (var action in SiloActions(silo))

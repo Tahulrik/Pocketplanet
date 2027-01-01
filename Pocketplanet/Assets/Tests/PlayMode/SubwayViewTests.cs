@@ -129,9 +129,12 @@ namespace PocketPlanet.PlayTests
 			Call(map, "Draw");
 			var train = Network.Trains[0];
 			int before = Seen(train).Count;
-			train.AddCarriage();
+			Network.FitSeats(before + 3);
 			Call(map, "Draw");
 			Assert.AreEqual(before + 3, Seen(train).Count);
+			Network.FitSeats(before);
+			Call(map, "Draw");
+			Assert.AreEqual(before, Seen(train).Count);
 		}
 
 		[UnityTest]

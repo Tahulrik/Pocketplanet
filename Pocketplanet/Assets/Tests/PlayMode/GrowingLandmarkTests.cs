@@ -37,7 +37,44 @@ namespace PocketPlanet.PlayTests
 			Call(Made, "EndGrowth", true);
 			Assert.AreEqual(Factory, Picture(Made));
 			Assert.AreEqual(health + 100, Get<float>(Made, "Health"));
+			GivePoints(34);
+			Assert.IsFalse((bool)Call(Made, "TryGrow", Game));
+			GivePoints(35);
+			Assert.IsTrue((bool)Call(Made, "TryGrow", Game));
+			Call(Made, "EndGrowth", true);
+			Assert.AreEqual(Factory + "Large", Picture(Made));
+			Assert.AreEqual(health + 200, Get<float>(Made, "Health"));
 			Assert.IsFalse(Get<bool>(Made, "CanGrow"));
+		}
+
+		[UnityTest]
+		public IEnumerator ABiggerFactory_HasMoreVansAndReachesMoreShops()
+		{
+			yield return Build(Factory, Middle(Here) + 1);
+			yield return null;
+			for (int level = 1; level <= 3; level++)
+			{
+				Assert.AreEqual(level, Object.FindObjectsByType(GameType("Buildings.DeliveryVan")).Length);
+				Assert.AreEqual(3 + level, Get<int>(Made, "MostCustomers"));
+				if (level < 3)
+					Call(Made, "Grow");
+			}
+		}
+
+		[UnityTest]
+		public IEnumerator BothAirports_AddSeatsToTheirPlane()
+		{
+			yield return Build(Airport, Middle(Here) - 2);
+			var airport = Made;
+			yield return Build(Airport, Middle(There) - 1);
+			object route = null;
+			yield return Until(() => (route = Call(District("Transit"), "RouteOf", airport)) != null, 2);
+			int seats = Get<TransitTrain>(route, "Vehicle").Seats.Count;
+			Call(airport, "Grow");
+			Call(Made, "Grow");
+			yield return null;
+			yield return null;
+			Assert.AreEqual(seats + 4, Get<TransitTrain>(route, "Vehicle").Seats.Count);
 		}
 
 		[UnityTest]
@@ -54,18 +91,29 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator ASavedLandmark_ComesBackAsBigAsItWas([Values(false, true)] bool grown)
+		public IEnumerator ASavedLandmark_ComesBackAsBigAsItWas([Values(1, 2, 3)] int level)
 		{
 			yield return Build(Factory, Middle(Here) + 2);
 			var saved = Made;
-			if (grown)
+			for (int i = 1; i < level; i++)
 				Call(saved, "Grow");
 			var record = Make("Saving.SavedValues");
 			Call(saved, "SaveUpgrades", record);
 			yield return Build(Factory, Middle(Here) - 2);
 			Call(Made, "Prepare", record);
-			Assert.AreEqual(Factory + (grown ? "" : "Small"), Picture(saved));
+			Assert.AreEqual(Factory + new[] { "Small", "", "Large" }[level - 1], Picture(saved));
 			Assert.AreEqual(Picture(saved), Picture(Made));
+			Assert.IsFalse((bool)Call(record, "Has", "extraHealth"));
+		}
+
+		[UnityTest]
+		public IEnumerator ALandmarkSavedWithTwoLevels_StaysAtTheSecond()
+		{
+			yield return Build(Station, Middle(Here) + 1);
+			var record = Make("Saving.SavedValues");
+			Call(record, "Set", "grown", "1");
+			Call(Made, "Prepare", record);
+			Assert.AreEqual(2, Get<int>(Made, "Level"));
 			Assert.IsFalse((bool)Call(record, "Has", "extraHealth"));
 		}
 

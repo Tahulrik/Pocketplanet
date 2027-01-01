@@ -1,11 +1,11 @@
 # Factory
 
-Costs 6 points, takes 2 units of any land and needs power and water. The city never builds one. It starts [small](building-scale.md#station-sizes) and works the same before and after it grows.
+Costs 6 points, takes 2 units of any land and needs power and water. The city never builds one. It starts [small](building-scale.md#station-sizes) and has three levels, each with a longer range, one more shop and one more van.
 
 [Factory with its van](superpowers/previews/factory-van.png)
 
 - It makes one kind of goods: food, cars, tools, hair care or electronics. Food at first; switch it for free under Product in its menu.
-- It supplies shops that sell those goods within an 8 unit drive, bridges included. Its van drives to the four nearest of them, one after the other. A stocked shop gets 20% more for what it sells, for 90 seconds.
+- It supplies shops that sell those goods within an 8 unit drive, bridges included (10 at level 2, 12 at level 3). Its vans drive to the four nearest of them, one after the other (five at level 2, six at level 3). A stocked shop gets 20% more for what it sells, for 90 seconds.
 - Its smoke costs residents 10 happiness when their home is within 4 units on foot. With several factories only the worst counts.
 - Without power or water, or on fire, it neither delivers nor smokes.
 

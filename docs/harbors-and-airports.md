@@ -1,6 +1,6 @@
 # Harbors and airports
 
-Two harbors get a ship between them, two airports a plane. Everyone uses them the way they use the [subway](subway.md): residents on errands, criminals, and crews with their patients and suspects. Both start [small](building-scale.md#station-sizes), with the same ships, planes and seats as later.
+Two harbors get a ship between them, two airports a plane. Everyone uses them the way they use the [subway](subway.md): residents on errands, criminals, and crews with their patients and suspects. Both start [small](building-scale.md#station-sizes). Each level above the first adds two seats to the ship or plane, and both ends of a route count.
 
 [Harbor](superpowers/previews/harbor.png) · [Ship at sea](superpowers/previews/harbor-ship-at-sea.png) · [Take-off](superpowers/previews/airport-take-off.png) · [Crash](superpowers/previews/airport-crash.png)
 
@@ -25,6 +25,6 @@ Two harbors get a ship between them, two airports a plane. Everyone uses them th
 
 ## Code
 
-`Transit` knows every way to travel. `Subway` and each `PairRoute` are an `ITransitCarrier` with their own `TransitNetwork`. `Shipping` and `Flights` are `PairService`s that chart a `Course`. `Terminal` is the building, `BoardingArea` shows the queue and the full-size ship or plane, `RouteMiniature` the small one on its way. Speeds and seats are the `Settings` in `Shipping` and `Flights`.
+`Transit` knows every way to travel. `Subway` and each `PairRoute` are an `ITransitCarrier` with their own `TransitNetwork`. `Shipping` and `Flights` are `PairService`s that chart a `Course`. `Terminal` is the building, `BoardingArea` shows the queue and the full-size ship or plane, `RouteMiniature` the small one on its way. Speeds and the seats at level 1 are the `Settings` in `Shipping` and `Flights`, what a level adds is in `LevelRules`. `PairRoute` fits the seats while it is under way. Seats that go stay until whoever sits in them gets off. Passengers without a window of their own travel below deck.
 
 Designs: [harbors](superpowers/specs/2026-12-31-harbors-design.md), [airports](superpowers/specs/2026-12-31-airports-design.md).

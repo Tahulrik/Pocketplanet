@@ -12,6 +12,19 @@ namespace Buildings
 		internal bool Open => Ready;
 		public override bool IsOperational => Ready;
 
+		internal int ExtraCarriages => Level - 1;
+		internal float StairSeconds => LevelRules.At(LevelRules.StairSeconds, Level);
+
+		internal override string NextBenefit
+		{
+			get
+			{
+				string stairs = $"Stairs {(1f - LevelRules.At(LevelRules.StairSeconds, Level + 1) / StairSeconds) * 100f:0}% faster";
+				bool canLengthen = PlanetDistricts.Current is not { } city || city.Subway.ExtraCarriages < LevelRules.MostExtraCarriages;
+				return stairs + (canLengthen ? "\nTrains 1 carriage longer" : "\nTrains are at their longest");
+			}
+		}
+
 		void OnEnable() => stations.Add(this);
 		void OnDisable() => stations.Remove(this);
 	}

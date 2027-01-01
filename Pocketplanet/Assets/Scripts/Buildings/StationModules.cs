@@ -1,24 +1,66 @@
+using System.Collections.Generic;
 using Citizens;
 using PocketPlanet.Planet;
 using UnityEngine;
 
 namespace Buildings
 {
-	/// <summary>Puts garage doors in a station's ground floor and helipads on its roof.</summary>
-	internal static class StationModules
+	/// <summary>The garage doors in a station's ground floor and the helipads on its roof.</summary>
+	internal sealed class StationModules
 	{
 		internal const string Folder = "StationVehicles/";
 		const float FromCentre = .32f;
 		const float RoofAboveWindows = .06f;
 
-		public static StationVehicle Build(EmergencyStation station, StationModule module, int place)
+		readonly struct Part
 		{
-			var facade = station.Facade;
-			var bounds = facade.sprite.bounds;
-			float side = (place == 0 ? -1f : 1f) * FromCentre * bounds.size.x;
-			bool flies = module == StationModule.Helipad;
-			var spot = Attach(facade, module.ToString(), new Vector2(side, bounds.min.y + (flies ? RoofHeight(facade.sprite) : 0f)));
-			return station.Equip(module, flies ? Deck(spot) : null);
+			public readonly StationModule Module;
+			public readonly float Side;
+			public readonly Transform Spot;
+
+			public Part(StationModule module, float side, Transform spot)
+			{
+				Module = module;
+				Side = side;
+				Spot = spot;
+			}
+		}
+
+		readonly EmergencyStation station;
+		readonly List<Part> parts = new();
+
+		public StationModules(EmergencyStation station) => this.station = station;
+
+		public StationVehicle Build(StationModule module)
+		{
+			var part = new Part(module, FreeSide(module), Attach(station.Facade, module.ToString()));
+			parts.Add(part);
+			Put(part);
+			return station.Equip(module, module == StationModule.Helipad ? Deck(part.Spot) : null);
+		}
+
+		/// <summary>For a station that got another front.</summary>
+		public void Refit()
+		{
+			foreach (var part in parts)
+				Put(part);
+		}
+
+		// Two of a kind never share a side. Otherwise they alternate.
+		float FreeSide(StationModule module)
+		{
+			float usual = parts.Count % 2 == 0 ? -1f : 1f;
+			foreach (var part in parts)
+				if (part.Module == module)
+					return -part.Side;
+			return usual;
+		}
+
+		void Put(Part part)
+		{
+			var front = station.Facade.sprite;
+			float roof = part.Module == StationModule.Helipad ? RoofHeight(front) : 0f;
+			part.Spot.localPosition = new Vector2(part.Side * FromCentre * front.bounds.size.x, front.bounds.min.y + roof);
 		}
 
 		// The sign in the middle stands higher than the roof beside it.
@@ -30,7 +72,7 @@ namespace Buildings
 			return top + RoofAboveWindows;
 		}
 
-		static Transform Attach(SpriteRenderer facade, string picture, Vector2 place)
+		static Transform Attach(SpriteRenderer facade, string picture)
 		{
 			var part = new GameObject(picture).AddComponent<SpriteRenderer>();
 			part.gameObject.layer = facade.gameObject.layer;
@@ -40,7 +82,6 @@ namespace Buildings
 			if (facade.GetComponentInParent<RowDepthStyle>() is { } layer)
 				layer.SetBaseColor(part, Color.white);
 			part.transform.SetParent(facade.transform, false);
-			part.transform.localPosition = place;
 			return part.transform;
 		}
 

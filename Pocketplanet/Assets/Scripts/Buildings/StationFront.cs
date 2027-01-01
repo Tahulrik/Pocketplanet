@@ -5,7 +5,10 @@ namespace Buildings
 	/// <summary>Gives a building that grows another picture. Its plot has room for the widest one from the start.</summary>
 	internal static class StationFront
 	{
-		public static Sprite TallerThan(Sprite front) => Resources.Load<Sprite>($"StationFronts/{front.name}Large");
+		/// <summary>The picture of a level above the first.</summary>
+		public static Sprite At(Sprite full, int level) => level < LevelRules.Highest ? full : TallerThan(full);
+
+		static Sprite TallerThan(Sprite front) => Resources.Load<Sprite>($"StationFronts/{front.name}Large");
 
 		public static void Show(Building building, Sprite picture)
 		{

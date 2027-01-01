@@ -1,49 +1,53 @@
 using Buildings;
+using System.Collections.Generic;
 using UnityEngine;
 
 internal static class StationActions
 {
-	const string Question = "Bigger building\nRange +{0:0}% · Health +{1}\n{2} of work, for good";
-
-	public static ContextAction Upgrade(EmergencyStation station) =>
-		station.IsUpgraded ? ModuleChoices(station) : CoreUpgrade(station);
-
-	static ContextAction ModuleChoices(EmergencyStation station) => new("Upgrade", new[]
-		{
-			ModuleChoice(station, StationModule.Garage),
-			ModuleChoice(station, StationModule.Helipad)
-		}, ActionIcons.Upgrade, $"{StationFleet.ModuleCost} pt",
-		() => station != null && station.CanAddModule && GameHandler.Instance.gamePoints >= StationFleet.ModuleCost);
+	public static ContextAction Upgrade(EmergencyStation station)
+	{
+		if (station.Level == 1)
+			return CoreUpgrade(station, "Upgrade");
+		var choices = new List<ContextAction>();
+		if (station.Level < LevelRules.Highest)
+			choices.Add(CoreUpgrade(station, $"Level {station.Level + 1}"));
+		foreach (var module in new[] { StationModule.Garage, StationModule.Helipad })
+			if (station.HasPlaceFor(module))
+				choices.Add(ModuleChoice(station, module));
+		return new ContextAction("Upgrade", choices, ActionIcons.Upgrade, available: () => choices.Exists(choice => choice.IsAvailable));
+	}
 
 	static ContextAction ModuleChoice(EmergencyStation station, StationModule module)
 	{
 		var offer = station.Offer(module);
 		return new ContextAction(offer.Name, menu =>
-		{
-			if (station != null && station.TryAddModule(module, GameHandler.Instance))
-				menu.Close();
-			else
-				menu.ShowInfo("Upgrade unavailable");
-		}, $"{StationFleet.ModuleCost} pt", closesMenu: false, icon: offer.Picture)
+			{
+				if (station != null && station.TryAddModule(module, GameHandler.Instance))
+					menu.Close();
+				else
+					menu.ShowInfo("Upgrade unavailable");
+			}, $"{StationFleet.ModuleCost} pt", closesMenu: false, icon: offer.Picture,
+			availableWhen: () => station != null && station.CanAddModule(module) && GameHandler.Instance.gamePoints >= StationFleet.ModuleCost)
 			.AskFirst($"{offer.Name}\n{offer.Benefit}\n{WorkTimes.Describe(WorkTimes.StationModule)} of work, for good");
 	}
 
-	static ContextAction CoreUpgrade(EmergencyStation station) => new ContextAction("Upgrade", menu =>
-		{
-			if (station != null && station.TryUpgradeCore(GameHandler.Instance))
-				menu.Close();
-			else
-				menu.ShowInfo("Upgrade unavailable");
-		}, GameHandler.Instance.PriceTag(StationCore.UpgradeCost), closesMenu: false, icon: ActionIcons.Upgrade,
-			availableWhen: () => station != null && station.CanUpgradeCore && GameHandler.Instance.gamePoints >= StationCore.UpgradeCost)
-			.AskFirst(string.Format(Question, GrowthPercent, StationCore.UpgradeHealth,
-				WorkTimes.Describe(WorkTimes.StationCore)), open =>
+	static ContextAction CoreUpgrade(EmergencyStation station, string label)
+	{
+		int next = station.Level + 1;
+		int price = LevelRules.PriceOf(next);
+		return new ContextAction(label, menu =>
 			{
-				if (open)
-					SelectedRange.ShowGrowth(station, StationCore.UpgradedRange);
+				if (station != null && station.TryUpgradeCore(GameHandler.Instance))
+					menu.Close();
 				else
-					SelectedRange.HideGrowth();
-			});
+					menu.ShowInfo("Upgrade unavailable");
+			}, GameHandler.Instance.PriceTag(price), closesMenu: false, icon: ActionIcons.Upgrade,
+				availableWhen: () => station != null && station.CanUpgradeCore && GameHandler.Instance.gamePoints >= price)
+			.AskFirst($"Level {next} · Room for {(next < LevelRules.HelipadLevel ? "garages" : "a helipad")}\n"
+				+ $"On foot +{GrowthPercent(station.Level):0}% · Health +{LevelRules.HealthPerLevel}\n"
+				+ $"{WorkTimes.Describe(LevelRules.SecondsFor(next))} of work, for good", open =>
+				SelectedRange.Preview(open ? station : null, station.NextReach));
+	}
 
 	public static string Describe(EmergencyStation station)
 	{
@@ -53,5 +57,6 @@ internal static class StationActions
 		return (guests + progress).TrimStart();
 	}
 
-	static float GrowthPercent => (StationCore.UpgradedRange / StationCore.StartingRange - 1f) * 100f;
+	static float GrowthPercent(int level) =>
+		(LevelRules.At(LevelRules.StationRange, level + 1) / LevelRules.At(LevelRules.StationRange, level) - 1f) * 100f;
 }

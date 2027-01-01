@@ -22,19 +22,32 @@ namespace PocketPlanet.Planet
         public TransitNetwork(float circumference, TransitSettings settings)
         {
             this.settings = settings;
+            Seats = settings.Windows;
             line = new TransitLine(circumference);
         }
 
         public IReadOnlyList<TransitStop> Stops => line.Stops;
         public IReadOnlyList<TransitTrain> Trains => trains;
         public bool IsLoop => line.IsLoop;
+        /// <summary>How many people fit on every train.</summary>
+        public int Seats { get; private set; }
+
+        /// <summary>Changes the trains that run too. Seats that go are only closed until whoever sits there has left.</summary>
+        public void FitSeats(int seats)
+        {
+            Seats = seats;
+            foreach (var train in trains)
+                train.Fit(seats);
+        }
 
         /// <summary>Null when there is already a stop at that place.</summary>
         public TransitStop AddStop(float arc, float? street = null)
         {
             var stop = line.Add(arc, street);
-            if (stop != null)
-                AdaptTrains();
+            if (stop == null)
+                return null;
+            stop.StairSeconds = settings.StairSeconds;
+            AdaptTrains();
             return stop;
         }
 
@@ -50,9 +63,9 @@ namespace PocketPlanet.Planet
         /// <summary>Null when that trip can't be made.</summary>
         public TransitTrip Begin(object party, int size, TransitStop from, TransitStop to)
         {
-            if (from == to || size < 1 || size > settings.Windows || !line.Contains(from) || !line.Contains(to))
+            if (from == to || size < 1 || size > Seats || !line.Contains(from) || !line.Contains(to))
                 return null;
-            var trip = new TransitTrip(this, party, size, from, to, settings.StairSeconds);
+            var trip = new TransitTrip(this, party, size, from, to, from.StairSeconds);
             onStairs.Add(trip);
             return trip;
         }
@@ -74,7 +87,7 @@ namespace PocketPlanet.Planet
 
         /// <summary>From the street at one stop to the street at the other, on an average day.</summary>
         public float TripSeconds(TransitStop from, TransitStop to) =>
-            2f * settings.StairSeconds + AverageWait(from, to) + QueueSeconds(from, to) + RideSeconds(from, to);
+            from.StairSeconds + to.StairSeconds + AverageWait(from, to) + QueueSeconds(from, to) + RideSeconds(from, to);
 
         // Every full load ahead in the line means waiting for one more departure.
         float QueueSeconds(TransitStop from, TransitStop to)
@@ -83,7 +96,7 @@ namespace PocketPlanet.Planet
             foreach (var trip in from.Waiting)
                 if (DirectionTo(from, trip.To) == DirectionTo(from, to))
                     ahead += trip.Size;
-            return ahead / settings.Windows * 2f * AverageWait(from, to);
+            return ahead / Seats * 2f * AverageWait(from, to);
         }
 
         public void Advance(float seconds)
@@ -223,7 +236,7 @@ namespace PocketPlanet.Planet
                 if (trip == null || !(trip.LeavesAtNextStop || trip.To == train.At || !line.IsOpen))
                     continue;
                 train.Release(trip);
-                trip.Alight(settings.StairSeconds);
+                trip.Alight(train.At.StairSeconds);
                 onStairs.Add(trip);
             }
         }
@@ -360,7 +373,7 @@ namespace PocketPlanet.Planet
         void AddTrain()
         {
             var index = trains.Count;
-            var train = new TransitTrain(settings, LoopDirection(index));
+            var train = new TransitTrain(Seats, settings.WindowsPerCarriage, LoopDirection(index));
             train.Arrive(line.Stops[index * line.Stops.Count / settings.Trains % line.Stops.Count]);
             train.Direction = DirectionFrom(train, index);
             Stand(train);

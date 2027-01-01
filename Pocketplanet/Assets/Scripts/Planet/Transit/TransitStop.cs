@@ -17,5 +17,7 @@ namespace PocketPlanet.Planet
         /// <summary>Where on the planet people come and go.</summary>
         public float Street { get; }
         public IReadOnlyList<TransitTrip> Queue => Waiting;
+        /// <summary>How long it takes from the street to the platform, or back.</summary>
+        public float StairSeconds { get; set; }
     }
 }

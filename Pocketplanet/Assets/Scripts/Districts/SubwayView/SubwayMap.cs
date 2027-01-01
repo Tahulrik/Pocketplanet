@@ -150,7 +150,7 @@ internal sealed class SubwayMap
     {
         if (trip.Stage != TripStage.Stairs)
             return 0;
-        float left = Mathf.Clamp01(trip.StairsLeft / subway.Settings.StairSeconds);
+        float left = Mathf.Clamp01(trip.StairsLeft / (trip.IsGoingUp ? trip.Exit : trip.From).StairSeconds);
         return Mathf.Max(.01f, trip.IsGoingUp ? 1 - left : left);
     }
 
@@ -220,11 +220,19 @@ internal sealed class SubwayMap
         int windows = train.Seats.Count / train.Carriages;
         while (drawn.Carriages.Count < train.Carriages)
             drawn.Carriages.Add(new SubwayCarriage(rolling, windows));
+        while (drawn.Carriages.Count > train.Carriages)
+            Uncouple(drawn.Carriages);
         float length = SubwayCarriage.WidthFor(windows) / Units + Coupling;
         float arcPerUnit = frame.Radius / (frame.Radius - drawn.Depth);
         for (int i = 0; i < drawn.Carriages.Count; i++)
             Place(drawn.Carriages[i].Root, train.Arc + (i - (drawn.Carriages.Count - 1) * .5f) * length * arcPerUnit, drawn.Depth);
         Seat(train, drawn.Carriages, windows);
+    }
+
+    static void Uncouple(List<SubwayCarriage> carriages)
+    {
+        Object.Destroy(carriages[^1].Root.gameObject);
+        carriages.RemoveAt(carriages.Count - 1);
     }
 
     void Seat(TransitTrain train, List<SubwayCarriage> carriages, int windows)

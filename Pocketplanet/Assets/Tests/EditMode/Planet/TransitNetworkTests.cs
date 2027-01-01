@@ -366,11 +366,40 @@ namespace PocketPlanet.Planet.Tests
             Run(network, 2f);
             var train = network.Trains.Single(t => Taken(t) == 6);
             var before = train.Seats.ToArray();
-            train.AddCarriage();
+            network.FitSeats(9);
             Assert.AreEqual(3, train.Carriages);
             CollectionAssert.AreEqual(before, train.Seats.Take(6));
             Run(network, 0.1f);
             Assert.AreEqual(7, Taken(train));
+        }
+
+        [Test]
+        public void ARemovedCarriage_StaysUntilItIsEmpty_AndTakesNobodyNew()
+        {
+            var network = Network(0f, 12f);
+            network.FitSeats(9);
+            for (int i = 0; i < 8; i++)
+                Go(network, 0f, 12f);
+            Run(network, 2f);
+            var train = network.Trains.Single(t => Taken(t) == 8);
+            network.FitSeats(6);
+            Assert.AreEqual(8, Taken(train));
+            Assert.AreEqual(3, train.Carriages);
+            Go(network, 0f, 12f);
+            Run(network, 1.8f);
+            Assert.LessOrEqual(Taken(train), 8);
+            Assert.IsTrue(RunUntil(network, () => Taken(train) == 0));
+            network.FitSeats(6);
+            Assert.AreEqual(2, train.Carriages);
+        }
+
+        [Test]
+        public void EveryStop_HasStairsOfItsOwn()
+        {
+            var network = Network(0f, 12f);
+            float before = network.TripSeconds(At(network, 0f), At(network, 12f));
+            At(network, 12f).StairSeconds -= 1f;
+            Assert.AreEqual(before - 1f, network.TripSeconds(At(network, 0f), At(network, 12f)), .001f);
         }
 
         [Test]

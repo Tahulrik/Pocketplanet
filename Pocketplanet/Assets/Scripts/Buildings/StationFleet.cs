@@ -9,7 +9,6 @@ namespace Buildings
 	/// <summary>The garages and helipads of one station, each with a vehicle of its own.</summary>
 	internal sealed class StationFleet
 	{
-		internal const int Places = 2;
 		internal const int ModuleCost = 3;
 		internal const float DriveRange = 8f;
 
@@ -19,8 +18,21 @@ namespace Buildings
 		public int Count => modules.Count;
 		public IReadOnlyList<StationModule> Modules => modules;
 		public IReadOnlyList<StationVehicle> Vehicles => vehicles;
-		public bool HasRoom => modules.Count < Places;
 		public bool Has(StationModule module) => modules.Contains(module);
+
+		public bool HasPlaceFor(StationModule module, int level) =>
+			modules.Count < LevelRules.At(LevelRules.StationModules, level)
+			&& (module != StationModule.Helipad || level >= LevelRules.HelipadLevel)
+			&& NumberOf(module) < LevelRules.MostOfOneModule;
+
+		int NumberOf(StationModule module)
+		{
+			int number = 0;
+			foreach (var one in modules)
+				if (one == module)
+					number++;
+			return number;
+		}
 
 		public void Add(StationModule module, StationVehicle vehicle)
 		{

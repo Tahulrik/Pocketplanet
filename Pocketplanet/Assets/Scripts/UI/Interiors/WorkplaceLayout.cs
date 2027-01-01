@@ -8,7 +8,14 @@ internal static class WorkplaceLayout
 	const float SiloFooting = 40f;
 
 	// Sprite-local bounds. A negative lower edge extends the cutaway below the surface.
-	public static Rect Opening(Building building, Rect sprite) => building is Building_Normal_Service_Store
+	public static Rect Opening(Building building, Rect sprite) => building is GrowingLandmark { Level: > 1 } landmark
+		? GroundFloor(UsualOpening(building, sprite), landmark.FullHeight / sprite.height) : UsualOpening(building, sprite);
+
+	// The storeys a landmark gains stand on top of its rooms.
+	static Rect GroundFloor(Rect usual, float share) =>
+		Rect.MinMaxRect(usual.xMin, usual.yMin * share, usual.xMax, usual.yMax * share);
+
+	static Rect UsualOpening(Building building, Rect sprite) => building is Building_Normal_Service_Store
 		? ShopLayout.Opening(PlotRules.SizeOf(building)) : building is IStartsSmall { IsSmall: true } ? SmallFrontLayout.Opening(building, sprite) : building.Workplace.All[0].Art switch
 	{
 		WorkplaceArt.Bank => Rect.MinMaxRect(.126f, .31f, .874f, .615f),

@@ -8,9 +8,7 @@ namespace Buildings
 	/// <summary>Makes one kind of goods for the shops around it, and its smoke bothers the homes around it.</summary>
 	public sealed partial class Factory : GrowingLandmark, IGoodsSource, IHasRange
 	{
-		internal const int MostCustomers = 4;
 		const int BasicStockBonus = 20;
-		internal const float Range = 8f;
 		const float SmokeDistance = 4f;
 		const float SmokeNuisance = 10f;
 		static readonly List<Factory> factories = new();
@@ -21,6 +19,8 @@ namespace Buildings
 
 		internal Goods Product { get; private set; } = Goods.Food;
 		internal Sprite Van => van;
+		internal int MostCustomers => LevelRules.At(LevelRules.FactoryShops, Level);
+		float Range => LevelRules.At(LevelRules.FactoryRange, Level);
 		internal int ExtraStockBonus { get; set; }
 		internal int SmokeFiltered { get; set; }
 		internal int StockBonus => BasicStockBonus + ExtraStockBonus;
@@ -42,8 +42,25 @@ namespace Buildings
 		protected override void Start()
 		{
 			base.Start();
-			DeliveryVan.Park(this);
+			for (int i = 0; i < Vans; i++)
+				DeliveryVan.Park(this, i);
 		}
+
+		int Vans => LevelRules.At(LevelRules.FactoryVans, Level);
+
+		private protected override void Grow()
+		{
+			int before = Vans;
+			base.Grow();
+			for (int i = before; i < Vans; i++)
+				DeliveryVan.Park(this, i);
+		}
+
+		internal override string NextBenefit => $"Range +{(LevelRules.At(LevelRules.FactoryRange, Level + 1) / Range - 1f) * 100f:0}%"
+			+ $"\nVans {LevelRules.At(LevelRules.FactoryVans, Level + 1)} · Shops {LevelRules.At(LevelRules.FactoryShops, Level + 1)}";
+
+		internal override ArcRange? NextReach(float arc) =>
+			Reach.Roads.Within(arc, LevelRules.At(LevelRules.FactoryRange, Level + 1));
 
 		internal void Make(Goods product) => Product = product;
 

@@ -6,32 +6,34 @@ namespace Buildings
 	{
 		private protected override void SaveUpgrades(SavedValues to)
 		{
-			to.Set(IsSmall ? "small" : "grown", true);
+			SavedLevel.Write(to, Level);
 			if (growth != null)
 				to.Set("growth", growth.Progress);
 		}
 
-		// One from before they started small keeps its size, and is as strong as one that has grown.
 		internal override void Prepare(SavedValues from)
 		{
 			base.Prepare(from);
-			if (from.Flag("small"))
-				return;
-			if (!from.Flag("grown"))
-				Reinforce(from);
-			ShowFull();
+			int level = LevelIn(from);
+			if (level > 1)
+				ShowLevel(level);
 		}
 
-		static void Reinforce(SavedValues from)
+		// One from before they started small keeps its size, and is as strong as one that has grown.
+		static int LevelIn(SavedValues from)
 		{
-			from.Set("extraHealth", from.Number("extraHealth") + GrowthHealth);
-			if (from.Has("health"))
-				from.Set("health", from.Number("health") + GrowthHealth);
+			if (SavedLevel.TryRead(from, out int level))
+				return level;
+			if (from.Flag("small"))
+				return 1;
+			if (!from.Flag("grown"))
+				SavedLevel.AddHealthOfOneLevel(from);
+			return 2;
 		}
 
 		private protected override void ResumeWork(SavedValues from)
 		{
-			if (!IsSmall || !from.Has("growth"))
+			if (Level == LevelRules.Highest || !from.Has("growth"))
 				return;
 			BeginGrowth();
 			growth.Resume(from.Number("growth"));

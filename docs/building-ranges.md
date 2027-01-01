@@ -8,8 +8,8 @@ A building that only helps what stands close enough shows its range while its ca
 
 | Building | Range |
 | --- | --- |
-| Hospital, police, fire station, military base | 3 on foot, 5 after the upgrade. With a garage 8 by road (tank 12), with a helipad the whole planet |
-| Factory | 8 by road, for its deliveries |
+| Hospital, police, fire station, military base | 3 on foot, 5 at level 2 and 7 at level 3. With a garage 8 by road (tank 12), with a helipad the whole planet |
+| Factory | 8, 10 or 12 by road, by level, for its deliveries |
 | Shops and restaurants | 4, 6 or 8 on foot, by plot |
 | Backup generator | 6 each way |
 | Bunker entrance | 3.5, from where people run to it in danger |

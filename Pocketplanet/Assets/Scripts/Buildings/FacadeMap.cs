@@ -45,12 +45,13 @@ namespace Buildings
         }
 
         // The hall is one wall of glass around a glass door.
-        FacadeMap GlassHall(int firstX, int bays, int bayAfterDoor)
+        FacadeMap GlassHall(int firstX, int bays, int bayAfterDoor, int upperFloors = 1)
         {
             glass = new List<Rect> { Door };
             for (int bay = 0; bay < bays; bay++)
             {
-                glass.Add(Opening(firstX + bay * 120, 260, 120, 140));
+                for (int floor = 0; floor < upperFloors; floor++)
+                    glass.Add(Opening(firstX + bay * 120, 260 + floor * 170, 120, 140));
                 if (bay >= bayAfterDoor)
                     glass.Add(Opening(firstX + bay * 120, 80, 120, 150));
             }
@@ -176,6 +177,13 @@ namespace Buildings
                 ["Airport"] = new FacadeMap(null, 480, 60, 180, 200).Row(250, 710, 950, 1190, 1430, 1670).GlassHall(460, 12, 2),
                 ["Harbor"] = new FacadeMap(null, 320, 50, 160, 220).Row(130, 120, 560),
                 ["SubwayStation"] = new FacadeMap(null, 460, 30, 280).WithLeaves(0).Row(110, 130, 290, 790, 950),
+                ["FactoryLarge"] = new FacadeMap(null, 1360, 40, 140, 200).Row(120, 100, 280, 460, 760).Row(140, 1520).Row(280, 760)
+                    .Row(440, 130, 350, 570, 790, 1010, 1230, 1450),
+                ["AirportLarge"] = new FacadeMap(null, 480, 60, 180, 200).Row(250, 710, 950, 1190, 1430, 1670)
+                    .Row(420, 470, 710, 950, 1190, 1430, 1670).GlassHall(460, 12, 2, 2),
+                ["HarborLarge"] = new FacadeMap(null, 320, 50, 160, 220).Row(130, 120, 560).Row(330, 120, 340, 560),
+                ["SubwayStationLarge"] = new FacadeMap(null, 460, 30, 280).WithLeaves(0).Row(110, 130, 290, 790, 950)
+                    .Row(460, 130, 290, 540, 790, 950),
                 ["FactorySmall"] = new FacadeMap(null, 600, 40, 140, 200).Row(120, 100),
                 ["AirportSmall"] = new FacadeMap(null, 110, 60, 180, 200).Row(100, 330, 450, 570),
                 ["HarborSmall"] = new FacadeMap(null, 300, 50, 160, 220).Row(130, 110),

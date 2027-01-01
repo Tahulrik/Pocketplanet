@@ -60,6 +60,7 @@ public static class MilitaryBaseCheck
         await Awaitable.WaitForSecondsAsync(1f);
         BringForward(home);
         typeof(EmergencyStation).GetMethod("EnlargeCore", Any).Invoke(home, null);
+        typeof(EmergencyStation).GetMethod("EnlargeCore", Any).Invoke(home, null);
         GameHandler.Instance.gamePoints = 50;
         GameHandler.Instance.CameraController.FocusOn(home.transform);
         await Awaitable.WaitForSecondsAsync(1.5f);

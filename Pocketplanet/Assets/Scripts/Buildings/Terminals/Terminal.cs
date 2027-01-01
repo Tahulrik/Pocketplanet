@@ -16,6 +16,10 @@ namespace Buildings
 		internal bool Open => Ready;
 		public override bool IsOperational => Ready;
 
+		/// <summary>What it adds to the ship or plane it shares with another.</summary>
+		internal int ExtraSeats => LevelRules.SeatsPerLevel * (Level - 1);
+		internal override string NextBenefit => $"{Vehicle} +{LevelRules.SeatsPerLevel} seats";
+
 		internal Sprite Miniature => miniature;
 		internal abstract string Vehicle { get; }
 		internal abstract string NoPartner { get; }

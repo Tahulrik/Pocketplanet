@@ -40,12 +40,33 @@ namespace PocketPlanet.PlayTests
 			Set(Game, "gamePoints", 20);
 			Assert.IsFalse(Add(hospital, "Garage", Game));
 			Call(hospital, "EnlargeCore");
+			Assert.IsFalse(Add(hospital, "Helipad", Game));
 			Assert.IsTrue(Add(hospital, "Garage", Game));
 			Assert.IsFalse(Add(hospital, "Garage", Game));
 			Assert.AreEqual(17, Get<int>(Game, "gamePoints"));
 			FinishWork(hospital);
 			yield return Until(() => Get<int>(Get<object>(hospital, "Fleet"), "Count") == 1, 40);
 			Assert.AreEqual(1, Vehicles.Length);
+		}
+
+		[UnityTest]
+		public IEnumerator AHelipad_NeedsTheThirdLevel_AndThreeModulesNeverShareAPlace()
+		{
+			yield return Build(Hospital, Middle(Here) + 2);
+			var hospital = Made;
+			object helipad = Enum.Parse(GameType("Buildings.StationModule"), "Helipad");
+			Equip(hospital, "Garage");
+			Assert.IsFalse((bool)Call(hospital, "HasPlaceFor", helipad));
+			Call(hospital, "EnlargeCore");
+			Assert.IsTrue((bool)Call(hospital, "HasPlaceFor", helipad));
+			Equip(hospital, "Helipad");
+			Equip(hospital, "Helipad");
+			Assert.IsFalse((bool)Call(hospital, "HasPlaceFor", helipad));
+			Assert.IsFalse(Get<bool>(hospital, "HasUpgrades"));
+			var places = hospital.GetComponentsInChildren<Transform>().Where(part => part.name is "Garage" or "Helipad")
+				.Select(part => part.localPosition).ToArray();
+			Assert.AreEqual(3, places.Length);
+			Assert.AreEqual(3, places.Distinct().Count());
 		}
 
 		[UnityTest]

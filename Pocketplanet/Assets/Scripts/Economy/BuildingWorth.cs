@@ -36,7 +36,8 @@ internal static class BuildingWorth
         Bridge or BunkerEntrance or RobotHangar => 0,
         Building_Normal_Residence home => OfHome(home.buildingSize),
         Building_Normal_Service_Store shop => shop.Type.Level,
-        EmergencyStation station => station.IsUpgraded ? 2 : 1,
+        EmergencyStation station => station.Level,
+        GrowingLandmark landmark => landmark.Level,
         Building_PublicService_MissileSilo silo => silo.Slots.IsExpanded ? 2 : 1,
         Resort resort => OfResort(resort.Level),
         _ => 1

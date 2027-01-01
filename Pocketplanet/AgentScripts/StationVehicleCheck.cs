@@ -69,6 +69,7 @@ public static class StationVehicleCheck
         hospital.MaxWorkers = 2;
         await Awaitable.WaitForSecondsAsync(1f);
         typeof(EmergencyStation).GetMethod("EnlargeCore", Any).Invoke(hospital, null);
+        typeof(EmergencyStation).GetMethod("EnlargeCore", Any).Invoke(hospital, null);
         GameHandler.Instance.CameraController.FocusOn(hospital.transform);
         GameHandler.Instance.gamePoints = 50;
         await Awaitable.WaitForSecondsAsync(2f);

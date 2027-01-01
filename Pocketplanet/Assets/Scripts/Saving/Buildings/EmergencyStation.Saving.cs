@@ -8,8 +8,7 @@ public abstract partial class EmergencyStation
 
 	private protected override void SaveUpgrades(SavedValues to)
 	{
-		to.Set("small", core.StartedSmall);
-		to.Set("core", IsUpgraded);
+		SavedLevel.Write(to, Level);
 		to.Set("modules", fleet.Modules.Select(module => (int)module));
 		if (work == null)
 			return;
@@ -20,14 +19,25 @@ public abstract partial class EmergencyStation
 	internal override void Prepare(SavedValues from)
 	{
 		base.Prepare(from);
-		if (!from.Flag("small"))
-			StartFull();
+		int level = LevelIn(from);
+		if (level > 1)
+			ShowLevel(level);
+	}
+
+	// One from before they started small keeps its size, which is now worth a level of its own.
+	static int LevelIn(SavedValues from)
+	{
+		if (SavedLevel.TryRead(from, out int level))
+			return level;
+		int upgrades = from.Flag("core") ? 1 : 0;
+		if (from.Flag("small"))
+			return 1 + upgrades;
+		SavedLevel.AddHealthOfOneLevel(from);
+		return 2 + upgrades;
 	}
 
 	private protected override void LoadUpgrades(SavedValues from)
 	{
-		if (from.Flag("core"))
-			EnlargeCore();
 		foreach (int module in from.Wholes("modules"))
 			EndModule((StationModule)module, true);
 	}
@@ -36,10 +46,10 @@ public abstract partial class EmergencyStation
 	{
 		if (!from.Has("pending"))
 			return;
-		if (from.Text("pending") == NoModule)
-			BeginCoreUpgrade();
-		else
+		if (from.Text("pending") != NoModule)
 			BeginModule(from.Choice("pending", StationModule.Garage));
-		work.Resume(from.Number("work"));
+		else if (Level < LevelRules.Highest)
+			BeginCoreUpgrade();
+		work?.Resume(from.Number("work"));
 	}
 }

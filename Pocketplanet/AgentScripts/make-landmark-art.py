@@ -1,5 +1,5 @@
-# Draws the small fronts that the harbor, airport, factory and subway station start with, put together from pieces of the
-# full pictures. Run again after changing a full front. Measurements are in art pixels of 10 source pixels, from the top left.
+# Draws the small fronts that the harbor, airport, factory and subway station start with and the taller ones they end with,
+# put together from pieces of the full pictures. Run again after changing a full front. Measurements are in art pixels of 10 source pixels, from the top left.
 import importlib.util, os
 
 spec = importlib.util.spec_from_file_location("plots", os.path.join(os.path.dirname(os.path.abspath(__file__)), "make-plot-art.py"))
@@ -26,14 +26,28 @@ class Picture:
         for row in range(y, y + height):
             self.cells[row][x:x + width] = [self.full[top][left]] * width
 
-    def save(self):
+    def save(self, path=None):
         rows = [b"".join(colour * CELL for colour in row) for row in self.cells]
-        art.save(f"{FOLDER}{self.name}Small.png", [row for row in rows for _ in range(CELL)], f"{FOLDER}{self.name}.png")
+        art.save(path or f"{FOLDER}{self.name}Small.png", [row for row in rows for _ in range(CELL)], f"{FOLDER}{self.name}.png")
 
     def stretch(self, left, top, x, y, width, height):
         """Draws one clean column of the full picture over and over."""
         for column in range(width):
             self.copy(left, top, 1, height, x + column, y)
+
+class TallerPicture(Picture):
+    """The full picture with room for one more storey. What is above the cut moves up."""
+    def __init__(self, name, storey):
+        full = art.read(f"{FOLDER}{name}.png")
+        super().__init__(name, len(full[0]) // 4 // CELL, len(full) // CELL + storey)
+        self.storey = storey
+
+    def open(self, left, right, cut):
+        self.copy(left, 0, right - left, cut, left, 0)
+        self.copy(left, cut, right - left, len(self.full) - cut, left, cut + self.storey)
+
+    def save(self):
+        super().save(f"Resources/StationFronts/{self.name}Large.png")
 
 def harbor():
     small = Picture("Harbor", 56, 50)
@@ -102,7 +116,52 @@ def factory():
     small.copy(0, 108, 82, 4, 0, 49)
     small.save()
 
-harbor()
-subway()
-airport()
-factory()
+def tall_harbor():
+    tall = TallerPicture("Harbor", 20)
+    tall.open(0, 81, 77)
+    tall.copy(0, 77, 76, 20, 0, 77)
+    tall.copy(10, 77, 16, 20, 32, 77)
+    tall.open(81, 118, 28)
+    tall.copy(81, 28, 37, 20, 81, 28)
+    tall.save()
+
+def tall_subway():
+    tall = TallerPicture("SubwayStation", 20)
+    tall.open(0, 120, 58)
+    for row in range(20):
+        brick = 58 + row % 8
+        tall.copy(0, brick, 120, 1, 0, 58 + row)
+        for lamp in (16, 96):
+            tall.copy(24, brick, 8, 1, lamp, 58 + row)
+    for blue, lit in ((12, 28), (78, 94)):
+        tall.copy(12, 76, 14, 14, blue, 61)
+        tall.copy(94, 76, 14, 14, lit, 61)
+    tall.copy(12, 76, 14, 14, 53, 61)
+    tall.save()
+
+def tall_airport():
+    tall = TallerPicture("Airport", 17)
+    tall.open(0, 37, 49)
+    tall.copy(0, 49, 37, 14, 0, 49)
+    tall.copy(0, 46, 37, 3, 0, 63)
+    tall.open(37, 200, 72)
+    tall.copy(37, 72, 163, 17, 37, 72)
+    tall.stretch(72, 84, 46, 84, 25, 5)
+    for row in range(84, 89):
+        tall.copy(43, 80, 3, 1, 43, row)
+    tall.save()
+
+def tall_factory():
+    tall = TallerPicture("Factory", 16)
+    tall.open(0, 170, 70)
+    for bricks in range(6, 158, 8):
+        tall.copy(60, 86, 8, 16, bricks, 70)
+    tall.copy(60, 86, 6, 16, 158, 70)
+    tall.copy(4, 86, 2, 16, 4, 70)
+    tall.copy(164, 72, 2, 16, 164, 70)
+    for place, window in enumerate((9, 27, 9, 27, 27, 9, 27)):
+        tall.copy(window, 89, 14, 12, 12 + 22 * place, 73)
+    tall.save()
+
+for draw in (harbor, subway, airport, factory, tall_harbor, tall_subway, tall_airport, tall_factory):
+    draw()
