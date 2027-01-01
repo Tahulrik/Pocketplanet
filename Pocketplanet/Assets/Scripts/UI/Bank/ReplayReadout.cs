@@ -16,22 +16,22 @@ internal sealed class ReplayReadout
 	{
 		handler = source;
 		close = dismiss;
-		root = Panel(parent, "Day simulator", 0, 76, 900, 128, Paper).rectTransform;
+		root = Frame(parent, "Day simulator", 0, 76, 900, 128, HudFrame.Light).rectTransform;
 		root.anchorMin = root.anchorMax = new Vector2(.5f, 0);
-		Label(Panel(root, "Mock day", -340, 0, 206, 90, Paper).transform, "Mock day", 36, Ink);
+		Label(Panel(root, "Mock day", -340, 0, 206, 90, Color.clear).transform, "Mock day", 36, Ink);
 		Step("Previous day", -183, -1);
 		Step("Next day", 165, 1);
-		var box = Panel(root, "Day number", -9, 0, 214, 96, Ink);
+		var box = Frame(root, "Day number", -9, 3, 214, 90, HudFrame.Dark);
 		box.raycastTarget = true;
 		number = box.gameObject.AddComponent<InputField>();
 		number.targetGraphic = box;
-		number.textComponent = Label(box.transform, "", 42, Cream);
+		number.textComponent = Label(box.transform, "", 42, Cream, 5);
 		number.contentType = InputField.ContentType.IntegerNumber;
 		number.characterLimit = handler.DayCount.ToString().Length;
-		var run = Panel(root, "Simulate day", 335, 0, 211, 96, Gold);
-		Label(run.transform, "Simulate", 38, Ink);
+		var run = Frame(root, "Simulate day", 332, 3, 200, 90, HudFrame.Selected);
+		Label(run.transform, "Simulate", 38, Ink, 5);
 		simulate = ClickButton(run, Run);
-		number.onValueChanged.AddListener(value => simulate.interactable = ValidDay(value, out _));
+		number.onValueChanged.AddListener(value => Enable(simulate, ValidDay(value, out _)));
 		number.text = handler.DayNumber.ToString();
 		root.gameObject.SetActive(false);
 	}
@@ -43,8 +43,8 @@ internal sealed class ReplayReadout
 
 	void Step(string title, float x, int direction)
 	{
-		var button = Panel(root, title, x, 0, 102, 96, Gold);
-		Label(button.transform, direction < 0 ? "−" : "+", 54, Ink);
+		var button = Frame(root, title, x, 3, 102, 90, HudFrame.Selected);
+		Label(button.transform, direction < 0 ? "−" : "+", 54, Ink, 5);
 		ClickButton(button, () =>
 		{
 			if (!ValidDay(number.text, out int day))

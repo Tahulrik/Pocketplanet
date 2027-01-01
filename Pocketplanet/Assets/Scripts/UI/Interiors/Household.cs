@@ -19,6 +19,11 @@ internal sealed class Household
 	readonly Dictionary<GameObject, InteriorRoom> places = new();
 	readonly Text summary;
 	readonly Image roster;
+	const float Width = 810;
+	const float RowWidth = 768;
+	const float RowPixel = 4;
+	const float Padding = 15;
+	const float FloorPadding = 24;
 	const int PageSize = 4;
 	int present;
 	int page;
@@ -33,7 +38,7 @@ internal sealed class Household
 		this.tiles = tiles;
 		this.summary = summary;
 		this.inspect = inspect;
-		roster = Panel(summary.transform.parent, "Residents and visitors", 0, -110, 786, 110, Ink);
+		roster = Frame(summary.transform.parent, "Residents and visitors", 0, -110, Width, 110, HudFrame.Dark);
 		roster.raycastTarget = true;
 		roster.gameObject.SetActive(false);
 	}
@@ -65,9 +70,10 @@ internal sealed class Household
 				continue;
 			var room = places.GetValueOrDefault(member);
 			var status = room == null ? "Away" : house.Inhabitants.Contains(member) ? room.Name : "Visiting";
-			var row = Panel(roster.transform, "Member", 0, -44 - index++ * 82, 764, 78, room == null ? Ink : Cream);
+			var row = Frame(roster.transform, "Member", 0, -Padding - 41 - index++ * 82, RowWidth, 78, HudFrame.Light, RowPixel);
+			row.enabled = room != null;
 			row.rectTransform.anchorMin = row.rectTransform.anchorMax = new Vector2(.5f, 1);
-			Label(row.transform, $"{member.name}   ·   {status}", 32, room == null ? Cream : Ink);
+			Label(row.transform, $"{member.name}   ·   {status}", 32, room == null ? Cream : Ink, RowPixel);
 			if (room != null)
 				Click(row, () => Inspect(person));
 		}
@@ -76,14 +82,14 @@ internal sealed class Household
 		if (house is not Building_Normal_Residence && inside.Count > PageSize)
 		{
 			int pages = (inside.Count + PageSize - 1) / PageSize;
-			var more = Panel(roster.transform, "More guests", 0, -44 - index++ * 82, 764, 78, Teal);
+			var more = Frame(roster.transform, "More guests", 0, -Padding - 41 - index++ * 82, RowWidth, 78, HudFrame.Selected, RowPixel);
 			more.rectTransform.anchorMin = more.rectTransform.anchorMax = new Vector2(.5f, 1);
-			Label(more.transform, $"Next   ·   {page + 1} of {pages}   >", 32, Cream);
+			Label(more.transform, $"Next   ·   {page + 1} of {pages}   >", 32, Ink, RowPixel);
 			Click(more, () => { page = (page + 1) % pages; Refresh(true); });
 		}
-		int height = Mathf.Max(1, index) * 82 + 10;
-		roster.rectTransform.sizeDelta = new Vector2(786, height);
-		roster.rectTransform.anchoredPosition = new Vector2(-108, -55 - height / 2);
+		float height = Mathf.Max(1, index) * 82 + Padding + FloorPadding;
+		roster.rectTransform.sizeDelta = new Vector2(Width, height);
+		roster.rectTransform.anchoredPosition = new Vector2((((RectTransform)roster.transform.parent).rect.width - Width) / 2, -50 - height / 2);
 	}
 
 	// Nobody stands on a construction site as long as another room is free.

@@ -43,12 +43,12 @@ internal sealed class RoomInspector
 		effect = Label(root, "", 32, Ink, -6);
 		wallet = Label(root, "", 32, Ink, -103);
 		wallet.rectTransform.anchoredPosition = new Vector2(-196, -103);
-		var button = Panel(root, "Room action", 102, -103, 386, 98, Teal);
+		var button = Frame(root, "Room action", 102, -103, 386, 98, HudFrame.Selected);
 		action = Click(button, Press);
-		caption = Label(button.transform, "", 36, Cream);
-		var view = Panel(root, "View room", 0, -103, 386, 98, Teal);
+		caption = Label(button.transform, "", 36, Ink, 5);
+		var view = Frame(root, "View room", 0, -103, 386, 98, HudFrame.Selected);
 		viewRoom = Click(view, () => Select(Room));
-		Label(view.transform, "View room", 36, Cream);
+		Label(view.transform, "View room", 36, Ink, 5);
 	}
 
 	public bool Dismiss()
@@ -200,8 +200,7 @@ internal sealed class RoomInspector
 
 	void SetButton(string text, bool enabled)
 	{
-		action.interactable = enabled;
-		action.image.color = enabled ? Teal : Ink;
+		Enable(action, enabled);
 		caption.text = text;
 	}
 }

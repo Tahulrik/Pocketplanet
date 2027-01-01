@@ -4,11 +4,12 @@ using UnityEngine.UI;
 
 sealed class ArchButton
 {
-	static readonly Color Ink = new Color32(25, 36, 66, 255);
-	static readonly Color Cream = new Color32(255, 249, 232, 255);
-	static readonly Color Gold = new Color32(255, 211, 100, 255);
+	static readonly Color Ink = HudFrame.Ink;
+	static readonly Color Cream = HudFrame.Cream;
+	static readonly Color Gold = HudFrame.Gold;
 	static readonly Color PaleGold = new Color32(255, 237, 181, 255);
 	static readonly Color Disabled = new Color32(183, 187, 190, 255);
+	const float HangingTextShift = 16f;
 	readonly Button button;
 	readonly ArchGraphic graphic;
 	readonly RectTransform content;
@@ -28,6 +29,9 @@ sealed class ArchButton
 		graphic = rect.gameObject.AddComponent<ArchGraphic>();
 		button = rect.gameObject.AddComponent<Button>();
 		button.targetGraphic = graphic;
+		var colors = button.colors;
+		colors.disabledColor = Color.white;
+		button.colors = colors;
 		button.onClick.AddListener(() => press(this));
 		content = OverlayFactory.CreateRect(rect, "Content");
 		CreateContent();
@@ -89,6 +93,7 @@ sealed class ArchButton
 			return;
 		var rect = graphic.rectTransform;
 		content.anchorMin = content.anchorMax = rect.pivot;
+		content.anchoredPosition = TextShift();
 		if (arrow == null)
 			return;
 		arrow.anchorMin = arrow.anchorMax = rect.pivot;
@@ -96,6 +101,11 @@ sealed class ArchButton
 		arrow.anchoredPosition = offset;
 		arrow.localRotation = Quaternion.LookRotation(Vector3.forward, Sector.Point(1f, Sector.MarkFraction));
 	}
+
+	// A hanging slice narrows towards its lowest line of text, so the text moves towards the middle of the menu.
+	Vector2 TextShift() => Sector.Shape == ArchShape.Hanging && Action.Detail != null
+		? -HangingTextShift * Sector.Point(1f, .5f)
+		: Vector2.zero;
 
 	public void Remove()
 	{

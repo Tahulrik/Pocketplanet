@@ -5,7 +5,7 @@ using UnityEngine.UI;
 [RequireComponent(typeof(CanvasRenderer))]
 public sealed class ArchGraphic : MaskableGraphic, ICanvasRaycastFilter
 {
-	static readonly Color Ink = new Color32(25, 36, 66, 255);
+	static readonly Color Ink = HudFrame.Ink;
 	ArchSector sector;
 	float inner;
 	float outer;

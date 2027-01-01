@@ -6,6 +6,10 @@ internal sealed class HousePopup
 	const float Width = 660;
 	const float Height = 374;
 	const float Gap = 40;
+	const float TipWidth = 9 * FramePixel;
+	const float TipLength = 8 * FramePixel;
+	const float TipReach = TipLength / 2 - HudFrame.PointerOverlap * FramePixel;
+	const float CornerRoom = TipWidth / 2 + 3 * FramePixel;
 	readonly RectTransform stage;
 	readonly RectTransform tip;
 
@@ -16,12 +20,11 @@ internal sealed class HousePopup
 		this.stage = stage;
 		Root = OverlayFactory.CreateRect(stage, "Room details");
 		Root.sizeDelta = new Vector2(Width, Height);
-		Panel(Root, "Shadow", 0, -10, Width + 16, Height + 16, new Color32(9, 15, 32, 130));
-		tip = Panel(Root, "Pointer", 0, 0, 68, 46, Cream, UiShapes.Arrow).rectTransform;
-		Panel(Root, "Paper", 0, 0, Width, Height, Cream).raycastTarget = true;
+		Frame(Root, "Paper", 0, 0, Width, Height, HudFrame.Light).raycastTarget = true;
+		tip = Panel(Root, "Pointer", 0, 0, TipWidth, TipLength, Color.white, HudFrame.Pointer).rectTransform;
 		var dismiss = Panel(Root, "Close details", Width / 2 - 47, Height / 2 - 47, 94, 94, Color.clear);
 		Click(dismiss, close);
-		Label(dismiss.transform, "×", 54, Ink);
+		Label(Frame(dismiss.transform, "Cross", 0, 0, 62, 62, HudFrame.Selected, 4).transform, "×", 46, Ink, 4);
 		Root.gameObject.SetActive(false);
 	}
 
@@ -38,7 +41,7 @@ internal sealed class HousePopup
 			float x = centre.x + side * (half.x + Gap + Width / 2);
 			float y = Mathf.Clamp(centre.y, Height / 2 - limit.y, top - Height / 2);
 			Root.anchoredPosition = new Vector2(x, y);
-			Point(-side * (Width / 2 + 13), centre.y - y, 90 * side);
+			Point(-side * (Width / 2 + TipReach), Along(centre.y - y, Height), 90 * side);
 			return;
 		}
 		float direction = top - centre.y > centre.y + limit.y ? 1 : -1;
@@ -46,14 +49,18 @@ internal sealed class HousePopup
 		float middle = Mathf.Clamp(centre.x, -left, left);
 		float offset = centre.y + direction * (half.y + Gap + Height / 2);
 		Root.anchoredPosition = new Vector2(middle, Mathf.Clamp(offset, Height / 2 - limit.y, top - Height / 2));
-		Point(centre.x - middle, -direction * (Height / 2 + 13), direction > 0 ? 180 : 0);
+		Point(Along(centre.x - middle, Width), -direction * (Height / 2 + TipReach), direction > 0 ? 180 : 0);
+	}
+
+	static float Along(float position, float side)
+	{
+		float limit = side / 2 - CornerRoom;
+		return Mathf.Clamp(position, -limit, limit);
 	}
 
 	void Point(float x, float y, float angle)
 	{
-		const float Edge = 13;
-		tip.anchoredPosition = new Vector2(Mathf.Clamp(x, -Width / 2 - Edge, Width / 2 + Edge),
-			Mathf.Clamp(y, -Height / 2 - Edge, Height / 2 + Edge));
+		tip.anchoredPosition = new Vector2(x, y);
 		tip.localRotation = Quaternion.Euler(0, 0, angle);
 	}
 }

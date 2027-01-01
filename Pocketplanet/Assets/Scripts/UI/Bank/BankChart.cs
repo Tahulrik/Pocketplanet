@@ -13,7 +13,7 @@ internal sealed class BankChart
 
 	public BankChart(Transform frame, UnityAction older, UnityAction newer)
 	{
-		Root = Panel(frame, "History", 0, 0, 900, 556, Paper).rectTransform;
+		Root = Frame(frame, "History", 0, 0, 900, 556, HudFrame.Light).rectTransform;
 		caption = Label(Root, "", 31, Slate, 223);
 		balance = Label(Root, "", 68, Ink, 155);
 		period = Label(Root, "", 34, Ink, 59);
@@ -53,10 +53,8 @@ internal sealed class BankChart
 		period.text = $"Month {index + 1}";
 		previous.gameObject.SetActive(true);
 		next.gameObject.SetActive(true);
-		previous.targetGraphic.color = older ? Gold : Cream;
-		next.targetGraphic.color = newer ? Gold : Cream;
-		previous.interactable = older;
-		next.interactable = newer;
+		Enable(previous, older);
+		Enable(next, newer);
 		start.text = $"Day {first}";
 		end.text = first == last ? "" : $"Day {last}";
 		graph.Plot(month.Balances, month.Net < 0 ? Rust : Teal, high, low, DanishAmount);
@@ -64,8 +62,8 @@ internal sealed class BankChart
 
 	Button Arrow(float x, string name, UnityAction action)
 	{
-		var image = Panel(Root, name, x, 59, 104, 85, Gold);
-		Panel(image.transform, "Arrow", 0, 0, 37, 31, Ink, UiShapes.Arrow).transform.localRotation =
+		var image = Frame(Root, name, x, 59, 104, 85, HudFrame.Selected);
+		Panel(image.transform, "Arrow", 0, 5, 37, 31, Ink, UiShapes.Arrow).transform.localRotation =
 			Quaternion.Euler(0, 0, x < 0 ? 90 : -90);
 		return ClickButton(image, action);
 	}

@@ -6,8 +6,7 @@ using UnityEngine.UI;
 internal static class BankWidgets
 {
 	static readonly CultureInfo Danish = CultureInfo.GetCultureInfo("da-DK");
-	internal static readonly Color Paper = new Color32(255, 251, 237, 255);
-	internal static readonly Color Slate = new Color32(69, 88, 121, 255);
+	internal static readonly Color Slate = HudFrame.Slate;
 	internal static readonly Color Rust = new Color32(173, 62, 44, 255);
 
 	internal static Button ClickButton(Image image, UnityAction action)

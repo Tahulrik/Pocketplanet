@@ -24,27 +24,32 @@ internal sealed class BankView
 		shade.rectTransform.anchorMin = Vector2.zero;
 		shade.rectTransform.anchorMax = Vector2.one;
 		ClickButton(shade, close);
-		frame = Panel(canvas, "Statement", 0, 0, 0, 0, Ink).rectTransform;
-		frame.GetComponent<Image>().raycastTarget = true;
-		header = Panel(frame, "Header", 0, 0, 900, 128, Ink).rectTransform;
+		frame = OverlayFactory.CreateRect(canvas, "Statement");
+		var backdrop = Frame(frame, "Backdrop", 0, 0, 0, 0, HudFrame.Dark);
+		backdrop.raycastTarget = true;
+		backdrop.rectTransform.anchorMin = Vector2.zero;
+		backdrop.rectTransform.anchorMax = Vector2.one;
+		backdrop.rectTransform.offsetMin = new Vector2(-12, -24);
+		backdrop.rectTransform.offsetMax = new Vector2(12, 12);
+		header = OverlayFactory.CreateRect(frame, "Header");
 		branch = Panel(header, "Branch", 0, 0, 110, 110, Color.white, sprite);
 		branch.preserveAspect = true;
 		Label(header, "Planet Bank", 52, Cream);
-		exit = Panel(header, "Close bank", 0, 0, 94, 94, Gold, UiShapes.Disc);
-		Label(exit.transform, "×", 64, Ink, 3);
+		exit = Frame(header, "Close bank", 0, 0, 94, 94, HudFrame.Selected);
+		Label(exit.transform, "×", 64, Ink, 6);
 		ClickButton(exit, close);
 
-		city = Panel(frame, "City tab", 0, 0, 0, 96, Gold);
-		account = Panel(frame, "Account tab", 0, 0, 0, 96, Paper);
+		city = Frame(frame, "City tab", 0, 0, 0, 96, HudFrame.Selected);
+		account = Frame(frame, "Account tab", 0, 0, 0, 96, HudFrame.Dark);
 		cityTab = city.rectTransform;
 		accountTab = account.rectTransform;
-		Label(cityTab, "My city", 39, Ink);
-		Label(accountTab, "Personal", 39, Ink);
+		Label(cityTab, "My city", 39, Ink, 5);
+		Label(accountTab, "Personal", 39, Ink, 5);
 		ClickButton(city, showCity);
 		ClickButton(account, showAccount);
 
 		chart = new BankChart(frame, older, newer);
-		details = Panel(frame, "Breakdown", 0, 0, 900, 530, Cream).rectTransform;
+		details = Frame(frame, "Breakdown", 0, 0, 900, 530, HudFrame.Light).rectTransform;
 		heading = Field(details, -404, 199, 36, Ink, TextAnchor.MiddleLeft);
 		for (int i = 0; i < 3; i++)
 		{
@@ -53,12 +58,12 @@ internal sealed class BankView
 			labels[i] = Field(details, -404, y, 34, Slate, TextAnchor.MiddleLeft);
 			amounts[i] = Field(details, 404, y, 37, Ink, TextAnchor.MiddleRight);
 		}
-		var status = Panel(details, "Summary", 0, 0, 900, 0, Ink).rectTransform;
+		var status = Frame(details, "Summary", 0, 0, 0, 0, HudFrame.Dark).rectTransform;
 		status.anchorMin = new Vector2(.5f, 0);
-		status.offsetMin = new Vector2(-450, 0);
-		status.offsetMax = new Vector2(450, -103);
-		note = Label(status, "", 31, Gold, 31);
-		forecast = Label(status, "", 35, Cream, -27);
+		status.offsetMin = new Vector2(-432, 24);
+		status.offsetMax = new Vector2(432, -96);
+		note = Label(status, "", 31, Gold, 35);
+		forecast = Label(status, "", 35, Cream, -20);
 		empty = Label(frame, "No mock transactions available", 38, Cream, -100);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 		if (handler != null && handler.DayCount > 0)
@@ -126,11 +131,17 @@ internal sealed class BankView
 		showSimulator = simulator != null && mock && !missing;
 		simulator?.Show(showSimulator);
 #endif
-		city.color = mock ? Cream : Gold;
-		account.color = mock ? Gold : Cream;
+		Light(city, !mock);
+		Light(account, mock);
 		empty.gameObject.SetActive(missing);
 		chart.Root.gameObject.SetActive(!missing);
 		details.gameObject.SetActive(!missing);
+	}
+
+	static void Light(Image tab, bool active)
+	{
+		tab.sprite = active ? HudFrame.Selected : HudFrame.Dark;
+		tab.GetComponentInChildren<Text>().color = active ? Ink : Cream;
 	}
 
 	void Row(int index, string title, string value, Color color)

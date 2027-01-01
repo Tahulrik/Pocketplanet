@@ -77,16 +77,16 @@ public sealed class HouseInterior : MonoBehaviour
 
 	void BuildControls(SpriteRenderer facade)
 	{
-		var cityButton = Panel(stage, "City", 0, 0, 184, 90, Cream);
+		var cityButton = Frame(stage, "City", 0, 0, 184, 90, HudFrame.Light);
 		back = cityButton.rectTransform;
 		Click(cityButton, () => { DismissPopup(); closing = true; });
-		Label(back, "<  City", 36, Ink);
-		var count = Panel(stage, "People", 0, 0, 570, 90, Ink);
+		Label(back, "<  City", 36, Ink, 5);
+		var count = Frame(stage, "People", 0, 0, 570, 90, HudFrame.Dark);
 		people = count.rectTransform;
-		Panel(people, "Show household", 248, 0, 28, 18, Cream, UiShapes.Arrow).transform.localRotation = Quaternion.Euler(0, 0, 180);
+		Panel(people, "Show household", 240, 5, 28, 18, Cream, UiShapes.Arrow).transform.localRotation = Quaternion.Euler(0, 0, 180);
 		cutaway = new HouseCutaway(rooms.transform, facade, house, room => { household.Dismiss(); inspector.Select(room); });
 		inspector = new RoomInspector(stage, house, cutaway.Tiles);
-		household = new Household(house, cutaway.Tiles, Label(people, "", 32, Cream), inspector.Inspect);
+		household = new Household(house, cutaway.Tiles, Label(people, "", 32, Cream, 5), inspector.Inspect);
 		Click(count, () => { inspector.Dismiss(); household.Toggle(); });
 		household.Refresh();
 	}

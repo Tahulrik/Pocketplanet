@@ -42,8 +42,8 @@ internal sealed class SubwayPlatform
         Panel(Root, "Platform", 0, Floor - 16, Width - 60, 32, Slab);
         Panel(Root, "Edge", 0, Floor - 4, Width - 60, 8, Gold);
         people = OverlayFactory.CreateRect(Root, "People");
-        var plate = Panel(Root, "Departures", 0, HalfHeight + 74, 420, 84, Ink);
-        board = Label(plate.transform, "", 44, Gold);
+        var plate = Frame(Root, "Departures", 0, HalfHeight + 74, 440, 96, HudFrame.Dark);
+        board = Label(plate.transform, "", 44, Gold, 5);
     }
 
     internal void Begin()

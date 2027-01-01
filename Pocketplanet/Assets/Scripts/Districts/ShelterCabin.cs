@@ -15,9 +15,10 @@ internal sealed class ShelterCabin
     {
         bunker = shelter;
         image = HouseWidgets.Panel(parent, bunker.name, 0, 0, 930, 560, Color.white);
-        warning = HouseWidgets.Panel(Root, "Warning", 0, 0, 720, 170, new Color32(24, 36, 63, 235));
+        warning = HouseWidgets.Frame(Root, "Warning", 0, 0, 780, 200, HudFrame.Dark, 12);
         var text = OverlayFactory.CreateText(warning.transform, "No entrance", 120);
         text.color = HouseWidgets.Gold;
+        text.rectTransform.anchoredPosition = Vector2.up * 10;
     }
 
     internal SeekShelter Hit(Vector2 screen, Camera view)
