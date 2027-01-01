@@ -10,7 +10,7 @@ internal static class PixelIcon
 		['g'] = new Color32(24, 150, 104, 255), ['r'] = new Color32(214, 64, 48, 255), ['s'] = new Color32(132, 147, 168, 255)
 	};
 
-	static Sprite happy, content, sad, coins, up, down, level;
+	static Sprite happy, content, sad, coins, up, down, level, plus, minus;
 
 	internal static Sprite Happy => happy != null ? happy : happy = Face("y#yyyyy#y", "yy#####yy");
 	internal static Sprite Content => content != null ? content : content = Face("yyyyyyyyy", "yy#####yy");
@@ -32,6 +32,9 @@ internal static class PixelIcon
 	internal static Sprite Up => up != null ? up : up = Draw("...g...", "..ggg..", ".ggggg.", "ggggggg", "..ggg..", "..ggg..", "..ggg..");
 	internal static Sprite Down => down != null ? down : down = Draw("..rrr..", "..rrr..", "..rrr..", "rrrrrrr", ".rrrrr.", "..rrr..", "...r...");
 	internal static Sprite Level => level != null ? level : level = Draw(".......", ".......", "sssssss", "sssssss", "sssssss", ".......", ".......");
+
+	internal static Sprite Plus => plus != null ? plus : plus = Draw("..ggg..", "..ggg..", "ggggggg", "ggggggg", "ggggggg", "..ggg..", "..ggg..");
+	internal static Sprite Minus => minus != null ? minus : minus = Draw(".......", ".......", "rrrrrrr", "rrrrrrr", "rrrrrrr", ".......", ".......");
 
 	static Sprite Face(string upperMouth, string lowerMouth) => Draw(
 		"...#####...",

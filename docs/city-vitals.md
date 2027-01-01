@@ -6,6 +6,8 @@ Happiness and wealth are on the main screen, under the planet panel, above and b
 - **Wealth** is the average of all homes and of all workplaces with levels (`WealthGrowth.Average`), and comes from the [jobs of the people](house-interiors.md#wealth). A look is 40 points: Abysmal below -60, Poor below -20, Modest below 20, Comfortable below 60, then Wealthy. It is not the number of power points.
 - **The arrow** compares with 20 seconds ago (`Trend`): green up, red down, a grey bar for steady. Happiness has to move by 1 point, the wealth average by 0.12, which is less than one building growing in a city of fifty.
 
+Beside the number of citizens, a green plus shows that more people live here than a minute ago, and a red minus that there are fewer (`PopulationSign`). There is nothing when the number is the same. Only residents count: no guests, criminals or crews, whose members are residents at work.
+
 ## What changes happiness
 
 **The rule:** every good thing is a buff that somebody keeps until something bad happens. Every bad thing costs a set amount once. Nothing fades or drains by itself, and no buff ends because its source is gone. A person's happiness is 10, plus their buffs, plus or minus the budget, minus their bad events (`PersonMood`, numbers in `HappinessRules`). **Info** of a person lists them (`HappinessReport`).

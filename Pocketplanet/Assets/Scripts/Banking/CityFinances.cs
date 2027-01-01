@@ -27,11 +27,11 @@ internal sealed class CityFinances
 		Population = 0;
 		foreach (var person in WorldObjects.People)
 		{
-			if (person == null || person is Citizen_Guest || person.stats == null || person.stats.CurrentStatus == Status.Dead)
+			// Crews in uniform stand in for residents, and guests and criminals don't live here.
+			if (person is not Citizen_Civilian resident || resident == null || resident.stats == null || resident.stats.CurrentStatus == Status.Dead)
 				continue;
 			Population++;
-			if (person is Citizen_Civilian resident)
-				people[resident.Wealth.Level]++;
+			people[resident.Wealth.Level]++;
 		}
 
 		services.RemoveAll(service => service == null);

@@ -14,6 +14,29 @@ namespace PocketPlanet.PlayTests
 
 		static void Fix(object reading, object level) => reading.GetType().GetProperty("Fixed", Members).SetValue(reading, level);
 
+		static string Sign()
+		{
+			var sign = Object.FindObjectsByType<Image>().Single(image => image.name == "Population change");
+			return !sign.enabled ? "" : sign.sprite == Get<Sprite>(GameType("PixelIcon"), "Plus") ? "+" : "-";
+		}
+
+		[UnityTest]
+		public IEnumerator TheNumberOfCitizens_ShowsWhetherItGrewOrShrankInTheLastMinute()
+		{
+			yield return new WaitForSeconds(62);
+			Assert.AreEqual("", Sign(), "No change for a while");
+			Call(Home, "SpawnRobber");
+			yield return new WaitForSeconds(3);
+			Assert.AreEqual("", Sign(), "A robber is no citizen");
+			Object.Destroy(People("Citizen_Civilian")[0].gameObject);
+			yield return new WaitForSeconds(3);
+			Assert.AreEqual("-", Sign());
+			yield return new WaitForSeconds(62);
+			Assert.AreEqual("", Sign());
+			yield return PlaceHome(Middle(Here) + 3);
+			yield return Until(() => Sign() == "+", 30);
+		}
+
 		[UnityTest]
 		public IEnumerator TheMainScreenFollowsHappinessAndWealth()
 		{

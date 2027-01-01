@@ -10,6 +10,7 @@ public sealed class UtilityReadout : MonoBehaviour
 	readonly List<MeteorImpact> incoming = new();
 	PlanetUtilities utilities;
 	Text population, power, water, activity;
+	PopulationSign populationSign;
 	int lastPopulation = -1;
 	float nextRefresh;
 
@@ -17,6 +18,7 @@ public sealed class UtilityReadout : MonoBehaviour
 	{
 		utilities = PlanetUtilities.For(PlanetHost.Active);
 		population = Label("Population", 0, 83, 68);
+		populationSign = new PopulationSign(population);
 		power = Label("Power", -151, 3, 43);
 		water = Label("Water", 151, 3, 43);
 		activity = Label("Activity", 0, -80, 43);
@@ -46,12 +48,14 @@ public sealed class UtilityReadout : MonoBehaviour
 		if (Time.unscaledTime < nextRefresh || utilities == null || GameHandler.Instance == null)
 			return;
 		nextRefresh = Time.unscaledTime + 0.2f;
-		int count = GameHandler.Instance.Finances.Population;
+		var city = GameHandler.Instance.Finances;
+		int count = city.Population;
 		if (count != lastPopulation)
 		{
 			lastPopulation = count;
 			population.text = count == 1 ? "1 citizen" : $"{count} citizens";
 		}
+		populationSign.Follow(city);
 		bool powered = utilities.Has(UtilityKind.Power);
 		bool supplied = utilities.Has(UtilityKind.Water);
 		Show(power, powered, "Power on", utilities.OnBackup ? "Backup power" : "No power");
