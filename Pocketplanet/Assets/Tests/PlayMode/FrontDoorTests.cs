@@ -13,6 +13,7 @@ using Object = UnityEngine.Object;
 
 namespace PocketPlanet.PlayTests
 {
+    [Category("NeedsGraphics")]
     public class FrontDoorTests
     {
         const BindingFlags Any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
