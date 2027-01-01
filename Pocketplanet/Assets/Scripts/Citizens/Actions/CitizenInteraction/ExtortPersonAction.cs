@@ -167,7 +167,7 @@ namespace Citizens.Actions
 			var mafia = Self.GetComponent<Citizen_Criminal_Mafia> ();
 			Gunparticle.Play ();
             //Gunparticle.GetComponent<AudioSource>().Play();
-            targetScript.stats.TakeDamage(mafia.GunDamage);
+            targetScript.stats.TakeDamageFrom(mafia.transform.position, mafia.GunDamage);
 			
 
 			extorsionTimer = 0f;

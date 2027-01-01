@@ -147,7 +147,7 @@ namespace Citizens.Actions
 				return;
 			shotDelay = NextShotDelay();
 			gunParticle.Play();
-			suspect.stats.TakeDamage(officer.GunDamage);
+			suspect.stats.TakeDamageFrom(officer.transform.position, officer.GunDamage);
 		}
 
 		static float NextShotDelay() => Random.Range(2.5f, 10f);

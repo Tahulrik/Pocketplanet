@@ -94,7 +94,7 @@ namespace Citizens.Actions{
 			Turn(Self, facing);
         }
 
-		protected static void Turn(CitizenBehaviour person, WalkDirection facing) =>
+		internal static void Turn(CitizenBehaviour person, WalkDirection facing) =>
 			person.transform.GetChild(0).localRotation = Quaternion.Euler(0f, facing == WalkDirection.Left ? 180f : 0f, 0f);
 
         protected void MoveToTarget(float speedModifier)

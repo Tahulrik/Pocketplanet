@@ -34,7 +34,7 @@ public class Blockzilla_AnimationCaller : MonoBehaviour {
 				}
 				var action = citizen.CurrentAction;
 
-				citizen.CurrentAction = new StunAction(citizen, citizen.gameObject, Random.Range(4f, 8f), gameObject.transform.position, action);
+				citizen.CurrentAction = new StunAction(citizen, citizen.gameObject, Random.Range(4f, 8f), transform.root.position, action);
 			}
 
 			damageable.TakeDamage(StompAttackDamage);

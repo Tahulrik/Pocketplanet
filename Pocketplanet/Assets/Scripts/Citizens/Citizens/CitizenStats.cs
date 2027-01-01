@@ -51,6 +51,15 @@ namespace Citizens
 				CallForHelp();
 		}
 
+		/// <summary>Whoever faints from it falls away from where it came from.</summary>
+		internal void TakeDamageFrom(Vector2 origin, float amount)
+		{
+			bool wasFainted = CurrentStatus == Status.Incapacitated;
+			TakeDamage(amount);
+			if (!wasFainted && CurrentStatus == Status.Incapacitated)
+				Fall.AwayFrom(GetComponent<CitizenBehaviour>(), origin);
+		}
+
 		public void CheckHealthStatus()
 		{
 			if (CurrentStatus == Status.Arrested)
