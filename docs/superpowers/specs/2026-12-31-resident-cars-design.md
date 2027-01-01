@@ -22,7 +22,8 @@ Decided by Ulrik, 2026-12-31: a bridge is for vehicles and gets a walkway for pe
 6. **Shops by car** have the full appeal of shops on the same land instead of the .2 of an overseas one. Jobs count the distance by road.
 7. **Trouble.** The car is an `IRide`, so everything that holds for people on a train holds here. In an alarm drivers finish their trip first, like train passengers. If the errand ends on the way (stun, shop lost, bridge fallen) `Vehicle` sets the driver down on the nearest natural ground and the car is parked there.
 8. **Owner gone:** the car goes too.
-9. **Saving:** ownership is saved already. The place of the car is not.
+9. **On the road** (Ulrik, 2027-01-01: cars drive on the actual road, with a lane for each direction). `RoadLanes` holds the heights for every car and the factory's van: to the right in the lane nearest the viewer, to the left in the far one, parked at the kerb, always drawn in front of people on the pavement. `RoadMap` lays road between all buildings and bridges on the same land, so nobody drives over open ground. The camera stays at street level when it follows a car.
+10. **Saving:** ownership is saved already. The place of the car is not.
 
 Seats: the first model has two windows and carries one person. Passengers are left for later.
 

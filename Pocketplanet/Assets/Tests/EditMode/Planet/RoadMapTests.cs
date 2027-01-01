@@ -27,6 +27,20 @@ namespace PocketPlanet.Planet.Tests
         }
 
         [Test]
+        public void ARoadRunsBetweenDistantBuildingsOnTheSameLand()
+        {
+            var surface = Coast(30);
+            using var roads = new RoadMap(surface);
+            surface.Row(SurfaceRow.Front).TryAdd(new FakeOccupant("shop"), new ArcRange(0.2f, 0.5f, 4));
+            surface.Row(SurfaceRow.Front).TryAdd(new FakeOccupant("home"), new ArcRange(2f, 0.5f, 4));
+            roads.Refresh(out var map);
+            for (int i = 2; i < 24; i++)
+                Assert.AreEqual(255, map[i], $"at {i}");
+            Assert.AreEqual(0, map[28]);
+            Assert.AreEqual(0, map[35]);
+        }
+
+        [Test]
         public void DoesNotConnectAcrossWaterOrPaveMountains()
         {
             var surface = Coast(9);

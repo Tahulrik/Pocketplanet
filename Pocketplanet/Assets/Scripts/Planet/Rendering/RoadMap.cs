@@ -5,7 +5,6 @@ namespace PocketPlanet.Planet
 {
     internal sealed class RoadMap : IDisposable
     {
-        const float MaxConnection = 0.65f;
         // How far the road of a bridge runs on where it comes ashore.
         const float Landing = 0.45f;
         readonly SurfaceLayer surface;
@@ -83,6 +82,7 @@ namespace PocketPlanet.Planet
             }
         }
 
+        // Cars drive between all buildings and bridges on the same land. The far side of a planet without sea stays wild.
         void ConnectNeighbours()
         {
             int start = Array.IndexOf(pavement, (byte)255);
@@ -98,7 +98,7 @@ namespace PocketPlanet.Planet
                     previous = -1;
                 if (pavement[index] == 0)
                     continue;
-                if (previous >= 0 && (i - previous - 1) * surface.Profile.Spacing <= MaxConnection)
+                if (previous >= 0 && i - previous - 1 <= pavement.Length / 2)
                     for (int gap = previous + 1; gap < i; gap++)
                         pavement[gap % pavement.Length] = 255;
                 previous = i;

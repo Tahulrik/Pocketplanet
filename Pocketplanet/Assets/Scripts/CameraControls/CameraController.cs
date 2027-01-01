@@ -56,6 +56,7 @@ public class CameraController : MonoBehaviour
     int lastFingerCount;
     float lastWheelTime = float.NegativeInfinity;
     float lastWheelDirection;
+    const float RoadDepth = .3f;
     Transform followTarget;
     ZoomScale zoomScale;
     float selectionFloor = 1f;
@@ -318,9 +319,14 @@ public class CameraController : MonoBehaviour
 
     float HeightToSee(Vector2 worldPoint)
     {
-        var heightAboveCameraBase = (worldPoint - (Vector2)transform.position).magnitude - CameraHolder.transform.localPosition.y;
+        float distance = (worldPoint - (Vector2)transform.position).magnitude;
+        var heightAboveCameraBase = PlanetRadius + StayAboveRoad(distance - PlanetRadius) - CameraHolder.transform.localPosition.y;
         return Mathf.Clamp(heightAboveCameraBase, CameraMinMoveHeight, CameraMaxMoveHeight);
     }
+
+    // Cars drive a little below the surface line, which is no dive into the ground.
+    static float StayAboveRoad(float height) => height >= 0f ? height
+        : Mathf.Lerp(0f, height, Mathf.InverseLerp(-RoadDepth, -2f * RoadDepth, height));
 
     void SetCameraHeight(float height)
     {

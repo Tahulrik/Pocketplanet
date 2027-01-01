@@ -10,12 +10,12 @@ namespace Buildings
 		const float Speed = 1.2f;
 		const float LoadSeconds = 3f;
 		const float UnloadSeconds = 1.5f;
-		const int Order = -1;
 
 		Factory factory;
 		SpriteRenderer picture;
 		Building_Normal_Service customer;
 		float arc;
+		float height;
 		float pause;
 		bool isAway;
 
@@ -25,7 +25,6 @@ namespace Buildings
 			van.factory = factory;
 			van.picture = van.gameObject.AddComponent<SpriteRenderer>();
 			van.picture.sprite = factory.Van;
-			van.picture.sortingOrder = Order;
 			van.picture.enabled = false;
 			van.pause = LoadSeconds;
 		}
@@ -54,6 +53,7 @@ namespace Buildings
 			pause = 0f;
 			isAway = true;
 			arc = Reach.ArcOf(factory);
+			height = RoadLanes.Kerb;
 			Place();
 			picture.enabled = true;
 		}
@@ -61,11 +61,13 @@ namespace Buildings
 		void Drive(float goal, float distance)
 		{
 			float heading = Reach.Roads.Heading(arc, goal);
-			if (heading == 0f || Reach.Roads.Walk(arc, goal) <= distance)
+			float left = Reach.Roads.Walk(arc, goal);
+			if (heading == 0f || left <= distance)
 			{
 				Arrive(Reach.Roads.SameLand(arc, goal));
 				return;
 			}
+			height = RoadLanes.Steer(height, heading, left, Time.deltaTime);
 			arc = ArcRange.Wrap(arc + heading * distance, Reach.Frame.Circumference);
 			picture.flipX = heading > 0f;
 			Place();
@@ -89,8 +91,9 @@ namespace Buildings
 
 		void Place()
 		{
-			transform.position = Reach.Frame.ToWorld(new PlanetCoord(arc, 0f));
+			transform.position = Reach.Frame.ToWorld(new PlanetCoord(arc, height));
 			transform.rotation = Reach.Frame.UprightRotation(arc);
+			picture.sortingOrder = RoadLanes.OrderAt(height);
 		}
 	}
 }

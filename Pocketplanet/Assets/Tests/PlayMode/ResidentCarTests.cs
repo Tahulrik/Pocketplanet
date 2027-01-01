@@ -104,6 +104,24 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator CarsStayOnTheRoad_AndPeopleGetOutOnThePavement()
+		{
+			yield return ShopAcross();
+			var shop = Made;
+			yield return Resident(shore - 1f, owner: true);
+			SetAction(person, "BuyFromStore", person, shop);
+			yield return Until(() => Whereabouts == "driving", 10);
+			var car = Get<Component>(Car, "vehicle");
+			yield return Until(() =>
+			{
+				Assert.Less(HeightOf(car), -.09f);
+				Assert.Greater(HeightOf(car), -.264f);
+				return Whereabouts == "parked";
+			}, 30);
+			Assert.AreEqual(0f, HeightOf(person), .05f);
+		}
+
+		[UnityTest]
 		public IEnumerator AShortWayIsWalked()
 		{
 			yield return Build(Shop, Middle(Here));

@@ -13,11 +13,15 @@ namespace Citizens
 		const float FigureHeight = .12f;
 
 		MiniFigure driver;
+		SortingGroup group;
+
+		internal int Order { set => group.sortingOrder = value; }
 
 		internal static CarWindow Fit(Vehicle vehicle)
 		{
-			vehicle.gameObject.AddComponent<SortingGroup>().sortingOrder = Vehicle.CarOrder;
-			return vehicle.Window = vehicle.gameObject.AddComponent<CarWindow>();
+			var window = vehicle.gameObject.AddComponent<CarWindow>();
+			window.group = vehicle.gameObject.AddComponent<SortingGroup>();
+			return vehicle.Window = window;
 		}
 
 		internal void Show(CitizenBehaviour person)

@@ -8,7 +8,6 @@ namespace Citizens
 	/// <summary>A car or helicopter. It takes its driver and whoever they bring along to a goal, and waits there.</summary>
 	internal sealed class Vehicle : MonoBehaviour, IRide
 	{
-		internal const int CarOrder = -1;
 		const int FlightOrder = 3;
 		const int ParkedOrder = 2;
 		const float Cruise = 1.9f;
@@ -97,7 +96,7 @@ namespace Citizens
 		internal void Carry(CitizenBehaviour lead, Transform destination, CitizenBehaviour person)
 		{
 			float from = Reach.ArcOf(lead);
-			height = IsParked ? Standing.Height : 0f;
+			height = IsParked ? Standing.Height : StreetHeight;
 			Unpark();
 			arc = from;
 			goal = destination;
@@ -114,10 +113,11 @@ namespace Citizens
 				rider.Board(this);
 			isMoving = true;
 			picture.enabled = true;
-			picture.sortingOrder = Model.Flies ? FlightOrder : CarOrder;
+			picture.sortingOrder = FlightOrder;
 			Show();
 		}
 
+		float StreetHeight => Model.Flies ? 0f : RoadLanes.Kerb;
 		bool IsParked => perch != null && transform.parent == perch;
 		PlanetCoord Standing => Reach.Frame.ToCoord(transform.position);
 		bool IsGoingHome => goal != null && goal == home;
@@ -180,7 +180,9 @@ namespace Citizens
 				Arrive();
 				return;
 			}
-			Advance(Reach.Roads.Heading(arc, ExitArc), Mathf.Min(step, left));
+			float heading = Reach.Roads.Heading(arc, ExitArc);
+			height = RoadLanes.Steer(height, heading, left, Time.deltaTime);
+			Advance(heading, Mathf.Min(step, left));
 		}
 
 		void Fly()
@@ -207,17 +209,30 @@ namespace Citizens
 		{
 			transform.position = Reach.Frame.ToWorld(new PlanetCoord(arc, height));
 			transform.rotation = Reach.Frame.UprightRotation(arc);
+			if (!Model.Flies)
+				SortOnRoad();
 			foreach (var rider in riders)
 				if (rider.Exists)
 					rider.MoveTo(transform.position);
+		}
+
+		void SortOnRoad()
+		{
+			int order = RoadLanes.OrderAt(height);
+			picture.sortingOrder = order;
+			if (Window != null)
+				Window.Order = order;
 		}
 
 		void Arrive()
 		{
 			isMoving = false;
 			arc = Ground(arc);
-			if (kerb.HasValue)
+			if (!Model.Flies)
+			{
+				height = RoadLanes.Kerb;
 				Show();
+			}
 			if (Window != null)
 				Window.Clear();
 			var street = Reach.Frame.ToWorld(new PlanetCoord(arc, 0f));

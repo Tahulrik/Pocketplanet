@@ -9,6 +9,9 @@ using SortingGroup = UnityEngine.Rendering.SortingGroup;
 
 public static class WorldPicker
 {
+	// Drawn in front of people, but people are the smaller target.
+	const int VehiclePriority = 200;
+
 	public static GameObject Pick(Vector2 worldPoint, float margin)
 	{
 		GameObject best = null;
@@ -63,6 +66,8 @@ public static class WorldPicker
 	{
 		if (target.TryGetComponent<CitizenBehaviour>(out _))
 			return 1000;
+		if (target.TryGetComponent<Vehicle>(out _))
+			return VehiclePriority;
 		return target.TryGetComponent<SortingGroup>(out var group) ? group.sortingOrder : sprite.sortingOrder;
 	}
 

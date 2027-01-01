@@ -233,12 +233,17 @@ public static class BridgePlay
             person.CurrentAction = trip == 0 ? new Citizens.Actions.BuyFromStore(person, (Building_Normal_Service)target)
                 : new Citizens.Actions.HomeVisit(person, (Building_Normal_Residence)target);
             var errand = person.CurrentAction;
-            bool seen = false;
+            bool seen = false, ashore = false;
             Call(GameHandler.Instance.CameraController, "SetZoomLevel", 1f);
             GameHandler.Instance.CameraController.Follow(person.transform);
             for (float end = Time.time + 60f; Time.time < end && person.CurrentAction == errand && !target.PeopleInside.Contains(person.gameObject);)
             {
                 float arc = World.Frame.ToCoord(person.transform.position).Arc;
+                if (trip == 1 && !ashore && seen && ArcRange.Distance(arc, sea.Center, length) > half + .8f)
+                {
+                    ashore = true;
+                    yield return Shoot("car-ashore");
+                }
                 if (!seen && ArcRange.Distance(arc, sea.Center, length) < half * .3f)
                 {
                     seen = true;
@@ -247,6 +252,7 @@ public static class BridgePlay
                 yield return null;
             }
             GameHandler.Instance.CameraController.StopFollowing();
+            log.AppendLine($"  now {person.CurrentAction?.GetType().Name ?? "nothing"} {person.CurrentState}, {person.stats.CurrentStatus}, bridges {Bridges().Count(bridge => bridge.Ready())}, at {World.Frame.ToCoord(person.transform.position).Arc:0.0} sea {sea.Center:0.0}, target {World.Frame.ToCoord(target.transform.position).Arc:0.0}");
             log.AppendLine($"trip {trip}: over the sea {seen}, inside {target.PeopleInside.Contains(person.gameObject)}, car {Where(person)}");
             yield return Look(new ArcRange(World.Frame.ToCoord(target.transform.position).Arc - .1f, .2f, length), .9f);
             yield return Shoot("car-parked-" + trip);
