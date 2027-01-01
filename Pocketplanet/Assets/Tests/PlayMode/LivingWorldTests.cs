@@ -11,14 +11,13 @@ namespace PocketPlanet.PlayTests
     public class LivingWorldTests
     {
         [UnityTest]
-        public IEnumerator AHomeSmokesAndBreathesOnlyWhileSomebodyIsInside()
+        public IEnumerator AHomeSmokesOnlyWhileSomebodyIsInside()
         {
             yield return LoadCity();
             var house = Build("SmallHouses/Building_Small_001");
             var guest = new GameObject("Guest");
             var home = house.GetComponent("Building_Normal_Residence");
             var inside = (List<GameObject>)home.GetType().GetField("PeopleInside").GetValue(home);
-            var graphics = house.transform.Find("Graphics");
             yield return null;
             yield return null;
 
@@ -28,16 +27,9 @@ namespace PocketPlanet.PlayTests
             Assert.IsFalse(smoke.emission.enabled);
 
             inside.Add(guest);
-            float low = 1f, high = 1f;
-            for (float end = Time.time + 4f; Time.time < end;)
-            {
-                yield return null;
-                low = Mathf.Min(low, graphics.localScale.y);
-                high = Mathf.Max(high, graphics.localScale.y);
-            }
+            yield return new WaitForSeconds(4f);
             Assert.IsTrue(smoke.emission.enabled);
             Assert.Greater(smoke.particleCount, 0);
-            Assert.Greater(high - low, .01f);
             Object.Destroy(guest);
             Object.Destroy(house);
         }

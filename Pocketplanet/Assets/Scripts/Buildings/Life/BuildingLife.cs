@@ -2,36 +2,19 @@ using UnityEngine;
 
 namespace Buildings
 {
-    // Homes and shops breathe while somebody is inside. Public buildings are always staffed.
-    // Nothing moves behind scaffolding, and a selected building stands still inside its highlight.
+    /// <summary>Puts smoke, flags and the like on a building. The building itself never moves or stretches, selected or not.</summary>
     [DisallowMultipleComponent]
     public sealed class BuildingLife : MonoBehaviour
     {
-        const float Rise = 0.012f;
-        const float Pinch = 0.005f;
-        const float BreathsPerSecond = 0.4f;
-        const float WakeSeconds = 1.5f;
-        const float SettleSeconds = .2f;
-
-        Building building;
-        Transform graphics;
-        Vector3 restScale;
         GameObject rooftop;
-        float phase;
-        float liveliness;
 
         public static void Begin(Building building)
         {
-            var graphics = building.transform.Find("Graphics");
-            var facade = graphics != null ? graphics.Find("Building") : null;
+            var facade = building.transform.Find("Graphics/Building");
             if (building.GetComponent<BuildingLife>() != null || facade == null
                 || !facade.TryGetComponent<SpriteRenderer>(out var wall) || !IsLively(building, wall))
                 return;
             var life = building.gameObject.AddComponent<BuildingLife>();
-            life.building = building;
-            life.graphics = graphics;
-            life.restScale = graphics.localScale;
-            life.phase = Random.value * 2f * Mathf.PI;
             life.rooftop = Rooftop.Furnish(building, wall);
         }
 
@@ -58,23 +41,12 @@ namespace Buildings
 
         void OnDisable() => Building.OnDestroyed -= CollapseWith;
 
-        void LateUpdate()
-        {
-            bool selected = WorldTapSelector.IsSelected(gameObject);
-            bool breathes = !selected && IsOccupied(building) && !building.IsUnderWork;
-            liveliness = Mathf.MoveTowards(liveliness, breathes ? 1f : 0f, Time.deltaTime / (selected ? SettleSeconds : WakeSeconds));
-            var breath = liveliness * Mathf.Sin(Time.time * BreathsPerSecond * 2f * Mathf.PI + phase);
-            graphics.localScale = Vector3.Scale(restScale, new Vector3(1f - Pinch * breath, 1f + Rise * breath, 1f));
-        }
-
         void CollapseWith(GameObject destroyed)
         {
             if (destroyed != gameObject)
                 return;
-            graphics.localScale = restScale;
             if (rooftop != null)
                 Destroy(rooftop);
-            enabled = false;
         }
     }
 }
