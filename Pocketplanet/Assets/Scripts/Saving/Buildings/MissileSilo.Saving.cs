@@ -8,6 +8,7 @@ public partial class Building_PublicService_MissileSilo
 	private protected override void SaveUpgrades(SavedValues to)
 	{
 		to.Set("core", Slots.IsExpanded);
+		to.Set("bays", Slots.Bays);
 		to.Set("parts", Slots.Parts.Select(part => (int)part));
 		to.Set("rockets", Enumerable.Range(0, SiloSlots.Capacity).Select(slot => Rockets.ProgressAt(slot) ?? -1f));
 		to.Set("missiles", Missiles.Count);
@@ -20,8 +21,10 @@ public partial class Building_PublicService_MissileSilo
 
 	private protected override void LoadUpgrades(SavedValues from)
 	{
-		if (from.Flag("core"))
-			OpenSecondBay();
+		// Older saves only know whether the second bay is open.
+		int bays = from.Whole("bays", from.Flag("core") ? 2 : 1);
+		while (Slots.Bays < bays && Slots.CanExpand)
+			OpenNextBay();
 		var parts = from.Wholes("parts");
 		for (int slot = 0; slot < parts.Length; slot++)
 			Restore((SiloPart)parts[slot], slot);

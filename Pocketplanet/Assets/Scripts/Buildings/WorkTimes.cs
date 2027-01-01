@@ -27,7 +27,6 @@ namespace Buildings
 		const float ResortToGrandHotel = 120f;
 
 		internal const float StationModule = 45f;
-		internal const float SiloBay = 90f;
 		internal const float SiloPart = 45f;
 		internal const float Spaceplane = 60f;
 		internal const float Bunker = 120f;

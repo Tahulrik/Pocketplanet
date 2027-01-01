@@ -22,9 +22,23 @@ namespace PocketPlanet.Planet.Tests
             Assert.IsTrue(slots.CanStillGrow);
             Assert.IsFalse(slots.TryAdd(SiloPart.Missiles));
             Assert.IsTrue(slots.TryExpand());
-            Assert.IsFalse(slots.TryExpand());
             Assert.IsTrue(slots.TryAdd(SiloPart.Missiles));
+            Assert.IsFalse(slots.HasRoom);
+            Assert.IsTrue(slots.CanStillGrow);
+        }
+
+        [Test]
+        public void TheThirdSlotIsTheLast()
+        {
+            var slots = Expanded();
+            Assert.IsTrue(slots.TryExpand());
+            Assert.IsFalse(slots.TryExpand());
+            Assert.AreEqual(3, slots.Bays);
+            for (int i = 0; i < 3; i++)
+                Assert.IsTrue(slots.TryAdd(SiloPart.Missiles));
+            Assert.IsFalse(slots.TryAdd(SiloPart.Missiles));
             Assert.IsFalse(slots.CanStillGrow);
+            Assert.AreEqual(0, slots.Next(SiloPart.Missiles, 2));
         }
 
         static SiloSlots Expanded()

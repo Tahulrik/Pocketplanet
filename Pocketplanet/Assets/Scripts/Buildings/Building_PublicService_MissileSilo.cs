@@ -6,7 +6,6 @@ using PocketPlanet.Planet;
 public partial class Building_PublicService_MissileSilo : Building_PublicService, IDeepFoundation {
 
 	internal const int PartCost = 3;
-	internal const int CoreUpgradeCost = UpgradePrice.SecondLevel;
 	internal const int RocketCost = 3;
 	internal const int SpaceplaneCost = 6;
 
@@ -127,10 +126,12 @@ public partial class Building_PublicService_MissileSilo : Building_PublicService
 		return true;
 	}
 
-	void OpenSecondBay()
+	void OpenNextBay()
 	{
 		Slots.TryExpand();
-		SiloParts.OpenBay(this, SiloSlots.Capacity - 1);
+		if (Slots.Bays == LevelRules.Highest)
+			StationFront.Show(this, TallFront);
+		SiloParts.OpenBay(this, Slots.Bays - 1);
 	}
 
 	void Install(SiloPart part)

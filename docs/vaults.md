@@ -15,7 +15,7 @@ Vaults set how many build points the player can hold. The counter shows both, su
 |---|---|---|
 | Rooms, silo parts, rockets, walkway, bunker improvements, a shop's change of trade | 1 to 6 | the bank |
 | Level 2: medium home, market or dealership, hotel, station, harbor, airport, subway station, factory, second silo bay | 25 | one vault |
-| Level 3: large home, supermarket, auto mall or car plaza, grand hotel, station, harbor, airport, subway station, factory | 35 | two vaults |
+| Level 3: large home, supermarket, auto mall or car plaza, grand hotel, station, harbor, airport, subway station, factory, third silo bay | 35 | two vaults |
 
 An upgrade the player could never save up for says "Needs 1 vault" or "Needs 2 vaults" instead of its price. Upgrades from budget events stay free.
 

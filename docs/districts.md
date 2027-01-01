@@ -28,14 +28,14 @@ Surface meteors transfer 42% of their damage to nearby bunkers. Blockzilla's foo
 
 ## Spaceport
 
-A missile silo costs 12 points and starts as an empty base that neither fires nor launches. It is a command bunker with a bay on each side. The right bay is open from the start. The left one is closed off by a barbed-wire fence until the **Core upgrade** for 25 points. Tap the silo and choose **Upgrade** for the core, or to fill an open bay for 3 points:
+A missile silo costs 12 points and starts as an empty base that neither fires nor launches. It is a command bunker with a bay on each side. The right bay is open from the start. The left one is closed off by a barbed-wire fence until the **Core upgrade** for 25 points. A second core upgrade for 35 points builds a taller bunker with a third bay on its roof. Tap the silo and choose **Upgrade** for the core, or to fill an open bay for 3 points:
 
-- **Missiles** stand underground, below two doors. The doors open just before a launch and shut again after it. Each bay holds [four missiles](#missiles) and comes loaded. Two missile bays take turns. The first one unlocks the underground launch bay, which makes room for up to two more.
-- **Rocket pad** lets the silo build one rocket at a time and keep it until launch. A second pad holds a second rocket.
+- **Missiles** stand underground, below two doors. The doors open just before a launch and shut again after it. Each bay holds [four missiles](#missiles) and comes loaded. Missile bays take turns. The first one unlocks the underground launch bay, which makes room for up to two more.
+- **Rocket pad** lets the silo build one rocket at a time and keep it until launch. Every further pad holds another rocket.
 
-Both bays may hold the same part. The right bay fills first. Parts stay until the silo is demolished or destroyed. **Info** lists what is installed.
+All bays may hold the same part. The right bay fills first, then the left one and the roof. Parts stay until the silo is demolished or destroyed. **Info** lists what is installed.
 
-Upgrades take time behind a green scaffold, one at a time, like those of any other building: 90 seconds for the second bay, 45 for a part and 60 for a spaceplane pad. The question before it names the time, a tap on the silo shows the progress, a fire pauses it, and god mode keeps it under 10 seconds. The scaffold stands around the bay that changes. Missiles that are there already keep firing, and the stock stays as it is until a new launcher adds its own four.
+Upgrades take time behind a green scaffold, one at a time, like those of any other building: 90 seconds for the second bay, 150 for the third, 45 for a part and 60 for a spaceplane pad. The question before it names the time, a tap on the silo shows the progress, a fire pauses it, and god mode keeps it under 10 seconds. The scaffold stands around the bay that changes, or around the bunker for the third one. Missiles that are there already keep firing, and the stock stays as it is until a new launcher adds its own four.
 
 [New silo](superpowers/previews/silo-bays-new.png) · [Launch](superpowers/previews/silo-bays-launch.png) · [Missiles and a rocket](superpowers/previews/silo-bays-full.png) · [Upgrade menu](superpowers/previews/silo-bays-menu.png) · [Inside](superpowers/previews/silo-bays-inside.png)
 

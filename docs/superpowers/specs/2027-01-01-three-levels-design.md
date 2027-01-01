@@ -4,7 +4,7 @@ Ulrik (1 January 2027): "All buildings should come in 3 levels initially." Ulrik
 
 ## Steps
 
-1. The nine buildings that had two levels: harbor, airport, subway station, factory, fire station, hospital, police, military base, missile silo. The silo follows as its own change: its bays fill the plot, so a third one needs a new roof.
+1. The nine buildings that had two levels: harbor, airport, subway station, factory, fire station, hospital, police, military base, missile silo. The silo has its own section below.
 2. Power plant, water plant and bank. Parked.
 3. Bunker, vault, generator and entrance. Parked.
 
@@ -53,3 +53,9 @@ Saved as `level` (`SavedLevel`). Older saves have `small`, `grown` and `core`, w
 - `Factory.Range` and `Factory.MostCustomers` follow its level. Each van is parked when its level is reached.
 - Rooms stay on the ground floor of the taller landmarks. `WorkplaceLayout` scales their opening by the height of the front.
 - `FacadeMap` and `SmokeStacks` know the taller fronts.
+
+## Missile silo
+
+Level 2 is the second bay it already had. Level 3 costs 35 and 150 seconds of work and adds a third bay. The two bays fill the plot, so the third one stands on the roof of a bunker that is one storey taller. It takes the same parts as the others: missiles, a rocket pad or a spaceplane. Its missiles rise through the building, behind its front. It gets no extra health, as the second bay gives none either.
+
+`SiloSlots.Bays` counts the open bays (1 to 3) and is saved as `bays`. Older saves only have `core`, which means two. Earlier versions still read `core`.

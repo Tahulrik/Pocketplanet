@@ -5,8 +5,8 @@ namespace Buildings
 {
 	internal static class SiloParts
 	{
-		// Measured in source pixels from the silo picture's bottom left: each bay's bottom centre, the right one first.
-		static readonly Vector2[] Bays = { new(1010, 0), new(190, 0) };
+		// Measured in source pixels from the silo picture's bottom left: each bay's bottom centre. The right one, the left one and the one on the roof.
+		static readonly Vector2[] Bays = { new(1010, 0), new(190, 0), new(600, 520) };
 		// These are measured from a bay's bottom centre.
 		static readonly Vector2 PadStand = new(0, 90);
 		static readonly Vector2 RocketStand = new(70, 150);
@@ -27,9 +27,15 @@ namespace Buildings
 
 		public static Sprite Art(string picture) => Resources.Load<Sprite>("SiloParts/" + picture);
 
-		// The prefab shows a fence where a bay is still locked.
-		public static void OpenBay(Building silo, int slot) =>
-			silo.Facade.transform.Find($"Bay {slot + 1}").GetComponent<SpriteRenderer>().sprite = Art("Bay");
+		// The prefab shows a fence where the second bay is still locked. The one on the roof comes with the taller front.
+		public static void OpenBay(Building silo, int slot)
+		{
+			string name = $"Bay {slot + 1}";
+			if (silo.Facade.transform.Find(name) is { } locked)
+				locked.GetComponent<SpriteRenderer>().sprite = Art("Bay");
+			else
+				Attach(silo, name, "Bay", BayPoint(silo.Facade, slot, Vector2.zero));
+		}
 
 		/// <summary>A scaffold around one bay, as high as the tallest part.</summary>
 		public static IWorkCover RaiseBayCover(Building silo, int slot, ScaffoldPurpose purpose)

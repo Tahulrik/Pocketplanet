@@ -63,6 +63,86 @@ public static class LevelsCheck
 		return log.Append("done").ToString();
 	}
 
+	public static Task<string> SiloWithMissilesOnTop() => Silo(SiloPart.Missiles, "missiles");
+	public static Task<string> SiloWithARocketOnTop() => Silo(SiloPart.RocketPad, "rocket");
+
+	static async Task<string> Silo(SiloPart top, string name)
+	{
+		Begin();
+		var spot = Object.FindObjectsByType<Building_Normal_Residence>().First().transform.position;
+		var silo = Object.Instantiate(Resources.Load<GameObject>("Buildings/Special/Special_Building_Missile_Silo"), spot, Quaternion.identity).GetComponent<Building_PublicService_MissileSilo>();
+		await Awaitable.WaitForSecondsAsync(.5f);
+		BuildRowSelection.Active.Select(silo.GetComponent<RowDepthStyle>().Row);
+		Object.FindAnyObjectByType<CameraController>().FocusOn(silo.transform);
+		await Awaitable.WaitForSecondsAsync(1.5f);
+		var game = GameHandler.Instance;
+		foreach (var part in new[] { SiloPart.Missiles, SiloPart.RocketPad, top })
+		{
+			log.AppendLine($"{part} {Call(silo, "TryInstall", part, game)}");
+			await Finish(silo);
+			await Shoot($"Silo-{name}-{((SiloSlots)Hidden(silo, "Slots")).Bays}");
+			if (((SiloSlots)Hidden(silo, "Slots")).CanExpand)
+			{
+				log.AppendLine($"points {game.gamePoints} next bay {Call(silo, "TryUpgradeCore", game)} points {game.gamePoints}");
+				await Awaitable.WaitForSecondsAsync(3f);
+				await Shoot($"Silo-{name}-{((SiloSlots)Hidden(silo, "Slots")).Bays}-scaffold");
+				await Finish(silo);
+			}
+		}
+		if (top == SiloPart.Missiles)
+			for (int i = 0; i < 2; i++)
+			{
+				game.MeteorHandler.SpawnMeteor(spot);
+				for (int shot = 0; shot < 9; shot++)
+				{
+					await Awaitable.WaitForSecondsAsync(.25f);
+					await Shoot($"Silo-{name}-launch-{i}{shot}");
+				}
+			}
+		else
+		{
+			log.AppendLine($"rockets {Call(silo, "TryBuildRocket", game)} {Call(silo, "TryBuildRocket", game)}");
+			Call(Hidden(silo, "Rockets"), "Advance", 19f);
+			await Awaitable.WaitForSecondsAsync(2f);
+			await Shoot($"Silo-{name}-ready");
+			log.AppendLine("inside " + HouseInterior.Open(silo));
+			await Awaitable.WaitForSecondsAsync(1.5f);
+			await Shoot($"Silo-{name}-inside");
+			Object.Destroy(Object.FindAnyObjectByType<HouseInterior>()?.gameObject);
+		}
+		await CopyBySaving(silo, name);
+		log.AppendLine($"missiles {Hidden(Hidden(silo, "Missiles"), "Count")} worth {typeof(Building).Assembly.GetType("BuildingWorth").GetMethod("Of", Any).Invoke(null, new object[] { silo })}");
+		Application.logMessageReceived -= Note;
+		return log.Append("done").ToString();
+	}
+
+	static async Task CopyBySaving(Building_PublicService_MissileSilo silo, string name)
+	{
+		var saved = new Saving.SavedValues();
+		Call(silo, "SaveUpgrades", saved);
+		silo.gameObject.SetActive(false);
+		var old = new Saving.SavedValues();
+		old.Set("core", true);
+		foreach (var values in new[] { old, saved })
+		{
+			var copy = Object.Instantiate(Resources.Load<GameObject>("Buildings/Special/Special_Building_Missile_Silo"), silo.transform.position, Quaternion.identity).GetComponent<Building_PublicService_MissileSilo>();
+			await Awaitable.WaitForSecondsAsync(.5f);
+			Call(copy, "LoadUpgrades", values);
+			Call(copy, "ResumeWork", values);
+			var slots = (SiloSlots)Hidden(copy, "Slots");
+			log.AppendLine($"loaded bays {slots.Bays} parts {string.Join(" ", slots.Parts)} missiles {Hidden(Hidden(copy, "Missiles"), "Count")} front {copy.GetComponentInChildren<SpriteRenderer>().sprite.name}");
+			if (values == saved)
+			{
+				Call(copy, "FitSpaceplane", slots.Parts[2] == SiloPart.RocketPad ? 2 : 1);
+				await Awaitable.WaitForSecondsAsync(1f);
+				await Shoot($"Silo-{name}-loaded");
+			}
+			Object.Destroy(copy.gameObject);
+			await Awaitable.WaitForSecondsAsync(.5f);
+		}
+		silo.gameObject.SetActive(true);
+	}
+
 	static async Task AddModule(Building station, int module)
 	{
 		var kind = typeof(Building).Assembly.GetType("Buildings.StationModule");

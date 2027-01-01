@@ -26,7 +26,7 @@ namespace Buildings
 		public override string LockReason =>
 			Benefit != RoomBenefit.Capacity || building is not Building_PublicService_MissileSilo { HasLauncher: false } silo ? null
 			: silo.Slots.HasRoom ? "Add missiles from the Upgrade menu"
-			: silo.Slots.CanStillGrow ? "Upgrade the core to make room for missiles" : "Both bays hold launch pads";
+			: silo.Slots.CanStillGrow ? "Upgrade the core to make room for missiles" : "Every bay holds a launch pad";
 
 		protected override bool IsGone => building == null;
 

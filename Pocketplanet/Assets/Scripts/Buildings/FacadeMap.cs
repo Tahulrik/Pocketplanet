@@ -142,6 +142,10 @@ namespace Buildings
             var silo = new FacadeMap(null, 530, 0, 140, 160).WithLeaves(2);
             foreach (int x in new[] { 440, 550, 660 })
                 silo.windows.Add(Opening(x, 200, 100, 100));
+            var tallSilo = new FacadeMap(null, 530, 0, 140, 160).WithLeaves(2);
+            foreach (int y in new[] { 200, 340 })
+                foreach (int x in new[] { 440, 550, 660 })
+                    tallSilo.windows.Add(Opening(x, y, 100, 100));
 
             var entrance = new FacadeMap(null, 200, 30, 200, 230).WithLeaves(0);
             foreach (int x in new[] { 90, 440 })
@@ -205,6 +209,7 @@ namespace Buildings
                 ["MilitaryBaseLarge"] = Station(63, 5),
                 ["PowerPlant"] = utility, ["WaterPlant"] = utility,
                 ["Silo"] = silo,
+                ["SiloLarge"] = tallSilo,
                 ["RobotHangar"] = robotHangar, ["RobotHangarEmpty"] = robotHangar
             };
             for (int i = 1; i <= 5; i++)

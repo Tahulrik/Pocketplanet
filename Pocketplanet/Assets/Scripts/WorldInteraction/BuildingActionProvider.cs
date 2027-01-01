@@ -77,7 +77,7 @@ public class BuildingActionProvider : IContextActionProvider
 	{
 		if (silo.Missiles.Missing > 0)
 			yield return Refill(silo);
-		if (silo.Slots.HasRoom || !silo.Slots.IsExpanded || silo.Rockets.HasFreePad)
+		if (silo.Slots.HasRoom || silo.Slots.CanExpand || silo.Rockets.HasFreePad)
 			yield return SiloChoices(silo);
 		if (silo.Rockets.HasFreePad)
 			yield return new ContextAction("Rocket", menu =>
@@ -157,27 +157,29 @@ public class BuildingActionProvider : IContextActionProvider
 			choices.Add(SiloChoice(silo, SiloPart.Missiles, $"+{MissileStock.PerLauncher} in stock"));
 			choices.Add(SiloChoice(silo, SiloPart.RocketPad, silo.HasPad ? "One more rocket" : "For rockets"));
 		}
-		if (!silo.Slots.IsExpanded)
+		if (silo.Slots.CanExpand)
 			choices.Add(CoreUpgrade(silo));
 		if (silo.Rockets.HasFreePad)
 			choices.Add(SpaceplaneUpgrade(silo));
 		int cost = silo.Slots.HasRoom ? Building_PublicService_MissileSilo.PartCost
-			: silo.Rockets.HasFreePad ? Building_PublicService_MissileSilo.SpaceplaneCost : Building_PublicService_MissileSilo.CoreUpgradeCost;
+			: silo.Rockets.HasFreePad ? Building_PublicService_MissileSilo.SpaceplaneCost : silo.CoreUpgradeCost;
 		return new ContextAction("Upgrade", choices, ActionIcons.Upgrade, GameHandler.Instance.PriceTag(cost),
 			() => choices.Any(choice => choice.IsAvailable));
 	}
 
-	static ContextAction CoreUpgrade(Building_PublicService_MissileSilo silo) =>
-		new ContextAction("Core upgrade", menu =>
+	static ContextAction CoreUpgrade(Building_PublicService_MissileSilo silo)
+	{
+		string bay = silo.Slots.IsExpanded ? "Third bay" : "Second bay";
+		return new ContextAction("Core upgrade", menu =>
 		{
 			if (silo != null && silo.TryUpgradeCore(GameHandler.Instance))
 				menu.Close();
 			else
 				menu.ShowInfo("Upgrade unavailable");
-		}, $"{GameHandler.Instance.PriceTag(Building_PublicService_MissileSilo.CoreUpgradeCost)} · Second bay", closesMenu: false, icon: ActionIcons.Upgrade,
-			availableWhen: () => silo != null && silo.CanUpgradeCore
-				&& GameHandler.Instance.gamePoints >= Building_PublicService_MissileSilo.CoreUpgradeCost)
-			.AskFirst($"Second bay\nRoom for more missiles or another rocket pad\n{WorkOn(SiloUpgrade.SecondBay)}");
+		}, $"{GameHandler.Instance.PriceTag(silo.CoreUpgradeCost)} · {bay}", closesMenu: false, icon: ActionIcons.Upgrade,
+			availableWhen: () => silo != null && silo.CanUpgradeCore && GameHandler.Instance.gamePoints >= silo.CoreUpgradeCost)
+			.AskFirst($"{bay}\nRoom for more missiles or another rocket pad\n{WorkOn(silo.NextBay)}");
+	}
 
 	static ContextAction SpaceplaneUpgrade(Building_PublicService_MissileSilo silo) =>
 		new ContextAction("Spaceplane", menu =>

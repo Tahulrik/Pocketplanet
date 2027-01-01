@@ -1,4 +1,4 @@
-# Draws the small fronts that the harbor, airport, factory and subway station start with and the taller ones they end with,
+# Draws the small fronts that the harbor, airport, factory and subway station start with and the taller ones they and the missile silo end with,
 # put together from pieces of the full pictures. Run again after changing a full front. Measurements are in art pixels of 10 source pixels, from the top left.
 import importlib.util, os
 
@@ -163,5 +163,20 @@ def tall_factory():
         tall.copy(window, 89, 14, 12, 12 + 22 * place, 73)
     tall.save()
 
-for draw in (harbor, subway, airport, factory, tall_harbor, tall_subway, tall_airport, tall_factory):
+def tall_silo():
+    tall = TallerPicture("Silo", 14)
+    tall.open(0, 120, 35)
+    tall.copy(38, 21, 44, 14, 38, 35)
+    # The roof makes room for a bay. Only two thin masts stay, at its edges.
+    for row in range(16):
+        tall.cells[row] = [CLEAR] * 120
+    tall.fill(46, 5, 39, 4, 1, 12)
+    tall.fill(45, 0, 38, 2, 3, 2)
+    tall.fill(45, 2, 38, 4, 3, 1)
+    tall.fill(46, 5, 80, 9, 1, 7)
+    tall.fill(66, 4, 79, 8, 3, 1)
+    tall.fill(69, 3, 80, 6, 1, 2)
+    tall.save()
+
+for draw in (harbor, subway, airport, factory, tall_harbor, tall_subway, tall_airport, tall_factory, tall_silo):
     draw()

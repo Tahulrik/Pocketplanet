@@ -11,20 +11,23 @@ namespace PocketPlanet.Planet
 
     public sealed class SiloSlots
     {
-        public const int Capacity = 2;
+        public const int Capacity = 3;
         const int OpenAtStart = 1;
         readonly List<SiloPart> parts = new List<SiloPart>(Capacity);
 
         public IReadOnlyList<SiloPart> Parts => parts;
-        public bool IsExpanded { get; private set; }
-        public bool HasRoom => parts.Count < (IsExpanded ? Capacity : OpenAtStart);
+        public int Bays { get; private set; } = OpenAtStart;
+        public bool IsExpanded => Bays > OpenAtStart;
+        public bool CanExpand => Bays < Capacity;
+        public bool HasRoom => parts.Count < Bays;
         public bool CanStillGrow => parts.Count < Capacity;
 
         public bool TryExpand()
         {
-            if (IsExpanded)
+            if (!CanExpand)
                 return false;
-            return IsExpanded = true;
+            Bays++;
+            return true;
         }
 
         public bool TryAdd(SiloPart part)

@@ -6,6 +6,7 @@ namespace Buildings
 		SecondBay,
 		Missiles,
 		RocketPad,
-		Spaceplane
+		Spaceplane,
+		ThirdBay
 	}
 }

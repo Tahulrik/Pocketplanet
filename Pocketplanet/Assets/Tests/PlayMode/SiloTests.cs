@@ -63,6 +63,29 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator TheThirdBayStandsOnATallerRoof_AndSurvivesSaving()
+		{
+			Call(game, "AddGamePoints", 50);
+			int points = Points;
+			Assert.IsTrue(Finished("TryUpgradeCore", silo, game));
+			Assert.AreEqual(points - 35, Points);
+			Assert.IsFalse((bool)Call(silo, "TryUpgradeCore", game));
+			foreach (var part in new[] { SiloPart.Missiles, SiloPart.RocketPad, SiloPart.Missiles })
+				Assert.IsTrue(Install(part));
+			Assert.AreEqual(8, Get<MissileStock>(silo, "Missiles").Capacity);
+
+			var saved = Activator.CreateInstance(GameType("Saving.SavedValues"));
+			Call(silo, "SaveUpgrades", saved);
+			yield return Build(made => silo = made);
+			Call(silo, "LoadUpgrades", saved);
+			var facade = silo.transform.Find("Graphics/Building");
+			Assert.AreEqual("SiloLarge", facade.GetComponent<SpriteRenderer>().sprite.name);
+			Assert.Greater(facade.Find("Bay 3").position.y, facade.Find("Bay 2").position.y);
+			Assert.IsNotNull(facade.Find("Missiles 3"));
+			Assert.AreEqual("Missiles + Rocket pad + Missiles", Contents());
+		}
+
+		[UnityTest]
 		public IEnumerator WithTooFewPoints_TheCoreStaysAsItIs()
 		{
 			yield return Build(made => silo = made);
