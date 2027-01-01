@@ -41,6 +41,7 @@ namespace PocketPlanet.Planet
         readonly List<(CloudFormation Cloud, SkyState State)> formations = new List<(CloudFormation, SkyState)>();
         System.Random rng;
         PlanetFrame frame;
+        ColdAir air;
         float wind;
         float nextSpawn;
         SkyState state = SkyState.Normal;
@@ -53,7 +54,9 @@ namespace PocketPlanet.Planet
                 enabled = false;
                 yield break;
             }
-            frame = PlanetHost.Active.Planet.Frame;
+            var planet = PlanetHost.Active.Planet;
+            frame = planet.Frame;
+            air = new ColdAir(planet.Surface.Profile, planet.Biomes);
             rng = new System.Random(Random.Range(int.MinValue, int.MaxValue));
             wind = rng.Next(2) == 0 ? 1f : -1f;
             nextSpawn = float.PositiveInfinity;
@@ -124,7 +127,7 @@ namespace PocketPlanet.Planet
         void StartRain(CloudFormation formation, CloudShape shape)
         {
             var dropCount = Mathf.CeilToInt(shape.Width * dropsPerUnit);
-            formation.StartRain().Begin(frame.Radius, formation.Height, formation.Bottom, shape.Width * .8f,
+            formation.StartRain().Begin(frame, air, formation.Height, formation.Bottom, shape.Width * .8f,
                 dropCount, dropSpeed, dropColor, dropSize, sortingOrder - 1);
         }
 
