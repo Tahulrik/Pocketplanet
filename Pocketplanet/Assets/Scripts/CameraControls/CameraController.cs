@@ -61,6 +61,10 @@ public class CameraController : MonoBehaviour
     ZoomScale zoomScale;
     float selectionFloor = 1f;
     readonly SurfaceStop surfaceStop = new SurfaceStop();
+    readonly SpinGlide glide = new SpinGlide();
+    const float SecondFingerSeconds = .3f;
+    bool twoFingers;
+    (Quaternion turn, float height, float time)? beforeDrag;
 
     internal float PannedHeight => CameraTarget.transform.localPosition.y;
     public float ZoomedOutAmount => 1f - CurrentZoomAmount;
@@ -108,6 +112,7 @@ public class CameraController : MonoBehaviour
         if (CityInterior.IsOpen)
             return;
         followTarget = target;
+        glide.Stop();
         StopAllCoroutines();
         if (!IsZoomedIn)
             SetZoomLevel(comfortableZoom);
@@ -167,6 +172,7 @@ public class CameraController : MonoBehaviour
 
     internal void CancelMotion()
     {
+        glide.Stop();
         StopFollowing();
         StopAllCoroutines();
         SetCameraZoomState();
@@ -174,6 +180,10 @@ public class CameraController : MonoBehaviour
 
     void LateUpdate()
     {
+        if (LeanTouch.Fingers.Count == 0)
+            EndTouch();
+        if (CityInterior.IsOpen || !IsCurrentActionManual)
+            glide.Stop();
         if (CityInterior.IsOpen)
             return;
         HandleWheelZoom();
@@ -181,6 +191,7 @@ public class CameraController : MonoBehaviour
         {
             case CameraState.CityView:
                 DragAroundPlanet(allowHeight: true);
+                Glide();
                 FollowTarget();
                 break;
             case CameraState.PlanetView:
@@ -193,6 +204,7 @@ public class CameraController : MonoBehaviour
                     break;
                 }
                 DragAroundPlanet(allowHeight: false);
+                Glide();
                 break;
             case CameraState.Zooming:
                 ZoomCamera();
@@ -202,18 +214,50 @@ public class CameraController : MonoBehaviour
 
     void CommandSetFinger(LeanFinger finger)
     {
+        glide.Stop();
         if (LeanTouch.Fingers.Count <= 1)
-            surfaceStop.BeginDrag();
+            BeginTouch();
+        else
+            BeginTwoFingers();
         if (CityInterior.IsOpen || !IsCurrentActionManual)
             return;
         if (LeanTouch.Fingers.Count > 1)
             CurrentCameraState = CameraState.Zooming;
     }
 
+    void BeginTouch()
+    {
+        surfaceStop.BeginDrag();
+        twoFingers = false;
+        beforeDrag = (transform.rotation, PannedHeight, Time.unscaledTime);
+    }
+
+    // Two fingers never land or lift at exactly the same time. What the first one dragged before the second
+    // came is taken back, and the one that stays longest drags nothing.
+    void BeginTwoFingers()
+    {
+        twoFingers = true;
+        if (beforeDrag is { } start && Time.unscaledTime - start.time < SecondFingerSeconds
+            && IsCurrentActionManual && !CityInterior.IsOpen)
+        {
+            transform.rotation = start.turn;
+            SetCameraHeight(start.height);
+        }
+        beforeDrag = null;
+    }
+
+    void EndTouch()
+    {
+        twoFingers = false;
+        beforeDrag = null;
+    }
+
     void CommandRemoveFinger(LeanFinger finger)
     {
         if (CityInterior.IsOpen || !IsCurrentActionManual)
             return;
+        if (!twoFingers && !finger.StartedOverGui)
+            glide.Release();
         ReleaseZoom();
     }
 
@@ -284,18 +328,43 @@ public class CameraController : MonoBehaviour
     void DragAroundPlanet(bool allowHeight)
     {
         var fingers = Use.GetFingers(true);
-        if (fingers.Count != 1 || fingers[0].ScreenDelta == Vector2.zero)
+        if (fingers.Count != 1 || twoFingers)
             return;
 
-        StopFollowing();
         var finger = fingers[0];
+        if (finger.ScreenDelta == Vector2.zero)
+            glide.Track(0f, 0f, 0f, Time.unscaledDeltaTime);
+        else
+            Drag(finger, allowHeight);
+    }
+
+    void Drag(LeanFinger finger, bool allowHeight)
+    {
+        StopFollowing();
         Vector2 center = transform.position;
         Vector2 from = PlanetPlane.FromScreen(finger.LastScreenPosition);
         Vector2 to = PlanetPlane.FromScreen(finger.ScreenPosition);
 
-        transform.Rotate(0f, 0f, -Vector2.SignedAngle(from - center, to - center));
+        float turn = -Vector2.SignedAngle(from - center, to - center);
+        float reach = (from - center).magnitude;
+        float viewWidth = 2f * MainCam.orthographicSize * MainCam.aspect;
+        glide.Track(turn, turn * Mathf.Deg2Rad * reach / viewWidth, ((to - center).magnitude - reach) / viewWidth, Time.unscaledDeltaTime);
+        Spin(turn);
         if (allowHeight)
             PanHeight(Vector2.Dot(from - to, transform.up), Vector2.Dot(from - to, transform.right));
+    }
+
+    void Glide()
+    {
+        if (glide.Moving)
+            Spin(glide.Advance(Time.unscaledDeltaTime));
+    }
+
+    void Spin(float degrees)
+    {
+        transform.Rotate(0f, 0f, degrees);
+        // The camera would trail behind a quick turn, cut through the ground and keep going after it was stopped.
+        VCam.PreviousStateIsValid = false;
     }
 
     void PanHeight(float rise, float slide)
