@@ -124,20 +124,25 @@ public class EventHandler : MonoBehaviour {
 
 	public static void TriggerBlockman(EventCategory type, Vector2 position, GameObject prefab, bool fromPlayer)
 	{
-		if (type == EventCategory.BlockMan) {
-			var blockman = Instantiate (prefab);
+		if (type == EventCategory.BlockMan)
+			SpawnBlockman(prefab, position);
+	}
 
-			Destroy (blockman.GetComponent<SpriteRenderer> ());
-			blockman.GetComponent<Citizen> ().CreateSpecial (Special.SpecialType.Blockman);
+	internal static Citizen_Blockman SpawnBlockman(GameObject prefab, Vector2 position)
+	{
+		var blockman = Instantiate (prefab);
 
-			var blockmanScript = blockman.AddComponent<Citizen_Blockman> ();
+		Destroy (blockman.GetComponent<SpriteRenderer> ());
+		blockman.GetComponent<Citizen> ().CreateSpecial (Special.SpecialType.Blockman);
 
-			blockmanScript.RunningSpeed = 16;
-			blockmanScript.WalkingSpeed = 8;
-			blockmanScript.CurrentMoveSpeed = blockmanScript.WalkingSpeed;
+		var blockmanScript = blockman.AddComponent<Citizen_Blockman> ();
 
-			blockman.transform.position = position;
-		}
+		blockmanScript.RunningSpeed = 16;
+		blockmanScript.WalkingSpeed = 8;
+		blockmanScript.CurrentMoveSpeed = blockmanScript.WalkingSpeed;
+
+		blockman.transform.position = position;
+		return blockmanScript;
 	}
 
 	public void BlockZillaSpawn(GameObject blockzilla)

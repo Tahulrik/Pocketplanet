@@ -23,7 +23,8 @@ namespace Saving
 				new UndergroundPart(catalog),
 				new OrbitPart(),
 				new BankDayPart(),
-				new ResidentsPart(game)
+				new ResidentsPart(game),
+				new HeroPart(game)
 			};
 		}
 

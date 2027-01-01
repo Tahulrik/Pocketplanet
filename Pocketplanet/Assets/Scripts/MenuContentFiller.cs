@@ -24,6 +24,8 @@ public class MenuContentFiller : MonoBehaviour
 		gameObject.AddComponent<CardPicker>().Watch(scroller);
 		if (Content == InteractionCategory.Buildings)
 			gameObject.AddComponent<BuildDrawer>().Bind(scroller);
+		else
+			gameObject.AddComponent<GodModeCards>();
 	}
 
 	static int CostOf(GameObject prefab)

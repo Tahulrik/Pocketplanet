@@ -11,18 +11,18 @@ internal sealed class ArrivalNotice : MonoBehaviour
     const float FadeSeconds = .6f;
     static readonly Vector2 Size = new(860f, 190f);
 
-    Building subject;
+    Component subject;
     CanvasGroup group;
     float age;
 
-    internal static void Show(Building subject, string title, string detail)
+    internal static void Show(Component subject, string title, string detail)
     {
         var canvas = OverlayFactory.CreateOverlay(GameHandler.Instance.transform, "Arrival", SortingOrder);
         canvas.gameObject.AddComponent<ArrivalNotice>().Write(subject, title, detail);
     }
 
     // Below the message about the daily award, which may be up at the same time.
-    void Write(Building arrived, string title, string detail)
+    void Write(Component arrived, string title, string detail)
     {
         subject = arrived;
         var panel = OverlayFactory.CreateImage(transform, "Panel", null, Size, Color.white);
@@ -43,12 +43,19 @@ internal sealed class ArrivalNotice : MonoBehaviour
 
     void Visit()
     {
-        if (subject != null && subject.Plot is { } plot)
-        {
-            GameHandler.Instance.CameraController.FocusOn(subject.transform);
-            BuildRowSelection.Active?.Select(plot.Row);
-        }
+        if (subject is Building building)
+            VisitBuilding(building);
+        else if (subject != null)
+            GameHandler.Instance.CameraController.Follow(subject.transform);
         Destroy(gameObject);
+    }
+
+    static void VisitBuilding(Building building)
+    {
+        if (building == null || building.Plot is not { } plot)
+            return;
+        GameHandler.Instance.CameraController.FocusOn(building.transform);
+        BuildRowSelection.Active?.Select(plot.Row);
     }
 
     void Update()

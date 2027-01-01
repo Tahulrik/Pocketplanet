@@ -29,7 +29,10 @@ public readonly struct CardInfo
 	public bool NeedsGodMode { get; }
 
 	public static CardInfo Of(GameObject prefab) => new CardInfo(Describe(prefab),
-		prefab.TryGetComponent<IBuried>(out _), prefab.TryGetComponent<RobotHangar>(out _));
+		prefab.TryGetComponent<IBuried>(out _), ComesByItself(prefab));
+
+	static bool ComesByItself(GameObject prefab) => prefab.TryGetComponent<RobotHangar>(out _)
+		|| prefab.TryGetComponent<EventTypeTag>(out var tag) && tag._EventType == EventCategory.BlockMan;
 
 	/// <summary>Shops and homes are offered once for each plot. What they become is chosen later. Every city has its bank from the start.</summary>
 	public static bool IsOffered(GameObject prefab)
@@ -98,7 +101,7 @@ public readonly struct CardInfo
 		EventCategory.Meteor => new CardInfo(CardCategory.Special, "Meteor", "Hits the spot you drop it on"),
 		EventCategory.MeteorShower => new CardInfo(CardCategory.Special, "Meteor shower", "Many meteors at once"),
 		EventCategory.Blockzilla => new CardInfo(CardCategory.Special, "Blockzilla", "A monster that wrecks buildings"),
-		EventCategory.BlockMan => new CardInfo(CardCategory.Special, "Blockman", "A hero who fights Blockzilla"),
+		EventCategory.BlockMan => new CardInfo(CardCategory.Special, "Blockman", "A hero who fights Blockzilla. Comes to the best cities by himself outside god mode"),
 		_ => Unknown(fallback)
 	};
 
