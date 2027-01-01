@@ -1,6 +1,6 @@
 namespace Buildings
 {
-	/// <summary>How far a station's crews go on foot, and whether its building has been enlarged.</summary>
+	/// <summary>How far a station's crews go on foot, and how big its building is.</summary>
 	internal sealed class StationCore
 	{
 		// More than the bank's own vault holds, so a bigger station needs an extra vault first.
@@ -13,6 +13,10 @@ namespace Buildings
 		public bool IsUpgraded { get; private set; }
 		public float Range => IsUpgraded ? UpgradedRange : StartingRange;
 
+		/// <summary>False for a station from before they started small. It keeps its size, and grows from there.</summary>
+		public bool StartedSmall { get; private set; } = true;
+
+		public void StartFull() => StartedSmall = false;
 		public void Upgrade() => IsUpgraded = true;
 	}
 }

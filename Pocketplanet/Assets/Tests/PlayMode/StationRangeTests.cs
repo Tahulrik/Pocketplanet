@@ -51,6 +51,7 @@ namespace PocketPlanet.PlayTests
 			yield return Build(prefab, Middle(Here) + 2);
 			var station = Made;
 			float health = Get<float>(station, "Health");
+			StringAssert.EndsWith("Small", Picture(station));
 			GivePoints(24);
 			Assert.IsFalse(Upgrade(station, Game));
 			GivePoints(40);
@@ -62,11 +63,51 @@ namespace PocketPlanet.PlayTests
 			yield return Until(() => Get<bool>(station, "IsUpgraded"), 10);
 			Assert.AreEqual(health + 100, Get<float>(station, "Health"));
 			Assert.IsTrue(Get<bool>(Core(station), "IsUpgraded"));
-			Assert.IsTrue(Get<SpriteRenderer>(station, "Facade").sprite.name.EndsWith("Large"));
+			Assert.AreEqual(FullFront(station), Picture(station));
 			Assert.IsNotNull(Get<object>(station, "Openings"));
 			yield return null;
 			Assert.AreEqual(1, station.GetComponentsInChildren<Component>().Count(part => part.GetType().Name == "RoofFlag"));
 		}
+
+		[UnityTest]
+		public IEnumerator AStation_HasThePlotOfItsFullSizeFromTheStart([Values(Hospital, Police, FireStation, "Special_Building_MilitaryBase")] string prefab)
+		{
+			yield return Build(prefab, Middle(Here) + 2);
+			float width = Get<Sprite>(Made, "fullFront").bounds.size.x;
+			Assert.AreEqual(width, PlanetFootprint.For(Made.gameObject).Width, .002f);
+			Assert.Less(Get<SpriteRenderer>(Made, "Facade").sprite.bounds.size.x, width * .7f);
+		}
+
+		[UnityTest]
+		public IEnumerator AStationSavedBeforeTheyStartedSmall_KeepsItsSize([Values(false, true)] bool upgraded)
+		{
+			yield return Build(Police, Middle(Here) + 2);
+			var record = Make("Saving.SavedValues");
+			Call(record, "Set", "core", upgraded ? "1" : "0");
+			Call(Made, "Prepare", record);
+			Assert.AreEqual(FullFront(Made), Picture(Made));
+			Call(Made, "LoadUpgrades", record);
+			Assert.AreEqual(FullFront(Made) + (upgraded ? "Large" : ""), Picture(Made));
+		}
+
+		[UnityTest]
+		public IEnumerator ASavedStation_ComesBackAsBigAsItWas([Values(false, true)] bool upgraded)
+		{
+			yield return Build(Police, Middle(Here) + 2);
+			var saved = Made;
+			if (upgraded)
+				Call(saved, "EnlargeCore");
+			var record = Make("Saving.SavedValues");
+			Call(saved, "SaveUpgrades", record);
+			yield return Build(Police, Middle(Here) - 2);
+			Call(Made, "Prepare", record);
+			Call(Made, "LoadUpgrades", record);
+			Assert.AreEqual(FullFront(saved) + (upgraded ? "" : "Small"), Picture(saved));
+			Assert.AreEqual(Picture(saved), Picture(Made));
+		}
+
+		static string Picture(Component station) => Get<SpriteRenderer>(station, "Facade").sprite.name;
+		static string FullFront(Component station) => Get<Sprite>(station, "fullFront").name;
 
 		[UnityTest]
 		public IEnumerator TheUpgrade_WaitsForConfirm_AndShowsTheGrowthMeanwhile()

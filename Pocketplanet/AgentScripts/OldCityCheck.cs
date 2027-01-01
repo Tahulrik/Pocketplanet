@@ -16,6 +16,7 @@ public static class OldCityCheck
 
 	public static string Changed() => Run("hard");
 	public static string Untouched() => Run("original");
+	public static string Stations() => Run("stations");
 
 	static string Run(string city)
 	{

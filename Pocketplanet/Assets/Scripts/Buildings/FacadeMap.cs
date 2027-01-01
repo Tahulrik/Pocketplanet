@@ -80,6 +80,9 @@ namespace Buildings
                 .Row(80, firstX + 10, firstX + 130, firstX + 250, firstX + 710, firstX + 830, firstX + 950)
                 .Floors(firstX, 160, 7, floors);
 
+        static FacadeMap SmallStation(int firstX) =>
+            new FacadeMap(null, firstX + 160, 30, 280).Row(80, firstX + 10, firstX + 470);
+
         static void AddShops(Dictionary<string, FacadeMap> maps)
         {
             var medium = new FacadeMap("ShopMedium", 400, 30).Row(80, 130, 250, 570).Floors(90, 160, 4, 1);
@@ -173,6 +176,10 @@ namespace Buildings
                 ["BunkerEntrance"] = entrance,
                 ["Bank"] = new FacadeMap(null, 350, 90, 280)
                     .Row(170, 130, 730).Row(320, 130, 330, 530, 730).Row(470, 130, 330, 530, 730),
+                ["FireStationSmall"] = SmallStation(44),
+                ["HospitalSmall"] = SmallStation(102),
+                ["PoliceSmall"] = SmallStation(63),
+                ["MilitaryBaseSmall"] = SmallStation(63),
                 ["FireStation"] = Station(44, 5),
                 ["Hospital"] = Station(102, 5),
                 ["Police"] = Station(63, 3),

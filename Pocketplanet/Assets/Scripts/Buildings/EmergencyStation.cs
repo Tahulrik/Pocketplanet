@@ -13,6 +13,8 @@ public abstract partial class EmergencyStation : Building_PublicService, IHasRan
 
 	static readonly List<EmergencyStation> stations = new();
 
+	[SerializeField] Sprite fullFront;
+
 	readonly StationCore core = new();
 	readonly StationFleet fleet = new();
 	UpgradeWork work;
@@ -44,9 +46,13 @@ public abstract partial class EmergencyStation : Building_PublicService, IHasRan
 		: Reach.Land.Within(arc, ServiceRange);
 
 	internal bool IsUpgraded => core.IsUpgraded;
+	internal bool IsSmall => core.StartedSmall && !core.IsUpgraded;
 	internal override IWorkInProgress Work => work != null ? work : base.Work;
 	internal float? WorkProgress => work != null ? work.Progress : null;
 	internal StationFleet Fleet => fleet;
+
+	/// <summary>What it looks like after its next upgrade.</summary>
+	Sprite NextFront => core.StartedSmall ? fullFront : StationFront.TallerThan(fullFront);
 	internal bool CanAddModule => core.IsUpgraded && fleet.HasRoom && Ready && !IsOnFire && !IsUnderWork;
 
 	/// <summary>Whose colours its vehicles wear.</summary>
@@ -140,13 +146,24 @@ public abstract partial class EmergencyStation : Building_PublicService, IHasRan
 		RefreshActions();
 	}
 
+	/// <summary>As big as what comes out from behind it.</summary>
+	internal override IWorkCover RaiseCover(ScaffoldPurpose purpose) => purpose == ScaffoldPurpose.Upgrade && !core.IsUpgraded
+		? WorkScaffold.Raise(this, purpose, NextFront)
+		: base.RaiseCover(purpose);
+
+	void StartFull()
+	{
+		core.StartFull();
+		StationFront.Show(this, fullFront);
+	}
+
 	void EnlargeCore()
 	{
 		core.Upgrade();
 		MaxHealth += StationCore.UpgradeHealth;
 		Health += StationCore.UpgradeHealth;
 		DamageReduction = StationCore.UpgradeProtection;
-		StationFront.Enlarge(this);
+		StationFront.Show(this, NextFront);
 	}
 
 	// A call is announced once. Checking again picks up the ones nobody was free to answer.

@@ -2,26 +2,18 @@ using UnityEngine;
 
 namespace Buildings
 {
-	/// <summary>Swaps a station's picture for the taller one. The plot stays the same.</summary>
+	/// <summary>Gives a station another picture. Its plot has room for the widest one from the start.</summary>
 	internal static class StationFront
 	{
-		const string Suffix = "Large";
+		public static Sprite TallerThan(Sprite front) => Resources.Load<Sprite>($"StationFronts/{front.name}Large");
 
-		public static void Enlarge(EmergencyStation station)
+		public static void Show(EmergencyStation station, Sprite picture)
 		{
-			var facade = station.Facade;
-			var picture = Resources.Load<Sprite>($"StationFronts/{facade.sprite.name}{Suffix}");
-			if (picture == null)
-			{
-				Debug.LogError($"No taller picture for {facade.sprite.name}", station);
-				return;
-			}
-			var box = station.GetComponentInChildren<BoxCollider2D>();
-			float added = picture.bounds.size.y - facade.sprite.bounds.size.y;
-			box.size += Vector2.up * added;
-			box.offset += Vector2.up * (added / 2f);
 			station.ResetFacadeEffects();
-			facade.sprite = picture;
+			station.Facade.sprite = picture;
+			var box = station.GetComponentInChildren<BoxCollider2D>();
+			box.size = picture.bounds.size;
+			box.offset = picture.bounds.center;
 			BuildingLife.RefitRoof(station);
 		}
 	}

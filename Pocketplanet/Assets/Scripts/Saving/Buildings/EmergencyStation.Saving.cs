@@ -8,12 +8,20 @@ public abstract partial class EmergencyStation
 
 	private protected override void SaveUpgrades(SavedValues to)
 	{
+		to.Set("small", core.StartedSmall);
 		to.Set("core", IsUpgraded);
 		to.Set("modules", fleet.Modules.Select(module => (int)module));
 		if (work == null)
 			return;
 		to.Set("pending", pendingModule?.ToString() ?? NoModule);
 		to.Set("work", work.Progress);
+	}
+
+	internal override void Prepare(SavedValues from)
+	{
+		base.Prepare(from);
+		if (!from.Flag("small"))
+			StartFull();
 	}
 
 	private protected override void LoadUpgrades(SavedValues from)
