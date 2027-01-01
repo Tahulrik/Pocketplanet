@@ -11,6 +11,8 @@ public class Blockzilla_AnimationCaller : MonoBehaviour {
 
 	[SerializeField] Transform mouth;
 
+	float Facing => Mathf.Sign(Vector3.Dot(mouth.position - transform.root.position, transform.root.right));
+
 	public void WalkImpact()
 	{
 		var hits = Physics2D.OverlapCircleAll(transform.position, StompAttackRange);
@@ -50,26 +52,33 @@ public class Blockzilla_AnimationCaller : MonoBehaviour {
 	public void AttackParticle ()
 	{
 		BlockzillaBreath.Fire(mouth);
+		KnockDownAhead(BlockzillaBreath.Reach);
 		AudioManager.Active?.At(Cue.Swipe, transform.position, .5f, pitch: .7f);
+	}
+
+	void KnockDownAhead(float reach)
+	{
+		var body = transform.root;
+		KnockDown.Within(body.position + body.right * (Facing * reach * .5f), reach * .5f, body.position);
 	}
 
 	public void SlamImpact()
 	{
 		GroundImpact.Play(transform.root, SlamReach);
+		KnockDown.Around(transform.root.position, SlamReach);
 		AudioManager.Active?.At(Cue.Stomp, transform.position, .5f, pitch: .8f);
 	}
 
 	public void SweepTail()
 	{
 		TailSweep.Play(transform.parent);
+		KnockDown.Around(transform.root.position, TailSweep.Reach);
 		AudioManager.Active?.At(Cue.Swipe, transform.position, .37f);
 	}
 
 	public void SpitFireball(float distance)
 	{
-		var body = transform.root;
-		float facing = Mathf.Sign(Vector3.Dot(mouth.position - body.position, body.right));
-		Fireball.Spit(mouth.position, body, facing * distance);
+		Fireball.Spit(mouth.position, transform.root, Facing * distance);
 		AudioManager.Active?.At(Cue.Swipe, mouth.position, .3f, pitch: 1.3f);
 	}
 }

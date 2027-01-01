@@ -9,7 +9,8 @@ internal sealed class TailSweep : MonoBehaviour
     const float Trail = 2.4f;
     const float Height = .42f;
     const int Pieces = 22;
-    static readonly Vector2 Size = new(1.55f, .3f);
+    public const float Reach = 1.55f;
+    static readonly Vector2 Size = new(Reach, .3f);
     static readonly Color Wind = new(1f, .97f, .82f, .85f);
     static readonly Color Dust = new(.85f, .68f, .5f, .6f);
 

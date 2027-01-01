@@ -6,7 +6,7 @@ internal sealed class BlockzillaBreath : MonoBehaviour
 {
     const float ChargeSeconds = .4f;
     const float BeamSeconds = .8f;
-    const float Reach = 2.7f;
+    public const float Reach = 2.7f;
     const float Drop = .2f;
     const float FlickersPerSecond = 24f;
     const int Joints = 14;

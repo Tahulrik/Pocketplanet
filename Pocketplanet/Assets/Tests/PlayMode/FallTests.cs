@@ -67,6 +67,35 @@ namespace PocketPlanet.PlayTests
             Assert.Greater(Lean(), .7f);
         }
 
+        [UnityTest]
+        public IEnumerator BlockzillasAttacksKnockPeopleOverUnharmed(
+            [Values("SlamImpact", "SweepTail", "AttackParticle", "SpitFireball")] string attack)
+        {
+            yield return Meet();
+            var type = Game("EventCategory");
+            Game("EventHandler").GetMethod("TriggerBlockZilla", BindingFlags.Public | BindingFlags.Static)
+                .Invoke(null, new[] { Enum.Parse(type, "Blockzilla"), Vector2.up, Resources.Load<GameObject>("Events/Blockzilla"), true });
+            yield return new WaitForSeconds(3.2f);
+            var monster = (MonoBehaviour)Object.FindAnyObjectByType(Game("BlockZillaBehaviour"));
+            monster.enabled = false;
+            monster.GetComponentInChildren<Animator>().enabled = false;
+            var limbs = monster.GetComponentInChildren(Game("Blockzilla_AnimationCaller"));
+            var mouth = (Transform)limbs.GetType().GetField("mouth", Any).GetValue(limbs);
+            float side = Mathf.Sign(Vector3.Dot(mouth.position - monster.transform.position, monster.transform.right));
+            var place = monster.transform.position + monster.transform.right * side;
+            person.transform.position = new Vector3(place.x, place.y, person.transform.position.z);
+            yield return new WaitForSeconds(.2f);
+            var stats = Value<object>("stats");
+            var health = stats.GetType().GetField("Health", Any);
+            object before = health.GetValue(stats);
+            Assert.Less(Mathf.Abs(Lean()), .5f);
+
+            Call(limbs, attack, attack == "SpitFireball" ? new object[] { .8f } : new object[0]);
+            yield return new WaitForSeconds(.7f + FallSeconds);
+            Assert.Greater(Lean() * side, .7f);
+            Assert.AreEqual(before, health.GetValue(stats));
+        }
+
         static IEnumerator Meet()
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));

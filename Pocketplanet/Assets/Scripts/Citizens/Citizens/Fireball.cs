@@ -8,6 +8,7 @@ internal sealed class Fireball : MonoBehaviour
     const float BurstSeconds = .4f;
     const float ArcHeight = .55f;
     const float Size = .26f;
+    const float BlastReach = .7f;
     const int TailPieces = 9;
     const float TailSeconds = .22f;
     static readonly Color Red = new Color32(232, 62, 40, 255);
@@ -84,6 +85,7 @@ internal sealed class Fireball : MonoBehaviour
     void Land()
     {
         landed = true;
+        KnockDown.Around(transform.position, BlastReach);
         AudioManager.Active?.At(Cue.Impact, transform.position, .2f);
     }
 }
