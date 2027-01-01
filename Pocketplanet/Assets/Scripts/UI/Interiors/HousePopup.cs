@@ -4,7 +4,8 @@ using static HouseWidgets;
 internal sealed class HousePopup
 {
 	const float Width = 660;
-	const float Height = 374;
+	const float BaseHeight = 374;
+	const float ExtraRow = 108;
 	const float Gap = 40;
 	const float TipWidth = 9 * FramePixel;
 	const float TipLength = 8 * FramePixel;
@@ -12,20 +13,37 @@ internal sealed class HousePopup
 	const float CornerRoom = TipWidth / 2 + 3 * FramePixel;
 	readonly RectTransform stage;
 	readonly RectTransform tip;
+	readonly RectTransform paper;
+	float Height => Root.sizeDelta.y;
 
 	public RectTransform Root { get; }
+	/// <summary>What the pop-up says, which moves up when there is another row below it.</summary>
+	public RectTransform Body { get; }
 
 	public HousePopup(RectTransform stage, UnityEngine.Events.UnityAction close)
 	{
 		this.stage = stage;
 		Root = OverlayFactory.CreateRect(stage, "Room details");
-		Root.sizeDelta = new Vector2(Width, Height);
-		Frame(Root, "Paper", 0, 0, Width, Height, HudFrame.Light).raycastTarget = true;
+		Root.sizeDelta = new Vector2(Width, BaseHeight);
+		var sheet = Frame(Root, "Paper", 0, 0, Width, BaseHeight, HudFrame.Light);
+		sheet.raycastTarget = true;
+		paper = sheet.rectTransform;
+		Body = OverlayFactory.CreateRect(Root, "Body");
+		Body.sizeDelta = Root.sizeDelta;
 		tip = Panel(Root, "Pointer", 0, 0, TipWidth, TipLength, Color.white, HudFrame.Pointer).rectTransform;
-		var dismiss = Panel(Root, "Close details", Width / 2 - 47, Height / 2 - 47, 94, 94, Color.clear);
+		var dismiss = Panel(Body, "Close details", Width / 2 - 47, BaseHeight / 2 - 47, 94, 94, Color.clear);
 		Click(dismiss, close);
 		Label(Frame(dismiss.transform, "Cross", 0, 0, 62, 62, HudFrame.Selected, 4).transform, "×", 46, Ink, 4);
 		Root.gameObject.SetActive(false);
+	}
+
+	/// <summary>Makes room for one more row of buttons below the others.</summary>
+	public void Extend(bool extended)
+	{
+		float extra = extended ? ExtraRow : 0;
+		Root.sizeDelta = new Vector2(Width, BaseHeight + extra);
+		paper.sizeDelta = Root.sizeDelta;
+		Body.anchoredPosition = Vector2.up * extra / 2;
 	}
 
 	public void Place(RectTransform target)

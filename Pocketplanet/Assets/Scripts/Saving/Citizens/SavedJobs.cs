@@ -8,6 +8,28 @@ namespace Citizens.Jobs
 	{
 		public static bool IsRelief(SavedValues record) => record.Flag("relief");
 
+		public static void SaveKept(Citizen_Civilian person, SavedValues to, SavedLinks links)
+		{
+			if (person.KeptAt is not { Place: { Staff: { } staff } place } kept || place == null)
+				return;
+			for (int i = 0; i < staff.Posts.Count; i++)
+				if (staff.Posts[i] == kept)
+				{
+					links.Refer(to, "kept", place);
+					to.Set("keptPost", i);
+				}
+		}
+
+		public static void LoadKept(Citizen_Civilian person, SavedValues from, SavedLinks links) =>
+			PostOf(from, links, "kept", "keptPost")?.TryKeep(person);
+
+		static JobPost PostOf(SavedValues from, SavedLinks links, string building, string number)
+		{
+			var place = links.Find<Building>(from, building);
+			int index = from.Whole(number, -1);
+			return place == null || place.IsAbandoned || index < 0 || index >= place.Posts ? null : Staff.Ready(place).Posts[index];
+		}
+
 		public static void Save(Citizen_Civilian person, SavedValues to, SavedLinks links)
 		{
 			if (person.Job is not { } job || job.Place == null || job.Place.Staff is not { } staff)
@@ -28,14 +50,7 @@ namespace Citizens.Jobs
 
 		public static void Load(Citizen_Civilian person, SavedValues from, SavedLinks links)
 		{
-			var place = links.Find<Building>(from, "work");
-			int index = from.Whole("post", -1);
-			if (place == null || place.IsAbandoned || index < 0 || index >= place.Posts)
-				return;
-			place.Staff ??= new Staff(place);
-			place.Staff.Resize(place.Posts);
-			var post = place.Staff.Posts[index];
-			if (IsRelief(from) == post.IsOpen)
+			if (PostOf(from, links, "work", "post") is not { IsClosed: false } post || IsRelief(from) == post.IsOpen)
 				return;
 			post.Hire(person);
 			if (!IsRelief(from))

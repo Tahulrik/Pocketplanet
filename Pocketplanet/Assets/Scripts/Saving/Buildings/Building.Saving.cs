@@ -11,6 +11,7 @@ namespace Buildings
 		{
 			SaveUpgrades(to);
 			InteriorRoom.Save(InteriorRooms, to);
+			Staff?.Save(to);
 			SaveHealth(to);
 			Wealth.Save(to);
 			to.Set("repairing", IsUnderRepair);
@@ -37,6 +38,7 @@ namespace Buildings
 		{
 			LoadUpgrades(from);
 			InteriorRoom.Load(InteriorRooms, from, game);
+			Citizens.Jobs.Staff.Load(this, from);
 			LoadCondition(from);
 			ResumeWork(from);
 			if (from.Flag("repairing") && Health < MaxHealth)

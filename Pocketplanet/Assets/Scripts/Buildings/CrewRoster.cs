@@ -20,6 +20,9 @@ namespace Buildings
 
 		public bool IsOut(Citizen_Civilian worker) => standIns.ContainsValue(worker);
 
+		/// <summary>Whom this crew member stands in for. Null for anybody else.</summary>
+		public Citizen_Civilian WorkerFor(GameObject member) => standIns.GetValueOrDefault(member);
+
 		public void SendOut(GameObject member)
 		{
 			var worker = FreeWorker();
@@ -50,7 +53,7 @@ namespace Buildings
 			if (station.Staff == null)
 				return null;
 			foreach (var post in station.Staff.Posts)
-				if (post.Worker is { AtWork: true } worker && !IsOut(worker.Person))
+				if (post.Worker is { AtWork: true } worker && !post.IsWorkerLeaving && !IsOut(worker.Person))
 					return worker.Person;
 			return null;
 		}

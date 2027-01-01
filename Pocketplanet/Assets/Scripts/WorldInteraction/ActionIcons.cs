@@ -12,6 +12,7 @@ static class ActionIcons
 	static Sprite inside;
 	static Sprite repair;
 	static Sprite move;
+	static Sprite job;
 
 	public static Sprite Inside => inside != null ? inside : inside = UiShapes.Create(Door);
 
@@ -33,6 +34,21 @@ static class ActionIcons
 	public static Sprite Repair => repair != null ? repair : repair = UiShapes.Create(Hammer);
 
 	public static Sprite Move => move != null ? move : move = UiShapes.Create(Arrows);
+
+	public static Sprite Job => job != null ? job : job = UiShapes.Create(Briefcase);
+
+	static Color Briefcase(Vector2 point)
+	{
+		float x = Mathf.Abs(point.x);
+		float y = point.y;
+		if (y > .45f && y < .85f && x < .42f)
+			return x > .24f || y > .67f ? Ink : Color.clear;
+		if (x > .92f || y > .45f || y < -.75f)
+			return Color.clear;
+		if (x > .77f || y > .3f || y < -.6f || y > -.17f && y < -.05f)
+			return Ink;
+		return x < .16f && y > -.3f && y < .08f ? new Color32(255, 220, 100, 255) : Mint;
+	}
 
 	// Two arrowheads that point away from each other, joined by a bar.
 	static Color Arrows(Vector2 point)

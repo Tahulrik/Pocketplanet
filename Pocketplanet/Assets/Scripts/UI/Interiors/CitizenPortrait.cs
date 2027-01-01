@@ -5,6 +5,9 @@ using static HouseWidgets;
 
 internal sealed class CitizenPortrait
 {
+	const float Width = 91;
+	const float Height = 137;
+	const float WholeBody = .95f;
 	static Sprite glow;
 	readonly Image halo;
 	public RectTransform Root { get; }
@@ -33,10 +36,25 @@ internal sealed class CitizenPortrait
 
 	void Draw(Transform body)
 	{
+		SpriteRenderer skin = null;
 		foreach (var layer in CitizenLayers.Visible(body))
 		{
-			var part = Panel(Root, layer.name, 0, 0, 91, 137, layer.color, layer.sprite);
+			skin ??= layer;
+			var part = Panel(Root, layer.name, 0, 0, Width, Height, layer.color, layer.sprite);
 			part.preserveAspect = true;
+			if (layer.sprite.bounds.size.y < skin.sprite.bounds.size.y * WholeBody)
+				FitOnto(part.rectTransform, layer, skin);
 		}
+	}
+
+	// A uniform's picture covers only a part of the person, so it has to go where it sits on the skin.
+	static void FitOnto(RectTransform part, SpriteRenderer layer, SpriteRenderer skin)
+	{
+		var whole = skin.sprite.bounds;
+		var piece = layer.sprite.bounds;
+		float scale = Mathf.Min(Width / whole.size.x, Height / whole.size.y);
+		var centre = skin.transform.InverseTransformPoint(layer.transform.TransformPoint(piece.center));
+		part.sizeDelta = piece.size * scale;
+		part.anchoredPosition = (centre - whole.center) * scale;
 	}
 }

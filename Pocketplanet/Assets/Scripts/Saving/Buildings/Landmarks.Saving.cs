@@ -39,12 +39,7 @@ namespace Buildings
 
 	public sealed partial class Factory
 	{
-		private protected override void SaveUpgrades(SavedValues to)
-		{
-			base.SaveUpgrades(to);
-			to.Set("product", Product.ToString());
-		}
-
+		private protected override void SaveUpgrades(SavedValues to) => to.Set("product", Product.ToString());
 		private protected override void LoadUpgrades(SavedValues from) => Make(from.Choice("product", Product));
 	}
 

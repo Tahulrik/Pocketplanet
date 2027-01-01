@@ -9,7 +9,7 @@ internal static class WorkplaceLayout
 
 	// Sprite-local bounds. A negative lower edge extends the cutaway below the surface.
 	public static Rect Opening(Building building, Rect sprite) => building is Building_Normal_Service_Store
-		? ShopLayout.Opening(PlotRules.SizeOf(building)) : building is IStartsSmall { IsSmall: true } ? SmallFrontLayout.Opening(building, sprite) : building.Workplace.All[0].Art switch
+		? ShopLayout.Opening(PlotRules.SizeOf(building)) : building is EmergencyStation { IsSmall: true } ? GroundFloor(sprite) : building.Workplace.All[0].Art switch
 	{
 		WorkplaceArt.Bank => Rect.MinMaxRect(.126f, .31f, .874f, .615f),
 		WorkplaceArt.Restaurant => Rect.MinMaxRect(.065f, .088f, .935f, .545f),
@@ -20,6 +20,9 @@ internal static class WorkplaceLayout
 		WorkplaceArt.Shaft => Rect.MinMaxRect(.018f, -.8f * sprite.width / sprite.height, .982f, -SiloFooting / sprite.height),
 		_ => Rect.MinMaxRect(.048f, .084f, .952f, .308f)
 	};
+
+	// A station that has not grown yet has nothing but its ground floor.
+	static Rect GroundFloor(Rect sprite) => Rect.MinMaxRect(.06f, 30f / sprite.height, .94f, 215f / sprite.height);
 
 	// An enlarged station keeps its ground floor and roof, so only the part between them grows.
 	static Rect UpperFloors(Rect usual, float usualHeight, Rect sprite)
@@ -44,7 +47,7 @@ internal static class WorkplaceLayout
 		foreach (var room in rooms)
 		{
 			var slot = building is Building_Normal_Service_Store ? ShopLayout.Slot(PlotRules.SizeOf(building), room.Index)
-				: kind is WorkplaceArt.Lounge or WorkplaceArt.BeachBar ? ResortSlot(room.Index, rooms.Count) : building is IStartsSmall { IsSmall: true } ? SmallFrontLayout.Slot(room.Index, rooms.Count) : Slot(kind, room.Index);
+				: kind is WorkplaceArt.Lounge or WorkplaceArt.BeachBar ? ResortSlot(room.Index, rooms.Count) : building is EmergencyStation { IsSmall: true } ? SideBySide(room.Index) : Slot(kind, room.Index);
 			var size = opening.rect.size;
 			var area = new Rect(Vector2.Scale(size, slot.position), Vector2.Scale(size, slot.size));
 			var tile = new RoomTile(opening, room, RoomAtlas.Of(room), select, area);
@@ -77,6 +80,8 @@ internal static class WorkplaceLayout
 		};
 		return new Rect(index == 0 ? 0 : 1 - span, 0, span, 1);
 	}
+
+	static Rect SideBySide(int index) => new(index * .5f, 0, .5f, 1);
 
 	static void Framing(RectTransform parent)
 	{

@@ -33,6 +33,7 @@ namespace Saving
 				links.Refer(record, "home", person.HomeBuilding);
 				links.Refer(record, "site", Rehousing.Current.AwaitedBy(person));
 				looks.Save(person.GetComponent<Citizen>(), record);
+				SavedJobs.SaveKept(person, record, links);
 				SavedJobs.Save(person, record, links);
 				person.Save(record);
 			}
@@ -69,6 +70,7 @@ namespace Saving
 			if (person == null)
 				return;
 			person.Load(record);
+			SavedJobs.LoadKept(person, record, links);
 			if (person.HomeBuilding == null)
 				Rehousing.Current.LetWait(person, links.Find<Building_ConstructionSite>(record, "site"));
 		}

@@ -58,7 +58,7 @@ namespace Buildings
             bool stands = false;
             foreach (var plant in plants)
             {
-                if (plant.Service != service || !plant.Ready)
+                if (plant.Service != service || !plant.Ready || plant.Staff is { IsClosed: true })
                     continue;
                 if (plant.IsOperational)
                     return false;

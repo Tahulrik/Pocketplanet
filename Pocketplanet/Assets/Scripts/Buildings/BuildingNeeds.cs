@@ -82,7 +82,7 @@ namespace Buildings
 			if (building is UtilityPlant { IsOperational: true })
 				return new BuildingNeed(NeedKind.Workers, NeedLevel.Short, "Nobody at work, stops soon");
 			return new BuildingNeed(NeedKind.Workers, NeedLevel.Missing,
-				building.Staff is { AnyoneHired: true } ? "Nobody at work yet" : "Nobody works here");
+				building.Staff is { IsClosed: true } ? "Work slot closed" : building.Staff is { AnyoneHired: true } ? "Nobody at work yet" : "Nobody works here");
 		}
 
 		static BuildingNeed Ammunition(MissileStock stock) => new(NeedKind.Missiles,

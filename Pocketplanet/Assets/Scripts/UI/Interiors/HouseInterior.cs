@@ -153,13 +153,14 @@ public sealed class HouseInterior : MonoBehaviour
 
 	void UpdateTransition()
 	{
-		bool moved = navigation.Update(frame, progress == 1 && !closing);
-		if (!closing && navigation.Leaves)
+		bool covered = JobWindow.IsOpen;
+		bool moved = !covered && navigation.Update(frame, progress == 1 && !closing);
+		if (!covered && !closing && navigation.Leaves)
 		{
 			DismissPopup();
 			closing = true;
 		}
-		if (CancelInput.TryUse() && !DismissPopup())
+		if (!covered && CancelInput.TryUse() && !DismissPopup())
 			closing = true;
 		bool resized = Screen.safeArea != lastArea;
 		if (resized)

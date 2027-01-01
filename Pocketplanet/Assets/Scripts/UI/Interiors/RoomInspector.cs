@@ -1,6 +1,7 @@
 using Buildings;
 using Citizens;
 using Citizens.Actions;
+using Citizens.Jobs;
 using UnityEngine;
 using UnityEngine.UI;
 using static HouseWidgets;
@@ -17,10 +18,13 @@ internal sealed class RoomInspector
 	readonly Button viewRoom;
 	readonly Text caption;
 	readonly Text wallet;
+	readonly Button work;
+	readonly Text workCaption;
 	CitizenPortrait portrait;
 	CitizenBehaviour Person => portrait?.Person;
 	int points = -1;
 	int secondsLeft;
+	int? staffed;
 	bool asking;
 	int SecondsLeft => Room.IsUnderConstruction ? Mathf.CeilToInt(Room.SecondsLeft) : -1;
 
@@ -32,7 +36,7 @@ internal sealed class RoomInspector
 		this.house = house;
 		this.tiles = tiles;
 		popup = new HousePopup(parent, () => Dismiss());
-		var root = popup.Root;
+		var root = popup.Body;
 		heading = Label(root, "", 32, Teal, 130);
 		item = Label(root, "", 48, Ink, 60);
 		item.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -49,6 +53,9 @@ internal sealed class RoomInspector
 		var view = Frame(root, "View room", 0, -103, 386, 98, HudFrame.Selected);
 		viewRoom = Click(view, () => Select(Room));
 		Label(view.transform, "View room", 36, Ink, 5);
+		var staff = Frame(root, "Workers", 0, -211, 590, 98, HudFrame.Selected);
+		work = Click(staff, OpenWork);
+		workCaption = Label(staff.transform, "", 36, Ink, 5);
 	}
 
 	public bool Dismiss()
@@ -79,8 +86,8 @@ internal sealed class RoomInspector
 		portrait = occupant;
 		portrait?.Highlight(true);
 		popup.Root.gameObject.SetActive(true);
-		Layout();
 		Refresh();
+		Layout();
 	}
 
 	public void Update()
@@ -89,7 +96,7 @@ internal sealed class RoomInspector
 			return;
 		if (portrait != null && (portrait.Root == null || Person == null || !house.PeopleInside.Contains(Person.gameObject)))
 			Dismiss();
-		else if (points != GameHandler.Instance.gamePoints || secondsLeft != SecondsLeft)
+		else if (house.Staff?.Present != staffed || points != GameHandler.Instance.gamePoints || secondsLeft != SecondsLeft)
 			Refresh();
 	}
 
@@ -109,6 +116,8 @@ internal sealed class RoomInspector
 	{
 		Tile.Refresh(true);
 		var person = Person;
+		ShowWork(person);
+		staffed = house.Staff?.Present;
 		points = GameHandler.Instance.gamePoints;
 		secondsLeft = SecondsLeft;
 		wallet.gameObject.SetActive(person == null);
@@ -203,6 +212,28 @@ internal sealed class RoomInspector
 		ResortKind.Country => "seats by the fire",
 		_ => "sun chairs"
 	};
+
+	bool HasSlots => Room.Index == WorkRoom && !Room.IsPlanned && Workplaces.HasSlots(house);
+
+	// A station's crew waits in its second room. Everywhere else people work in the first.
+	int WorkRoom => house is EmergencyStation ? 1 : 0;
+
+	void ShowWork(CitizenBehaviour person)
+	{
+		bool shown = person != null ? JobActions.ResidentBehind(person) != null : HasSlots;
+		work.gameObject.SetActive(shown);
+		popup.Extend(shown);
+		if (shown)
+			workCaption.text = person != null ? "Change job" : $"Workers   ·   {house.Staff.Present} / {house.Staff.Posts.Count}";
+	}
+
+	void OpenWork()
+	{
+		if (Person == null)
+			JobWindow.Open(house);
+		else if (JobActions.ResidentBehind(Person) is { } resident)
+			JobWindow.Open(resident);
+	}
 
 	void DescribePlan()
 	{

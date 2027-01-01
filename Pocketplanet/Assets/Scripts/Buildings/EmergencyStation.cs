@@ -6,7 +6,7 @@ using PocketPlanet.Planet;
 using UnityEngine;
 
 // A station that sends its own crew.
-public abstract partial class EmergencyStation : Building_PublicService, ICoversBuildings, IStartsSmall
+public abstract partial class EmergencyStation : Building_PublicService, ICoversBuildings
 {
 	const float ResponseSpeed = 2f;
 	const float RecheckInterval = 1f;
@@ -34,6 +34,7 @@ public abstract partial class EmergencyStation : Building_PublicService, ICovers
 	internal override int Posts => MaxWorkers;
 	internal override bool StaffStaysOnDuty => true;
 	internal override int UpgradeSteps => base.UpgradeSteps + (IsUpgraded ? 1 : 0);
+	internal Citizen_Civilian ResidentBehind(GameObject member) => Roster.WorkerFor(member);
 	internal override bool CanRelease(Citizen_Civilian worker) => !Roster.IsOut(worker);
 	CrewRoster Roster => roster ??= new CrewRoster(this);
 
@@ -51,7 +52,7 @@ public abstract partial class EmergencyStation : Building_PublicService, ICovers
 		: Reach.Land.Within(arc, ServiceRange);
 
 	internal bool IsUpgraded => core.IsUpgraded;
-	public bool IsSmall => core.StartedSmall && !core.IsUpgraded;
+	internal bool IsSmall => core.StartedSmall && !core.IsUpgraded;
 	internal override IWorkInProgress Work => work != null ? work : base.Work;
 	internal float? WorkProgress => work != null ? work.Progress : null;
 	internal StationFleet Fleet => fleet;

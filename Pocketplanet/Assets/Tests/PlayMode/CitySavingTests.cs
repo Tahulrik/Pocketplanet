@@ -27,6 +27,7 @@ namespace PocketPlanet.PlayTests
 		public void ForgetFile()
 		{
 			Call(GameType("Saving.CitySaver"), "Stop", "the test is over");
+			StaffingOffDuringTests.Switch(false);
 			UseFile(null);
 			if (Directory.Exists(Folder))
 				Directory.Delete(Folder, true);
@@ -96,6 +97,25 @@ namespace PocketPlanet.PlayTests
 			yield return Until(() => Time.timeSinceLevelLoad > 5f, 30);
 			Assert.AreEqual(names.Length, People("Citizen_Civilian").Length, "Another family moved in");
 		}
+
+		[UnityTest]
+		public IEnumerator TheChoicesAboutWorkAreKept()
+		{
+			StaffingOffDuringTests.Switch(true);
+			MovePlantsOutOfReach();
+			yield return Build(Shop, Middle(Here) + 2);
+			var shop = Made;
+			yield return Build("Building_Normal_Store_Hardware", Middle(Here) - 2);
+			var closed = Made;
+			yield return Until(() => People("Citizen_Civilian").Length > 0 && Get<object>(closed, "Staff") != null && Get<object>(shop, "Staff") != null, 30);
+			Call(FirstPost(shop), "TryKeep", People("Citizen_Civilian")[0]);
+			Call(FirstPost(closed), "SetRule", System.Enum.Parse(GameType("Citizens.Jobs.SlotRule"), "Closed"));
+			yield return SaveAndOpen();
+			Assert.AreSame(FirstPost(Reopened(Shop)), Get<object>(People("Citizen_Civilian")[0], "KeptAt"));
+			Assert.AreEqual("Closed", Get<object>(FirstPost(Reopened("Building_Normal_Store_Hardware")), "Rule").ToString());
+		}
+
+		static object FirstPost(Component place) => Get<IEnumerable>(Get<object>(place, "Staff"), "Posts").Cast<object>().First();
 
 		[UnityTest]
 		public IEnumerator AHouseUpgradeContinuesWithItsResidentsAtHome()

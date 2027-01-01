@@ -4,7 +4,7 @@ using Buildings;
 namespace Citizens.Jobs
 {
 	/// <summary>The posts of one building.</summary>
-	internal sealed class Staff
+	internal sealed partial class Staff
 	{
 		readonly Building place;
 		readonly List<JobPost> posts = new();
@@ -29,9 +29,21 @@ namespace Citizens.Jobs
 			get
 			{
 				foreach (var post in posts)
-					if (!post.IsOpen)
+					if (post.Worker != null)
 						return true;
 				return false;
+			}
+		}
+
+		/// <summary>The player lets nobody work here.</summary>
+		public bool IsClosed
+		{
+			get
+			{
+				foreach (var post in posts)
+					if (!post.IsClosed)
+						return false;
+				return posts.Count > 0;
 			}
 		}
 
@@ -53,7 +65,7 @@ namespace Citizens.Jobs
 				posts.Add(new JobPost(place));
 			while (posts.Count > size)
 			{
-				posts[^1].Close();
+				posts[^1].Abolish();
 				posts.RemoveAt(posts.Count - 1);
 			}
 		}

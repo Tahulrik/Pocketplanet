@@ -57,9 +57,12 @@ namespace Citizens.Jobs
 				Pay(post, seconds);
 				post.Work(seconds);
 				post.HandOver();
+				post.ClearOut();
 			}
+			KeptWorkers.Arrange(posts);
 			VitalPosts.Fill(posts);
-			Hire();
+			if (!Hire())
+				FirstPosts.Fill(posts);
 			foreach (var post in posts)
 				if (post.TryBeginExtraShift())
 					BeginExtraShift(post);
@@ -79,18 +82,12 @@ namespace Citizens.Jobs
 				}
 			employers.Clear();
 			posts.Clear();
-			foreach (var service in GameHandler.Instance.Finances.Services)
-				Employ(service);
-			foreach (var station in EmergencyStation.All)
-				Employ(station);
-			foreach (var plant in PlanetUtilities.For(PlanetHost.Active).Plants)
-				Employ(plant);
+			foreach (var place in Workplaces.All())
+				Employ(place);
 		}
 
 		void Employ(Building place)
 		{
-			if (place == null || place.IsAbandoned || place.Posts == 0)
-				return;
 			place.Staff ??= new Staff(place);
 			place.Staff.Resize(StaffNeeded ? place.Posts : 0);
 			employers.Add(place);
@@ -120,23 +117,24 @@ namespace Citizens.Jobs
 		}
 
 		// Closed buildings come before tired workers, or one spare citizen would only ever replace others.
-		void Hire()
+		bool Hire()
 		{
 			if (!posts.Exists(post => post.IsOpen || post.NeedsRelief))
-				return;
+				return false;
 			FindSeekers();
-			if (!TryHire(open: true))
-				TryHire(open: false);
+			return TryHire(open: true) || TryHire(open: false);
 		}
 
 		void FindSeekers()
 		{
 			seekers.Clear();
 			foreach (var person in WorldObjects.People)
-				if (person is Citizen_Civilian { Job: null, CurrentAction: not SpaceTrip } civilian && civilian != null && civilian.stats != null
-					&& civilian.stats.CurrentStatus == Status.Alive && Time.time >= civilian.RestedAt)
+				if (person is Citizen_Civilian { Job: null, KeptAt: null } civilian && IsAvailable(civilian) && Time.time >= civilian.RestedAt)
 					seekers.Add(new Seeker(civilian));
 		}
+
+		internal static bool IsAvailable(Citizen_Civilian person) => person != null && person.stats != null
+			&& person.stats.CurrentStatus == Status.Alive && person.CurrentAction is not (SpaceTrip or Actions.BoardPlane);
 
 		bool TryHire(bool open)
 		{
@@ -147,15 +145,19 @@ namespace Citizens.Jobs
 			float bestScore = 0f;
 			foreach (var post in posts)
 			{
+				if (best is { Rule: SlotRule.First } && post.Rule != SlotRule.First)
+					continue;
 				if (!post.Place.Ready || (open ? !post.IsOpen : !post.NeedsRelief))
 					continue;
+				bool outranks = post.Rule == SlotRule.First && best is not { Rule: SlotRule.First };
 				float arc = Reach.ArcOf(post.Place);
 				float pay = JobRules.PayFor(post.Place);
 				foreach (var seeker in seekers)
 				{
 					float score = Score(pay, seeker.Arc, arc, seeker.Car);
-					if (score <= bestScore)
+					if (score <= (outranks ? 0f : bestScore))
 						continue;
+					outranks = false;
 					best = post;
 					chosen = seeker.Person;
 					bestScore = score;
@@ -164,6 +166,10 @@ namespace Citizens.Jobs
 			best?.Hire(chosen);
 			return best != null;
 		}
+
+		/// <summary>How much somebody would like to work there. Zero when no way leads there.</summary>
+		internal static float ScoreOf(Citizen_Civilian person, Building place) =>
+			Score(JobRules.PayFor(place), Reach.ArcOf(person), Reach.ArcOf(place), PrivateCar.Of(person));
 
 		internal static float Score(float pay, float from, float to, PrivateCar car)
 		{
@@ -184,7 +190,7 @@ namespace Citizens.Jobs
 			var worker = post.Worker;
 			if (!worker.AtWork || !post.Place.CanRelease(worker.Person))
 				return;
-			if (!post.Place.IsVital && FindBetterPost(post, PrivateCar.Of(worker.Person)) is { } better)
+			if (!post.Place.IsVital && post.Rule != SlotRule.First && !post.IsKept(worker) && FindBetterPost(post, PrivateCar.Of(worker.Person)) is { } better)
 			{
 				post.Dismiss(worker);
 				better.Hire(worker.Person);

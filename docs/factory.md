@@ -1,6 +1,6 @@
 # Factory
 
-Costs 6 points, takes 2 units of any land and needs power and water. The city never builds one. It starts [small](building-scale.md#station-sizes) and works the same before and after it grows.
+Costs 6 points, takes 2 units of any land and needs power and water. The city never builds one.
 
 [Factory with its van](superpowers/previews/factory-van.png)
 

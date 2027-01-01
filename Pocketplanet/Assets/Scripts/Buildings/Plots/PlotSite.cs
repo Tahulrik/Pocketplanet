@@ -9,7 +9,7 @@ namespace Buildings
 		const float Margin = 1.19f;
 
 		public static BuildingSize SizeFor(Building planned) =>
-			planned is IStartsSmall ? BuildingSize.Small
+			planned is EmergencyStation ? BuildingSize.Small
 			: !planned.TryGetComponent<BuildingPlot>(out var plot) ? planned.buildingSize
 			: plot.Size == PlotSize.Small ? BuildingSize.Small : BuildingSize.Store;
 

@@ -14,7 +14,9 @@ namespace Citizens.Jobs
 		public Job Relief { get; private set; }
 		public int ExtraShifts { get; private set; }
 
-		public bool IsOpen => Worker == null;
+		/// <summary>Whom the worker relieved last. They may still be resting.</summary>
+		public Citizen_Civilian Former { get; private set; }
+		public bool IsOpen => Worker == null && !IsClosed;
 		public bool IsStaffed => Worker is { AtWork: true } || Relief is { AtWork: true };
 		public bool NeedsRelief => Worker != null && Relief == null && worked >= JobRules.ShiftSeconds;
 
@@ -25,6 +27,9 @@ namespace Citizens.Jobs
 			else
 				Relief = new Job(this, person);
 		}
+
+		public bool Employs(Citizen_Civilian person) => person.Job is { } job && (job == Worker || job == Relief);
+		public bool IsKept(Job job) => job.Person != null && job.Person.KeptAt == this;
 
 		public void Work(float seconds)
 		{
@@ -45,6 +50,7 @@ namespace Citizens.Jobs
 		{
 			if (Relief is not { AtWork: true } || !Place.CanRelease(Worker.Person))
 				return;
+			Former = Worker.Person;
 			Worker.End(JobRules.RestSeconds);
 			Promote();
 		}

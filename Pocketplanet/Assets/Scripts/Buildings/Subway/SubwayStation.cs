@@ -3,7 +3,7 @@ using PocketPlanet.Planet;
 
 namespace Buildings
 {
-	public sealed class SubwayStation : GrowingLandmark, IDeepFoundation
+	public sealed class SubwayStation : Building, ILandmark, IDeepFoundation
 	{
 		static readonly List<SubwayStation> stations = new();
 		internal static IReadOnlyList<SubwayStation> All => stations;
