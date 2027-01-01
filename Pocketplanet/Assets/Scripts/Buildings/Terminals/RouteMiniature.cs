@@ -32,7 +32,11 @@ namespace Buildings
 			}
 			var vehicle = route.Vehicle;
 			picture.enabled = vehicle != null && !PlanetDistricts.IsUnderground;
-			if (picture.enabled)
+			if (!picture.enabled)
+				return;
+			if (route.Fall is { } fall)
+				Show(fall.Place - frame.Center, fall.Heading, route.Travelled);
+			else
 				Follow(vehicle);
 		}
 
@@ -40,13 +44,16 @@ namespace Buildings
 		{
 			var course = route.Course;
 			float travelled = course.Fold(vehicle.Arc);
-			var place = course.At(travelled);
-			var heading = route.IsOutbound ? course.DirectionAt(travelled) : -course.DirectionAt(travelled);
+			Show(course.At(travelled), route.IsOutbound ? course.DirectionAt(travelled) : -course.DirectionAt(travelled), travelled);
+		}
+
+		void Show(Vector2 place, Vector2 heading, float travelled)
+		{
 			transform.position = (Vector3)(frame.Center + place) + Vector3.forward * Depth;
 			transform.rotation = Quaternion.FromToRotation(Vector3.right, heading);
 			// Whatever is drawn from the side keeps its roof away from the planet.
 			picture.flipY = Vector2.Dot(Vector2.Perpendicular(heading), place) < 0f;
-			float toTerminal = Mathf.Min(travelled, course.Length - travelled);
+			float toTerminal = Mathf.Min(travelled, route.Course.Length - travelled);
 			transform.localScale = Vector3.one * Mathf.Clamp01(toTerminal / TerminalView.HandoverDistance);
 		}
 	}

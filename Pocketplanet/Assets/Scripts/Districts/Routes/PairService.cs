@@ -28,6 +28,8 @@ internal abstract class PairService
     /// <summary>Null when there is no way between them.</summary>
     protected abstract Course Chart(Terminal from, Terminal to);
 
+    protected virtual void Opened(PairRoute route) { }
+
     internal PairRoute RouteOf(Terminal terminal)
     {
         foreach (var route in routes)
@@ -94,6 +96,7 @@ internal abstract class PairService
         var route = new PairRoute(pair.From, pair.To, pair.Course, Settings, Planet.Frame, mayRide);
         routes.Add(route);
         RouteMiniature.Launch(route, Planet.Frame);
+        Opened(route);
         return true;
     }
 

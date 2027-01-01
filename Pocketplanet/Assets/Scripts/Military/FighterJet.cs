@@ -137,6 +137,9 @@ namespace Military
 			return left <= Near && Mathf.Abs(Height - height) <= Near;
 		}
 
+		protected override bool Flies => true;
+		protected override void OnHit() => burner.Off();
+
 		protected override void Park()
 		{
 			burner.Off();

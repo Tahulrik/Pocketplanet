@@ -55,6 +55,8 @@ public sealed class DebugMenu : MonoBehaviour
 			() => wealth.Fixed, level => wealth.Fixed = level));
 		rows.Add(new DebugAction(panel, "Show a rainbow", RowWidth, GetComponent<RainbowSky>().ShowInView));
 		rows.Add(new DebugAction(panel, "Giant robot appears (god mode)", RowWidth, RobotArrival.Summon));
+		rows.Add(new DebugAction(panel, "Thunderstorm here", RowWidth, GetComponent<AirAccidents>().SummonStorm));
+		rows.Add(new DebugAction(panel, "Birds hit the next plane", RowWidth, GetComponent<AirAccidents>().SummonBirds));
 		rows.Add(new DebugAction(panel, "Send a robber", RowWidth, EventHandler.TriggerRobber));
 		rows.Add(new DebugAction(panel, "Send the mafia", RowWidth, EventHandler.TriggerMafia));
 	}

@@ -64,8 +64,8 @@ namespace PocketPlanet.PlayTests
 			var route = RouteOf(here);
 			yield return Until(() => Aboard(person) && Get<Vector2?>(route, "Underway") != null, 60);
 			var place = Get<Vector2?>(route, "Underway").Value;
-			Assert.IsTrue((bool)Call(Get<object>(Transit, "Flights"), "Intercept", place + Vector2.up, place + Vector2.down, .1f));
-			Assert.IsNull(RideOf(person));
+			Assert.IsTrue((bool)Call(GameType("AirTraffic"), "Intercept", place + Vector2.up, place + Vector2.down, .1f));
+			yield return Until(() => RideOf(person) == null, 5, "It never hit the ground");
 			Assert.AreEqual("Incapacitated", StatusOf(person));
 			Assert.IsFalse(Land.IsSea(ArcOf(person)));
 			Assert.IsFalse(Get<bool>(person, "inBuilding"));
@@ -79,7 +79,7 @@ namespace PocketPlanet.PlayTests
 			yield return TwoAirports();
 			Assert.IsNull(Get<Vector2?>(RouteOf(here), "Underway"));
 			var place = (Vector2)here.transform.position;
-			Assert.IsFalse((bool)Call(Get<object>(Transit, "Flights"), "Intercept", place, place, 5f));
+			Assert.IsFalse((bool)Call(GameType("AirTraffic"), "Intercept", place, place, 5f));
 		}
 	}
 }

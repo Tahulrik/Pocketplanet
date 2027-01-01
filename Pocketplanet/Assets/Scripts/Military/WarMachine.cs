@@ -6,8 +6,11 @@ using UnityEngine;
 namespace Military
 {
 	/// <summary>A tank or a jet. It goes out with one soldier aboard, uses up its ammunition and comes home for more.</summary>
-	internal abstract class WarMachine : StationVehicle, IRide
+	internal abstract class WarMachine : StationVehicle, IRide, IAircraft
 	{
+		const float OffTheGround = .5f;
+
+		readonly SmallCrash crash = new();
 		SubwayRider crew;
 		int ammunition;
 		float rearmedAt;
@@ -23,7 +26,8 @@ namespace Military
 
 		public float ExitArc { get; private set; }
 		internal bool IsOut => isOut;
-		internal override bool IsFree => Driver is null && !isOut && !isRetired && Time.time >= rearmedAt;
+		internal override bool IsFree => Driver is null && !isOut && !isRetired && !crash.IsLost && Time.time >= rearmedAt;
+		public Vector2? InTheAir => Flies && isOut && !crash.IsFalling && Height > OffTheGround ? transform.position : null;
 
 		protected abstract int Magazine { get; }
 		protected abstract ShellModel Weapon { get; }
@@ -34,6 +38,10 @@ namespace Military
 		/// <summary>Whether it still gets there from where it is now.</summary>
 		protected virtual bool HasWayTo(BlockZillaBehaviour monster) => true;
 		protected virtual void OnNewTarget() { }
+		protected virtual bool Flies => false;
+		/// <summary>1 or -1 along the rim, the way it flies at this moment.</summary>
+		protected virtual float Heading => -Mathf.Sign(transform.localScale.x);
+		protected virtual void OnHit() { }
 		protected abstract void SetOff();
 		protected abstract void Attack();
 		/// <summary>True once it stands at home.</summary>
@@ -50,6 +58,7 @@ namespace Military
 			machine.Picture = machine.gameObject.AddComponent<SpriteRenderer>();
 			machine.Picture.sprite = picture;
 			machine.Picture.enabled = false;
+			AirTraffic.Enter(machine);
 			return machine;
 		}
 
@@ -78,10 +87,50 @@ namespace Military
 				Destroy(gameObject);
 		}
 
+		void OnDestroy() => AirTraffic.Leave(this);
+
+		public void Strike() => BringDown();
+
+		public void BringDown()
+		{
+			if (InTheAir is not { } place)
+				return;
+			Face(Heading);
+			OnHit();
+			crash.Begin(Reach.Frame, place, Heading * ArmyRules.JetSpeed);
+		}
+
+		void FallDown()
+		{
+			bool isDown = crash.Fall(transform, Reach.Frame, Time.deltaTime);
+			if (crew.Exists)
+				crew.MoveTo(transform.position);
+			if (isDown)
+				LieInPieces();
+		}
+
+		void LieInPieces()
+		{
+			isOut = false;
+			Driver = null;
+			Picture.enabled = false;
+			CrashLanding.Surface(new[] { crew }, Reach.Frame, Reach.ArcOf(this));
+			crew = null;
+			if (isRetired)
+				Destroy(gameObject);
+		}
+
 		void Update()
 		{
+			if (crash.IsReplacedNow() && !isOut)
+				Park();
 			if (!isOut || Time.deltaTime <= 0f)
 				return;
+			if (crash.IsFalling)
+			{
+				FallDown();
+				return;
+			}
 			if (isRetired)
 			{
 				if (Vanish())

@@ -66,6 +66,8 @@ public sealed class UtilityReadout : MonoBehaviour
 		incoming.RemoveAll(impact => impact == null || impact.isDestroyed);
 		if (incoming.Count > 0)
 			return "Meteor incoming";
+		if (AirTraffic.HasPlaneInTrouble)
+			return "Plane in trouble";
 		foreach (var target in WorldObjects.BuildingsOnFire)
 			if (target != null && target.TryGetComponent<Building>(out var building) && building.IsOnFire)
 				return "Building on fire";

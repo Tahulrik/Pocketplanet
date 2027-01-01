@@ -6,15 +6,17 @@ using UnityEngine;
 namespace Citizens
 {
 	/// <summary>A car or helicopter. It takes its driver and whoever they bring along to a goal, and waits there.</summary>
-	internal sealed class Vehicle : StationVehicle, IRide
+	internal sealed class Vehicle : StationVehicle, IRide, IAircraft
 	{
 		const int FlightOrder = 3;
 		const float Cruise = 1.9f;
 		const float ClimbSpeed = 2.2f;
 		const float Near = .05f;
 		const float Level = .02f;
+		const float OffTheGround = .5f;
 
 		readonly List<SubwayRider> riders = new();
+		readonly SmallCrash crash = new();
 		SpriteRenderer picture;
 		CitizenAction errand;
 		Transform goal;
@@ -33,7 +35,8 @@ namespace Citizens
 		internal CarWindow Window { get; set; }
 		/// <summary>Where it stands, or where it is going to stop.</summary>
 		internal float Arc => isMoving ? ExitArc : arc;
-		internal override bool IsFree => Driver is null && !isMoving && !isRetired;
+		internal override bool IsFree => Driver is null && !isMoving && !isRetired && !crash.IsLost;
+		public Vector2? InTheAir => Model.Flies && isMoving && !crash.IsFalling && height > OffTheGround ? transform.position : null;
 		public float ExitArc { get; private set; }
 
 		internal static Vehicle Create(VehicleModel model)
@@ -43,8 +46,48 @@ namespace Citizens
 			vehicle.picture = vehicle.gameObject.AddComponent<SpriteRenderer>();
 			vehicle.picture.sprite = model.Picture;
 			if (model.Flies)
+			{
 				Rotor.Fit(vehicle, vehicle.picture);
+				AirTraffic.Enter(vehicle);
+			}
 			return vehicle;
+		}
+
+		void OnDestroy() => AirTraffic.Leave(this);
+
+		public void Strike() => BringDown();
+
+		public void BringDown()
+		{
+			if (InTheAir is not { } place)
+				return;
+			float way = ArcRange.SignedDelta(arc, ExitArc, Reach.Frame.Circumference);
+			crash.Begin(Reach.Frame, place, Mathf.Sign(way) * Model.Speed);
+		}
+
+		void FallDown()
+		{
+			bool isDown = crash.Fall(transform, Reach.Frame, Time.deltaTime);
+			foreach (var rider in riders)
+				if (rider.Exists)
+					rider.MoveTo(transform.position);
+			if (isDown)
+				LieInPieces();
+		}
+
+		void LieInPieces()
+		{
+			isMoving = false;
+			arc = Reach.ArcOf(this);
+			CrashLanding.Surface(riders, Reach.Frame, arc);
+			riders.Clear();
+			if (isRetired)
+				Destroy(gameObject);
+			else
+			{
+				TakeBack();
+				Stow();
+			}
 		}
 
 		/// <summary>Where it belongs when nobody uses it. Without a perch it is out of sight at home.</summary>
@@ -76,6 +119,8 @@ namespace Citizens
 
 		internal override void TakeBack()
 		{
+			if (Driver == null && crash.IsLost)
+				return;
 			if (Driver != null)
 				Driver.Travel.Vehicle = null;
 			Driver = null;
@@ -145,8 +190,15 @@ namespace Citizens
 
 		void Update()
 		{
+			if (crash.IsReplacedNow() && !isMoving)
+				Stow();
 			if (!isMoving || Time.deltaTime <= 0f)
 				return;
+			if (crash.IsFalling)
+			{
+				FallDown();
+				return;
+			}
 			riders.RemoveAll(rider => !rider.Exists);
 			if (goal != null && riders.Count > 0 && Lead is { } lead && lead.CurrentAction == errand && !isRetired)
 				ExitArc = Aim();
@@ -247,7 +299,7 @@ namespace Citizens
 
 		void Stow()
 		{
-			picture.enabled = HasPerch;
+			picture.enabled = HasPerch && !crash.IsLost;
 			if (HasPerch)
 				perch.Take(picture);
 		}

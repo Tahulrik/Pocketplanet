@@ -37,6 +37,8 @@ namespace PocketPlanet.Planet
         [SerializeField] Color dropColor = new Color(0.62f, 0.78f, 0.95f, 0.7f);
 
         const float SettleSeconds = 0.75f;
+        const float StormHeight = 4f;
+        static readonly Color StormColor = new Color(0.36f, 0.38f, 0.48f);
 
         readonly List<(CloudFormation Cloud, SkyState State)> formations = new List<(CloudFormation, SkyState)>();
         System.Random rng;
@@ -114,14 +116,33 @@ namespace PocketPlanet.Planet
                 growSeconds,
                 life * lifeAlreadyLived);
 
-            var formation = new GameObject("CloudFormation").AddComponent<CloudFormation>();
-            formation.transform.SetParent(transform, false);
             var raining = shape.Width >= minRainCloudWidth && rng.NextDouble() < CurrentRainChance();
             var look = Look;
-            formation.Begin(frame, shape, flight, raining ? look.Raining : look.Dry, sortingOrder);
+            Show(shape, flight, raining ? look.Raining : look.Dry, raining);
+        }
+
+        CloudFormation Show(CloudShape shape, CloudFlight flight, Color color, bool raining)
+        {
+            var formation = new GameObject("CloudFormation").AddComponent<CloudFormation>();
+            formation.transform.SetParent(transform, false);
+            formation.Begin(frame, shape, flight, color, sortingOrder);
             if (raining)
                 StartRain(formation, shape);
             formations.Add((formation, state));
+            return formation;
+        }
+
+        /// <summary>A wide, dark rain cloud at this place. Null as long as there is no sky yet.</summary>
+        public CloudFormation GatherStorm(float arc, float seconds)
+        {
+            if (rng == null)
+                return null;
+            var settings = ShapeSettings();
+            settings.GroupChance = 1f;
+            settings.MinScale = settings.MaxScale;
+            settings.MinGroupSize = settings.MaxGroupSize;
+            var flight = new CloudFlight(arc, StormHeight, wind * driftSpeed.y, seconds, growSeconds, 0f);
+            return Show(CloudShape.Create(rng, settings), flight, StormColor, raining: true);
         }
 
         // Clouds left over from another state don't hold back the new ones.

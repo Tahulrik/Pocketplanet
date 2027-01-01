@@ -21,6 +21,7 @@ internal sealed class PairRoute : ITransitCarrier
     readonly List<Terminal> closed = new();
     readonly float firstStreet;
     readonly float secondStreet;
+    readonly float speed;
     bool isClosing;
     float replacedAt;
 
@@ -30,6 +31,7 @@ internal sealed class PairRoute : ITransitCarrier
         this.frame = frame;
         Course = course;
         First = first;
+        speed = settings.Speed;
         firstStreet = Reach.ArcOf(first);
         secondStreet = Reach.ArcOf(second);
         Network = new TransitNetwork(2f * course.Length, settings);
@@ -69,13 +71,39 @@ internal sealed class PairRoute : ITransitCarrier
     internal Vector2 WayOutOf(Terminal terminal) =>
         terminal == First ? Course.At(1f) - Course.At(0f) : Course.At(Course.Length - 1f) - Course.At(Course.Length);
 
-    /// <summary>Where it is right now, or null while it stands at a terminal.</summary>
-    internal Vector2? Underway => Vehicle is { At: null } vehicle ? frame.Center + Course.At(Course.Fold(vehicle.Arc)) : null;
+    /// <summary>Where it is right now, or null while it stands at a terminal or falls.</summary>
+    internal Vector2? Underway => Vehicle is { At: null } && Fall == null ? Place : null;
+
+    /// <summary>Where it is on its course, also at a terminal. Null when there is none.</summary>
+    internal Vector2? Place => Vehicle is { } vehicle ? frame.Center + Course.At(Course.Fold(vehicle.Arc)) : null;
+
+    /// <summary>Null while nothing is wrong with it.</summary>
+    internal EngineTrouble Trouble { get; private set; }
+
+    /// <summary>Null unless it is coming down.</summary>
+    internal CrashDive Fall { get; private set; }
+
+    internal float Travelled => Course.Fold(Vehicle.Arc);
+    float Pace => Trouble == null || Vehicle == null ? 1f : Trouble.Pace(Underway != null);
+    internal float SecondsLeft => (IsOutbound ? Course.Length - Travelled : Travelled) / (speed * Pace);
+
+    internal Vector2 PlaceIn(float seconds) =>
+        frame.Center + Course.At(Travelled + (IsOutbound ? 1f : -1f) * seconds * speed * Pace);
+
+    internal void Damage() => Trouble ??= new EngineTrouble();
+
+    internal void BringDown()
+    {
+        if (Underway is not { } place)
+            return;
+        var ahead = Course.DirectionAt(Travelled) * (IsOutbound ? speed : -speed);
+        Fall = new CrashDive(frame, place, Vector2.Dot(ahead, Vector2.Perpendicular((place - frame.Center).normalized)));
+    }
 
     /// <summary>Flings everyone aboard to the ground, fainted. The terminals get a new one after a while.</summary>
-    internal void Wreck()
+    void Wreck(float arc)
     {
-        float below = Reach.Land.Shore(frame.ToCoord(Underway ?? Vector2.zero).Arc);
+        float below = Reach.Land.Shore(arc);
         var aboard = new List<CitizenBehaviour>();
         foreach (var ride in rides.All)
             if (ride.Trip.Stage == TripStage.Riding)
@@ -101,8 +129,32 @@ internal sealed class PairRoute : ITransitCarrier
 
     internal void Tick(float seconds)
     {
+        if (Fall != null)
+        {
+            FallFurther(seconds);
+            return;
+        }
         CloseStops();
-        rides.Advance(seconds);
+        rides.Advance(seconds * Pace);
+        Repair(seconds);
+    }
+
+    void FallFurther(float seconds)
+    {
+        Fall.Tick(seconds);
+        if (!Fall.HasLanded)
+            return;
+        var place = Fall.Coord;
+        Fall = null;
+        Wreck(place.Arc);
+        CrashSite.Burn(frame.ToWorld(place));
+    }
+
+    void Repair(float seconds)
+    {
+        Trouble?.Tick(Underway != null, seconds);
+        if (Trouble is { IsRepaired: true })
+            Trouble = null;
     }
 
     void CloseStops()

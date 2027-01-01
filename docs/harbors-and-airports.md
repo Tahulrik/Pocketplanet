@@ -21,7 +21,7 @@ Two harbors get a ship between them, two airports a plane. Everyone uses them th
 - **Shops overseas** are chosen one fifth as often as shops on the same land.
 - No power needed, open during a fire, never built by the city.
 
-**Crashes.** In the air, a meteor or Blockzilla can hit a plane. It explodes, everyone aboard lands on the ground below or the nearest shore, fainted, and needs a medic. The airports get a new plane after 20 seconds. Trains and ships are safe.
+**Crashes.** In the air, a meteor, Blockzilla, lightning or a flock of birds can hit a plane: see [air accidents](air-accidents.md). Trains and ships are safe.
 
 ## Code
 

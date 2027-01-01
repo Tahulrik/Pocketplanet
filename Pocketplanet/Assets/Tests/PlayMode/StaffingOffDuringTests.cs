@@ -21,7 +21,8 @@ namespace PocketPlanet.PlayTests
 		static void Prepare(bool playing)
 		{
 			Switch(playing);
-			Type.GetType("RobotArrival, Assembly-CSharp", true).GetProperty("IsOn", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, playing);
+			foreach (string random in new[] { "RobotArrival", "AirAccidents" })
+				Type.GetType(random + ", Assembly-CSharp", true).GetProperty("IsOn", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, playing);
 			PlayersCity.Allow(playing);
 		}
 

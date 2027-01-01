@@ -33,7 +33,7 @@ public class MeteorImpact : MonoBehaviour {
 		Vector2 position = transform.position;
 		if (!dealtDamage && PlanetDistricts.Current != null &&
 			(PlanetDistricts.Current.Orbit.Intercept(previous, position, collisionRadius) ||
-			PlanetDistricts.Current.Transit.Flights.Intercept(previous, position, collisionRadius)))
+			AirTraffic.Intercept(previous, position, collisionRadius)))
 			MeteorHit(position, true);
 		previous = position;
 	}

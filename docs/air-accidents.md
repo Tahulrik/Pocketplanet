@@ -1,0 +1,23 @@
+# Air accidents
+
+Random events that hit aircraft. Meteors and Blockzilla can do it too.
+
+| | Meteor | Thunderstorm | Birds | Blockzilla |
+| --- | --- | --- | --- | --- |
+| Plane between airports | crash | damage or crash | damage or crash | crash |
+| Station helicopter in the air | crash | crash | no | no |
+| Fighter jet in the air | crash | crash | no | no |
+
+Blockzilla leaves helicopters and jets alone, or no medic could get near him and no jet could circle him. Spaceplanes, ships and trains have their own rules, see [the spaceport](districts.md#spaceport) and [harbors and airports](harbors-and-airports.md).
+
+- **Damage.** 3 of 4 planes survive lightning or birds. The engine smokes and the plane flies on at 60% speed to the airport it was heading for. Everyone gets off. It is repaired for 15 seconds before its timer goes on. A second hit on the way is a crash.
+- **Crash.** The aircraft falls with its nose down, trailing fire, and explodes where it lands. Buildings within .8 units take 6 damage and catch fire (a meteor does 10). Everyone aboard lies fainted beside it or on the nearest shore. A suspect under arrest stays on their feet. Airports get a new plane after 20 seconds, stations a new helicopter or jet after 60. A pilot walks home after waking up, or is fetched unseen when no road leads there.
+- **Thunderstorm.** A wide, dark rain cloud gathers over some building and stays for 40 seconds. Every 3 to 6 seconds it throws a bolt at the nearest aircraft under it or up to 2 units beside it. Without one the bolt goes to the ground, and a building that is hit catches fire 1 time in 4.
+- **Birds.** A flock of seven comes towards the next plane in the air. Three hit an engine, the rest fly on.
+- **How often.** Every 30 seconds of play there is a 6% chance of a storm (about every 8 minutes) and a 10% chance of birds (about every 5 minutes, only with airports). While a building is open from the inside nothing new begins and no lightning strikes. Nothing of it is saved.
+
+The status line says "Plane in trouble" while one limps or falls. The **Debug** menu has **Thunderstorm here** and **Birds hit the next plane**.
+
+## Code
+
+`Scripts/AirAccidents`. `IAircraft` is anything that can be hit, `AirTraffic` knows all of them. `Airliner` does it for a `PairRoute`, `Vehicle` and `WarMachine` do it themselves with a `SmallCrash`. `CrashDive` (the fall) and `EngineTrouble` (limping and repair) are pure rules in `Scripts/Planet/AirAccidents`. `AirAccidents` decides when something happens; tests switch it off with `IsOn`. Plan: [design](superpowers/specs/2027-01-01-air-accidents-design.md).
