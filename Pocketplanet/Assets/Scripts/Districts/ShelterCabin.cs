@@ -31,6 +31,7 @@ internal sealed class ShelterCabin
 
     internal void Refresh(SeekShelter selected, bool hasEntrance)
     {
+        Root.gameObject.SetActive(!bunker.IsUnderConstruction);
         warning.gameObject.SetActive(bunker.Standing && !hasEntrance);
         int art = bunker.HasCollapsed ? 10 : bunker.Bunks * 3 + bunker.Stores;
         if (version != art)

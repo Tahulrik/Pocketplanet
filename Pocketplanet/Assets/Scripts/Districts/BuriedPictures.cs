@@ -32,6 +32,7 @@ internal sealed class BuriedPictures<TRoom, TPicture> where TRoom : BuriedBuildi
             Place(picture, room.Arc, BuriedBuilding.Depth);
             pictures.Add(room, picture);
         }
+        picture.Root.gameObject.SetActive(!room.IsUnderConstruction);
         return picture;
     }
 

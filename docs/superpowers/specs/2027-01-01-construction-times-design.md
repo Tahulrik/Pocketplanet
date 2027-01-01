@@ -30,7 +30,9 @@ All in `Buildings/WorkTimes.cs`, in seconds. Nothing derives a time from a price
 
 Building underground takes longer, because Ulrik found it too fast: 2 min for a bunker or a generator, 3 min for a vault and 2 min 30 s for a silo or a subway station.
 
-Ulrik liked neither digging nor tarps underground and inside. There a new room is a blue plan that the finished room replaces piece by piece, behind an open scaffold (`RoomSite`). An upgraded room stays in sight behind the same scaffold. Tarps are only used on the street, with the crane in front of them.
+Ulrik liked neither the first digging nor tarps inside buildings. Inside, a new room is a blue plan that the finished room replaces piece by piece, behind an open scaffold (`RoomSite`). An upgraded room stays in sight behind the same scaffold. On the street the crane stands in front of the tarps.
+
+Underground (`DigSchedule`, `DigView`) "a first layer of dirt" is removed, "then steel beams get added there.. then more dirt, then more beams". When all the beams are up, tarp is hung. When the work is complete the tarp is removed, and then the beams.
 
 In god mode every job is done within 10 seconds (`WorkTimes.Pace`), also one that was already going on. Questions and countdowns show the real time.
 

@@ -34,6 +34,38 @@ namespace PocketPlanet.PlayTests
 			Assert.LessOrEqual(Time.time - start, 11f);
 		}
 
+		static object At(float progress, float secondsSince) => System.Activator.CreateInstance(GameType("DigSchedule"), Members, null, new object[] { progress, secondsSince }, null);
+		static float Share(object moment, string what, int layer) => (float)Call(moment, what, layer);
+
+		[Test]
+		public void EveryLayerHasItsBeams_BeforeTheNextIsDug()
+		{
+			for (float progress = 0; progress <= 1; progress += .01f)
+			{
+				var moment = At(progress, 0);
+				for (int layer = 1; layer < 4; layer++)
+					if (Share(moment, "Dug", layer) > 0)
+						Assert.AreEqual(1f, Share(moment, "Beams", layer - 1), .001f);
+				if (Get<float>(moment, "Tarps") > 0)
+					Assert.AreEqual(1f, Share(moment, "Beams", 3), .001f);
+			}
+		}
+
+		[Test]
+		public void TheTarpsGoBeforeTheBeams()
+		{
+			Assert.AreEqual(1f, Get<float>(At(1, 0), "Tarps"));
+			bool cleared = false;
+			for (float seconds = 0; seconds < 5 && !cleared; seconds += .05f)
+			{
+				var moment = At(1, seconds);
+				if (Get<float>(moment, "Tarps") > 0)
+					Assert.AreEqual(1f, Share(moment, "Beams", 3), .001f);
+				cleared = Get<bool>(moment, "IsCleared");
+			}
+			Assert.IsTrue(cleared);
+		}
+
 		[UnityTest]
 		public IEnumerator AVault_StoresNothingUntilItIsFinished()
 		{
