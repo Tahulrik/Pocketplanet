@@ -26,7 +26,8 @@ namespace Buildings{
 		/// <summary>The look a bridge gets here, instead of a random one.</summary>
 		internal BridgeKind? PlannedLook { get; set; }
 		public float Progress => Mathf.Clamp01(BuildingProgress / BuildingCompletionAmount);
-		public float SecondsLeft => Mathf.Max(0, BuildingCompletionAmount - BuildingProgress) / buildingSpeed;
+		public float SecondsLeft => Mathf.Max(0, BuildingCompletionAmount - BuildingProgress) / Speed;
+		float Speed => buildingSpeed > 0 ? buildingSpeed * WorkTimes.Pace(BuildingCompletionAmount / buildingSpeed) : 0;
 		internal void Plan(GameObject prefab)
 		{
 			buildingPrefab = prefab;
@@ -52,7 +53,7 @@ namespace Buildings{
 		{
 			if (Saving.CitySaver.IsLoading || buildingConstructed)
 				return;
-			BuildingProgress += Time.deltaTime * buildingSpeed;
+			BuildingProgress += Time.deltaTime * Speed;
 			if (BuildingProgress >= BuildingCompletionAmount)
 				ConstructBuilding();
 		}

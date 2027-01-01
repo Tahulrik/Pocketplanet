@@ -8,7 +8,9 @@ namespace Buildings
         const float Pixel = .01f;
         const float FrameSeconds = 1f / 12;
         const float Clearance = .30f;
+        const float OverScaffold = .15f;
         const float TripSeconds = 6f;
+        const int InFront = 5;
 
         static readonly Color Steel = new Color32(255, 200, 40, 255);
         static readonly Color SteelLight = new Color32(255, 232, 140, 255);
@@ -21,6 +23,7 @@ namespace Buildings
 
         RowDepthStyle row;
         EffectMesh mesh;
+        SpriteRenderer scaffold;
         Color tint;
         float mast;
         float jib;
@@ -31,22 +34,25 @@ namespace Buildings
         public static void Raise(Building_ConstructionSite site)
         {
             var ground = site.GetComponentInChildren<SpriteRenderer>();
-            // Behind the site, so the mast rises from the back of the plot.
-            var mesh = EffectMesh.Create(site.transform, "Construction crane", ground.sortingOrder - 1);
+            var mesh = EffectMesh.Create(site.transform, "Construction crane", ground.sortingOrder + InFront);
             mesh.gameObject.layer = ground.gameObject.layer;
             var crane = mesh.gameObject.AddComponent<ConstructionCrane>();
             crane.row = site.GetComponent<RowDepthStyle>();
             crane.mesh = mesh;
-            crane.Fit(ground.localBounds.extents.x, site.buildingPrefab.GetComponent<Building>().Facade);
+            crane.Fit(ground, site.buildingPrefab.GetComponent<Building>().Facade);
         }
 
-        void Fit(float halfWidth, SpriteRenderer finished)
+        void Fit(SpriteRenderer ground, SpriteRenderer finished)
         {
+            float halfWidth = ground.localBounds.extents.x * ground.transform.localScale.x;
             mast = halfWidth - 12 * Pixel;
-            jib = finished.localBounds.size.y * finished.transform.localScale.y + Clearance;
+            scaffold = ground;
+            jib = HeightOf(finished) + Clearance;
             tip = Mathf.Min(6 * Pixel - halfWidth, mast - 40 * Pixel);
             tail = mast + 16 * Pixel;
         }
+
+        static float HeightOf(SpriteRenderer picture) => picture.localBounds.size.y * picture.transform.localScale.y;
 
         void LateUpdate()
         {
@@ -54,6 +60,7 @@ namespace Buildings
                 return;
             nextFrame = Time.time + FrameSeconds;
             tint = row == null ? Color.white : RowDepth.Tint(row.Row);
+            jib = Mathf.Max(jib, HeightOf(scaffold) + OverScaffold);
             DrawMast();
             DrawJib();
             DrawLoad();

@@ -2,25 +2,20 @@ using Buildings;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Covers a room with a scaffold and a barrier that fills up. The tarp is green for an upgrade and blue in a new building.
+// Stands in front of a room that is being worked on. A new room starts as a blue plan, which the room itself replaces from the floor up.
 [RequireComponent(typeof(CanvasRenderer))]
 internal sealed class RoomSite : MaskableGraphic
 {
 	const float Block = 5;
 	const int BarrierHeight = 9;
 	const int StripeWidth = 6;
+	const int Piece = 6;
+	const float Raggedness = 2.5f;
 
 	static readonly Color32 Ink = new(39, 49, 74, 255);
-	static readonly Color32[] UpgradeTarp =
-	{
-		new(24, 50, 52, 255), new(27, 82, 66, 255), new(45, 122, 84, 255), new(67, 160, 104, 255), new(112, 198, 134, 255),
-		new(255, 245, 219, 255)
-	};
-	static readonly Color32[] NewTarp =
-	{
-		new(22, 34, 72, 255), new(27, 54, 122, 255), new(39, 84, 178, 255), new(60, 118, 214, 255), new(118, 170, 240, 255),
-		new(255, 245, 219, 255)
-	};
+	static readonly Color32 Plan = new(38, 92, 190, 214);
+	static readonly Color32 PlanLine = new(150, 198, 255, 120);
+	static readonly Color32 PlanEdge = new(232, 244, 255, 235);
 	static readonly Color32 Pole = new(255, 200, 64, 255);
 	static readonly Color32 PoleLight = new(255, 232, 140, 255);
 	static readonly Color32 PoleShade = new(214, 142, 48, 255);
@@ -37,7 +32,8 @@ internal sealed class RoomSite : MaskableGraphic
 	int filled = -1;
 	int drawn = -1;
 	ScaffoldPlan plan;
-	Color32[] tarp;
+	bool isNew;
+	float built;
 	CoverStages stages;
 
 	public static RoomSite Create(RectTransform picture, bool isNew)
@@ -49,7 +45,7 @@ internal sealed class RoomSite : MaskableGraphic
 		site.columns = Mathf.FloorToInt(picture.rect.width / Block);
 		site.rows = Mathf.FloorToInt(picture.rect.height / Block);
 		site.plan = new ScaffoldPlan(2, 2);
-		site.tarp = isNew ? NewTarp : UpgradeTarp;
+		site.isNew = isNew;
 		site.enabled = false;
 		return site;
 	}
@@ -65,6 +61,7 @@ internal sealed class RoomSite : MaskableGraphic
 			stages = new CoverStages(plan.LastStage);
 		enabled = true;
 		stages.CatchUp(worked);
+		built = progress;
 		Redraw(Mathf.FloorToInt(progress * (columns - 2)));
 	}
 
@@ -73,6 +70,7 @@ internal sealed class RoomSite : MaskableGraphic
 		if (!stages.IsComingDown)
 			return;
 		stages.Advance(Time.deltaTime);
+		built = 1;
 		if (stages.IsGone)
 			enabled = false;
 		else
@@ -91,14 +89,13 @@ internal sealed class RoomSite : MaskableGraphic
 	protected override void OnPopulateMesh(VertexHelper mesh)
 	{
 		mesh.Clear();
+		if (isNew)
+			DrawPlan(mesh);
 		for (int storey = 0; storey < plan.Storeys; storey++)
 			if (Hung(storey, out var sheet))
-				Fill(mesh, sheet.xMin, sheet.yMin, sheet.width, sheet.height, tarp[0]);
+				Deck(mesh, sheet);
 		for (int pole = 0; pole <= plan.Bays; pole++)
 			Upright(mesh, PoleAt(pole), PoleHeight(pole));
-		for (int storey = 0; storey < plan.Storeys; storey++)
-			if (Hung(storey, out var sheet))
-				Hang(mesh, sheet, storey);
 		Barrier(mesh);
 	}
 
@@ -121,10 +118,36 @@ internal sealed class RoomSite : MaskableGraphic
 		return from < to;
 	}
 
-	void Hang(VertexHelper mesh, RectInt sheet, int seed)
+	void DrawPlan(VertexHelper mesh)
 	{
-		TarpPattern.Paint(sheet.width - 7, sheet.height - 3, seed, (x, y, height, tone) =>
-			Fill(mesh, sheet.xMin + x + 4, sheet.yMin + y + 2, 1, height, tarp[(int)tone]));
+		int wide = Mathf.CeilToInt((float)columns / Piece);
+		int high = Mathf.CeilToInt((float)rows / Piece);
+		for (int row = 0; row < high; row++)
+			for (int column = 0; column < wide; column++)
+				if (!IsBuilt(column, row, high))
+					DrawPiece(mesh, column, row);
+	}
+
+	bool IsBuilt(int column, int row, int high) =>
+		row + Mathf.Repeat(column * .618f + row * .37f, 1f) * Raggedness < built * (high + Raggedness);
+
+	void DrawPiece(VertexHelper mesh, int column, int row)
+	{
+		int x = column * Piece, y = row * Piece;
+		int width = Mathf.Min(Piece, columns - x), height = Mathf.Min(Piece, rows - y);
+		Fill(mesh, x, y, width, height, Plan);
+		Fill(mesh, x, y, width, 1, PlanLine);
+		Fill(mesh, x, y, 1, height, PlanLine);
+		if (x == 0)
+			Fill(mesh, x, y, 1, height, PlanEdge);
+		if (x + width == columns)
+			Fill(mesh, columns - 1, y, 1, height, PlanEdge);
+		if (y + height == rows)
+			Fill(mesh, x, rows - 1, width, 1, PlanEdge);
+	}
+
+	void Deck(VertexHelper mesh, RectInt sheet)
+	{
 		Fill(mesh, sheet.xMin, sheet.yMax - 1, sheet.width, 4, Ink);
 		Fill(mesh, sheet.xMin, sheet.yMax, sheet.width, 2, Plank);
 		Fill(mesh, sheet.xMin, sheet.yMax + 1, sheet.width, 1, PlankLight);

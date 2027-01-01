@@ -38,7 +38,7 @@ namespace Buildings
 		public float WorkNeeded => IsPlanned ? firstWork : WorkTimes.ForRoomAfter(Level);
 		public bool IsUnderConstruction { get; private set; }
 		public float Progress => IsUnderConstruction ? worked / WorkNeeded : 0;
-		public float SecondsLeft => IsUnderConstruction ? WorkNeeded - worked : 0;
+		public float SecondsLeft => IsUnderConstruction ? (WorkNeeded - worked) / WorkTimes.Pace(WorkNeeded) : 0;
 		protected virtual bool IsGone => false;
 
 		internal void Close()
@@ -64,7 +64,7 @@ namespace Buildings
 				Close();
 			if (!IsUnderConstruction)
 				return;
-			worked += seconds;
+			worked += seconds * WorkTimes.Pace(WorkNeeded);
 			if (worked >= WorkNeeded)
 				FinishWork();
 		}

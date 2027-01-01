@@ -13,7 +13,7 @@ namespace Buildings
         float worked;
 
         public float Progress => Mathf.Min(1, worked / seconds);
-        public float SecondsLeft => Mathf.Max(0, seconds - worked);
+        public float SecondsLeft => Mathf.Max(0, seconds - worked) / WorkTimes.Pace(seconds);
 
         /// <summary>Goes on from where the work was when the city was saved.</summary>
         public void Resume(float progress)
@@ -42,7 +42,7 @@ namespace Buildings
 
         void Work()
         {
-            worked += Time.deltaTime;
+            worked += Time.deltaTime * WorkTimes.Pace(seconds);
             // The open interior shows the old rooms, so the result waits until the player steps out.
             if (Progress >= 1 && HouseInterior.Observed != building)
                 End(true);

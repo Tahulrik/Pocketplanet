@@ -1,15 +1,12 @@
 using Buildings;
 using UnityEngine;
 
-/// <summary>Something being built underground: first the hole is dug, then a scaffold with blue tarps goes up in it.</summary>
+/// <summary>Something being built underground, behind an open scaffold. A shaft of a building on the street has no picture of its own yet.</summary>
 internal sealed class DigSite
 {
-    const float DugAt = .4f;
-    const float CoveredAt = .65f;
-    const float SecondsToCover = 4;
+    static readonly Color Shaft = new Color32(38, 42, 62, 255);
 
     readonly IWorkInProgress work;
-    readonly DigFace hole;
     readonly RoomSite scaffold;
 
     public RectTransform Root { get; }
@@ -17,12 +14,13 @@ internal sealed class DigSite
     /// <summary>Work that was given up just leaves the ground as it was.</summary>
     public bool IsFinished => work.Progress >= 1;
 
-    public DigSite(RectTransform parent, IWorkInProgress work, Vector2 size)
+    public DigSite(RectTransform parent, IWorkInProgress work, Vector2 size, bool needsGround, Sprite art)
     {
         this.work = work;
         Root = OverlayFactory.CreateRect(parent, "Dig site");
         Root.sizeDelta = size;
-        hole = DigFace.Create(Root);
+        if (art != null || needsGround)
+            HouseWidgets.Panel(Root, "Shaft", 0, 0, size.x, size.y, art != null ? Color.white : Shaft, art);
         scaffold = RoomSite.Create(Frame(size), true);
     }
 
@@ -38,9 +36,6 @@ internal sealed class DigSite
     public void Draw()
     {
         float progress = work.Progress;
-        hole.enabled = !IsFinished;
-        hole.Show(progress / DugAt);
-        if (progress > DugAt)
-            scaffold.Show(!IsFinished, Mathf.InverseLerp(DugAt, CoveredAt, progress) * SecondsToCover, progress);
+        scaffold.Show(!IsFinished, progress * 60, progress);
     }
 }

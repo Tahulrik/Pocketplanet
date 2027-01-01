@@ -11,7 +11,7 @@ internal abstract partial class BuriedBuilding : IWorkInProgress
     internal bool HasCollapsed => Health <= 0;
     protected abstract float BuildSeconds { get; }
     public float Progress => IsUnderConstruction ? worked / secondsNeeded : 1;
-    public float SecondsLeft => Mathf.Max(0, secondsNeeded - worked);
+    public float SecondsLeft => Mathf.Max(0, secondsNeeded - worked) / WorkTimes.Pace(secondsNeeded);
 
     internal void BeginConstruction(float progress = 0)
     {
@@ -32,7 +32,7 @@ internal abstract partial class BuriedBuilding : IWorkInProgress
     {
         if (!IsUnderConstruction || Saving.CitySaver.IsLoading)
             return;
-        worked += Time.deltaTime;
+        worked += Time.deltaTime * WorkTimes.Pace(secondsNeeded);
         if (IsUnderConstruction)
             return;
         AudioManager.Active?.At(Cue.Build, transform.position, .42f);

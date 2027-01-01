@@ -35,8 +35,8 @@ internal sealed class GeneratorPicture : IRoomPicture
 
     internal void Show(Generator generator, bool running)
     {
-        Stand(generator.Standing);
-        if (!generator.Standing)
+        Stand(!generator.HasCollapsed);
+        if (generator.HasCollapsed)
             return;
         float level = generator.Fuel / Generator.FullTank;
         fuel.fillAmount = level;

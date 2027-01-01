@@ -1,10 +1,9 @@
 #if UNITY_EDITOR
 using System.Collections;
-using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
-using Object = UnityEngine.Object;
 
 namespace PocketPlanet.PlayTests
 {
@@ -17,6 +16,23 @@ namespace PocketPlanet.PlayTests
 
 		static void Begin(Component room, float progress) => Call(room, "BeginConstruction", progress);
 		static bool Stands(Component room) => Get<bool>(room, "Standing");
+		static void SetGodMode(bool on) => GameType("GodMode").GetProperty("Enabled", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, on);
+
+		[TearDown]
+		public void LeaveGodMode() => SetGodMode(false);
+
+		[UnityTest]
+		public IEnumerator GodMode_FinishesAnyWorkWithinTenSeconds()
+		{
+			var vault = Dig("Vault", 0);
+			Begin(vault, 0);
+			Assert.Greater(Get<float>(vault, "SecondsLeft"), 60f);
+			SetGodMode(true);
+			Assert.LessOrEqual(Get<float>(vault, "SecondsLeft"), 10f);
+			float start = Time.time;
+			yield return Until(() => Stands(vault), 20);
+			Assert.LessOrEqual(Time.time - start, 11f);
+		}
 
 		[UnityTest]
 		public IEnumerator AVault_StoresNothingUntilItIsFinished()

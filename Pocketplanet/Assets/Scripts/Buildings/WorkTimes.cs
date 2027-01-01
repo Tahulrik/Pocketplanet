@@ -1,3 +1,4 @@
+using PocketPlanet.Planet;
 using UnityEngine;
 
 namespace Buildings
@@ -11,6 +12,7 @@ namespace Buildings
 		const float Shop = 30f;
 		const float Service = 45f;
 		const float Landmark = 60f;
+		const float DeepLandmark = 150f;
 
 		const float Downsizing = 30f;
 		const float HouseToMedium = 45f;
@@ -25,14 +27,22 @@ namespace Buildings
 
 		internal const float StationCore = 90f;
 		internal const float StationModule = 45f;
-		internal const float Bunker = 30f;
-		internal const float Generator = 30f;
-		internal const float Vault = 45f;
+		internal const float Bunker = 120f;
+		internal const float Generator = 120f;
+		internal const float Vault = 180f;
 		internal const float BridgeLook = 20f;
 		internal const float BridgeWalkway = 45f;
 
+		const float LongestInGodMode = 10f;
+
+		/// <summary>How fast a job of that many seconds goes. In god mode every job is done within ten seconds.</summary>
+		public static float Pace(float seconds) => GodMode.Enabled ? Mathf.Max(1f, seconds / LongestInGodMode) : 1f;
+
+		/// <summary>How long a job of that many seconds really takes.</summary>
+		public static float Taken(float seconds) => seconds / Pace(seconds);
+
 		public static float ToBuild(GameObject prefab) =>
-			prefab.TryGetComponent<ILandmark>(out _) ? Landmark : prefab.GetComponent<Building>().buildingSize switch
+			prefab.TryGetComponent<IDeepFoundation>(out _) ? DeepLandmark : prefab.TryGetComponent<ILandmark>(out _) ? Landmark : prefab.GetComponent<Building>().buildingSize switch
 			{
 				BuildingSize.Small => SmallHouse,
 				BuildingSize.Medium => MediumHouse,
@@ -54,7 +64,7 @@ namespace Buildings
 		/// <summary>For a question or a note, such as "1 min 30 s".</summary>
 		public static string Describe(float seconds)
 		{
-			int whole = Mathf.CeilToInt(seconds);
+			int whole = Mathf.CeilToInt(Taken(seconds));
 			return whole < 60 ? $"{whole} seconds" : whole % 60 == 0 ? $"{whole / 60} min" : $"{whole / 60} min {whole % 60} s";
 		}
 

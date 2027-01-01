@@ -20,7 +20,7 @@ internal sealed class SitePlan
 	public SitePlan(Building_ConstructionSite site)
 	{
 		this.site = site;
-		seconds = WorkTimes.ToBuild(site.buildingPrefab);
+		seconds = WorkTimes.Taken(WorkTimes.ToBuild(site.buildingPrefab));
 		drawer = new GameObject("Site plan");
 		drawer.SetActive(false);
 		Building = Object.Instantiate(site.buildingPrefab, drawer.transform).GetComponent<Building>();

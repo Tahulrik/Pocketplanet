@@ -27,7 +27,7 @@ internal sealed class DigSites
         foreach (var entry in track.OccupantsIn(new ArcRange(0, city.Planet.Frame.Circumference, city.Planet.Frame.Circumference)))
             if (entry.Occupant is PlanetOccupant plot && plot.TryGetComponent<Building_ConstructionSite>(out var site) && site.buildingPrefab != null
                 && BuriedPart.Of(site.buildingPrefab, entry.Range.Length, out var part))
-                Add(site, site, entry.Range.Center, part.Depth, part.Size);
+                Add(site, site, entry.Range.Center, part.Depth, part.Size, true, part.Art);
     }
 
     internal void Draw()
@@ -49,14 +49,14 @@ internal sealed class DigSites
     {
         for (int i = 0; i < rooms.Count; i++)
             if (rooms[i].IsUnderConstruction)
-                Add(rooms[i], rooms[i], rooms[i].Arc, BuriedBuilding.Depth, rooms[i].Size);
+                Add(rooms[i], rooms[i], rooms[i].Arc, BuriedBuilding.Depth, rooms[i].Size, false, null);
     }
 
-    void Add(MonoBehaviour place, IWorkInProgress work, float arc, float depth, Vector2 size)
+    void Add(MonoBehaviour place, IWorkInProgress work, float arc, float depth, Vector2 size, bool needsGround, Sprite art)
     {
         if (sites.ContainsKey(place))
             return;
-        var site = new DigSite(root, work, size * Units);
+        var site = new DigSite(root, work, size * Units, needsGround, art);
         var frame = city.Planet.Frame;
         site.Root.anchoredPosition = frame.Outward(arc) * ((frame.Radius - depth) * Units);
         site.Root.localRotation = frame.UprightRotation(arc);
