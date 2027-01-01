@@ -40,6 +40,8 @@ public sealed class ActorActionProvider : IContextActionProvider
 			return $"Construction\n{site.Progress * 100:0}% complete · {WorkTimes.Left(site.SecondsLeft)}";
 		if (target.TryGetComponent<MissileBehaviour>(out var missile))
 			return $"Missile\nSpeed {missile.Speed:0.0}";
+		if (target.TryGetComponent<Military.GiantRobot>(out var robot))
+			return robot.Describe();
 		if (target.TryGetComponent<MeteorImpact>(out var meteor))
 			return $"Meteor\nImpact radius {meteor.HitRadius:0.0}";
 		if (PlanetDistricts.Current?.Orbit.Station is { } station && station.Is(target))

@@ -32,6 +32,7 @@ internal static class BuildingIcons
 		Building_PublicService_MilitaryBase => Load("Military"),
 		Building_PublicService_MissileSilo => Load("Silo"),
 		UtilityPlant plant => NeedIcons.Of(plant.Service == UtilityKind.Power ? NeedKind.Power : NeedKind.Water),
+		RobotHangar => Load("Robot"),
 		Factory => Load("Factory"),
 		Airport => Load("Airport"),
 		Harbor => Load("Harbor"),

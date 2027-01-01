@@ -68,6 +68,7 @@ public class GameHandler : MonoBehaviour{
 		gameObject.AddComponent<VersionLabel>();
 		gameObject.AddComponent<Saving.CitySaver>();
 		gameObject.AddComponent<RainbowSky>();
+		gameObject.AddComponent<RobotArrival>();
 		gameObject.AddComponent<DebugMenu>();
 		gameObject.AddComponent<CityVitals>();
 

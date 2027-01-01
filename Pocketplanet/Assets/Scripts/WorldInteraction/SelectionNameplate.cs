@@ -120,6 +120,7 @@ sealed class SelectionNameplate
 		Harbor => "Harbor",
 		Bridge bridge => BridgeKinds.NameOf(bridge.Kind),
 		Factory => "Factory",
+		RobotHangar => "Robot hangar",
 		Airport => "Airport",
 		BunkerEntrance => "Bunker entrance",
 		UtilityPlant plant => plant.Service + " plant",

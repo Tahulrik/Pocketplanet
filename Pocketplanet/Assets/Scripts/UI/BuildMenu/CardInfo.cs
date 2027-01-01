@@ -10,12 +10,14 @@ public readonly struct CardInfo
 		Name = name;
 		Detail = detail;
 		Underground = false;
+		NeedsGodMode = false;
 	}
 
-	CardInfo(CardInfo card, bool underground)
+	CardInfo(CardInfo card, bool underground, bool needsGodMode)
 	{
 		this = card;
 		Underground = underground;
+		NeedsGodMode = needsGodMode;
 	}
 
 	public CardCategory Category { get; }
@@ -23,8 +25,11 @@ public readonly struct CardInfo
 	public string Detail { get; }
 	/// <summary>Whatever is buried goes below the street, everything else stands on the surface.</summary>
 	public bool Underground { get; }
+	/// <summary>For what otherwise only turns up by itself.</summary>
+	public bool NeedsGodMode { get; }
 
-	public static CardInfo Of(GameObject prefab) => new CardInfo(Describe(prefab), prefab.TryGetComponent<IBuried>(out _));
+	public static CardInfo Of(GameObject prefab) => new CardInfo(Describe(prefab),
+		prefab.TryGetComponent<IBuried>(out _), prefab.TryGetComponent<RobotHangar>(out _));
 
 	/// <summary>Shops and homes are offered once for each plot. What they become is chosen later. Every city has its bank from the start.</summary>
 	public static bool IsOffered(GameObject prefab)
@@ -68,6 +73,7 @@ public readonly struct CardInfo
 		SubwayStation => new CardInfo(CardCategory.Utilities, "Subway station", "Trains to the other stations"),
 		BunkerEntrance => new CardInfo(CardCategory.Special, "Bunker entrance", "The way down to bunkers nearby"),
 		Building_PublicService_MissileSilo => new CardInfo(CardCategory.Special, "Missile silo", "Shoots down meteors and launches rockets"),
+		RobotHangar => new CardInfo(CardCategory.Special, "Giant robot", "Wakes up to fight Blockzilla. Turns up by itself outside god mode"),
 		Resort => new CardInfo(CardCategory.Special, "Resort", "Skiing on a snowy mountain, bathing on a beach, a garden elsewhere"),
 		_ => Unknown(building.name)
 	};

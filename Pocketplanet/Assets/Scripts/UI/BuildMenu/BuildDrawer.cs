@@ -10,6 +10,7 @@ public sealed class BuildDrawer : MonoBehaviour
 	BuildFilterBar filters;
 	CardCategory chosen;
 	bool underground;
+	bool godMode;
 
 	internal void Bind(ScrollRect scroller)
 	{
@@ -17,17 +18,21 @@ public sealed class BuildDrawer : MonoBehaviour
 		GetComponentsInChildren(true, cards);
 		filters = BuildFilterBar.On(scroller, Choose);
 		underground = PlanetDistricts.IsUnderground;
+		godMode = GodMode.Enabled;
 		Choose(CardCategory.All);
 	}
 
 	// Hiding a card cancels its placement, so the cards stay as they are while one is held.
 	void Update()
 	{
-		if (tray == null || underground == PlanetDistricts.IsUnderground || ObjectSpawner.Active != null)
+		if (tray == null || IsUpToDate || ObjectSpawner.Active != null)
 			return;
 		underground = PlanetDistricts.IsUnderground;
+		godMode = GodMode.Enabled;
 		Choose(chosen);
 	}
+
+	bool IsUpToDate => underground == PlanetDistricts.IsUnderground && godMode == GodMode.Enabled;
 
 	// The choice is remembered on a layer that has nothing of the kind, for when the camera comes back.
 	void Choose(CardCategory wanted)
@@ -42,7 +47,7 @@ public sealed class BuildDrawer : MonoBehaviour
 		tray.content.anchoredPosition = new Vector2(0f, tray.content.anchoredPosition.y);
 	}
 
-	bool Fits(DragObjectToWorld card) => card.Info.Underground == underground;
+	bool Fits(DragObjectToWorld card) => card.Info.Underground == underground && (godMode || !card.Info.NeedsGodMode);
 
 	HashSet<CardCategory> Offered()
 	{

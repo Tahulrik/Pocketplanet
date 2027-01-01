@@ -127,6 +127,10 @@ namespace Buildings
 					Add(WorkplaceArt.Stock, "Assembly line", "Working", RoomBenefit.Stock, "Conveyor belt", 10, "Robot arms", 20);
 					Add(WorkplaceArt.Control, "Filter house", "Working", RoomBenefit.CleanAir, "Dust filters", 40, "Gas scrubbers", 80);
 					break;
+				case RobotHangar:
+					Protect(WorkplaceArt.Control, "Control room", "Blast shutters", "Shielded consoles");
+					Reinforce(WorkplaceArt.Stock, "Spare parts");
+					break;
 				case Resort resort:
 					for (var level = ResortLevel.Lodge; level != resort.Level.Next; level = level.Next)
 						GrowResort(level, resort.Kind);

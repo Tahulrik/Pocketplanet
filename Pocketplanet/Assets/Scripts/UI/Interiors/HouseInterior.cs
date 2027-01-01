@@ -35,7 +35,7 @@ public sealed class HouseInterior : MonoBehaviour
 	internal static bool Supports(Building building) => building != null && !building.IsAbandoned && building is Building_Normal_Residence or
 		Building_Normal_Service_Store or Building_Normal_Service_Bank or Building_Normal_Service_Restaurant or UtilityPlant or
 		Building_PublicService_Hospital or Building_PublicService_PoliceStation or Building_PublicService_FireDepartment or Building_PublicService_MilitaryBase or
-		Building_PublicService_MissileSilo or Resort or Factory;
+		Building_PublicService_MissileSilo or Resort or Factory or RobotHangar;
 
 	internal static bool Available(Building house) =>
 		house != null && Supports(house) && house.isActiveAndEnabled && !house.IsOnFire && !house.fromConstruction &&

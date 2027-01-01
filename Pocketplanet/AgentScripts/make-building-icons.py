@@ -9,6 +9,24 @@ INK = {".": (0, 0, 0, 0), "o": (41, 52, 81, 255), "w": (255, 246, 216, 255), "y"
 SCALE = 4
 
 ICONS = {
+"Robot": """
+.............oo.
+.............oo.
+..o..oooo...odo.
+.obo.orro..obbo.
+.oboowrrwooobbo.
+..oowwrrwwwobo..
+..owwwrrwwwwoo..
+..owwwwwwwwwwo..
+..oooooooooooo..
+..occcccccccco..
+..obbbbbbbbbbo..
+..oooooooooooo..
+..owwwwwwwwwwo..
+..owwssssssswo..
+...owwwwwwwwo...
+....oooooooo....
+""",
 "House": """
 .......oo.......
 ......orro......

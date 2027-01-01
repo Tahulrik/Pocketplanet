@@ -147,6 +147,11 @@ namespace Buildings
                 .Row(110, 40, 640).Row(310, 40, 240, 440, 640).Row(450, 40, 240, 440, 640)
                 .Row(590, 40, 240, 440, 640).Row(720, 40, 640);
 
+            var robotHangar = new FacadeMap(null, 60, 100);
+            foreach (int x in new[] { 60, 1590 })
+                foreach (int y in new[] { 450, 850, 1250 })
+                    robotHangar.windows.Add(Opening(x, y, 150, 200));
+
             var maps = new Dictionary<string, FacadeMap>
             {
                 ["Townhouse1"] = townhouse, ["Townhouse2"] = townhouse,
@@ -177,7 +182,8 @@ namespace Buildings
                 ["PoliceLarge"] = Station(63, 5),
                 ["MilitaryBaseLarge"] = Station(63, 5),
                 ["PowerPlant"] = utility, ["WaterPlant"] = utility,
-                ["Silo"] = silo
+                ["Silo"] = silo,
+                ["RobotHangar"] = robotHangar, ["RobotHangarEmpty"] = robotHangar
             };
             for (int i = 1; i <= 5; i++)
             {

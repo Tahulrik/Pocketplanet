@@ -249,6 +249,8 @@ public class BuildingActionProvider : IContextActionProvider
 			occupancy = SubwayReport.Describe(PlanetDistricts.Current.Subway);
 		if (building is Factory factory)
 			occupancy = FactoryActions.Describe(factory);
+		if (building is RobotHangar hangar)
+			occupancy = hangar.DescribeRobot();
 		if (building is Bridge bridge)
 			occupancy = BridgeActions.Describe(bridge);
 		if (building is Terminal terminal)

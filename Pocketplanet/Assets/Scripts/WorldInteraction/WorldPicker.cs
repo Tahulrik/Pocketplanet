@@ -11,6 +11,8 @@ public static class WorldPicker
 {
 	// Drawn in front of people, but people are the smaller target.
 	const int VehiclePriority = 200;
+	// It is drawn in front of everything on the ground, and covers a lot of it.
+	const int RobotPriority = 100;
 
 	public static GameObject Pick(Vector2 worldPoint, float margin)
 	{
@@ -68,6 +70,8 @@ public static class WorldPicker
 			return 1000;
 		if (target.TryGetComponent<Vehicle>(out _))
 			return VehiclePriority;
+		if (target.TryGetComponent<Military.GiantRobot>(out _))
+			return RobotPriority;
 		return target.TryGetComponent<SortingGroup>(out var group) ? group.sortingOrder : sprite.sortingOrder;
 	}
 

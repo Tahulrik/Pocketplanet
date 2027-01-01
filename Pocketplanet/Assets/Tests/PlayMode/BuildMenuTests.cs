@@ -22,6 +22,8 @@ namespace PocketPlanet.PlayTests
 
 		static bool IsUnderground(Component card) => Get<bool>(Get<object>(card, "Info"), "Underground");
 
+		static bool NeedsGodMode(Component card) => Get<bool>(Get<object>(card, "Info"), "NeedsGodMode");
+
 		static bool IsShown(Component card) => card.transform.parent.gameObject.activeSelf;
 
 		static void Choose(string category) =>
@@ -33,8 +35,29 @@ namespace PocketPlanet.PlayTests
 			yield return null;
 			Assert.IsTrue(Cards.Any(IsShown));
 			foreach (var card in Cards)
-				Assert.AreEqual(!IsUnderground(card), IsShown(card), card.transform.parent.name);
+				Assert.AreEqual(!IsUnderground(card) && !NeedsGodMode(card), IsShown(card), card.transform.parent.name);
 		}
+
+		[UnityTest]
+		public IEnumerator TheRobotHangar_IsOnlyOfferedInGodMode()
+		{
+			yield return null;
+			var hangar = Cards.Single(NeedsGodMode);
+			Assert.IsFalse(IsShown(hangar));
+			GodMode(true);
+			yield return null;
+			yield return null;
+			Assert.IsTrue(IsShown(hangar));
+			GodMode(false);
+			yield return null;
+			yield return null;
+			Assert.IsFalse(IsShown(hangar));
+		}
+
+		static void GodMode(bool on) => GameType("GodMode").GetProperty("Enabled", Members).SetValue(null, on);
+
+		[TearDown]
+		public void LeaveGodMode() => GodMode(false);
 
 		[UnityTest]
 		public IEnumerator ShopsAndHomes_AreOfferedOncePerPlot()
