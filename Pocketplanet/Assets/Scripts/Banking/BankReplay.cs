@@ -6,7 +6,7 @@ internal enum BudgetEvent { None, Home, Robber, Meteor, ShopUpgrade, NeededShop,
 internal sealed class BankReplay
 {
 	const int MoraleStep = 5;
-	const int MoraleLimit = 50;
+	internal const int MoraleLimit = 50;
 
 	readonly AccountLedger ledger;
 	readonly decimal allowance;

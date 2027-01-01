@@ -44,6 +44,7 @@ public class GameHandler : MonoBehaviour{
 	internal Buildings.AbandonedLots AbandonedLots { get; } = new();
 	internal CityFinances Finances { get; } = new();
 	internal Treasury Treasury { get; private set; }
+	internal BuildingIncome Income { get; private set; }
 	int shownCapacity;
 	internal Citizens.CityMood Mood { get; private set; }
 
@@ -61,6 +62,7 @@ public class GameHandler : MonoBehaviour{
 		gameObject.AddComponent<Buildings.WealthGrowth>();
 		gameObject.AddComponent<Buildings.Rehousing>();
 		gameObject.AddComponent<Citizens.Jobs.LabourMarket>();
+		Income = gameObject.AddComponent<BuildingIncome>();
 		gameObject.AddComponent<VersionLabel>();
 		gameObject.AddComponent<Saving.CitySaver>();
 		gameObject.AddComponent<DebugMenu>();
@@ -142,6 +144,8 @@ public class GameHandler : MonoBehaviour{
 		int missing = Treasury.VaultsMissingFor(cost);
 		return missing == 0 || gamePoints >= cost ? $"{cost} pt" : missing == 1 ? "Needs 1 vault" : $"Needs {missing} vaults";
 	}
+
+	internal bool HasRoomForPoints => UnlimitedFunds || Treasury.Fitting(1, gamePoints) > 0;
 
 	/// <summary>Adds what the vaults have room for, and tells how much that was.</summary>
 	internal int EarnGamePoints(int points)

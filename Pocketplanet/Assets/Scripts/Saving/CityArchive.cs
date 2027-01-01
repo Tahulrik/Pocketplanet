@@ -14,6 +14,7 @@ namespace Saving
 			parts = new List<ISavedPart>
 			{
 				new PointsPart(game),
+				new IncomePart(game),
 				new BuildingsPart(game, catalog),
 				new SitesPart(game, catalog),
 				new UndergroundPart(catalog),

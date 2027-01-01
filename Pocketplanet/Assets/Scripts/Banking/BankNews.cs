@@ -2,20 +2,26 @@ using System.Collections.Generic;
 using System.Linq;
 using Saving;
 
-/// <summary>What the bank days since the last game still have to do to the city: points first, then one event at a time.</summary>
+/// <summary>What the bank days since the last game still have to do to the city: points and the daily award first, then one event at a time.</summary>
 internal sealed class BankNews
 {
 	const int MostAttacks = 1;
 
 	readonly Queue<BudgetEvent> events = new();
 	int points;
+	DailyAward award;
 
-	public bool IsEmpty => points == 0 && events.Count == 0;
+	public bool IsEmpty => points == 0 && !HasAward && events.Count == 0;
+	/// <summary>Losses come before the award, so they can't eat it, and gains after it, so they can't fill the vaults first.</summary>
+	public bool IsAwardNext => HasAward && points >= 0;
+	public bool HasAward => award.Total > 0;
 
-	/// <summary>Every day counts, but only the newest attack happens, so nobody returns to a ruined city.</summary>
-	public void Add(IReadOnlyList<(int Points, BudgetEvent Event)> days)
+	/// <summary>Every day counts, but only the newest attack happens, so nobody returns to a ruined city.
+	/// The last day is today, and its award takes the place of its points.</summary>
+	public void Add(IReadOnlyList<(int Points, BudgetEvent Event)> days, DailyAward today)
 	{
-		points += days.Sum(day => day.Points);
+		points += days.SkipLast(1).Sum(day => day.Points);
+		award += today;
 		var all = events.Concat(days.Select(day => day.Event)).ToArray();
 		events.Clear();
 		foreach (var happening in Bearable(all))
@@ -29,23 +35,33 @@ internal sealed class BankNews
 		return taken;
 	}
 
+	public DailyAward TakeAward()
+	{
+		var taken = award;
+		award = default;
+		return taken;
+	}
+
 	public BudgetEvent TakeEvent() => events.Count > 0 ? events.Dequeue() : BudgetEvent.None;
 
 	public void Clear()
 	{
 		points = 0;
+		award = default;
 		events.Clear();
 	}
 
 	public void Save(SavedValues to)
 	{
 		to.Set("newsPoints", points);
+		award.Save(to);
 		to.Set("newsEvents", events.Select(happening => (int)happening));
 	}
 
 	public void Load(SavedValues from)
 	{
 		points = from.Whole("newsPoints");
+		award = DailyAward.Load(from);
 		events.Clear();
 		foreach (int happening in from.Wholes("newsEvents"))
 			events.Enqueue((BudgetEvent)happening);

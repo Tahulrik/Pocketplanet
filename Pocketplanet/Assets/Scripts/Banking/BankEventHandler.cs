@@ -79,7 +79,8 @@ public sealed class BankEventHandler : MonoBehaviour
 		foreach (int day in played.NumbersUntil(date, DayCount))
 			if (replay.Seek(day))
 				days.Add((replay.Points, replay.Event));
-		news.Add(days);
+		news.Add(days, DailyAward.For(replay.Morale, BuildingWorth.OfStandingCity()));
+		GameHandler.Instance.Income.BeginDay();
 		played = played.Next(date, DayCount);
 		pointsNote = null;
 		Outcome = BudgetEffects.StatusOf(replay);
@@ -89,14 +90,27 @@ public sealed class BankEventHandler : MonoBehaviour
 	{
 		nextNews = Time.time + NewsSeconds;
 		var game = GameHandler.Instance;
-		if (news.TakePoints() is var points && points != 0)
-		{
-			pointsNote = BudgetEffects.GivePoints(game, points);
-			Outcome = BudgetEffects.Join(Outcome, pointsNote);
-		}
+		if (news.IsAwardNext)
+			GiveAward(game);
+		else if (news.TakePoints() is var points && points != 0)
+			NotePoints(BudgetEffects.GivePoints(game, points));
 		else
 			Outcome = BudgetEffects.Join(BudgetEffects.Start(news.TakeEvent(), game), pointsNote);
 		DayChanged?.Invoke();
+	}
+
+	void GiveAward(GameHandler game)
+	{
+		var award = news.TakeAward();
+		string received = BudgetEffects.GivePoints(game, award.Total);
+		NotePoints($"Daily award {received}");
+		AwardToast.Show(transform, award, received);
+	}
+
+	void NotePoints(string note)
+	{
+		pointsNote = BudgetEffects.Join(pointsNote, note);
+		Outcome = BudgetEffects.Join(Outcome, note);
 	}
 
 	internal void Save(Saving.SavedValues to)
