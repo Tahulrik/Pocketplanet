@@ -63,7 +63,7 @@ namespace Buildings
 			if (IsOpenTo(plot, had))
 				return null;
 			if (plot < LeastPlot)
-				return $"{LeastPlot} plot only";
+				return LeastPlot == PlotSize.Wide ? "Wide plot only" : "Medium or wide";
 			return steps.Count == 1 ? $"{steps[0].Name} first" : "Level 2 first";
 		}
 
