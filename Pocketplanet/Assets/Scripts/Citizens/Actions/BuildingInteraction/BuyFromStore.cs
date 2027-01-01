@@ -30,11 +30,11 @@ namespace Citizens.Actions
 
 		protected override void OnDeparture(bool completed)
 		{
-			if (!completed || store == null)
+			if (!completed || store == null || !store.TrySell(Product))
 				return;
 			store.Please(Self);
-			if (Product != Goods.None && Self is Citizen_Civilian customer)
-				ShoppingNeeds.Checkout(customer, store, Product);
+			if (Self is Citizen_Civilian customer)
+				customer.Receive(Product);
 			Self.mood.BuyAt(store.Kinds);
 		}
 	}

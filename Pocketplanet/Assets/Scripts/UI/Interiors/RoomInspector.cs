@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using Buildings;
 using Citizens;
 using Citizens.Actions;
@@ -67,7 +69,7 @@ internal sealed class RoomInspector
 		var button = Frame(root, "Room action", 102, -103, 386, 98, HudFrame.Selected);
 		action = Click(button, Press);
 		caption = Label(button.transform, "", 36, Ink, 5);
-		pickButtons = new RoomPickButtons(root, -103, Pick);
+		pickButtons = new RoomPickButtons(root, -103, house.InteriorRooms.OfType<IPickRoom>().FirstOrDefault()?.Choices ?? Array.Empty<RoomPick>(), Pick);
 		personButtons = new PersonButtons(root, -103);
 		guestTag = GuestTag.Create(root, new Vector2(132, 58), 30, 4);
 		guestTag.anchoredPosition = new Vector2(-236, 130);
@@ -147,7 +149,7 @@ internal sealed class RoomInspector
 			slots.CloseAnyway();
 			return;
 		}
-		if (asking && Room is not HomeRoom)
+		if (asking && Room is not IPickRoom)
 			Room.TryUpgrade(GameHandler.Instance);
 		asking = !asking;
 		askingSuite = false;
@@ -156,7 +158,7 @@ internal sealed class RoomInspector
 
 	void Pick(RoomPick pick)
 	{
-		if (Room is not HomeRoom room || !HouseInterior.Available(house))
+		if (Room is not IPickRoom room || !HouseInterior.Available(house))
 			return;
 		room.TryUpgrade(GameHandler.Instance, pick);
 		asking = false;
@@ -232,7 +234,7 @@ internal sealed class RoomInspector
 			_ => ""
 		};
 		var change = Room.Complete ? $"+{Room.Bonus}" : $"{Room.Bonus}  →  +{Room.NextBonus}";
-		effect.text = Room is HomeRoom picked ? RoomPickReport.Of(picked) : benefit.StartsWith("%") ? change + benefit : $"{change} {benefit}";
+		effect.text = Room is IPickRoom picked ? RoomPickReport.Of(picked) : benefit.StartsWith("%") ? change + benefit : $"{change} {benefit}";
 		if (Room.IsUnderConstruction)
 		{
 			SetButton(WorkTimes.Left(Room.SecondsLeft), false);
@@ -250,9 +252,9 @@ internal sealed class RoomInspector
 		{
 			heading.text = $"{WorkTimes.Describe(Room.WorkNeeded)} of work";
 			item.text = $"{Room.UpgradeName}?";
-			if (Room is HomeRoom)
+			if (Room is IPickRoom offer)
 			{
-				OfferPicks();
+				OfferPicks(offer);
 				return;
 			}
 		}
@@ -291,13 +293,13 @@ internal sealed class RoomInspector
 		_ => "sun chairs"
 	};
 
-	void OfferPicks()
+	void OfferPicks(IPickRoom room)
 	{
 		heading.text += $"   ·   {InteriorRoom.Price} pt";
-		effect.text = RoomPickReport.Choice;
+		effect.text = RoomPickReport.ChoiceIn(room);
 		wallet.gameObject.SetActive(false);
 		action.gameObject.SetActive(false);
-		pickButtons.Show();
+		pickButtons.Show(room);
 	}
 
 	void DescribeSuite()

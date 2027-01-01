@@ -48,7 +48,7 @@ Shops, the restaurant, the bank, both utility plants, emergency services and the
 
 | Upgrade effect | Level 2 | Level 3 |
 | --- | --- | --- |
-| Shops, restaurant and bank: happiness for each customer, once | +1 | +2 |
+| Bank: happiness for each customer, once | +1 | +2 |
 | Damage reduction in protected buildings | 10% | 20% |
 | Reinforcement added to current and maximum health | +25 | +50 total |
 | Missiles in stock | +1 | +2 total |
@@ -56,6 +56,16 @@ Shops, the restaurant, the bank, both utility plants, emergency services and the
 The launch bay stays locked and empty until the silo has a missile launcher. See [the spaceport](districts.md#spaceport) for its slots. The silo uses its surface structure and missile sprite. Its opening extends below the building’s origin. The camera fits the combined bounds of the surface and underground sections. Underground space is local to this cutaway. It has no separate construction row or bunker placement rules yet.
 
 `RoomPlans` and `HomePlan` map the rooms to the [storeys of each front](building-scale.md#storeys-and-rooms). `WorkplaceLayout` does it for the silo and the hangar. `WorkRooms.png` contains four columns and four rows of rooms per level in `WorkplaceArt` order, with the three levels stacked vertically.
+
+## Shop rooms
+
+Every upgrade of a room in a shop or restaurant adds what the player picks (`ShopRoom`), on top of what the room gives already:
+
+- **More stock:** 5 more items.
+- **More workers:** a job for 1 more worker. Each one at work [restocks](shops.md#stock), so the shop fills faster.
+- **More happiness:** 1 more for every customer, once.
+
+In cities from before the picks, sales rooms and counters got more happiness, stockrooms and pantries more stock, and security desks a worker. The extra building health and the damage reduction that stockrooms and security desks gave are gone.
 
 ## Residence balance
 

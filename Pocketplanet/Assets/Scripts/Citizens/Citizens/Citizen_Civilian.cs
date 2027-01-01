@@ -28,6 +28,25 @@ namespace Citizens
 		internal Jobs.JobPost KeptAt { get; set; }
 		PrivateCar car;
 		internal PrivateCar Car => Needs.OwnsCar && Reach.Land != null ? car ??= new PrivateCar(this) : null;
+
+		internal void Receive(Goods product)
+		{
+			bool isNewCar = product == Goods.Cars && !Needs.OwnsCar;
+			Needs.Receive(product);
+			if (isNewCar)
+				Car?.AwaitFirstDrive();
+		}
+
+		/// <summary>A blow hits the street. It spares a car that is the only way home.</summary>
+		internal void StrikeCar(Vector2 centre, float reach)
+		{
+			if (car == null || !car.IsHit(centre, reach) || car.IsOnlyWayTo(HomeBuilding, this))
+				return;
+			car.Wreck();
+			car = null;
+			Needs.LoseCar();
+		}
+
 		internal float RestedAt { get; set; }
 		/// <summary>The last chat somebody came over for.</summary>
 		internal TalkAction Invitation { get; set; }
@@ -54,7 +73,7 @@ namespace Citizens
 				return;
 
 
-			if (HomeBuilding is Building_Normal_Residence home && home.IsOperational && !home.IsOnFire)
+			if (OpenHome is { } home)
 				Visit(home);
 			else
 				GetNewTask();
@@ -96,12 +115,18 @@ namespace Citizens
 		// A little time off between two tasks.
 		void GoOn()
 		{
-			hadTimeOff = !hadTimeOff && IsUpAndAbout;
+			hadTimeOff = !hadTimeOff && IsUpAndAbout && Car is not { IsNew: true };
 			if (hadTimeOff)
 				CurrentAction = Pastime.For(this);
 			else
 				GetNewTask();
 		}
+
+		HomeVisit BringCarHome() =>
+			Car is { IsNew: true } && OpenHome is { } home && Reach.CanReach(this, home) ? new HomeVisit(this, home) : null;
+
+		Building_Normal_Residence OpenHome =>
+			HomeBuilding is Building_Normal_Residence { IsOperational: true, IsOnFire: false } home ? home : null;
 
 		bool IsUpAndAbout => !inBuilding && !isStunned && !Travel.Riding && CurrentState == ActionState.Idle &&
 			stats.CurrentStatus is Status.Alive or Status.Injured;
@@ -145,7 +170,7 @@ namespace Citizens
 			if (inBuilding || CurrentState == ActionState.Visiting)
 				return;
 			// Shops and workplaces can have backup power while the home is dark.
-			CurrentAction = Needs.Errand(this) ?? (CitizenAction)Job?.Commute();
+			CurrentAction = Needs.Meal(this) ?? Job?.Commute() ?? (CitizenAction)Needs.CarPurchase(this) ?? BringCarHome();
 			if (CurrentAction != null || HomeBuilding != null && !HomeBuilding.IsOperational)
 				return;
 			if (HomeBuilding is Building_Normal_Residence home && !home.IsOnFire && Reach.CanReach(this, home) && ++errands >= 3)

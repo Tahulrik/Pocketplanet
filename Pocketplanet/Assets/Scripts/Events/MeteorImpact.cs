@@ -83,8 +83,9 @@ public class MeteorImpact : MonoBehaviour {
 		AudioManager.Active?.MeteorLanded(hitPos, HitRadius);
 		PlanetDistricts.Current?.Impact(hitPos, HitRadius, BaseDamage * .42f);
 
-		AreaHit.DownToTheGround (hitPos, HitRadius, BaseDamage, ignites: true);
+		// Before the blow, which sets drivers down in the middle of it.
 		var hits = Physics2D.OverlapCircleAll (hitPos, HitRadius);
+		AreaHit.DownToTheGround (hitPos, HitRadius, BaseDamage, ignites: true);
 		for (int i = 0; i < hits.Length; i++) {
             //print(hits[i].name);
 			var damageable = hits [i].transform.root.GetComponent<Damageable> ();

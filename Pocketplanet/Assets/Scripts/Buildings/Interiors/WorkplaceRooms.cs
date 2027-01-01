@@ -11,7 +11,7 @@ namespace Buildings
 		GameRoom, CocktailBar, WaterGarden, ReadingRoom, StarRoom, LectureRoom, CircusRing, DressingWagon, Armory
 	}
 
-	internal sealed class WorkplaceRoom : InteriorRoom
+	internal class WorkplaceRoom : InteriorRoom
 	{
 		readonly Building building;
 		public WorkplaceArt Art { get; }
@@ -35,7 +35,7 @@ namespace Buildings
 
 		protected override bool IsGone => building == null;
 
-		internal void RestoreLevel(int level) => Level = level;
+		internal virtual void RestoreLevel(int level) => Level = level;
 
 		protected override void ApplyUpgrade()
 		{
@@ -70,8 +70,8 @@ namespace Buildings
 				case RoomBenefit.Protection:
 					building.DamageReduction = Bonus;
 					break;
-				case RoomBenefit.Visitors when building is Building_Normal_Service shop:
-					shop.RoomHappiness += Increase;
+				case RoomBenefit.Visitors when building is Building_Normal_Service_Bank bank:
+					bank.RoomHappiness += Increase;
 					break;
 				case RoomBenefit.Stock when building is Factory factory:
 					factory.ExtraStockBonus = Bonus;
@@ -100,7 +100,7 @@ namespace Buildings
 					break;
 				case Building_Normal_Service_Restaurant:
 					Sell(WorkplaceArt.Restaurant, "Dining room", "Eating", "Table service", "Chef’s menu");
-					Reinforce(WorkplaceArt.Stock, "Pantry");
+					Store("Pantry", "Spice racks", "Cold store");
 					break;
 				case Building_Normal_Service_Store shop:
 					FurnishShop(shop.Type);
@@ -160,7 +160,7 @@ namespace Buildings
 			}
 		}
 
-		/// <summary>A shop of another type has the same rooms with other names and furniture, so they keep their levels.</summary>
+		/// <summary>A shop of another type has the same rooms with other names and furniture, so they keep their levels and picks.</summary>
 		internal void RefitShop(ShopType type)
 		{
 			foreach (var room in rooms)
@@ -168,11 +168,11 @@ namespace Buildings
 				room.FinishWork();
 				room.Close();
 			}
-			var levels = rooms.ConvertAll(room => room.Level);
+			var before = rooms.ToArray();
 			rooms.Clear();
 			FurnishShop(type);
-			for (int i = 0; i < levels.Count; i++)
-				rooms[i].RestoreLevel(levels[i]);
+			for (int i = 0; i < before.Length; i++)
+				((ShopRoom)rooms[i]).Replace((ShopRoom)before[i]);
 		}
 
 		internal void GrowResort(ResortLevel level, ResortKind kind)
@@ -225,11 +225,11 @@ namespace Buildings
 		{
 			int size = PlotRules.For(building).ShopRooms;
 			var art = SellIn(type);
-			Reinforce(WorkplaceArt.Stock, "Stockroom");
+			Store("Stockroom", "Tall shelves", "Pallet racks");
 			if (size > 2)
 				Sell(art, "Extra counter", "Shopping", "Second till", "Self-service");
 			if (size > 3)
-				Protect(WorkplaceArt.Control, "Security desk", "Cameras", "Night guard");
+				Choose(WorkplaceArt.Control, "Security desk", "Working", RoomPick.Workers, "Cameras", "Night guard");
 		}
 
 		WorkplaceArt SellIn(ShopType type)
@@ -251,7 +251,13 @@ namespace Buildings
 		}
 
 		void Sell(WorkplaceArt art, string name, string activity, string first, string second) =>
-			Add(art, name, activity, RoomBenefit.Visitors, first, 1, second, 2);
+			Choose(art, name, activity, RoomPick.Happiness, first, second);
+
+		void Store(string name, string first, string second) =>
+			Choose(WorkplaceArt.Stock, name, "Working", RoomPick.Stock, first, second);
+
+		void Choose(WorkplaceArt art, string name, string activity, RoomPick usual, string first, string second) =>
+			rooms.Add(new ShopRoom(building, rooms.Count, art, name, activity, usual, first, second));
 
 		void Station(WorkplaceArt art, string name, string activity, RoomBenefit benefit,
 			string first, int firstBonus, string second, int secondBonus)

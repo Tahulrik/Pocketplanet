@@ -88,7 +88,7 @@ namespace Buildings
 			if (customer != null)
 			{
 				if (madeIt && customer.Open)
-					customer.Stock.Fill(factory.StockBonus, Time.time);
+					customer.Delivered.Fill(factory.StockBonus, Time.time);
 				customer = null;
 				pause = UnloadSeconds;
 				return;

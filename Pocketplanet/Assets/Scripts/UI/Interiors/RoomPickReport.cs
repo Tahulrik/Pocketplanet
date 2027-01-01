@@ -1,21 +1,26 @@
-using System.Collections.Generic;
+using System.Linq;
 using Buildings;
-using Citizens;
 
-/// <summary>What the pop-up of a home room says about the picks of the player.</summary>
+/// <summary>What the pop-up of a room says about the picks of the player.</summary>
 internal static class RoomPickReport
 {
-	public const string Choice = "It adds to what this room gives already. People keep the happiness after one visit";
+	const string Adds = "It adds to what this room gives already";
 
-	public static string Of(HomeRoom room)
+	public static string ChoiceIn(IPickRoom room) => room is HomeRoom
+		? $"{Adds}. People keep the happiness after one visit"
+		: $"{Adds}. Every worker restocks 1 item in {ShopStock.SecondsPerItem:0} s. Customers get the happiness once";
+
+	public static string Of(IPickRoom room)
 	{
-		var gives = new List<string>();
-		if (room.Places > 0)
-			gives.Add(People(room.Places));
-		if (room.Bonus > 0)
-			gives.Add($"Happiness +{room.Bonus}");
-		return gives.Count > 0 ? string.Join("   ·   ", gives) : "Nothing extra yet";
+		var gives = room.Choices.Where(pick => room.Given(pick) > 0).Select(pick => Gain(pick, room.Given(pick)));
+		return string.Join("   ·   ", gives.DefaultIfEmpty("Nothing extra yet"));
 	}
 
-	public static string People(int count) => $"Room for {count} more";
+	public static string Gain(RoomPick pick, int amount) => pick switch
+	{
+		RoomPick.People => $"Room for {amount} more",
+		RoomPick.Stock => $"Stock +{amount}",
+		RoomPick.Workers => $"Workers +{amount}",
+		_ => $"Happiness +{amount}"
+	};
 }

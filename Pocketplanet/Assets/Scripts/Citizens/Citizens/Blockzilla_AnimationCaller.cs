@@ -41,7 +41,7 @@ public class Blockzilla_AnimationCaller : MonoBehaviour {
 
 			damageable.TakeDamage(StompAttackDamage);
 		}
-		AreaHit.OnBuildings(transform.position, StompAttackRange, BlockzillaRules.StepOnBuilding);
+		AreaHit.Around(transform.position, StompAttackRange, BlockzillaRules.StepOnBuilding);
 
 		GroundImpact.Play(transform.root, StompAttackRange);
 		AudioManager.Active?.At(Cue.Stomp, transform.position, .29f);
@@ -62,14 +62,14 @@ public class Blockzilla_AnimationCaller : MonoBehaviour {
 		var body = transform.root;
 		var middle = body.position + body.right * (Facing * reach * .5f);
 		KnockDown.Within(middle, reach * .5f, body.position);
-		AreaHit.OnBuildings(middle, reach * .5f, BlockzillaRules.Lightning, ignites: true);
+		AreaHit.Around(middle, reach * .5f, BlockzillaRules.Lightning, ignites: true);
 	}
 
 	public void SlamImpact()
 	{
 		GroundImpact.Play(transform.root, SlamReach);
 		KnockDown.Around(transform.root.position, SlamReach);
-		AreaHit.OnBuildings(transform.root.position, SlamReach, BlockzillaRules.Slam);
+		AreaHit.Around(transform.root.position, SlamReach, BlockzillaRules.Slam);
 		AudioManager.Active?.At(Cue.Stomp, transform.position, .5f, pitch: .8f);
 	}
 
@@ -77,7 +77,7 @@ public class Blockzilla_AnimationCaller : MonoBehaviour {
 	{
 		TailSweep.Play(transform.parent);
 		KnockDown.Around(transform.root.position, TailSweep.Reach);
-		AreaHit.OnBuildings(transform.root.position, TailSweep.Reach, BlockzillaRules.TailSweep);
+		AreaHit.Around(transform.root.position, TailSweep.Reach, BlockzillaRules.TailSweep);
 		AudioManager.Active?.At(Cue.Swipe, transform.position, .37f);
 	}
 

@@ -39,7 +39,7 @@ Beside the number of citizens, a green plus shows that more people live here tha
 
 | Problem | Amount |
 | --- | --- |
-| Hungry for a minute with no food shop in range | 10 |
+| Hungry for a minute with no open food shop in range. A sold out one counts as closed | 10 |
 | Factory or plant near the home | see [ranges](building-ranges.md) |
 | Each abandoned building near the home | 10 |
 | Damaged or wrecked home | 5 or 10 |

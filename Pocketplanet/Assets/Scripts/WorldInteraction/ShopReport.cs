@@ -9,13 +9,16 @@ internal static class ShopReport
 		if (Reach.Land == null)
 			return "";
 		int kinds = ShopAppeal.KindsAt(Reach.ArcOf(home));
-		string food = ShopAppeal.HasFood(kinds) ? "" : " · No food shop";
-		return kinds == 0 ? "\nNo shops in range" : $"\nShops: Happiness +{ShopAppeal.Bonus(kinds)}{food}";
+		string food = ShopAppeal.HasFood(kinds) ? "" : " · No open food shop";
+		return kinds == 0 ? "\nNo open shops in range" : $"\nShops: Happiness +{ShopAppeal.Bonus(kinds)}{food}";
 	}
 
-	public static string Of(Building_Normal_Service_Store shop) =>
+	public static string Of(Building_Normal_Service shop) =>
+		shop.IsShop ? $"\nStock {shop.Stock.Count} / {shop.StockLimit}" : "";
+
+	public static string Appeal(Building_Normal_Service_Store shop) =>
 		shop.IsInService ? $" · Happiness +{ShopAppeal.Bonus(shop.Kinds)} in range" : "";
 
 	public static string Meals(Citizen_Civilian person) => !person.Needs.Hungry ? "Fed"
-		: Reach.Land == null || DailyPlaces.Of(person).HaveFood ? "Hungry" : "Hungry, no food shop in range";
+		: Reach.Land == null || DailyPlaces.Of(person).HaveFood ? "Hungry" : "Hungry, no open food shop in range";
 }

@@ -12,7 +12,7 @@ public partial class Building_Normal_Service
 	internal int Kinds => IsShop ? ShopAppeal.KindsOf(Products) : 0;
 
 	/// <summary>Whether it makes people happy. They can only buy something while it is Trading.</summary>
-	internal bool IsInService => DoesBusiness && (IsStaffed || Time.time < attendedUntil);
+	internal bool IsInService => DoesBusiness && HasStock && (IsStaffed || Time.time < attendedUntil);
 
 	internal bool Serves(float arc) => ServesFrom(Reach.ArcOf(this), arc);
 

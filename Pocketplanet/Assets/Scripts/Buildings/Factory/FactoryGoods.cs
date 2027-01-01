@@ -3,7 +3,7 @@ using Saving;
 namespace Buildings
 {
 	// Goods a factory delivered. They make customers happier until they run out.
-	internal sealed class ShopStock
+	internal sealed class FactoryGoods
 	{
 		const float LastsSeconds = 90f;
 		int bonus;

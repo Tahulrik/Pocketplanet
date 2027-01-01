@@ -40,7 +40,7 @@ namespace Buildings
 			}
 			if (LabourMarket.StaffNeeded && building.Posts > 0)
 				needs.Add(Workers(building));
-			if (building is Building_Normal_Service { Products: not Goods.None } shop)
+			if (building is Building_Normal_Service { IsShop: true } shop)
 				needs.Add(Stock(shop));
 			if (building is Building_PublicService_MissileSilo { HasLauncher: true } silo)
 				needs.Add(Ammunition(silo.Missiles));
@@ -92,8 +92,11 @@ namespace Buildings
 		}
 
 		static BuildingNeed Ammunition(MissileStock stock) => new(NeedKind.Missiles,
-			stock.Count == 0 ? NeedLevel.Missing : stock.Count * 2 <= stock.Capacity ? NeedLevel.Short : NeedLevel.Supplied,
+			StockLevel(stock.Count, stock.Capacity),
 			$"{stock.Count} of {stock.Capacity} left{(stock.Count == 0 ? ", refill them" : "")}");
+
+		static NeedLevel StockLevel(int count, int capacity) =>
+			count == 0 ? NeedLevel.Missing : count * 2 <= capacity ? NeedLevel.Short : NeedLevel.Supplied;
 
 		static BuildingNeed WayDown(EntranceRoutes routes, BunkerEntrance entrance)
 		{
@@ -106,7 +109,7 @@ namespace Buildings
 		}
 
 		static BuildingNeed Stock(Building_Normal_Service shop) => GoodsSupply.Covers(shop)
-			? new BuildingNeed(NeedKind.Goods, NeedLevel.Supplied, "Has goods to sell")
+			? new BuildingNeed(NeedKind.Goods, StockLevel(shop.Stock.Count, shop.StockLimit), $"{shop.Stock.Count} of {shop.StockLimit} in stock")
 			: new BuildingNeed(NeedKind.Goods, NeedLevel.Missing, "No factory nearby makes its goods");
 	}
 }

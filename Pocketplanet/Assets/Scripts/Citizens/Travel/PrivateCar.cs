@@ -16,6 +16,9 @@ namespace Citizens
 		readonly Vehicle vehicle;
 		bool isGaraged = true;
 
+		/// <summary>It waits at the dealership until its owner drives it away.</summary>
+		internal bool IsNew { get; private set; }
+
 		internal PrivateCar(Citizen_Civilian owner)
 		{
 			pictures ??= Resources.LoadAll<Sprite>("ResidentCars");
@@ -30,7 +33,7 @@ namespace Citizens
 		internal static PrivateCar Of(Component person) => person is Citizen_Civilian owner ? owner.Car : null;
 
 		internal float Arc => vehicle.Arc;
-		internal string Whereabouts => vehicle.IsMoving ? "driving" : isGaraged ? "in the garage" : "parked";
+		internal string Whereabouts => vehicle.IsMoving ? "driving" : IsNew ? "at the dealership" : isGaraged ? "in the garage" : "parked";
 
 		/// <summary>Whether they can walk to it and then drive there.</summary>
 		internal bool CanDrive(float from, float to) => !float.IsPositiveInfinity(Distance(from, to));
@@ -45,6 +48,8 @@ namespace Citizens
 		/// <summary>Whether it beats the other way there, which may be infinitely long.</summary>
 		internal bool IsWorthIt(float from, float to, float otherSeconds, float walkingSpeed)
 		{
+			if (IsNew && CanDrive(from, to))
+				return true;
 			if (Reach.Land.Walk(from, to) <= LongWay)
 				return false;
 			if (float.IsPositiveInfinity(otherSeconds))
@@ -56,7 +61,7 @@ namespace Citizens
 
 		internal void Drive(CitizenBehaviour owner, Transform goal)
 		{
-			isGaraged = false;
+			isGaraged = IsNew = false;
 			vehicle.Carry(owner, goal, null);
 		}
 
@@ -65,6 +70,11 @@ namespace Citizens
 		{
 			float garage = Reach.ArcOf(home);
 			bool isLost = !Reach.Land.SameLand(garage, Arc) && !IsJoinedByRide(garage);
+			if (IsNew)
+			{
+				isGaraged = IsNew = false;
+				vehicle.LeaveAtKerb();
+			}
 			if (vehicle.IsMoving || !isLost && Reach.Land.Walk(garage, Arc) > GarageRange)
 				return;
 			isGaraged = true;
@@ -74,11 +84,29 @@ namespace Citizens
 		/// <summary>The garage stands somewhere else now, with the car inside.</summary>
 		internal void MoveWith(Building home)
 		{
-			if (isGaraged && !vehicle.IsMoving)
+			if (isGaraged && !IsNew && !vehicle.IsMoving)
 				vehicle.PutAside(Reach.Land.Ashore(Reach.ArcOf(home)));
 		}
 
 		bool IsJoinedByRide(float from) => Reach.Transit is { } transit && transit.Connects(from, Arc);
+
+		/// <summary>Only out on the street. Nothing reaches it in a garage.</summary>
+		internal bool IsHit(Vector2 centre, float reach) => (vehicle.IsMoving || !isGaraged) &&
+			((Vector2)vehicle.transform.position - centre).sqrMagnitude <= reach * reach;
+
+		/// <summary>Whether its owner would never get back to this place without it.</summary>
+		internal bool IsOnlyWayTo(Building place, Component owner)
+		{
+			if (place == null)
+				return false;
+			float from = vehicle.IsMoving ? vehicle.ExitOnFoot : Reach.ArcOf(owner);
+			float to = Reach.ArcOf(place);
+			return !Reach.Land.SameLand(from, to) && !(Reach.Transit is { } transit && transit.Connects(from, to));
+		}
+
+		internal void Wreck() => vehicle.Wreck();
+
+		internal void AwaitFirstDrive() => IsNew = true;
 
 		internal void Retire()
 		{

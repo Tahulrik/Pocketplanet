@@ -8,13 +8,13 @@ public partial class Building_Normal_Service : Building_Normal {
 
 	internal virtual Goods Products => Goods.None;
 	internal bool Open => IsOperational && !IsOnFire;
-	internal bool Trading => DoesBusiness && IsStaffed;
+	internal bool Trading => IsManned && HasStock;
 	internal override bool DoesBusiness => Open && GoodsSupply.Covers(this);
-	internal override int Posts => 1;
+	internal override int Posts => 1 + Given(RoomPick.Workers);
 	internal int RoomHappiness { get; set; }
-	internal ShopStock Stock { get; } = new();
+	internal FactoryGoods Delivered { get; } = new();
 	/// <summary>For everybody who has finished shopping here.</summary>
-	internal int VisitorHappiness => RoomHappiness + Stock.BonusAt(Time.time);
+	internal int VisitorHappiness => RoomHappiness + Given(RoomPick.Happiness) + Delivered.BonusAt(Time.time);
 	private protected virtual string Sign => Facade.sprite.name;
 	protected void ShowSign() => BuildingSign.Show(this, Sign);
 	internal bool IsEstablished => Ready;
@@ -52,7 +52,7 @@ public partial class Building_Normal_Service : Building_Normal {
 
     internal void Please(CitizenBehaviour customer)
     {
-        if (Trading && customer.mood != null)
+        if (customer.mood != null)
             customer.mood.Enjoy(BuffKind.Shops, Kinds.ToString(), VisitorHappiness);
     }
 
@@ -60,6 +60,7 @@ public partial class Building_Normal_Service : Building_Normal {
 	{
 		base.Update();
 		NoteStaff();
+		Restock(Time.deltaTime);
 		if (!IsOperational)
 		{
 			targetScript.SetValidTarget(false);

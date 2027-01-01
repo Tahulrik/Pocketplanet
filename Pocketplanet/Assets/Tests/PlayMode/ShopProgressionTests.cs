@@ -137,7 +137,8 @@ namespace PocketPlanet.PlayTests
 			var pantry = all[1];
 			UpgradeRoom(pantry);
 			UpgradeRoom(all[0]);
-			float health = Get<float>(shop, "MaxHealth");
+			int limit = Get<int>(shop, "StockLimit");
+			Assert.AreEqual(15, limit, "The pantry holds more");
 			Simulate(4);
 			Assert.AreEqual("Doughnuts", Get<string>(shop, "DisplayName"), "There is no level to lose");
 			Upgrade(shop, "Barber");
@@ -146,7 +147,7 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual(2, Get<int>(all[0], "Level"));
 			Assert.IsFalse((bool)Call(pantry, "TryUpgrade", game), "That room is gone");
 			Assert.AreEqual(2, Get<int>(all[1], "Level"));
-			Assert.AreEqual(health, Get<float>(shop, "MaxHealth"));
+			Assert.AreEqual(limit, Get<int>(shop, "StockLimit"));
 		}
 
 		[UnityTest]

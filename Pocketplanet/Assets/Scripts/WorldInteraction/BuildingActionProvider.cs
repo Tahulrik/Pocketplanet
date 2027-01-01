@@ -255,19 +255,21 @@ public class BuildingActionProvider : IContextActionProvider
 	{
 		string status = building.IsOnFire && building.IsUnderWork ? "On fire, work is paused" : building.IsOnFire ? "On fire" : building.IsUnderRepair ? "Under repair"
 			: building is Bridge { IsBroken: true } ? "Broken"
-			: building is Building_Normal_Service { Open: true, DoesBusiness: false } ? "No goods" : building.IsOperational ? "Operational" : "Inactive";
+			: building is Building_Normal_Service { Open: true, DoesBusiness: false } ? "No goods" : building is Building_Normal_Service { Open: true, HasStock: false } ? "Sold out" : building.IsOperational ? "Operational" : "Inactive";
 		if (building is Building_Normal_Service_Store shop)
 		{
 			string products = shop.Products == Goods.None ? "General goods" : shop.Products.ToString();
 			if (shop.Upcoming is { } next)
 				products += $"\nBecoming {next.Name} · {Mathf.FloorToInt(shop.UpgradeProgress * 100)}%";
-			return $"{status} · {products}{ShopReport.Of(shop)}\n{Condition(shop)}\n{WealthGrowth.Describe(shop)}\nInside {shop.PeopleInside.Count}{StaffReport.Of(shop)}{Delivery(shop)}";
+			return $"{status} · {products}{ShopReport.Appeal(shop)}{ShopReport.Of(shop)}\n{Condition(shop)}\n{WealthGrowth.Describe(shop)}\nInside {shop.PeopleInside.Count}{StaffReport.Of(shop)}{Delivery(shop)}";
 		}
 		string occupancy = building is Building_Normal_Residence house
 			? $"Residents {building.Inhabitants.Count(person => person != null)} / {house.Places}"
 			: $"Inside {building.PeopleInside.Count(person => person != null)}";
 		if (building is Building_Normal_Residence home)
 			occupancy += ShopReport.Of(home) + Nuisance(home);
+		if (building is Building_Normal_Service restaurant)
+			occupancy += ShopReport.Of(restaurant);
 		if (building is Resort resort)
 			occupancy = $"Guests {resort.PeopleInside.Count - resort.Suites.GuestsInside} / {resort.GuestPlaces}" + (resort.Suites.All.Count > 0 ? $" · Suites {resort.Suites.All.Count}" : "");
 		if (building is Building_PublicService_MissileSilo silo)
@@ -297,7 +299,7 @@ public class BuildingActionProvider : IContextActionProvider
 		CityGuests.Soften(NeighbourNuisance.At(home)) is var nuisance and > 0 ? $"\nFactory or plant nearby: Happiness −{nuisance}" : "";
 
 	static string Delivery(Building_Normal_Service shop) =>
-		shop.Stock.BonusAt(Time.time) is var bonus and > 0 ? $"\nFactory goods: Happiness +{bonus} per customer" : "";
+		shop.Delivered.BonusAt(Time.time) is var bonus and > 0 ? $"\nFactory goods: Happiness +{bonus} per customer" : "";
 
 	static string WayDown(EntranceRoutes entrances, BunkerEntrance entrance)
 	{

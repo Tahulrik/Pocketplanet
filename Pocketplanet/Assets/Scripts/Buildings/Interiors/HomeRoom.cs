@@ -5,29 +5,24 @@ namespace Buildings
 {
 	public enum RoomKind { Bedroom, Study, LivingRoom, Kitchen }
 
-	/// <summary>What the player can let one upgrade of a home room add.</summary>
-	public enum RoomPick { People = 1, Happiness = 2 }
-
 	/// <summary>A room that adds what the player picked for each of its levels, as far as the people living there are wealthy enough.</summary>
-	public sealed class HomeRoom : InteriorRoom
+	public sealed class HomeRoom : InteriorRoom, IPickRoom
 	{
-		public const int PeoplePerPick = 1;
-		public const int HappinessPerPick = 2;
-
-		readonly List<RoomPick> picks = new();
-		RoomPick? next;
+		static readonly RoomPick[] choices = { RoomPick.People, RoomPick.Happiness };
 
 		public RoomKind Kind { get; }
 		internal Building_Normal_Residence Home { private get; set; }
+		internal RoomPicks Picks { get; } = new();
 
 		internal HomeRoom(int index, RoomKind kind, string name, string activity, string first, string second)
 			: base(index, name, activity, RoomBenefit.Happiness, first, 0, second, 0) => Kind = kind;
 
-		/// <summary>One for each level above the first.</summary>
-		public IReadOnlyList<RoomPick> Picks => picks;
-		public int Places => Counting(RoomPick.People) * PeoplePerPick;
+		public IReadOnlyList<RoomPick> Choices => choices;
+		public int WorthOf(RoomPick pick) => pick == RoomPick.People ? 1 : 2;
+		public int Given(RoomPick pick) => Picks.Count(pick) * WorthOf(pick);
+		public int Places => Given(RoomPick.People);
 		/// <summary>The happiness that everybody gets from a visit, once.</summary>
-		public override int Bonus => Counting(RoomPick.Happiness) * HappinessPerPick;
+		public override int Bonus => Given(RoomPick.Happiness);
 
 		public override string UpgradeLock => Complete || Home == null || Level < HighestFor(WealthStanding.HomeLimit(Home) ?? 0)
 			? null : Level == 1 ? "Needs a level 2 job" : "Needs a level 3 job";
@@ -36,20 +31,11 @@ namespace Buildings
 
 		static int HighestFor(int wealth) => Mathf.Clamp(wealth, 1, MaxLevel);
 
-		int Counting(RoomPick kind)
-		{
-			int count = 0;
-			foreach (var pick in picks)
-				if (pick == kind)
-					count++;
-			return count;
-		}
-
 		public bool TryUpgrade(GameHandler game, RoomPick pick)
 		{
 			if (!TryUpgrade(game))
 				return false;
-			next = pick;
+			Picks.Plan(pick);
 			return true;
 		}
 
@@ -60,24 +46,19 @@ namespace Buildings
 			if (IsUnderConstruction && Level >= highest)
 			{
 				StopWork();
-				next = null;
+				Picks.DropPlan();
 				PayBack(GameHandler.Instance);
 			}
 			if (Level <= highest)
 				return;
 			Level = highest;
-			picks.RemoveRange(Level - 1, picks.Count - (Level - 1));
+			Picks.FallTo(Level);
 		}
 
-		// Loading repeats the upgrades, whose picks are known then. A save from before the picks gets what suits the room.
+		// A save from before the picks gets what suits the room.
 		protected override void ApplyUpgrade()
 		{
-			if (picks.Count >= Level - 1)
-				return;
-			var pick = next ?? UsualPick;
-			next = null;
-			picks.Add(pick);
-			if (pick == RoomPick.People && Home != null)
+			if (Picks.Reach(Level, UsualPick) == RoomPick.People && Home != null)
 				Home.Welcome();
 		}
 
@@ -86,23 +67,6 @@ namespace Buildings
 		{
 			if (!game.UnlimitedFunds)
 				game.AddGamePoints(Price);
-		}
-
-		internal IEnumerable<int> Write()
-		{
-			for (int i = 0; i < MaxLevel - 1; i++)
-				yield return i < picks.Count ? (int)picks[i] : 0;
-			yield return next.HasValue ? (int)next.Value : 0;
-		}
-
-		internal const int WrittenValues = MaxLevel;
-
-		internal void Read(System.ReadOnlySpan<int> written)
-		{
-			picks.Clear();
-			for (int i = 0; i < MaxLevel - 1 && written[i] > 0; i++)
-				picks.Add((RoomPick)written[i]);
-			next = written[MaxLevel - 1] > 0 ? (RoomPick)written[MaxLevel - 1] : null;
 		}
 	}
 }

@@ -58,10 +58,12 @@ namespace Buildings
 		/// <summary>Upgrades that were under way. They are paid already.</summary>
 		private protected virtual void ResumeWork(SavedValues from) { }
 
+		private protected virtual float ExtraHealthIn(SavedValues from) => from.Number("extraHealth");
+
 		void LoadCondition(SavedValues from)
 		{
 			Wealth.Load(from);
-			MaxHealth = plainMaxHealth + from.Number("extraHealth");
+			MaxHealth = plainMaxHealth + ExtraHealthIn(from);
 			Health = TakesDamage ? Mathf.Clamp(from.Number("health", MaxHealth), 1f, MaxHealth) : MaxHealth;
 			SettleRooms();
 			roomDamage.Resume(from.Numbers("losses"), MaxHealth);

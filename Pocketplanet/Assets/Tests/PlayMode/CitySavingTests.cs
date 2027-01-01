@@ -260,6 +260,25 @@ namespace PocketPlanet.PlayTests
 			Assert.IsTrue(Get<bool>(shop, "CanLoseLevel"));
 		}
 
+		[UnityTest]
+		public IEnumerator AShopKeepsItsStockAndRoomPicks()
+		{
+			yield return Build("Shop_Wide", Middle(Here) + 1.5f);
+			var pick = System.Enum.Parse(GameType("Buildings.RoomPick"), "Workers");
+			var room = Get<IEnumerable>(Made, "InteriorRooms").Cast<object>().First();
+			for (int i = 0; i < 2; i++)
+			{
+				Call(Game, "AddGamePoints", 1);
+				room.GetType().GetMethod("TryUpgrade", new[] { GameType("GameHandler"), pick.GetType() }).Invoke(room, new[] { Game, pick });
+				Call(room, "FinishWork");
+			}
+			Set(Get<object>(Made, "Stock"), "<Count>k__BackingField", 4);
+			yield return SaveAndOpen();
+			var shop = Reopened("Shop_Wide");
+			Assert.AreEqual(3, Get<int>(shop, "Posts"));
+			Assert.AreEqual(4, Get<int>(Get<object>(shop, "Stock"), "Count"), 1);
+		}
+
 		// As it was written before shops could change type for ever.
 		[UnityTest]
 		public IEnumerator AShopFromAnOlderSaveOpensAsWhatItWas()
@@ -275,11 +294,16 @@ namespace PocketPlanet.PlayTests
 						entries.RemoveAt(i);
 				Call(record, "Set", "branch", "/Dealership/Auto mall");
 				Call(record, "Set", "rooms", "2 3");
+				Call(record, "Set", "roomPicks", "");
+				Call(record, "Set", "extraHealth", "50");
 			});
 			var shop = Reopened(Shop);
 			Assert.AreEqual("Auto mall", Get<string>(shop, "DisplayName"));
 			Assert.AreEqual("Food, Cars", Get<object>(shop, "Products").ToString(), "It keeps its doughnut counter");
 			CollectionAssert.AreEqual(new[] { 2, 3 }, Get<IEnumerable>(shop, "InteriorRooms").Cast<object>().Take(2).Select(room => Get<int>(room, "Level")).ToArray());
+			Assert.AreEqual(1, Get<int>(shop, "VisitorHappiness"), "The counter makes customers happier");
+			Assert.AreEqual(20, Get<int>(shop, "StockLimit"), "The stockroom holds more");
+			Assert.AreEqual(Get<float>(shop, "plainMaxHealth"), Get<float>(shop, "MaxHealth"));
 			Assert.AreEqual(1, Call(shop, "PriceOf", ShopTypeNamed("Dealership")));
 		}
 

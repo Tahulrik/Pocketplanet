@@ -108,6 +108,13 @@ namespace Citizens
 			picture.enabled = false;
 		}
 
+		internal void LeaveAtKerb()
+		{
+			height = RoadLanes.Kerb;
+			picture.enabled = true;
+			Show();
+		}
+
 		internal void Assign(CitizenBehaviour driver) => Driver = driver;
 
 		/// <summary>For a crew, which then goes everywhere with it.</summary>
@@ -134,6 +141,20 @@ namespace Citizens
 			isRetired = true;
 			if (!isMoving)
 				Destroy(gameObject);
+		}
+
+		/// <summary>Where people would stand if it stopped here.</summary>
+		internal float ExitOnFoot => Ground(arc);
+
+		/// <summary>It is gone for good. Whoever sits inside gets out at the roadside.</summary>
+		internal void Wreck()
+		{
+			Military.Blast.At(transform.position, .4f, picture.sortingOrder + 1);
+			Retire();
+			if (!isMoving)
+				return;
+			GiveUp();
+			Arrive();
 		}
 
 		internal void Carry(CitizenBehaviour lead, Transform destination, CitizenBehaviour person)

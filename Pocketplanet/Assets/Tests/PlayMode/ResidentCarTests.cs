@@ -120,6 +120,91 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual(0f, HeightOf(person), .05f);
 		}
 
+		void Strike(Vector2 place) => Call(GameType("AreaHit"), "Around", place, .5f, 0f, false);
+
+		[UnityTest]
+		public IEnumerator ABlowDestroysAParkedCar_ButNoneInTheGarage()
+		{
+			yield return Resident(shore = Shores(Here)[1] - 1f, owner: true);
+			Assert.AreEqual("in the garage", Whereabouts);
+			Strike(Get<Component>(Car, "vehicle").transform.position);
+			Assert.IsNotNull(Car);
+			yield return Build(Shop, ArcRange.Wrap(shore - 5f, Frame.Circumference));
+			SetAction(person, "BuyFromStore", person, Made);
+			yield return Until(() => Whereabouts == "driving", 10);
+			yield return Until(() => Whereabouts == "parked", 30);
+			var vehicle = Get<Component>(Car, "vehicle");
+			Strike(vehicle.transform.position);
+			yield return null;
+			Assert.IsTrue(vehicle == null);
+			Assert.IsNull(Car);
+			Assert.IsFalse(Get<bool>(Get<object>(person, "Needs"), "OwnsCar"));
+		}
+
+		[UnityTest]
+		public IEnumerator ABlowDestroysADrivingCar_AndItsDriverWalksOn()
+		{
+			yield return Resident(shore = Shores(Here)[1] - 1f, owner: true);
+			yield return Build(Shop, ArcRange.Wrap(shore - 6f, Frame.Circumference));
+			SetAction(person, "BuyFromStore", person, Made);
+			yield return Until(() => Whereabouts == "driving", 10);
+			Strike(Get<Component>(Car, "vehicle").transform.position);
+			Assert.IsNull(Car);
+			Assert.IsFalse(Get<bool>(Get<object>(person, "Travel"), "Riding"));
+			yield return Until(() => IsInside(person, Made), 60, "They never got there on foot");
+		}
+
+		[UnityTest]
+		public IEnumerator ACarThatIsTheOnlyWayHomeIsSpared()
+		{
+			yield return ShopAcross();
+			var shop = Made;
+			yield return PlaceHome(ArcRange.Wrap(shore - 3f, Frame.Circumference));
+			var home = Made;
+			yield return Resident(shore - 1f, owner: true);
+			Set(person, "HomeBuilding", home);
+			SetAction(person, "BuyFromStore", person, shop);
+			yield return Until(() => Whereabouts == "driving", 10);
+			yield return Until(() => Whereabouts == "parked", 30);
+			Strike(Get<Component>(Car, "vehicle").transform.position);
+			Assert.IsNotNull(Car);
+			Assert.IsTrue(CanReach(home));
+		}
+
+		[UnityTest]
+		public IEnumerator ANewCarComesFromADealershipAroundTheHome_AndIsDrivenAway()
+		{
+			yield return Resident(ArcOf(Home) + 2f, owner: false);
+			Set(person, "HomeBuilding", Home);
+			yield return Build("Shop_Medium", Middle(There));
+			var far = Made;
+			BecomeShop(far, "Dealership");
+			person.GetType().GetProperty("LastWorkplace", Members).SetValue(person, far);
+			Assert.IsNull(Call(Get<object>(person, "Needs"), "CarPurchase", person), "It has to cover their home");
+			yield return Build("Shop_Medium", ArcOf(Home) + 2f);
+			var near = Made;
+			BecomeShop(near, "Dealership");
+			var errand = Call(Get<object>(person, "Needs"), "CarPurchase", person);
+			Assert.IsNotNull(errand);
+			Set(person, "CurrentAction", errand);
+			yield return Until(() => IsInside(person, near), 30);
+			yield return Until(() => Car != null && Whereabouts == "driving", 60, "They left it there");
+			Assert.AreEqual(9, Get<int>(Get<object>(near, "Stock"), "Count"), 1);
+			yield return Until(() => Whereabouts == "in the garage", 30);
+		}
+
+		[UnityTest]
+		public IEnumerator WhoeverGotHomeWithoutTheirNewCar_DoesNotStayHomeForIt()
+		{
+			yield return Resident(ArcOf(Home) + 6f, owner: true);
+			Set(person, "HomeBuilding", Home);
+			Call(Car, "AwaitFirstDrive");
+			Call(Car, "PutAway", Home);
+			Assert.IsFalse(Get<bool>(Car, "IsNew"));
+			Assert.AreEqual("parked", Whereabouts);
+			Assert.IsNull(Call(person, "BringCarHome"));
+		}
+
 		[UnityTest]
 		public IEnumerator AShortWayIsWalked()
 		{

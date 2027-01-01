@@ -86,7 +86,7 @@ internal sealed class Fireball : MonoBehaviour
     {
         landed = true;
         KnockDown.Around(transform.position, BlastReach);
-        AreaHit.OnBuildings(transform.position, BlastReach, BlockzillaRules.Fireball, ignites: true);
+        AreaHit.Around(transform.position, BlastReach, BlockzillaRules.Fireball, ignites: true);
         AudioManager.Active?.At(Cue.Impact, transform.position, .2f);
     }
 }
