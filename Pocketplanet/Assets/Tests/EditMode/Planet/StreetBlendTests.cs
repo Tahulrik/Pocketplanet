@@ -51,8 +51,15 @@ namespace PocketPlanet.Planet.Tests
             Assert.Less(before, 60);
             Assert.Greater(after, 195);
             Assert.AreEqual((before + after) / 2f, At(street, ArcRange.Wrap(start + 3, Circumference)), 5);
-            Assert.AreEqual(before, At(street, start + .1f), 8);
-            Assert.AreEqual(after, At(street, ArcRange.Wrap(start + 5.9f, Circumference)), 8);
+            AssertRisesEvenly(street, start - .2f, start + 6.2f, (after - before) / (6 * Samples / Circumference));
+        }
+
+        // Every sample may differ from the one before it by its share of the way across, and by one for rounding.
+        static void AssertRisesEvenly(byte[] street, float from, float to, float share)
+        {
+            int first = (int)(from / Circumference * Samples), last = (int)(to / Circumference * Samples);
+            for (int i = first + 1; i <= last; i++)
+                Assert.That(street[i % Samples] - street[(i - 1) % Samples], Is.InRange(0, share + 1), $"Sample {i - first}");
         }
 
         [Test]

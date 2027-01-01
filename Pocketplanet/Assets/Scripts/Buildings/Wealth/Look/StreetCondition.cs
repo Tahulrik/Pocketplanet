@@ -11,7 +11,7 @@ namespace Buildings
 	{
 		const float Interval = 1;
 		const float HappiestFrom = 60;
-		// Nobody lives in a shop or a station, so those feel like the city does and say little about their own street.
+		// A building that only feels or looks like the city does says little about its own street.
 		const float CityWeight = .25f;
 		// A short chat changes less than this, and nobody plants or tramples flowers for that.
 		const int SmallestChange = 6;
@@ -57,18 +57,21 @@ namespace Buildings
 						bridged.Add(bridge.Sea);
 				}
 				else if (building.IsAbandoned)
-					Add(arc, 0, 0, 1);
+					Add(arc, 0, 1, 0, 1);
 				else
 				{
 					float? home = BuildingMood.Of(building);
-					Add(arc, building.Wealth.Look / (int)WealthLevel.Wealthy, MoodLook(home ?? GameHandler.Instance.Mood.Average), home.HasValue ? 1 : CityWeight);
+					Add(arc, building.Wealth.Look / (int)WealthLevel.Wealthy, WeightOf(WealthStanding.Of(building).HasValue),
+						MoodLook(home ?? GameHandler.Instance.Mood.Average), WeightOf(home.HasValue));
 				}
 			}
 		}
 
-		void Add(float arc, float riches, float happiness, float moodWeight)
+		static float WeightOf(bool isItsOwn) => isItsOwn ? 1 : CityWeight;
+
+		void Add(float arc, float riches, float wealthWeight, float happiness, float moodWeight)
 		{
-			wealth.Add((arc, riches, 1));
+			wealth.Add((arc, riches, wealthWeight));
 			mood.Add((arc, happiness, moodWeight));
 		}
 
