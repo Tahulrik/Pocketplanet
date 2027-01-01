@@ -10,6 +10,7 @@ namespace PocketPlanet.Planet.Editor
         const string SkyName = "Sky";
         const string MountainsName = "Mountains";
         const string FlowersName = "Flowers";
+        const string WildlifeName = "Wildlife";
         static readonly string[] MountainSprites = { "Mountain_01", "Mountain_02", "Mountain_03" };
         static readonly string[] GreenMountainSprites = { "Mountain_Green_01", "Mountain_Green_02", "Mountain_Green_03" };
         const string NatureFolder = "Assets/Graphics/Nature";
@@ -65,6 +66,7 @@ namespace PocketPlanet.Planet.Editor
             AddTrees(ReplaceChild(planetRoot, TreesName));
             AddMountains(ReplaceChild(planetRoot, MountainsName));
             ReplaceChild(planetRoot, FlowersName).AddComponent<FlowerMeadow>();
+            ReplaceChild(planetRoot, WildlifeName).AddComponent<Wildlife>();
         }
 
         static void AddMountains(GameObject holder)
