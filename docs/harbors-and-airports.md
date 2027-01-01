@@ -1,6 +1,6 @@
 # Harbors and airports
 
-Two harbors get a ship between them, two airports a plane. Everyone uses them the way they use the [subway](subway.md): residents on errands, criminals, and crews with their patients and suspects.
+Two harbors get a ship between them, two airports a plane. Everyone uses them the way they use the [subway](subway.md): residents on errands, criminals, and crews with their patients and suspects. Both start [small](building-scale.md#station-sizes), with the same ships, planes and seats as later.
 
 [Harbor](superpowers/previews/harbor.png) · [Ship at sea](superpowers/previews/harbor-ship-at-sea.png) · [Take-off](superpowers/previews/airport-take-off.png) · [Crash](superpowers/previews/airport-crash.png)
 

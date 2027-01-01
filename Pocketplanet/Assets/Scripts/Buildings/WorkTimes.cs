@@ -28,6 +28,7 @@ namespace Buildings
 
 		internal const float StationCore = 90f;
 		internal const float StationModule = 45f;
+		internal const float LandmarkGrowth = 90f;
 		internal const float Bunker = 120f;
 		internal const float Generator = 120f;
 		internal const float Vault = 180f;

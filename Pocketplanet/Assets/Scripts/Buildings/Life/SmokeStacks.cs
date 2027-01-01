@@ -19,7 +19,8 @@ namespace Buildings
             {
                 (new Vector2(0.77f, 0.985f), 1.9f, 1.8f),
                 (new Vector2(0.9f, 0.845f), 1.4f, 1.5f)
-            }
+            },
+            ["FactorySmall"] = new[] { (new Vector2(0.84f, 0.94f), 1.4f, 1.5f) }
         };
 
         Smoke[] plumes;

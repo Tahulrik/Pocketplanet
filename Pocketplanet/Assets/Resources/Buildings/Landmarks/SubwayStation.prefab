@@ -66,7 +66,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.34}
+  m_Offset: {x: 0, y: 0.25}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -76,7 +76,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1.2, y: 0.68}
+  m_Size: {x: 0.56, y: 0.5}
   m_EdgeRadius: 0
 --- !u!1 &1910972169052371333
 GameObject:
@@ -222,7 +222,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: aee518a7e515bb4448cf4f05fd4de9ea, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 51dff5e439bb474e89b287bc23874a08, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -447,3 +447,4 @@ MonoBehaviour:
   fromConstruction: 0
   buildingSize: 3
   SoundHolder: {fileID: 1632358959552050, guid: 8fdbd7f77b9a9124c8671334eeaa13c5, type: 3}
+  fullFront: {fileID: 21300000, guid: aee518a7e515bb4448cf4f05fd4de9ea, type: 3}

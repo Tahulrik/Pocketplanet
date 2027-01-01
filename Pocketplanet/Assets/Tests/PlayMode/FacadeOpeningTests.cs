@@ -32,7 +32,7 @@ namespace PocketPlanet.PlayTests
                 var map = lookup.Invoke(null, new object[] { art });
                 Assert.NotNull(map, art);
                 var windows = Get<IReadOnlyList<Rect>>(map, "Windows");
-                Assert.IsNotEmpty(windows, art);
+                Assert.IsNotEmpty(Get<IReadOnlyList<Rect>>(map, "Hearths"), art);
                 var door = Get<Rect>(map, "Door");
                 var size = facade.localBounds.size;
                 CheckRect(door, size, art);
