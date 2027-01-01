@@ -11,6 +11,7 @@ public sealed class HouseInterior : MonoBehaviour
 	SitePlan plan;
 	Household household;
 	RoomInspector inspector;
+	JobMenu jobs;
 	Camera view;
 	HouseCamera focus;
 	HouseCutaway cutaway;
@@ -103,14 +104,35 @@ public sealed class HouseInterior : MonoBehaviour
 		var count = Frame(stage, "People", 0, 0, 570, 90, HudFrame.Dark);
 		people = count.rectTransform;
 		Panel(people, "Show household", 240, 5, 28, 18, Cream, UiShapes.Arrow).transform.localRotation = Quaternion.Euler(0, 0, 180);
-		cutaway = new HouseCutaway(rooms.transform, facade, house, room => { household.Dismiss(); inspector.Select(room); });
-		inspector = new RoomInspector(stage, house, cutaway.Tiles);
-		household = new Household(house, cutaway.Tiles, Label(people, "", 32, Cream, 5), inspector.Inspect);
-		Click(count, () => { inspector.Dismiss(); household.Toggle(); });
+		cutaway = new HouseCutaway(rooms.transform, facade, house, ShowRoom);
+		inspector = new RoomInspector(stage, house, cutaway.Tiles, ChangeJob);
+		jobs = new JobMenu(stage);
+		household = new Household(house, cutaway.Tiles, Label(people, "", 32, Cream, 5), Inspect);
+		Click(count, () => { inspector.Dismiss(); jobs.Dismiss(); household.Toggle(); });
 		household.Refresh();
 	}
 
-	bool DismissPopup() => inspector.Dismiss() || household.Dismiss();
+	void ShowRoom(InteriorRoom room)
+	{
+		DismissPopup();
+		inspector.Select(room);
+	}
+
+	void Inspect(CitizenPortrait person, InteriorRoom room)
+	{
+		jobs.Dismiss();
+		inspector.Inspect(person, room);
+	}
+
+	void ChangeJob(Citizens.Citizen_Civilian person, RectTransform portrait)
+	{
+		DismissPopup();
+		jobs.Open(new WorkplaceCard(person, jobs), portrait);
+	}
+
+	bool StepBack() => jobs.StepBack() || inspector.CancelQuestion() || DismissPopup();
+
+	bool DismissPopup() => jobs.Dismiss() | inspector.Dismiss() | household.Dismiss();
 
 	void Layout()
 	{
@@ -145,22 +167,25 @@ public sealed class HouseInterior : MonoBehaviour
 			plan?.Refresh();
 			cutaway.RefreshState();
 			if (household.Refresh())
+			{
 				inspector.Layout();
+				jobs.Layout();
+			}
 			nextCheck = Time.unscaledTime + .2f;
 		}
 		inspector.Update();
+		jobs.Update();
 	}
 
 	void UpdateTransition()
 	{
-		bool covered = JobWindow.IsOpen;
-		bool moved = !covered && navigation.Update(frame, progress == 1 && !closing);
-		if (!covered && !closing && navigation.Leaves)
+		bool moved = navigation.Update(frame, progress == 1 && !closing);
+		if (!closing && navigation.Leaves)
 		{
 			DismissPopup();
 			closing = true;
 		}
-		if (!covered && CancelInput.TryUse() && !DismissPopup())
+		if (CancelInput.TryUse() && !StepBack())
 			closing = true;
 		bool resized = Screen.safeArea != lastArea;
 		if (resized)
@@ -184,6 +209,7 @@ public sealed class HouseInterior : MonoBehaviour
 		city.Fade(t);
 		cutaway.Project(view);
 		inspector.Layout();
+		jobs.Layout();
 		rooms.alpha = content.alpha = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.48f, 1, progress));
 		rooms.interactable = content.interactable = !closing && progress == 1;
 	}

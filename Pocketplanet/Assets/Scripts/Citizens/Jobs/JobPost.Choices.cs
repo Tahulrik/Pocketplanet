@@ -2,7 +2,8 @@ using System.Collections.Generic;
 
 namespace Citizens.Jobs
 {
-	internal enum SlotRule { Automatic, First, Closed }
+	/// <summary>Saved as numbers, so new ones go to the end.</summary>
+	internal enum SlotRule { Automatic, First, Closed, Last }
 
 	/// <summary>What the player decided about this post. It wins over whatever the labour market would do.</summary>
 	internal sealed partial class JobPost
@@ -13,6 +14,8 @@ namespace Citizens.Jobs
 		public SlotRule Rule { get; private set; }
 		/// <summary>Those who always come back here.</summary>
 		public IReadOnlyList<Citizen_Civilian> Team => team;
+		/// <summary>A post with a higher one is filled before the others.</summary>
+		public int Priority => Rule switch { SlotRule.First => 1, SlotRule.Last => -1, _ => 0 };
 		public bool IsClosed => Rule == SlotRule.Closed;
 		public bool HasRoom => !IsClosed && team.Count < TeamSize;
 

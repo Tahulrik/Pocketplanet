@@ -110,7 +110,9 @@ namespace PocketPlanet.PlayTests
 			yield return Until(() => People("Citizen_Civilian").Length > 0 && Get<object>(closed, "Staff") != null && Get<object>(shop, "Staff") != null, 30);
 			Call(FirstPost(shop), "TryKeep", People("Citizen_Civilian")[0]);
 			Call(FirstPost(closed), "SetRule", System.Enum.Parse(GameType("Citizens.Jobs.SlotRule"), "Closed"));
+			Call(FirstPost(shop), "SetRule", System.Enum.Parse(GameType("Citizens.Jobs.SlotRule"), "Last"));
 			yield return SaveAndOpen();
+			Assert.AreEqual("Last", Get<object>(FirstPost(Reopened(Shop)), "Rule").ToString());
 			Assert.AreSame(FirstPost(Reopened(Shop)), Get<object>(People("Citizen_Civilian")[0], "KeptAt"));
 			Assert.AreEqual("Closed", Get<object>(FirstPost(Reopened("Building_Normal_Store_Hardware")), "Rule").ToString());
 		}

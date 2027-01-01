@@ -1,115 +1,122 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 using static HouseWidgets;
 
-/// <summary>The frame around the lists about work: title, back, close, and a question on top when a choice is risky.</summary>
+/// <summary>Draws a card from the top down in the pop-up that rooms use as well, which becomes as high as needed.</summary>
 internal sealed class JobSheet
 {
-	const float Margin = 34;
-	const float HeaderHeight = 138;
-	readonly RectTransform frame;
-	readonly RectTransform header;
-	readonly RectTransform back;
-	readonly RectTransform exit;
-	readonly RectTransform question;
-	readonly Text title;
-	readonly Text words;
-	UnityAction agreed;
+	public const float Width = 600;
+	public const int TilesPerPage = 4;
+	const float Margin = 26;
+	const float Gap = 10;
+	const float ButtonHeight = 92;
+	const float TileHeight = 214;
+	const float NameHeight = 52;
+	const float DetailHeight = 26;
+	const float TileFoot = 20;
+	const float PictureHeight = 112;
+	const float CloseRoom = 84;
+	readonly HousePopup popup;
+	RectTransform content;
+	float end;
 
-	public JobList List { get; }
-	public bool IsAsking => question.gameObject.activeSelf;
+	static float Inner => Width - 2 * Margin;
 
-	public JobSheet(Transform canvas, UnityAction goBack, UnityAction close)
+	public JobSheet(HousePopup popup) => this.popup = popup;
+
+	public void Begin(UnityAction back)
 	{
-		var shade = Panel(canvas, "Shade", 0, 0, 0, 0, new Color32(11, 20, 45, 170));
-		Stretch(shade.rectTransform);
-		BankWidgets.ClickButton(shade, close);
-		var sheet = Frame(canvas, "Work", 0, 0, 0, 0, HudFrame.Dark);
-		sheet.raycastTarget = true;
-		frame = sheet.rectTransform;
-		header = OverlayFactory.CreateRect(frame, "Header");
-		title = Label(header, "", 46, Cream);
-		title.horizontalOverflow = HorizontalWrapMode.Wrap;
-		title.resizeTextForBestFit = true;
-		title.resizeTextMinSize = 24;
-		title.resizeTextMaxSize = 46;
-		back = Button(frame, "Back", "<", 94, 94, goBack);
-		exit = Button(frame, "Close", "×", 94, 94, close);
-		List = new JobList(frame);
-		question = CreateQuestion(out words);
+		if (content != null)
+			UnityEngine.Object.Destroy(content.gameObject);
+		content = OverlayFactory.CreateRect(popup.Body, "Card");
+		content.anchorMin = content.anchorMax = new Vector2(.5f, 1);
+		end = Margin;
+		if (back != null)
+			AddButton("Back", "<", new Vector2(47 - Width / 2, -47), new Vector2(66, 66), false, back);
 	}
 
-	public void Layout(Rect area)
+	public void Finish() => popup.Fit(end + Margin - Gap + FramePixel);
+
+	public void Heading(string words) => Write(words, 27, Teal, 34, CloseRoom);
+
+	public void Title(string words) => Write(words, 40, Ink, 50, CloseRoom);
+
+	public void Text(string words, int lines = 1) => Write(words, 27, Ink, 34 * lines + 6, 0);
+
+	/// <summary>A row of buttons of the same width. One without a label stays empty.</summary>
+	public void Buttons(params (string label, bool chosen, UnityAction press)[] buttons)
 	{
-		var size = area.width > area.height * 1.2f ? new Vector2(1320, 1000) : new Vector2(960, 1500);
-		frame.sizeDelta = size;
-		frame.localScale = Vector3.one * Mathf.Min(area.width / (size.x + 60), area.height / (size.y + 60));
-		frame.position = area.center;
-		float top = size.y / 2 - HeaderHeight / 2;
-		header.sizeDelta = new Vector2(size.x - 270, 94);
-		header.anchoredPosition = Vector2.up * top;
-		back.anchoredPosition = new Vector2(78 - size.x / 2, top);
-		exit.anchoredPosition = new Vector2(size.x / 2 - 78, top);
-		List.Place(Vector2.down * (HeaderHeight - Margin) / 2, new Vector2(size.x - 2 * Margin, size.y - HeaderHeight - Margin));
+		float width = (Inner - Gap * (buttons.Length - 1)) / buttons.Length;
+		for (int i = 0; i < buttons.Length; i++)
+			if (buttons[i].label != null)
+				AddButton(buttons[i].label, buttons[i].label, new Vector2(ColumnOf(i, width), -end - ButtonHeight / 2), new Vector2(width, ButtonHeight),
+				buttons[i].chosen, buttons[i].press);
+		end += ButtonHeight + Gap;
 	}
 
-	public void Show(string heading, bool canGoBack)
+	/// <summary>A row of pictures to choose from, with arrows when there are more.</summary>
+	public void Tiles(IReadOnlyList<JobTile> tiles, int page, Action<int> turnTo)
 	{
-		title.text = heading;
-		back.gameObject.SetActive(canGoBack);
-		Dismiss();
+		float width = (Inner - Gap * (TilesPerPage - 1)) / TilesPerPage;
+		for (int i = 0; i < TilesPerPage && page * TilesPerPage + i < tiles.Count; i++)
+			AddTile(tiles[page * TilesPerPage + i], new Vector2(ColumnOf(i, width), -end - TileHeight / 2), width);
+		end += TileHeight + Gap;
+		int pages = (tiles.Count + TilesPerPage - 1) / TilesPerPage;
+		if (pages < 2)
+			return;
+		Fit(Label(content, $"{page + 1} / {pages}", 31, Ink), new Rect(0, -end - ButtonHeight / 2, Inner / 3, ButtonHeight), 18);
+		Buttons(("<", false, () => turnTo((page + pages - 1) % pages)), (null, false, null), (">", false, () => turnTo((page + 1) % pages)));
 	}
 
-	public void Ask(string text, UnityAction yes)
+	static float ColumnOf(int index, float width) => -Inner / 2 + width / 2 + index * (width + Gap);
+
+	void AddTile(JobTile tile, Vector2 at, float width)
 	{
-		words.text = text;
-		agreed = yes;
-		question.gameObject.SetActive(true);
-		question.SetAsLastSibling();
+		var frame = Frame(content, tile.Name, at.x, at.y, width, TileHeight, tile.Choose == null ? HudFrame.Disabled : HudFrame.Light, 4);
+		if (tile.Choose != null)
+			Click(frame, tile.Choose);
+		float middle = (TileHeight - PictureHeight) / 2 - 8;
+		if (tile.Picture != null)
+			Panel(frame.transform, "Picture", 0, middle, width - 24, PictureHeight - 8, Color.white, tile.Picture).preserveAspect = true;
+		Fit(Label(frame.transform, tile.Name, 24, Ink), new Rect(0, TileFoot + DetailHeight + NameHeight / 2 - TileHeight / 2, width - 16, NameHeight), 15);
+		Fit(Label(frame.transform, tile.Detail, 20, HudFrame.Slate), new Rect(0, TileFoot + DetailHeight / 2 - TileHeight / 2, width - 16, DetailHeight), 13);
 	}
 
-	public void Dismiss()
+	void AddButton(string name, string label, Vector2 at, Vector2 size, bool chosen, UnityAction press)
 	{
-		question.gameObject.SetActive(false);
-		agreed = null;
+		var button = Frame(content, name, at.x, at.y, size.x, size.y, chosen ? HudFrame.Selected : press == null ? HudFrame.Disabled : HudFrame.Light, 5);
+		Fit(Label(button.transform, label, label.Length == 1 ? 46 : 31, Ink), new Rect(0, 5, size.x - 20, size.y - 20), 18);
+		if (press != null)
+			Click(button, press);
 	}
 
-	void Agree()
+	void Write(string words, int size, Color color, float height, float side)
 	{
-		var action = agreed;
-		Dismiss();
-		action?.Invoke();
+		Fit(Label(content, words, size, color), new Rect(0, -end - height / 2, Inner - 2 * side, height), 16);
+		end += height + Gap / 2;
 	}
 
-	RectTransform CreateQuestion(out Text text)
+	static void Fit(Text text, Rect area, int smallest)
 	{
-		var cover = Panel(frame, "Question", 0, 0, 0, 0, new Color32(11, 20, 45, 190));
-		cover.raycastTarget = true;
-		Stretch(cover.rectTransform);
-		var paper = Frame(cover.transform, "Paper", 0, 0, 840, 440, HudFrame.Light).transform;
-		text = Label(paper, "", 36, Ink);
+		var rect = text.rectTransform;
+		rect.anchorMin = rect.anchorMax = Vector2.one * .5f;
+		rect.sizeDelta = area.size;
+		rect.anchoredPosition = area.position;
 		text.horizontalOverflow = HorizontalWrapMode.Wrap;
-		text.rectTransform.offsetMin = new Vector2(50, 150);
-		text.rectTransform.offsetMax = new Vector2(-50, -30);
-		Button(paper, "Cancel", "Cancel", 350, 100, Dismiss).anchoredPosition = new Vector2(-190, -132);
-		Button(paper, "Do it anyway", "Do it anyway", 350, 100, Agree).anchoredPosition = new Vector2(190, -132);
-		cover.gameObject.SetActive(false);
-		return cover.rectTransform;
+		text.resizeTextForBestFit = true;
+		text.resizeTextMinSize = smallest;
+		text.resizeTextMaxSize = text.fontSize;
 	}
+}
 
-	static RectTransform Button(Transform parent, string name, string label, float width, float height, UnityAction press)
-	{
-		var button = Frame(parent, name, 0, 0, width, height, HudFrame.Selected);
-		Label(button.transform, label, label.Length == 1 ? 60 : 36, Ink, 5);
-		BankWidgets.ClickButton(button, press);
-		return button.rectTransform;
-	}
-
-	static void Stretch(RectTransform rect)
-	{
-		rect.anchorMin = Vector2.zero;
-		rect.anchorMax = Vector2.one;
-		rect.offsetMin = rect.offsetMax = Vector2.zero;
-	}
+/// <summary>Something to choose. Without an action it is grey.</summary>
+internal sealed class JobTile
+{
+	public string Name;
+	public string Detail;
+	public Sprite Picture;
+	public UnityAction Choose;
 }

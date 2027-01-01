@@ -8,6 +8,7 @@ using static HouseWidgets;
 
 internal sealed class RoomInspector
 {
+	const float WorkRow = 108;
 	readonly Building house;
 	readonly HousePopup popup;
 	readonly RoomTile[] tiles;
@@ -19,12 +20,12 @@ internal sealed class RoomInspector
 	readonly Text caption;
 	readonly Text wallet;
 	readonly Button work;
-	readonly Text workCaption;
+	readonly SlotPanel slots;
+	readonly System.Action<Citizen_Civilian, RectTransform> changeJob;
 	CitizenPortrait portrait;
 	CitizenBehaviour Person => portrait?.Person;
 	int points = -1;
 	int secondsLeft;
-	int? staffed;
 	int level;
 	string upgradeLock;
 	bool asking;
@@ -33,8 +34,9 @@ internal sealed class RoomInspector
 	InteriorRoom Room { get; set; }
 	RoomTile Tile => tiles[Room.Index];
 
-	public RoomInspector(RectTransform parent, Building house, RoomTile[] tiles)
+	public RoomInspector(RectTransform parent, Building house, RoomTile[] tiles, System.Action<Citizen_Civilian, RectTransform> changeJob)
 	{
+		this.changeJob = changeJob;
 		this.house = house;
 		this.tiles = tiles;
 		popup = new HousePopup(parent, () => Dismiss());
@@ -57,13 +59,15 @@ internal sealed class RoomInspector
 		Label(view.transform, "View room", 36, Ink, 5);
 		var staff = Frame(root, "Workers", 0, -211, 590, 98, HudFrame.Selected);
 		work = Click(staff, OpenWork);
-		workCaption = Label(staff.transform, "", 36, Ink, 5);
+		Label(staff.transform, "Change job", 36, Ink, 5);
+		slots = new SlotPanel(root, house, -HousePopup.BaseHeight / 2 + 6, RefreshSlots);
 	}
 
 	public bool Dismiss()
 	{
 		if (Room == null)
 			return false;
+		slots.Show(false);
 		popup.Root.gameObject.SetActive(false);
 		Tile.Refresh(false);
 		portrait?.Highlight(false);
@@ -72,6 +76,9 @@ internal sealed class RoomInspector
 		asking = false;
 		return true;
 	}
+
+	/// <summary>Takes back a question, so the room is shown again. False if nothing was asked.</summary>
+	public bool CancelQuestion() => slots.Cancel();
 
 	public void Layout()
 	{
@@ -98,9 +105,10 @@ internal sealed class RoomInspector
 			return;
 		if (portrait != null && (portrait.Root == null || Person == null || !house.PeopleInside.Contains(Person.gameObject)))
 			Dismiss();
-		else if (house.Staff?.Present != staffed || points != GameHandler.Instance.gamePoints || secondsLeft != SecondsLeft
+		else if (points != GameHandler.Instance.gamePoints || secondsLeft != SecondsLeft
 			|| level != Room.Level || upgradeLock != Room.UpgradeLock)
 			Refresh();
+		slots.Update();
 	}
 
 	void Press()
@@ -109,6 +117,11 @@ internal sealed class RoomInspector
 			return;
 		if (portrait != null)
 			return;
+		if (slots.Risk != null)
+		{
+			slots.CloseAnyway();
+			return;
+		}
 		if (asking)
 			Room.TryUpgrade(GameHandler.Instance);
 		asking = !asking;
@@ -117,10 +130,16 @@ internal sealed class RoomInspector
 
 	void Refresh()
 	{
+		Describe();
+		if (slots.Risk is { } service)
+			DescribeRisk(service);
+	}
+
+	void Describe()
+	{
 		Tile.Refresh(true);
 		var person = Person;
 		ShowWork(person);
-		staffed = house.Staff?.Present;
 		points = GameHandler.Instance.gamePoints;
 		secondsLeft = SecondsLeft;
 		level = Room.Level;
@@ -224,26 +243,41 @@ internal sealed class RoomInspector
 		_ => "sun chairs"
 	};
 
-	bool HasSlots => Room.Index == WorkRoom && !Room.IsPlanned && Workplaces.HasSlots(house);
-
 	// A station's crew waits in its second room. Everywhere else people work in the first.
 	int WorkRoom => house is EmergencyStation ? 1 : 0;
 
 	void ShowWork(CitizenBehaviour person)
 	{
-		bool shown = person != null ? JobActions.ResidentBehind(person) != null : HasSlots;
+		bool shown = person != null && JobActions.ResidentBehind(person) != null;
 		work.gameObject.SetActive(shown);
-		popup.Extend(shown);
-		if (shown)
-			workCaption.text = person != null ? "Change job" : $"Workers   ·   {house.Staff.Present} / {house.Staff.Posts.Count}";
+		float row = shown ? WorkRow : 0;
+		slots.Show(person == null && Room.Index == WorkRoom && !Room.IsPlanned, row);
+		popup.Fit(HousePopup.BaseHeight + row + slots.Height);
+	}
+
+	void RefreshSlots()
+	{
+		if (Room == null)
+			return;
+		Refresh();
+		Layout();
+	}
+
+	void DescribeRisk(UtilityKind service)
+	{
+		asking = false;
+		heading.text = "Close this slot anyway?";
+		item.text = $"The city loses its {service.ToString().ToLowerInvariant()}";
+		effect.text = "Nobody would be left at the plant";
+		wallet.gameObject.SetActive(false);
+		action.gameObject.SetActive(true);
+		SetButton("Close anyway", true);
 	}
 
 	void OpenWork()
 	{
-		if (Person == null)
-			JobWindow.Open(house);
-		else if (JobActions.ResidentBehind(Person) is { } resident)
-			JobWindow.Open(resident);
+		if (Person != null && JobActions.ResidentBehind(Person) is { } resident)
+			changeJob(resident, portrait.Root);
 	}
 
 	void DescribePlan()

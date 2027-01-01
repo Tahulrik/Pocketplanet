@@ -20,7 +20,7 @@ internal static class JobActions
 	public static ContextAction For(Citizen_Civilian resident) =>
 		new ContextAction("Job", menu =>
 		{
-			if (JobWindow.Open(resident))
+			if (CityJobMenu.Open(resident))
 				menu.Close();
 			else
 				menu.ShowInfo("Not possible right now");

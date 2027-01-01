@@ -122,6 +122,42 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual("Water", Risk("OfClosing", PostOf(WaterPlant)).ToString());
 		}
 
+		static Component PersonIn(Component shop, string shift) => Get<Component>(Activator.CreateInstance(GameType("Citizens.Jobs.SlotPlace"),
+			PostOf(shop), Enum.Parse(GameType("Citizens.Jobs.Shift"), shift)), "Person");
+
+		[UnityTest]
+		public IEnumerator ALastSlotIsFilledAfterTheOthers_AndGivesItsWorkerToThem()
+		{
+			MovePlantsOutOfReach();
+			Component last = null, usual = null;
+			yield return ShopAt(town + 2, made => last = made);
+			SetRule(last, "Last");
+			yield return Until(() => IsStaffed(last), 90);
+			var worker = WorkerAt(last);
+			yield return ShopAt(town - 2, made => usual = made);
+			yield return Until(() => WorkerAt(usual) == worker, 20, "The last slot held on to its worker");
+			yield return new WaitForSeconds(5);
+			Assert.AreSame(worker, WorkerAt(usual));
+			Assert.IsNull(WorkerAt(last));
+		}
+
+		[UnityTest]
+		public IEnumerator ASlotShowsWhoWorksNow_AndWhoIsKeptForTheNextShift()
+		{
+			MovePlantsOutOfReach();
+			yield return PlaceHome(town - 1);
+			Component shop = null;
+			yield return ShopAt(town + 2, made => shop = made);
+			yield return Until(() => WorkerAt(shop) != null && People("Citizen_Civilian").Length > 1, 90);
+			var worker = WorkerAt(shop);
+			Keep(worker, shop);
+			var other = People("Citizen_Civilian").First(person => person != worker);
+			Assert.AreSame(worker, PersonIn(shop, "Now"));
+			Assert.IsNull(PersonIn(shop, "Next"));
+			Keep(other, shop);
+			Assert.AreSame(other, PersonIn(shop, "Next"));
+		}
+
 		[UnityTest]
 		public IEnumerator ADestroyedWorkplaceForgetsWhomItKept()
 		{

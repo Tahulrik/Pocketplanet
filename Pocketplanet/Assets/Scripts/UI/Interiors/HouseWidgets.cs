@@ -49,7 +49,7 @@ internal static class HouseWidgets
 		button.targetGraphic = image;
 		button.onClick.AddListener(() =>
 		{
-			if (HouseInterior.AcceptsClick)
+			if (!HouseInterior.IsOpen || HouseInterior.AcceptsClick)
 				press();
 		});
 		button.navigation = new Navigation { mode = Navigation.Mode.None };

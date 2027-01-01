@@ -62,7 +62,7 @@ namespace Citizens.Jobs
 			KeptWorkers.Arrange(posts);
 			VitalPosts.Fill(posts);
 			if (!Hire())
-				FirstPosts.Fill(posts);
+				PriorityPosts.Fill(posts);
 			foreach (var post in posts)
 				if (post.TryBeginExtraShift())
 					BeginExtraShift(post);
@@ -145,11 +145,11 @@ namespace Citizens.Jobs
 			float bestScore = 0f;
 			foreach (var post in posts)
 			{
-				if (best is { Rule: SlotRule.First } && post.Rule != SlotRule.First)
+				if (best != null && post.Priority < best.Priority)
 					continue;
 				if (!post.Place.Ready || (open ? !post.IsOpen : !post.NeedsRelief))
 					continue;
-				bool outranks = post.Rule == SlotRule.First && best is not { Rule: SlotRule.First };
+				bool outranks = best != null && post.Priority > best.Priority;
 				float arc = Reach.ArcOf(post.Place);
 				float pay = JobRules.PayFor(post.Place);
 				foreach (var seeker in seekers)
@@ -206,7 +206,7 @@ namespace Citizens.Jobs
 			float bestScore = JobRules.PayFor(current.Place) * JobRules.SwitchMargin;
 			foreach (var post in posts)
 			{
-				if (!post.IsOpen || !post.Place.Ready)
+				if (!post.IsOpen || !post.Place.Ready || post.Priority < current.Priority)
 					continue;
 				float score = Score(JobRules.PayFor(post.Place), from, Reach.ArcOf(post.Place), car);
 				if (score <= bestScore)

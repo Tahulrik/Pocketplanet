@@ -88,17 +88,20 @@ public static class WorkerChoiceCheck
 		var button = Object.FindObjectsByType<Button>().Where(one => one.name == name && one.interactable)
 			.OrderByDescending(one => one.transform.position.y).Skip(which).FirstOrDefault();
 		if (button == null) { Check(false, $"There is no button {name}"); return; }
+		TapAt(button);
+	}
+
+	static void TapAt(Button button)
+	{
 		var at = new PointerEventData(EventSystem.current) { position = RectTransformUtility.WorldToScreenPoint(null, button.transform.position) };
 		var hits = new List<RaycastResult>();
 		EventSystem.current.RaycastAll(at, hits);
 		var hit = hits.Count == 0 ? null : hits[0].gameObject.GetComponentInParent<Button>();
-		if (hit != button) { Check(false, $"{name} is covered by {(hits.Count == 0 ? "nothing" : hits[0].gameObject.name)}"); return; }
+		if (hit != button) { Check(false, $"{button.name} is covered by {(hits.Count == 0 ? "nothing" : hits[0].gameObject.name)}"); return; }
 		button.onClick.Invoke();
 	}
 
-	static string TopRow() => Object.FindObjectsByType<Button>().Where(one => one.transform.parent.name == "Rows").OrderByDescending(one => one.transform.position.y).First().name;
-
-	static bool WindowIsOpen => (bool)T("JobWindow").GetProperty("IsOpen", Any).GetValue(null);
+	static bool CityMenuIsOpen => (bool)T("CityJobMenu").GetProperty("IsOpen", Any).GetValue(null);
 
 	public static string Run() => Start(Live());
 
@@ -133,93 +136,132 @@ public static class WorkerChoiceCheck
 		Say("DONE");
 	}
 
+	static HouseInterior Interior => Object.FindAnyObjectByType<HouseInterior>();
+
+	static List<(RectTransform now, RectTransform next)> Slots => ((IEnumerable)Get(Interior, "inspector.slots.slots")).Cast<object>()
+		.Select(pair => (Hole(Get(pair, "Item1")), Hole(Get(pair, "Item2")))).ToList();
+
+	static RectTransform Hole(object view) => ((Image)Get(view, "frame")).rectTransform;
+
+	static IEnumerator ShowRoom(Building place, int room, string picture)
+	{
+		Check(HouseInterior.Open(place), $"{place.name} opens with {Posts(place).Count} slots");
+		yield return Settle(1.2f);
+		Call(Interior, "ShowRoom", ((IEnumerable)Get(place, "InteriorRooms")).Cast<object>().ElementAt(room));
+		yield return Shoot(picture);
+		foreach (var (now, next) in Slots)
+			Say($"hole {On(now).width:0} x {On(now).height:0}, next shift {On(next).width:0} x {On(next).height:0} pixels");
+		CheckPlace(place.name);
+	}
+
+	static void CheckRule(Building place, int slot, string rule) =>
+		Check(Get(Posts(place)[slot], "Rule").ToString() == rule, $"{place.name} slot {slot + 1} is {rule}");
+
+	static IEnumerable<string> Choices => Object.FindObjectsByType<Button>().Where(one => one.transform.parent.name == "Card" && ((RectTransform)one.transform).rect.height > 150)
+		.OrderBy(one => one.transform.position.x).Select(one => one.name);
+
+	// The menu stays on the screen and off what it is about.
+	static void CheckPlace(string what)
+	{
+		var menu = Object.FindObjectsByType<RectTransform>().FirstOrDefault(one => one.name == "Room details");
+		if (menu == null) { Check(false, what + ": no menu"); return; }
+		var area = On(menu);
+		Check(area.xMin >= 0 && area.yMin >= 0 && area.xMax <= Screen.width && area.yMax <= Screen.height, $"{what}: the menu is on the screen {area}");
+		if (HouseInterior.IsOpen && Get(Interior, "inspector.Room") != null)
+		{
+			var room = On((RectTransform)Get(Get(Interior, "inspector.Tile"), "Bounds"));
+			Check(!room.Overlaps(area), $"{what}: the menu leaves the room free {room}");
+		}
+	}
+
+	static Rect On(RectTransform rect)
+	{
+		var corners = new Vector3[4];
+		rect.GetWorldCorners(corners);
+		return Rect.MinMaxRect(corners.Min(c => c.x), corners.Min(c => c.y), corners.Max(c => c.x), corners.Max(c => c.y));
+	}
+
+	static IEnumerator Leave()
+	{
+		Object.Destroy(Object.FindAnyObjectByType<HouseInterior>().gameObject);
+		yield return Settle(1);
+	}
+
 	static IEnumerator Live()
 	{
 		Time.timeScale = 8;
 		var police = Object.FindAnyObjectByType<Building_PublicService_PoliceStation>();
 		var power = Object.FindObjectsByType<UtilityPlant>().First(plant => plant.Service == UtilityKind.Power);
 		yield return Until(() => Posts(police).Any(post => Get(post, "IsStaffed") is true) && Get(power, "Staff.AnyoneAtWork") is true, 120, "Police and power have workers by themselves");
-		Say("police " + State(police) + "  power " + State(power) + "  people " + WorldObjects.People.Count(p => p is Citizen_Civilian));
 		Time.timeScale = 1;
 
-		Check(HouseInterior.Open(police), "The station opens");
-		yield return Settle(1.5f);
-		Call(Get(Object.FindAnyObjectByType<HouseInterior>(), "inspector"), "Select", ((IEnumerable)Get(police, "InteriorRooms")).Cast<object>().ElementAt(1));
-		yield return Shoot("1-room");
-		Tap("Workers");
-		Check(WindowIsOpen, "The list of workers opens");
-		yield return Shoot("2-slots");
-		Tap("+  Add a worker");
-		yield return Shoot("3-citizens");
-		var chosen = Object.FindObjectsByType<Citizen_Civilian>().First(person => Call(T("CharacterNames"), "Of", person.gameObject) as string == TopRow());
-		Tap(Call(T("CharacterNames"), "Of", chosen.gameObject) as string);
-		yield return Settle();
-		if (GameObject.Find("Question") != null) { Say("asked first"); yield return Shoot("3b-question"); Tap("Do it anyway"); }
-		var post = Get(chosen, "KeptAt");
-		Check(post != null && Get(post, "Place") as Building == police, $"{chosen.name} is kept at the station");
-		yield return Shoot("4-kept");
-		Time.timeScale = 8;
-		yield return Until(() => Worker(post) == chosen && Get(post, "Worker.AtWork") is true, 120, "They come and take over the slot");
-		Say("police " + State(police));
-		chosen.stats.TakeDamage(chosen.stats.Health + 1);
-		yield return Until(() => Worker(post) != chosen, 5, "Somebody kept who faints frees the slot for the time being");
-		yield return Until(() => Worker(post) == chosen && Get(post, "Worker.AtWork") is true, 400, "They come back to their slot after they fainted");
-		Say("police " + State(police));
-		Time.timeScale = 1;
-		Tap("First");
-		Check(Get(Posts(police)[0], "Rule").ToString() == "First", "The first slot is filled first");
-		yield return Settle();
-		Say("police " + State(police));
-		yield return Shoot("5-rules");
-		Tap("Auto");
-		yield return Settle();
-		Tap("Close");
-		yield return Settle();
-		Check(!WindowIsOpen && HouseInterior.IsOpen, "Closing the window leads back to the room");
-		Object.Destroy(Object.FindAnyObjectByType<HouseInterior>().gameObject);
-		yield return Settle(1);
+		yield return ShowRoom(police, 1, "1-police");
+		foreach (var (option, rule) in new[] { ("First", "First"), ("Last", "Last"), ("Closed", "Closed"), ("Closed", "Automatic") })
+		{
+			Tap(option);
+			yield return Shoot("2-" + rule);
+			CheckRule(police, 0, rule);
+		}
+		Check(GameObject.Find("Room action") != null, "The room can still be upgraded from the same pop-up");
+		yield return Leave();
 
-		Check((bool)Call(T("JobWindow"), "Open", power), "The plant's list opens");
-		yield return Settle();
+		yield return ShowRoom(power, 0, "3-plant");
 		Tap("Closed");
-		yield return Shoot("6-warning");
-		Check(Get(Posts(power)[0], "Rule").ToString() == "Automatic", "Nothing happens before the answer");
-		Tap("Cancel");
-		Tap("Close");
+		yield return Shoot("4-warning");
+		CheckPlace("Warning");
+		CheckRule(power, 0, "Automatic");
+		int points = GameHandler.Instance.gamePoints;
+		Tap("Room action");
 		yield return Settle();
+		Check(points == GameHandler.Instance.gamePoints, "Answering the question costs no point");
+		CheckRule(power, 0, "Closed");
+		Tap("Closed");
+		CheckRule(power, 0, "Automatic");
+		yield return Leave();
 
-		chosen = Object.FindObjectsByType<Citizen_Civilian>().First(person => person.stats.CurrentStatus == Status.Alive && !person.inBuilding && person != chosen);
+		var chosen = Object.FindObjectsByType<Citizen_Civilian>().First(person => person.stats.CurrentStatus == Status.Alive && !person.inBuilding);
 		GameHandler.Instance.CameraController.Follow(chosen.transform);
-		yield return Settle(3);
-		Object.FindAnyObjectByType<WorldTapSelector>().Selection.Select(chosen.gameObject);
-		yield return Settle(1);
-		yield return Shoot("8-menu");
-		Object.FindAnyObjectByType<WorldTapSelector>().Selection.Select(null);
-		Call(Posts(power)[0], "TryKeep", chosen);
-		Check((bool)Call(T("JobWindow"), "Open", chosen), "The citizen's jobs open");
-		yield return Shoot("7-jobs");
-		Tap("Let them choose their own job");
+		yield return Settle(2);
+		Call(Posts(police)[0], "TryKeep", chosen);
+		Check((bool)Call(T("CityJobMenu"), "Open", chosen), "The citizen's jobs open");
+		yield return Shoot("5-city");
+		CheckPlace("City");
+		Tap("Any job");
 		yield return Settle();
-		Check(Get(chosen, "KeptAt") == null && !WindowIsOpen, "They choose for themselves again");
+		Check(Get(chosen, "KeptAt") == null && !CityMenuIsOpen, "They choose for themselves again");
 
 		UnityEditor.PlayModeWindow.GetRenderingResolution(out uint width, out uint height);
 		UnityEditor.PlayModeWindow.SetCustomRenderingResolution(2560, 1600, "Tablet");
 		yield return Settle();
-		Call(T("JobWindow"), "Open", police);
-		yield return Shoot("9-tablet");
-		Tap("Close");
+		yield return ShowRoom(police, 1, "6-tablet");
+		yield return Leave();
 		UnityEditor.PlayModeWindow.SetCustomRenderingResolution(width, height, "Phone");
-		yield return Settle();
+	}
 
-		var shop = Object.FindObjectsByType<Building_Normal_Service>().First(one => Get(one, "Staff") != null);
-		Call(T("JobWindow"), "Open", shop);
-		yield return Settle();
-		Tap("Closed");
-		Tap("Close");
+	/// <summary>Rooms with many slots. Needs the test level "Every Building".</summary>
+	public static string Many() => Start(Crowded());
+
+	static IEnumerator Crowded()
+	{
 		Time.timeScale = 8;
-		yield return Settle(3);
-		Check(Worker(Posts(shop)[0]) == null && Get(shop, "Trading") is false, $"{shop.name} stays closed");
-		Say("power " + State(power) + "  police " + State(police) + "  shop " + State(shop));
+		yield return Settle(4);
+		Time.timeScale = 1;
+		var station = Object.FindAnyObjectByType<Building_PublicService_MilitaryBase>();
+		station.MaxWorkers = 4;
+		foreach (var place in new Building[] { Object.FindAnyObjectByType<Office>(), station, Object.FindAnyObjectByType<Building_Normal_Service_Restaurant>(), Object.FindAnyObjectByType<Building_Normal_Service_Bank>() })
+		{
+			yield return ShowRoom(place, place is EmergencyStation ? 1 : 0, "20-" + place.GetType().Name);
+			if (Posts(place).Count > 1)
+			{
+				TapAt(Slots[1].next.GetComponent<Button>());
+				yield return Settle();
+				Tap("Last");
+				yield return Shoot("21-" + place.GetType().Name);
+				CheckRule(place, 1, "Last");
+				CheckRule(place, 0, "Automatic");
+			}
+			yield return Leave();
+		}
 	}
 
 	static IEnumerator KeptAway()
@@ -240,12 +282,16 @@ public static class WorkerChoiceCheck
 
 	static IEnumerator Choose(Citizen_Civilian person, Building place, string placeName, bool asked, string what)
 	{
-		Call(T("JobWindow"), "Open", person);
+		Call(T("CityJobMenu"), "Open", person);
 		yield return Settle();
-		var row = Object.FindObjectsByType<Button>().Where(one => one.transform.parent.name == "Rows").Select(one => one.name).ToList();
-		Say($"{person.name} could go to {string.Join(", ", row)}");
-		Tap(row.Contains(placeName) ? placeName : "Planet Bank");
+		Say($"{person.name} could go to {string.Join(", ", Choices)}");
+		for (int page = 0; page < 5 && !Choices.Contains(placeName) && !Choices.Contains("Planet Bank"); page++)
+		{
+			Tap(">");
+			yield return Settle();
+		}
+		Tap(Choices.Contains(placeName) ? placeName : "Planet Bank");
 		yield return Settle();
-		Check((GameObject.Find("Question") != null) == asked, what);
+		Check((GameObject.Find("Do it anyway") != null) == asked, what);
 	}
 }
