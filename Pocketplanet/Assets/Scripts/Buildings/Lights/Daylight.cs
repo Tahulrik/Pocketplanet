@@ -16,6 +16,9 @@ namespace Buildings
         public static Daylight For(PlanetHost planet) =>
             planet.TryGetComponent(out Daylight daylight) ? daylight : planet.gameObject.AddComponent<Daylight>();
 
+        /// <summary>None on a planet without a sky.</summary>
+        internal Transform Sun => sun;
+
         void Awake()
         {
             foreach (var backdrop in FindObjectsByType<RotateBackground>())

@@ -15,6 +15,7 @@ namespace Citizens
 
 		public ShoppingNeeds Needs { get; } = new();
 		bool waiting = false;
+		bool hadTimeOff;
 		BuildingVisit visit;
 		const float OutingChance = 0.25f;
 		int errands;
@@ -64,7 +65,7 @@ namespace Citizens
 				StopListening();
 			if (CurrentState == ActionState.Idle && !waiting)
 			{
-				StartCoroutine(WaitFor(Random.Range(5f, 10f)));
+				StartCoroutine(WaitFor(Random.Range(.4f, 1.5f)));
 				waiting = true;
 			}
 		}
@@ -83,9 +84,22 @@ namespace Citizens
 			CurrentState = ActionState.Idle;
             yield return new WaitForSeconds(time);
 			if (CurrentState == ActionState.Idle && CurrentAction == null && !IsInvited)
-				GetNewTask();
+				GoOn();
 			waiting = false;
         }
+
+		// A little time off between two tasks.
+		void GoOn()
+		{
+			hadTimeOff = !hadTimeOff && IsUpAndAbout;
+			if (hadTimeOff)
+				CurrentAction = Pastime.For(this);
+			else
+				GetNewTask();
+		}
+
+		bool IsUpAndAbout => !inBuilding && !isStunned && !Travel.Riding && CurrentState == ActionState.Idle &&
+			stats.CurrentStatus is Status.Alive or Status.Injured;
 
 		void Visit(Building_Normal_Residence home)
 		{
@@ -153,7 +167,7 @@ namespace Citizens
             }
             if (rand == 2 || rand == 1 && CurrentAction == null)
             {
-                CurrentAction = new IdleMovement(this, Random.Range(5f, 15f));
+                CurrentAction = Pastime.For(this);
             }
             if (rand == 3)
             {

@@ -7,7 +7,6 @@ namespace Citizens.Actions
 	internal sealed class TalkingSpot
 	{
 		internal const float Distance = .15f;
-		const float BodyWidth = .09f;
 		const float Precision = .005f;
 
 		readonly CitizenBehaviour speaker;
@@ -56,16 +55,12 @@ namespace Citizens.Actions
 			if (Reach.Land.IsSea(Arc))
 				return false;
 			foreach (var other in WorldObjects.People)
-				if (other != null && other != speaker && other != listener && (IsClaimedBy(other) || IsBlockedBy(other)))
+				if (other != null && other != speaker && other != listener && (IsClaimedBy(other) || StandingRoom.IsTakenBy(other, Arc)))
 					return false;
 			return true;
 		}
 
 		bool IsClaimedBy(CitizenBehaviour other) =>
 			other.CurrentAction is TalkAction { Spot: { } spot } && spot.listener == listener && spot.side == side;
-
-		bool IsBlockedBy(CitizenBehaviour other) =>
-			!other.inBuilding && !other.Travel.Riding && other.CurrentSubState != SubState.Moving &&
-			ArcRange.Distance(Reach.ArcOf(other), Arc, Reach.Frame.Circumference) < BodyWidth;
 	}
 }

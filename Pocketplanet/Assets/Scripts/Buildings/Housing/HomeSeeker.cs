@@ -16,7 +16,7 @@ namespace Buildings
 		public bool HasPromise => Promised != null && !Promised.IsAbandoned;
 
 		public bool IsFree => !Person.inBuilding && !Person.isStunned && Person.CurrentState == ActionState.Idle &&
-			(Person.stats.CurrentStatus is Status.Alive or Status.Injured) && (Person.CurrentAction is null or IdleMovement);
+			(Person.stats.CurrentStatus is Status.Alive or Status.Injured) && (Person.CurrentAction is null or FreeTime);
 
 		public bool IsVisible(Camera camera) => Sight.IsVisible(Person.transform.position, camera);
 

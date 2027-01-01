@@ -57,6 +57,16 @@ namespace PocketPlanet.Planet
 
         public int Count => trees.Count;
 
+        public IEnumerable<(Transform Tree, SurfaceRow Row)> Trees
+        {
+            get
+            {
+                foreach (var tree in trees)
+                    if (tree.Tree != null)
+                        yield return (tree.Tree.transform, tree.Row);
+            }
+        }
+
         void Start()
         {
             if (PlanetHost.Active == null)

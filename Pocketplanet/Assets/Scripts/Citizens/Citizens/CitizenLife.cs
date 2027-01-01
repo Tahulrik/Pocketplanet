@@ -1,3 +1,4 @@
+using Citizens.Actions;
 using UnityEngine;
 
 namespace Citizens
@@ -12,9 +13,11 @@ namespace Citizens
 		const float ClosedScale = 0.15f;
 		const float BlinkSeconds = 0.13f;
 		const float GlanceDistance = 0.006f;
+		const float RaisedEyes = 0.005f;
 		const float WalkingThreshold = 0.0002f;
 
 		CitizenBehaviour person;
+		Transform graphics;
 		Transform eyes;
 		SpriteRenderer eyeSprite;
 		Vector3 lastPosition;
@@ -25,6 +28,7 @@ namespace Citizens
 		void Start()
 		{
 			person = GetComponent<CitizenBehaviour>();
+			graphics = transform.GetChild(0);
 			eyes = transform.Find(EyesPath);
 			if (eyes != null)
 				eyeSprite = eyes.GetComponent<SpriteRenderer>();
@@ -37,19 +41,23 @@ namespace Citizens
 
 		void LateUpdate()
 		{
-			var travelled = transform.InverseTransformVector(transform.position - lastPosition).x;
+			var travelled = graphics.InverseTransformVector(transform.position - lastPosition).x;
 			lastPosition = transform.position;
 			if (!eyeSprite.isVisible)
 				return;
 			UpdateGaze(travelled);
 			var openness = AreClosed() ? ClosedScale : 1f;
 			eyes.localScale = new Vector3(1f, openness, 1f);
-			eyes.localPosition = new Vector3(gaze * GlanceDistance, EyeHeight * (1f - openness), 0f);
+			eyes.localPosition = new Vector3(gaze * GlanceDistance, EyeHeight * (1f - openness) + (LooksUp ? RaisedEyes : 0f), 0f);
 		}
+
+		bool LooksUp => person.CurrentAction is Sightseeing { LooksUp: true };
 
 		void UpdateGaze(float travelled)
 		{
-			if (Mathf.Abs(travelled) > WalkingThreshold)
+			if (person.CurrentAction is Sightseeing { IsLooking: true })
+				gaze = 1f;
+			else if (Mathf.Abs(travelled) > WalkingThreshold)
 			{
 				gaze = Mathf.Sign(travelled);
 				nextGlance = Time.time + 1f;
