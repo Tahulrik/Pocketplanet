@@ -11,6 +11,7 @@ sealed class ArchButton
 	static readonly Color Disabled = new Color32(183, 187, 190, 255);
 	const float HangingTextShift = 16f;
 	const float WideTextShift = 14f;
+	const float TextShiftWithoutCost = 8f;
 	const float WideAngle = Mathf.PI / 3f;
 	const float FullSizeAngle = Mathf.PI / 5f;
 	readonly Button button;
@@ -33,6 +34,7 @@ sealed class ArchButton
 		graphic = rect.gameObject.AddComponent<ArchGraphic>();
 		button = rect.gameObject.AddComponent<Button>();
 		button.targetGraphic = graphic;
+		DeclinedSound.Attach(button);
 		var colors = button.colors;
 		colors.disabledColor = Color.white;
 		button.colors = colors;
@@ -109,10 +111,16 @@ sealed class ArchButton
 	}
 
 	// A hanging slice narrows towards its lowest line of text, so the text moves towards the middle of the menu.
-	// The corner of the text in a wide slice would touch the health bar, so that text moves outwards.
-	Vector2 TextShift() => Sector.Shape == ArchShape.Hanging && Action.Detail != null
-		? -HangingTextShift * Sector.Point(1f, .5f)
-		: Sector.Shape == ArchShape.Surface && !secondary && Span > WideAngle ? WideTextShift * Sector.Point(1f, .5f) : Vector2.zero;
+	// The corner of the text would touch the health bar in an upright slice, most of all in a wide one, so that text moves outwards.
+	Vector2 TextShift()
+	{
+		var outwards = Sector.Point(1f, .5f);
+		if (Sector.Shape == ArchShape.Hanging && Action.Detail != null)
+			return -HangingTextShift * outwards;
+		if (Sector.Shape != ArchShape.Surface || secondary)
+			return Vector2.zero;
+		return Span > WideAngle ? WideTextShift * outwards : Action.Detail == null ? TextShiftWithoutCost * outwards : Vector2.zero;
+	}
 
 	public void Remove()
 	{
