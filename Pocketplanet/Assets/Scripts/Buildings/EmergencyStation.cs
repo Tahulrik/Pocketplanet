@@ -4,7 +4,7 @@ using Citizens;
 using Citizens.Jobs;
 using UnityEngine;
 
-// A station that sends its own crew. Every station hears a call; only the nearest one with someone free answers.
+// A station that sends its own crew.
 public abstract partial class EmergencyStation : Building_PublicService
 {
 	const float ResponseSpeed = 2f;
@@ -16,14 +16,11 @@ public abstract partial class EmergencyStation : Building_PublicService
 	readonly StationFleet fleet = new();
 	UpgradeWork work;
 	StationModule? pendingModule;
-	Vehicle outbound;
 	CrewRoster roster;
 	int crewSize;
 	float recheck;
 
 	protected abstract List<GameObject> Resting { get; }
-	protected abstract bool IsAnswered(GameObject target);
-	protected abstract void Dispatch(GameObject target);
 	protected abstract CitizenBehaviour CreateCrewMember(GameObject person);
 
 	/// <summary>Those who stay inside for a while. Null for a station that takes nobody in.</summary>
@@ -46,6 +43,20 @@ public abstract partial class EmergencyStation : Building_PublicService
 
 	/// <summary>Whose colours its vehicles wear.</summary>
 	internal abstract string Livery { get; }
+
+	internal virtual ModuleOffer Offer(StationModule module) => module == StationModule.Garage
+		? new ModuleOffer("Garage", "The crew drives, and reaches further", Livery + "Car")
+		: new ModuleOffer("Helipad", "The crew flies anywhere on the planet", Livery + "Helicopter");
+
+	/// <summary>What comes with a new garage or helipad. It is kept on the deck, or out of sight without one.</summary>
+	internal virtual StationVehicle Equip(StationModule module, Transform deck)
+	{
+		var picture = Offer(module).Picture;
+		var vehicle = Vehicle.Create(module == StationModule.Helipad ? VehicleModel.Helicopter(picture) : VehicleModel.Car(picture));
+		vehicle.BelongsTo(transform, deck);
+		return vehicle;
+	}
+
 	internal bool CanUpgradeCore => !core.IsUpgraded && Ready && !IsOnFire && !IsUnderWork;
 
 	protected bool HasFreeCrew => IsOperational && (LabourMarket.StaffNeeded
@@ -157,36 +168,7 @@ public abstract partial class EmergencyStation : Building_PublicService
 		fleet.Retire();
 	}
 
-	protected void Answer(GameObject target)
-	{
-		if (target == null || !HasFreeCrew || !HasRoomFor(target.transform))
-			return;
-		var route = CrewRoute.Find(this, fleet, target.transform);
-		if (!route.Exists || IsAnswered(target) || QuickestStation(target) != this)
-			return;
-		outbound = route.Vehicle;
-		Dispatch(target);
-		outbound = null;
-	}
-
-	EmergencyStation QuickestStation(GameObject target)
-	{
-		EmergencyStation quickest = null;
-		float seconds = float.PositiveInfinity;
-		foreach (var station in stations)
-		{
-			if (station.GetType() != GetType() || !station.HasFreeCrew || !station.HasRoomFor(target.transform))
-				continue;
-			float needed = CrewRoute.Find(station, station.fleet, target.transform).Seconds;
-			if (needed >= seconds)
-				continue;
-			quickest = station;
-			seconds = needed;
-		}
-		return quickest;
-	}
-
-	protected GameObject TakeCrewMember()
+	protected virtual GameObject TakeCrewMember()
 	{
 		Roster.Settle(Resting);
 		GameObject member;
@@ -199,8 +181,6 @@ public abstract partial class EmergencyStation : Building_PublicService
 		}
 		if (LabourMarket.StaffNeeded)
 			Roster.SendOut(member);
-		if (outbound != null)
-			outbound.GiveTo(member.GetComponent<CitizenBehaviour>());
 		return member;
 	}
 

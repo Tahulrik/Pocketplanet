@@ -155,6 +155,7 @@ internal sealed class RoomInspector
 			RoomBenefit.Places => house is Building_PublicService_PoliceStation ? "cells" : "beds",
 			RoomBenefit.Crew => "crew",
 			RoomBenefit.Water => "% stronger water",
+			RoomBenefit.Firepower => "% stronger weapons",
 			_ => ""
 		};
 		var change = Room.Complete ? $"+{Room.Bonus}" : $"{Room.Bonus}  →  +{Room.NextBonus}";

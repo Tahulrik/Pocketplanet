@@ -11,20 +11,23 @@ internal static class StationActions
 
 	static ContextAction ModuleChoices(EmergencyStation station) => new("Upgrade", new[]
 		{
-			ModuleChoice(station, StationModule.Garage, "Car", "The crew drives, and reaches further"),
-			ModuleChoice(station, StationModule.Helipad, "Helicopter", "The crew flies anywhere on the planet")
+			ModuleChoice(station, StationModule.Garage),
+			ModuleChoice(station, StationModule.Helipad)
 		}, ActionIcons.Upgrade, $"{StationFleet.ModuleCost} pt",
 		() => station != null && station.CanAddModule && GameHandler.Instance.gamePoints >= StationFleet.ModuleCost);
 
-	static ContextAction ModuleChoice(EmergencyStation station, StationModule module, string vehicle, string benefit) =>
-		new ContextAction(module.ToString(), menu =>
+	static ContextAction ModuleChoice(EmergencyStation station, StationModule module)
+	{
+		var offer = station.Offer(module);
+		return new ContextAction(offer.Name, menu =>
 		{
 			if (station != null && station.TryAddModule(module, GameHandler.Instance))
 				menu.Close();
 			else
 				menu.ShowInfo("Upgrade unavailable");
-		}, $"{StationFleet.ModuleCost} pt", closesMenu: false, icon: Resources.Load<Sprite>($"StationVehicles/{station.Livery}{vehicle}"))
-			.AskFirst($"{module}\n{benefit}\n{WorkTimes.Describe(WorkTimes.StationModule)} of work, for good");
+		}, $"{StationFleet.ModuleCost} pt", closesMenu: false, icon: offer.Picture)
+			.AskFirst($"{offer.Name}\n{offer.Benefit}\n{WorkTimes.Describe(WorkTimes.StationModule)} of work, for good");
+	}
 
 	static ContextAction CoreUpgrade(EmergencyStation station)
 	{

@@ -3,7 +3,7 @@ using UnityEngine;
 using Citizens;
 using Citizens.Actions;
 
-public class Building_PublicService_FireDepartment : EmergencyStation {
+public class Building_PublicService_FireDepartment : CallStation {
 
 	[HideInInspector]
 	public List<GameObject> InactiveFireFighters = new List<GameObject>();

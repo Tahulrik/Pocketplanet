@@ -4,7 +4,7 @@ using Citizens;
 using Citizens.Actions;
 using Buildings;
 
-public class Building_PublicService_Hospital : EmergencyStation {
+public class Building_PublicService_Hospital : CallStation {
 
 	[HideInInspector]
 	public List<GameObject> InactiveParamedics = new List<GameObject>();

@@ -6,10 +6,9 @@ using UnityEngine;
 namespace Citizens
 {
 	/// <summary>A car or helicopter. It takes its driver and whoever they bring along to a goal, and waits there.</summary>
-	internal sealed class Vehicle : MonoBehaviour, IRide
+	internal sealed class Vehicle : StationVehicle, IRide
 	{
 		const int FlightOrder = 3;
-		const int ParkedOrder = 2;
 		const float Cruise = 1.9f;
 		const float ClimbSpeed = 2.2f;
 		const float Near = .05f;
@@ -21,7 +20,7 @@ namespace Citizens
 		Transform goal;
 		CitizenBehaviour goalPerson;
 		Transform home;
-		Transform perch;
+		Perch perch;
 		float arc;
 		float? kerb;
 		float height;
@@ -29,13 +28,12 @@ namespace Citizens
 		bool isRetired;
 
 		internal VehicleModel Model { get; private set; }
-		internal CitizenBehaviour Driver { get; private set; }
 		internal bool IsMoving => isMoving;
 		/// <summary>Shows who sits inside, for cars with see-through windows.</summary>
 		internal CarWindow Window { get; set; }
 		/// <summary>Where it stands, or where it is going to stop.</summary>
 		internal float Arc => isMoving ? ExitArc : arc;
-		internal bool IsFree => Driver is null && !isMoving && !isRetired;
+		internal override bool IsFree => Driver is null && !isMoving && !isRetired;
 		public float ExitArc { get; private set; }
 
 		internal static Vehicle Create(VehicleModel model)
@@ -53,7 +51,7 @@ namespace Citizens
 		internal void BelongsTo(Transform home, Transform perch)
 		{
 			this.home = home;
-			this.perch = perch;
+			this.perch = perch != null ? new Perch(perch) : null;
 			Stow();
 		}
 
@@ -76,7 +74,7 @@ namespace Citizens
 			driver.Travel.Vehicle = this;
 		}
 
-		internal void TakeBack()
+		internal override void TakeBack()
 		{
 			if (Driver != null)
 				Driver.Travel.Vehicle = null;
@@ -85,8 +83,8 @@ namespace Citizens
 				Stow();
 		}
 
-		/// <summary>Its owner is gone. It still brings everyone on board to safety first.</summary>
-		internal void Retire()
+		/// <summary>It still brings everyone on board to safety first.</summary>
+		internal override void Retire()
 		{
 			isRetired = true;
 			if (!isMoving)
@@ -97,7 +95,7 @@ namespace Citizens
 		{
 			float from = Reach.ArcOf(lead);
 			height = IsParked ? Standing.Height : StreetHeight;
-			Unpark();
+			perch?.Release(transform);
 			arc = from;
 			goal = destination;
 			goalPerson = person;
@@ -118,17 +116,18 @@ namespace Citizens
 		}
 
 		float StreetHeight => Model.Flies ? 0f : RoadLanes.Kerb;
-		bool IsParked => perch != null && transform.parent == perch;
+		bool HasPerch => perch is { Exists: true };
+		bool IsParked => HasPerch && perch.Holds(transform);
 		PlanetCoord Standing => Reach.Frame.ToCoord(transform.position);
 		bool IsGoingHome => goal != null && goal == home;
-		float LandingHeight => IsGoingHome && perch != null ? Reach.Frame.ToCoord(perch.position).Height : 0f;
+		float LandingHeight => IsGoingHome && HasPerch ? perch.Place.Height : 0f;
 
 		float Aim()
 		{
 			if (errand.StandOff > 0f)
 				return Beside(Reach.ArcOf(goal), errand.StandOff);
-			if (IsGoingHome && perch != null)
-				return Reach.Frame.ToCoord(perch.position).Arc;
+			if (IsGoingHome && HasPerch)
+				return perch.Place.Arc;
 			if (kerb is { } beside)
 				return Reach.Land.Ashore(Reach.ArcOf(goal) + beside);
 			return Reach.Land.Shore(goalPerson != null ? Reach.ArcOf(goalPerson) : Reach.ArcOf(goal));
@@ -248,32 +247,9 @@ namespace Citizens
 
 		void Stow()
 		{
-			picture.enabled = perch != null;
-			if (perch == null)
-				return;
-			transform.SetParent(perch, false);
-			transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-			picture.flipX = false;
-			picture.sortingOrder = ParkedOrder;
-			// On its perch it is shaded with the building's layer.
-			if (perch.GetComponentInParent<RowDepthStyle>() is { } layer)
-				foreach (var part in GetComponentsInChildren<SpriteRenderer>(true))
-					layer.SetBaseColor(part, Color.white);
-		}
-
-		void Unpark()
-		{
-			if (!IsParked)
-				return;
-			var layer = perch.GetComponentInParent<RowDepthStyle>();
-			transform.SetParent(null);
-			transform.localScale = Vector3.one;
-			foreach (var part in GetComponentsInChildren<SpriteRenderer>(true))
-			{
-				if (layer != null)
-					layer.Forget(part);
-				part.color = Color.white;
-			}
+			picture.enabled = HasPerch;
+			if (HasPerch)
+				perch.Take(picture);
 		}
 	}
 }

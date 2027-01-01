@@ -7,7 +7,7 @@ namespace Buildings
 		Barber, Bakery, Electric, Hardware, Bank, Restaurant, Fire, Hospital,
 		Police, Power, Water, Control, Stock, Dispatch, Shaft, Vault,
 		Lounge, GuestRoom, Suite, Spa,
-		BeachBar, BeachRoom, BeachSuite, BeachSpa, BeachClub, CampShed
+		BeachBar, BeachRoom, BeachSuite, BeachSpa, BeachClub, CampShed, Armory
 	}
 
 	internal sealed class WorkplaceRoom : InteriorRoom
@@ -57,6 +57,9 @@ namespace Buildings
 					break;
 				case RoomBenefit.Water when building is Building_PublicService_FireDepartment station:
 					station.ExtraWater = Bonus;
+					break;
+				case RoomBenefit.Firepower when building is Building_PublicService_MilitaryBase station:
+					station.Firepower = Bonus;
 					break;
 				case RoomBenefit.Durability:
 					building.MaxHealth += Increase;
@@ -138,6 +141,9 @@ namespace Buildings
 					break;
 				case Building_PublicService_FireDepartment:
 					Station(WorkplaceArt.Fire, "Equipment bay", "On call", RoomBenefit.Water, "Booster pump", 50, "High-pressure hoses", 100);
+					break;
+				case Building_PublicService_MilitaryBase:
+					Station(WorkplaceArt.Armory, "Armory", "On call", RoomBenefit.Firepower, "Armour-piercing rounds", 25, "Guided warheads", 50);
 					break;
 				case Building_PublicService_PoliceStation:
 					Station(WorkplaceArt.Police, "Cells", "Locked up", RoomBenefit.Places, "Third cell", 1, "Fourth cell", 2);

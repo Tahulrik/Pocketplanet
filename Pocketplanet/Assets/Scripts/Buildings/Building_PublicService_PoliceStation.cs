@@ -4,7 +4,7 @@ using Buildings;
 using Citizens;
 using Citizens.Actions;
 
-public class Building_PublicService_PoliceStation : EmergencyStation {
+public class Building_PublicService_PoliceStation : CallStation {
 
 	[HideInInspector]
 	public List<GameObject> InactiveOfficers = new List<GameObject>();

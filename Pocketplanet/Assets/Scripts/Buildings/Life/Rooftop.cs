@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Buildings
 {
-    // Chooses what stands on a roof: a chimney on homes, a flag on public buildings and the bank,
+    // Chooses what stands on a roof: a chimney on homes, a flag on public buildings and the bank, a radar on the military base,
     // and the plumes over painted chimneys.
     internal static class Rooftop
     {
@@ -20,6 +20,8 @@ namespace Buildings
                 return Raise<Chimney>(building, wall, ChimneyPosition).gameObject;
             if (SmokeStacks.AreOn(wall.sprite))
                 return Raise<SmokeStacks>(building, wall, 0f).gameObject;
+            if (building is Building_PublicService_MilitaryBase)
+                return Raise<RadarDish>(building, wall, 0.5f).gameObject;
             if (FlagColor(building) is not { } color)
                 return null;
             var flag = Raise<RoofFlag>(building, wall, 0.5f);

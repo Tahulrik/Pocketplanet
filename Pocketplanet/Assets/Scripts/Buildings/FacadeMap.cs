@@ -130,9 +130,11 @@ namespace Buildings
                 ["FireStation"] = Station(44, 5),
                 ["Hospital"] = Station(102, 5),
                 ["Police"] = Station(63, 3),
+                ["MilitaryBase"] = Station(63, 3),
                 ["FireStationLarge"] = Station(44, 7),
                 ["HospitalLarge"] = Station(102, 7),
                 ["PoliceLarge"] = Station(63, 5),
+                ["MilitaryBaseLarge"] = Station(63, 5),
                 ["PowerPlant"] = utility, ["WaterPlant"] = utility,
                 ["Silo"] = silo
             };

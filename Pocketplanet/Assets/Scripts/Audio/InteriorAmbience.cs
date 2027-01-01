@@ -55,7 +55,7 @@ internal sealed class InteriorAmbience
             WorkplaceArt.Bank => "Bank",
             WorkplaceArt.Hospital => "Hospital",
             WorkplaceArt.Police => "Police",
-            WorkplaceArt.Fire => "FireStation",
+            WorkplaceArt.Fire or WorkplaceArt.Armory => "FireStation",
             WorkplaceArt.Shaft => "Silo",
             WorkplaceArt.Power => "Power",
             WorkplaceArt.Water => "Water",

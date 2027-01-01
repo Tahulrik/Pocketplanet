@@ -114,6 +114,7 @@ sealed class SelectionNameplate
 		Building_PublicService_Hospital => "Hospital",
 		Building_PublicService_FireDepartment => "Fire station",
 		Building_PublicService_PoliceStation => "Police station",
+		Building_PublicService_MilitaryBase => "Military base",
 		Resort resort => resort.DisplayName,
 		SubwayStation => "Subway station",
 		Harbor => "Harbor",

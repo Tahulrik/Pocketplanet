@@ -52,6 +52,7 @@ public readonly struct CardInfo
 		Building_PublicService_Hospital => new CardInfo(CardCategory.Services, "Hospital", "Sends medics to the injured"),
 		Building_PublicService_FireDepartment => new CardInfo(CardCategory.Services, "Fire station", "Sends crews to put out fires"),
 		Building_PublicService_PoliceStation => new CardInfo(CardCategory.Services, "Police station", "Sends officers after criminals"),
+		Building_PublicService_MilitaryBase => new CardInfo(CardCategory.Services, "Military base", "Sends soldiers, tanks and jets after Blockzilla"),
 		UtilityPlant plant => new CardInfo(CardCategory.Utilities, plant.Service + " plant",
 			$"Supplies the city with {plant.Service.ToString().ToLowerInvariant()}. Needs a worker"),
 		Factory => new CardInfo(CardCategory.Utilities, "Factory", "Makes goods for nearby shops, but smokes out homes"),

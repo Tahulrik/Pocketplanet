@@ -1,6 +1,6 @@
 namespace Buildings
 {
-	public enum RoomBenefit { Comfort, Happiness, Sales, Reserves, Durability, Protection, Capacity, Chairs, Guests, Stock, CleanAir, Places, Crew, Water }
+	public enum RoomBenefit { Comfort, Happiness, Sales, Reserves, Durability, Protection, Capacity, Chairs, Guests, Stock, CleanAir, Places, Crew, Water, Firepower }
 
 	public partial class InteriorRoom
 	{

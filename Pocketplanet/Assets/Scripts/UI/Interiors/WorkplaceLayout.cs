@@ -18,7 +18,7 @@ internal static class WorkplaceLayout
 		WorkplaceArt.Restaurant => Rect.MinMaxRect(.065f, .088f, .935f, .545f),
 		WorkplaceArt.Fire => UpperFloors(Rect.MinMaxRect(.045f, .191f, .955f, .766f), 1306f, sprite),
 		WorkplaceArt.Hospital => UpperFloors(Rect.MinMaxRect(.076f, .204f, .924f, .805f), 1233f, sprite),
-		WorkplaceArt.Police => UpperFloors(Rect.MinMaxRect(.055f, .289f, .945f, .813f), 892f, sprite),
+		WorkplaceArt.Police or WorkplaceArt.Armory => UpperFloors(Rect.MinMaxRect(.055f, .289f, .945f, .813f), 892f, sprite),
 		WorkplaceArt.Lounge or WorkplaceArt.BeachBar => ResortOpening(rooms.All.Count),
 		WorkplaceArt.Shaft => Rect.MinMaxRect(.018f, -.8f * sprite.width / sprite.height, .982f, -SiloFooting / sprite.height),
 		_ => Rect.MinMaxRect(.048f, .084f, .952f, .308f)
@@ -71,7 +71,7 @@ internal static class WorkplaceLayout
 				: new Rect(.016f, .015f + (index - 1) * .48f, .529f, .48f);
 		if (kind == WorkplaceArt.Hardware)
 			return new Rect(0, 0, 1, 1);
-		if (kind is WorkplaceArt.Fire or WorkplaceArt.Police or WorkplaceArt.Hospital)
+		if (kind is WorkplaceArt.Fire or WorkplaceArt.Police or WorkplaceArt.Hospital or WorkplaceArt.Armory)
 			return new Rect(0, index == 0 ? .5f : 0, 1, .5f);
 		float span = kind switch
 		{
