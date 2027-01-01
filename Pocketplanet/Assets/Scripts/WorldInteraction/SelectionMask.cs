@@ -21,13 +21,24 @@ sealed class SelectionMask : IDisposable
 		if (!Texture.IsCreated())
 			Texture.Create();
 		var transform = Matrix4x4.TRS(center, rotation, Vector3.one * (0.5f * size));
-		material.SetMatrix(ToMask, transform.inverse);
 		commands.Clear();
+		commands.SetGlobalMatrix(ToMask, transform.inverse);
 		commands.SetRenderTarget(Texture);
 		commands.ClearRenderTarget(false, true, Color.clear);
 		foreach (var sprite in sprites)
-			commands.DrawRenderer(sprite, material, 0, 0);
+			DrawShape(sprite);
 		Graphics.ExecuteCommandBuffer(commands);
+	}
+
+	// A picture that its own shader changes, like that of a broken bridge, brings its own pass for this.
+	void DrawShape(SpriteRenderer sprite)
+	{
+		var own = sprite.sharedMaterial;
+		int pass = own != null ? own.FindPass("SelectionMask") : -1;
+		if (pass >= 0)
+			commands.DrawRenderer(sprite, own, 0, pass);
+		else
+			commands.DrawRenderer(sprite, material, 0, 0);
 	}
 
 	public void Dispose()

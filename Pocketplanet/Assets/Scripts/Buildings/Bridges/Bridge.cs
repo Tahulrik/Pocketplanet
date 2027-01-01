@@ -20,7 +20,7 @@ namespace Buildings
 		BridgeKind? previewed;
 		DamageStage shown;
 
-		public override bool IsOperational => Ready;
+		public override bool IsOperational => Ready && !IsBroken;
 		internal override IWorkInProgress Work => work != null ? work : base.Work;
 		internal override int UpgradeSteps => base.UpgradeSteps + (HasWalkway ? 1 : 0);
 		protected override bool CanBurn => false;
@@ -32,11 +32,13 @@ namespace Buildings
 			set => kind = value;
 		}
 		internal float Span => sea.Length;
+		/// <summary>From shore to shore.</summary>
+		internal ArcRange Sea => sea;
 		internal bool IsUpgrading => work != null;
 		/// <summary>What is being built on it right now, already paid for.</summary>
 		internal BridgeUpgrade? PendingUpgrade { get; private set; }
 		internal string WorkReport => PendingUpgrade is { } pending ? $"{pending.Name} {Mathf.FloorToInt(work.Progress * 100f)}%" : "";
-		internal bool CanUpgrade => Ready && !IsUnderWork;
+		internal bool CanUpgrade => Ready && !IsUnderWork && !IsBroken;
 		BridgeCurve Curve => BridgeCurve.Across(sea);
 
 		protected override void Start()
@@ -70,8 +72,13 @@ namespace Buildings
 			base.Update();
 			if (road == null || !Ready)
 				return;
-			road.Set(Reach.Roads, true);
-			footpath.Set(Reach.Land, HasWalkway);
+			if (IsBroken)
+				StayBroken();
+			else
+			{
+				road.Set(Reach.Roads, true);
+				footpath.Set(Reach.Land, HasWalkway);
+			}
 			if (shown != BuildingDamage.StageOf(this))
 				Repaint();
 		}
@@ -140,6 +147,7 @@ namespace Buildings
 		{
 			shown = BuildingDamage.StageOf(this);
 			Facade.sprite = BridgeArt.Of(Curve, previewed ?? Kind, HasWalkway, shown);
+			BridgeSurface.Apply(Facade, sea, HasWalkway, fall);
 		}
 
 		internal override Sprite LookAt(PlacementResult plot) =>

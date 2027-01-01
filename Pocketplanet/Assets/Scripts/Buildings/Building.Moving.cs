@@ -10,7 +10,7 @@ namespace Buildings
 
 		/// <summary>The ground it stands on, or null once it is lost.</summary>
 		internal PlacementResult? Plot => destroyed || occupant == null ? null : occupant.Placement;
-		internal bool CanMove => Plot != null && (Ready || IsAbandoned) && !IsOnFire && !IsUnderWork;
+		internal virtual bool CanMove => Plot != null && (Ready || IsAbandoned) && !IsOnFire && !IsUnderWork;
 
 		/// <summary>False while something on its way counts on finding it here.</summary>
 		internal virtual bool CanLeaveNow => true;

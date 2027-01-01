@@ -11,7 +11,7 @@ namespace PocketPlanet.Planet
         static readonly int MoodId = Shader.PropertyToID("_Mood");
         static readonly int RoadMapId = Shader.PropertyToID("_RoadMap");
         static readonly int SnowMapId = Shader.PropertyToID("_SnowMap");
-        static readonly int WealthMapId = Shader.PropertyToID("_WealthMap");
+        static readonly int StreetMapId = Shader.PropertyToID("_StreetMap");
         static readonly int CracksId = Shader.PropertyToID("_Cracks");
         static readonly int DoomId = Shader.PropertyToID("_Doom");
         static readonly int RadiusId = Shader.PropertyToID("_PlanetRadius");
@@ -23,7 +23,7 @@ namespace PocketPlanet.Planet
         Texture2D palette;
         Texture2D roadTexture;
         Texture2D snowTexture;
-        Texture2D wealthTexture;
+        Texture2D streetTexture;
         RoadMap roads;
         Mesh quad;
 
@@ -33,7 +33,7 @@ namespace PocketPlanet.Planet
         {
             BindRoads(planet);
             BindSnow(planet);
-            BindWealth(planet);
+            BindStreet(planet);
             Replace(ref biomeMap, BiomePalette.BuildBiomeMap(planet.BlockMap));
             BuildQuad(planet.Frame.Radius, planet.BlockMap.Size * planet.BlockMap.BlockSize);
             Renderer.sharedMaterial = material;
@@ -59,24 +59,33 @@ namespace PocketPlanet.Planet
             Properties.SetTexture(SnowMapId, snowTexture);
         }
 
-        void BindWealth(IPlanet planet)
+        void BindStreet(IPlanet planet)
         {
-            Replace(ref wealthTexture, RimTexture(planet, "WealthMap"));
-            wealthTexture.filterMode = FilterMode.Bilinear;
-            Properties.SetTexture(WealthMapId, wealthTexture);
+            Replace(ref streetTexture, RimTexture(planet, "StreetMap", TextureFormat.RG16));
+            streetTexture.filterMode = FilterMode.Bilinear;
+            Properties.SetTexture(StreetMapId, streetTexture);
             var ordinary = new byte[planet.Surface.Profile.SampleCount];
-            System.Array.Fill(ordinary, WealthAlongStreet.Ordinary);
-            ShowWealth(ordinary);
+            System.Array.Fill(ordinary, StreetBlend.Ordinary);
+            ShowStreet(ordinary, ordinary);
         }
 
-        public void ShowWealth(byte[] alongStreet)
+        /// <summary>Wealth in red and happiness in green at every sample of the rim, for bridges too.</summary>
+        public Texture StreetMap => streetTexture;
+
+        public void ShowStreet(byte[] wealth, byte[] happiness)
         {
-            wealthTexture.SetPixelData(alongStreet, 0);
-            wealthTexture.Apply();
+            var texels = new byte[wealth.Length * 2];
+            for (int i = 0; i < wealth.Length; i++)
+            {
+                texels[i * 2] = wealth[i];
+                texels[i * 2 + 1] = happiness[i];
+            }
+            streetTexture.SetPixelData(texels, 0);
+            streetTexture.Apply();
         }
 
-        static Texture2D RimTexture(IPlanet planet, string label) =>
-            new Texture2D(planet.Surface.Profile.SampleCount, 1, TextureFormat.R8, false)
+        static Texture2D RimTexture(IPlanet planet, string label, TextureFormat format = TextureFormat.R8) =>
+            new Texture2D(planet.Surface.Profile.SampleCount, 1, format, false)
             {
                 name = label, filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat
             };
@@ -153,7 +162,7 @@ namespace PocketPlanet.Planet
             roads?.Dispose();
             if (roadTexture != null) DestroyImmediate(roadTexture);
             if (snowTexture != null) DestroyImmediate(snowTexture);
-            if (wealthTexture != null) DestroyImmediate(wealthTexture);
+            if (streetTexture != null) DestroyImmediate(streetTexture);
             if (biomeMap != null) DestroyImmediate(biomeMap);
             if (palette != null) DestroyImmediate(palette);
             if (quad != null) DestroyImmediate(quad);

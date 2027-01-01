@@ -192,6 +192,8 @@ namespace Citizens
 		{
 			if (crash.IsReplacedNow() && !isMoving)
 				Stow();
+			if (!isMoving)
+				LeaveBrokenBridge();
 			if (!isMoving || Time.deltaTime <= 0f)
 				return;
 			if (crash.IsFalling)
@@ -208,6 +210,15 @@ namespace Citizens
 				Fly();
 			else
 				Drive();
+			Show();
+		}
+
+		// A parked car would hang over the gap.
+		void LeaveBrokenBridge()
+		{
+			if (Model.Flies || !picture.enabled || IsParked || !Reach.Roads.IsSea(arc))
+				return;
+			arc = Ground(arc);
 			Show();
 		}
 

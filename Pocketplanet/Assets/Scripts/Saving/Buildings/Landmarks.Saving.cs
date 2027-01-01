@@ -56,10 +56,19 @@ namespace Buildings
 		{
 			to.Set("look", Kind.ToString());
 			to.Set("walkway", HasWalkway);
+			to.Set("broken", IsBroken);
 			if (PendingUpgrade is not { } pending)
 				return;
 			to.Set("pending", pending.Look?.ToString() ?? PendingWalkway);
 			to.Set("work", work.Progress);
+		}
+
+		private protected override void LoadUpgrades(SavedValues from)
+		{
+			if (!from.Flag("broken"))
+				return;
+			fall = 1f;
+			Break();
 		}
 
 		private protected override void ResumeWork(SavedValues from)

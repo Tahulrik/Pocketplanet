@@ -37,6 +37,8 @@ namespace Buildings
 				Destroy(gameObject);
 				return;
 			}
+			if (isAway && Reach.Roads.IsSea(arc))
+				LeaveBrokenBridge();
 			if (pause > 0f)
 				pause -= Time.deltaTime;
 			else if (isAway)
@@ -57,6 +59,12 @@ namespace Buildings
 			height = RoadLanes.Kerb;
 			Place();
 			picture.enabled = true;
+		}
+
+		void LeaveBrokenBridge()
+		{
+			arc = Reach.Roads.Shore(arc);
+			Place();
 		}
 
 		void Drive(float goal, float distance)

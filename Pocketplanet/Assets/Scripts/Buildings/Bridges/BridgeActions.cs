@@ -13,8 +13,11 @@ internal static class BridgeActions
 	}
 
 	public static string Describe(Bridge bridge) =>
-		$"{BridgeKinds.NameOf(bridge.Kind)} · {bridge.Span:0.0} long\n{(bridge.HasWalkway ? "For vehicles and people on foot" : "For vehicles only")}"
+		$"{BridgeKinds.NameOf(bridge.Kind)} · {bridge.Span:0.0} long\n{Users(bridge)}"
 		+ (bridge.IsUpgrading ? "\n" + bridge.WorkReport : "");
+
+	static string Users(Bridge bridge) => bridge.IsBroken ? "Nobody can cross until it is repaired"
+		: bridge.HasWalkway ? "For vehicles and people on foot" : "For vehicles only";
 
 	static ContextAction Choice(Bridge bridge, BridgeUpgrade upgrade) =>
 		new ContextAction(upgrade.ShortName, menu =>

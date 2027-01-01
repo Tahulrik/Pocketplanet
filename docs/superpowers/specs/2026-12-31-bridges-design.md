@@ -23,7 +23,8 @@ First half of step 8 of [getting around](2026-12-31-getting-around-notes.md). St
 - **Road:** it continues the road that is drawn on land in front of buildings, in the same colours and at the same depth. A railing runs where the pavement would be. The walkway replaces the railing's place with the light pavement people walk on, and moves a lower railing behind them.
 - **Price:** 3 points, the walkway 2 more and 12 seconds of work (6 per point). The bridge stays up meanwhile.
 - **Bridges don't burn.** Without a walkway no fire crew could reach one. They take damage from meteors and Blockzilla, show it, and can be repaired.
-- **A bridge that falls** puts everyone on it ashore, stunned for a few seconds like people flung from a building. Nobody ends up in the sea.
+- **A bridge without health left** breaks and stays (2027-01-01, see `2027-01-01-roads-and-bridges-condition-design.md`). Only the player removes one.
+- **A bridge that breaks or is removed** puts everyone on it ashore, stunned for a few seconds like people flung from a building. Nobody ends up in the sea.
 - The city never builds one itself. No power needed. No inside.
 - Ships pass under it. Trains and harbors keep working beside it. People take whichever way is quickest.
 

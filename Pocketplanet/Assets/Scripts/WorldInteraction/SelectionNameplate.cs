@@ -100,6 +100,8 @@ sealed class SelectionNameplate
 			return " · Moving";
 		if (building.IsUnderWork && !building.IsUnderRepair)
 			return " · Upgrading";
+		if (building is Bridge { IsBroken: true, IsUnderRepair: false })
+			return " · Broken";
 		var stage = BuildingDamage.StageOf(building);
 		return building.IsUnderRepair ? " · Under repair" : stage == DamageStage.Intact ? "" : " · " + BuildingDamage.NameOf(stage);
 	}

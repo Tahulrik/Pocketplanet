@@ -107,6 +107,54 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator BrokenBridge_StaysAndOpensAgainOnceRepaired()
+		{
+			yield return BuildBridge();
+			yield return AddWalkway();
+			Call(bridge, "TakeDamage", 1000f);
+			yield return null;
+			yield return null;
+			Assert.IsTrue(Get<bool>(bridge, "IsBroken"));
+			Assert.IsFalse(Get<bool>(bridge, "IsOperational"));
+			Assert.IsFalse(Get<bool>(bridge, "CanMove"));
+			Assert.IsFalse(PeopleCross);
+			Assert.IsFalse(VehiclesCross);
+			Call(Game, "AddGamePoints", 5);
+			Assert.IsTrue((bool)Call(bridge, "TryRepair", Game));
+			yield return Until(() => !Get<bool>(bridge, "IsBroken"), 30, "The bridge was never repaired");
+			yield return null;
+			Assert.IsTrue(Get<bool>(bridge, "HasWalkway"));
+			Assert.IsTrue(PeopleCross);
+			Assert.IsTrue(VehiclesCross);
+		}
+
+		[UnityTest]
+		public IEnumerator BrokenBridge_TakesNoMoreDamage()
+		{
+			yield return BuildBridge();
+			Call(bridge, "TakeDamage", 1000f);
+			float health = Get<float>(bridge, "Health");
+			Call(bridge, "TakeDamage", 1000f);
+			yield return null;
+			Assert.AreEqual(health, Get<float>(bridge, "Health"));
+			Assert.IsTrue(Get<bool>(bridge, "NeedsRepair"));
+		}
+
+		// A guest who mends buildings raises the health without a repair.
+		[UnityTest]
+		public IEnumerator BrokenBridge_OpensWithFullHealthHoweverItGotThere()
+		{
+			yield return BuildBridge();
+			Call(bridge, "TakeDamage", 1000f);
+			yield return null;
+			Set(bridge, "Health", Get<float>(bridge, "MaxHealth"));
+			yield return null;
+			yield return null;
+			Assert.IsFalse(Get<bool>(bridge, "IsBroken"));
+			Assert.IsTrue(VehiclesCross);
+		}
+
+		[UnityTest]
 		public IEnumerator BridgeLostDuringTheWalkwayWork_ClosesTheRoad()
 		{
 			yield return BuildBridge();

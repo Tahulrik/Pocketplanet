@@ -235,6 +235,7 @@ public class BuildingActionProvider : IContextActionProvider
 	static string Describe(Building building)
 	{
 		string status = building.IsOnFire && building.IsUnderWork ? "On fire, work is paused" : building.IsOnFire ? "On fire" : building.IsUnderRepair ? "Under repair"
+			: building is Bridge { IsBroken: true } ? "Broken"
 			: building is Building_Normal_Service { Open: true, DoesBusiness: false } ? "No goods" : building.IsOperational ? "Operational" : "Inactive";
 		if (building is Building_Normal_Service_Store shop)
 		{

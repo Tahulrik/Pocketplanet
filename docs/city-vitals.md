@@ -36,10 +36,11 @@ The underground follows the same mood as the surface.
 
 ## Poor and rich on the outside
 
-Wealth shows on walls, streets and clothes, and happiness on the land, the sky and the windows, so the two can be told apart. A building looks as it was drawn from -20 to 10. Everything here is decoration.
+Wealth shows on walls, streets and clothes as the material things are made of. Happiness shows on the land, the sky, the windows and the streets as what people do with their surroundings, so the two can be told apart. A building looks as it was drawn from -20 to 10. Everything here is decoration.
 
 - **Buildings** show their own wealth, in steps of a twentieth of a level (`WealthFacade`). `WealthFacade.shader` paints dirt, damp and missing plaster on the walls of a poor building and mouldings on a rich one, cream first and gold near the top. `FacadeDetails` adds rubbish, weeds and washing, or hedges, lanterns and a carpet, one by one. It needs the windows and the door of the building in `FacadeMap`. Abandoned buildings show none of it.
-- **Streets** take the average of the buildings within 2.5 units, the nearest counting most (`WealthAlongStreet`, drawn in `PlanetSurface.shader`). Empty stretches stay ordinary.
+- **Streets** take the average of the buildings within 2.5 units, the nearest counting most (`StreetCondition` and `StreetBlend`, drawn by `Street.hlsl`). Empty stretches stay ordinary. Poor streets get potholes and lose slabs, rich ones get polished slabs and a golden curb. Unhappy people leave graffiti, cracks and dead weeds, happy ones flower beds and chalk drawings. A home counts with the happiness of its residents, and any other building with that of the city, at a quarter of the weight.
+- **Bridges** go from the look of one shore to that of the other (`BridgeSurface.shader`): rust, missing rails, dead lamps and graffiti, or gold, white stone and flower boxes. Neglect never breaks a bridge.
 - **Residents** dress like their home (`WealthOutfit`): rags, patches, their own clothes, a tie or pearls, evening wear. It lies over their own clothes, which stay as they are. A uniform and clothes picked in the [character editor](character-editor.md) go before it, and special characters keep their own look. `AgentScripts/make-wealth-outfits.py` draws the pictures.
 
 The **Wealth** row in the debug menu sets one value for the whole city.

@@ -61,7 +61,7 @@ public class GameHandler : MonoBehaviour{
 		gameObject.AddComponent<PocketPlanet.Planet.Hellscape>();
 		gameObject.AddComponent<PlanetDistricts>();
 		gameObject.AddComponent<Buildings.WealthGrowth>();
-		gameObject.AddComponent<Buildings.StreetWealth>();
+		gameObject.AddComponent<Buildings.StreetCondition>();
 		gameObject.AddComponent<Buildings.Rehousing>();
 		gameObject.AddComponent<Citizens.Jobs.LabourMarket>();
 		Income = gameObject.AddComponent<BuildingIncome>();

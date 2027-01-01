@@ -326,6 +326,22 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator ABrokenBridgeIsStillBrokenAndCanBeRepaired()
+		{
+			var bridge = Object.Instantiate(Prefab("Bridge"), OnTheSea, Quaternion.identity).GetComponent(GameType("Buildings.Building"));
+			yield return null;
+			yield return null;
+			Call(bridge, "TakeDamage", 1000f);
+			yield return SaveAndOpen();
+			yield return null;
+			bridge = Reopened("Bridge");
+			Assert.IsTrue(Get<bool>(bridge, "IsBroken"));
+			Assert.IsTrue(Get<LandMap>(GameType("Citizens.Reach"), "Roads").IsSea(ArcOf(bridge)));
+			Assert.IsFalse(Get<bool>(bridge, "IsOperational"));
+			Assert.IsTrue(Get<bool>(bridge, "NeedsRepair"));
+		}
+
+		[UnityTest]
 		public IEnumerator ABridgeSiteKeepsItsLook()
 		{
 			Assert.IsTrue((bool)Call(Get<object>(Game, "ConstructionHandler"), "TryPlaceConstructionSite", OnTheSea, Prefab("Bridge"), null));

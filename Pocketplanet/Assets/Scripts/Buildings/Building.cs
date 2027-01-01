@@ -134,13 +134,16 @@ namespace Buildings
 				cracks = FacadeCracks.Follow(this);
 				
 			if (Health <= 0) {
-				Kill ();
+				GiveWay();
 				return;
 			}
 			else if (Health <= (MaxHealth/100)*0.5f) {
 				StartFire ();
 			}	
 		}
+
+		/// <summary>What happens when it has no health left.</summary>
+		private protected virtual void GiveWay() => Kill();
 
 		internal DamageStage StageOfRoom(int room)
 		{

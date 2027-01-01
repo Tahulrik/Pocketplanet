@@ -80,20 +80,9 @@ namespace Buildings
 		}
 
 		// Nobody lives in a shop or a station, so those feel like the city does.
-		float Happiness()
-		{
-			if (building is not Building_Normal_Residence)
-				return GameHandler.Instance.Mood.Average;
-			int total = 0;
-			int people = 0;
-			foreach (var person in building.Inhabitants)
-				if (person != null && person.TryGetComponent<PersonMood>(out var mood))
-				{
-					total += mood.Happiness;
-					people++;
-				}
-			return people > 0 ? (float)total / people : 0;
-		}
+		float Happiness() => building is Building_Normal_Residence
+			? BuildingMood.Of(building) ?? 0
+			: GameHandler.Instance.Mood.Average;
 
 		void Paint()
 		{
