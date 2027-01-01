@@ -65,9 +65,9 @@ namespace PocketPlanet.PlayTests
 		[UnityTest]
 		public IEnumerator CrewCutOff_GetsBackToTheStation([Values(FireStation, Hospital, Police)] string station)
 		{
-			yield return Build(station, Middle(Here) + 1);
-			var home = Made;
-			yield return Build(Shop, Middle(Here) - 1);
+			// Far enough apart that a fire crew is still on its way when it is cut off, and not hosing already.
+			yield return Build(station, Middle(Here) + 1.4f);
+			yield return Build(Shop, Middle(Here) - 1.4f);
 			Component person = null;
 			yield return Outside(Middle(Here) - 1.5f, one => person = one);
 			if (station == FireStation)

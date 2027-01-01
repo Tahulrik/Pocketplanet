@@ -18,6 +18,9 @@ namespace PocketPlanet.PlayTests
 		int Points => Get<int>(Game, "gamePoints");
 		void GivePoints(int points) => Set(Game, "gamePoints", points);
 		int Earn(int points) => (int)Call(Game, "EarnGamePoints", points);
+		// The news of the day gives points a few seconds after the start.
+		static void IgnoreBankNews() =>
+			((Behaviour)Object.FindAnyObjectByType(GameType("BankEventHandler"))).enabled = false;
 		Component BuildVault(float shift) => (Component)Call(Vaults, "Build", Middle(Here) + shift);
 
 		[UnityTest]
@@ -91,6 +94,7 @@ namespace PocketPlanet.PlayTests
 		public IEnumerator Gold_MovesSlowly_AndNeverAboveTheCap()
 		{
 			yield return Build(Bank, Middle(Here) + 1.5f);
+			IgnoreBankNews();
 			Time.timeScale = 1;
 			GivePoints(0);
 			yield return Until(() => Get<int>(Gold, "Bars") == 0, 20);

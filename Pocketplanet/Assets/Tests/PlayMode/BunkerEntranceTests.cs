@@ -197,6 +197,7 @@ namespace PocketPlanet.PlayTests
 			yield return Build(Entrance, arc);
 			yield return Until(() => People("Citizen_Civilian").Any(), 60);
 			var person = Sheltered(bunker, Made);
+			LookAt(bunker.transform.position);
 			Object.Destroy(Made.gameObject);
 			yield return null;
 			float limit = Time.time + 4;
