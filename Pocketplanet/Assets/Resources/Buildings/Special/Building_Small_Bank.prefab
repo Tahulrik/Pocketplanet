@@ -70,6 +70,7 @@ GameObject:
   - component: {fileID: 114743294296704844}
   - component: {fileID: 95775752812124736}
   - component: {fileID: 114989252456455070}
+  - component: {fileID: 114530977215468302}
   m_Layer: 9
   m_Name: Building_Small_Bank
   m_TagString: Building
@@ -173,7 +174,7 @@ BoxCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0, y: 0.4815}
+  m_Offset: {x: 0, y: 0.265}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -184,7 +185,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 0.98, y: 0.963}
+  m_Size: {x: 0.64, y: 0.53}
   m_EdgeRadius: 0
 --- !u!95 &95775752812124736
 Animator:
@@ -255,6 +256,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Cost: 5
+--- !u!114 &114530977215468302
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 100100000}
+  m_GameObject: {fileID: 1595151789702000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53e1d55e6a464314dbef345d0ead498d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  width: 0.98
+  row: 2
+  rule: 0
+  requiredBiomeTags: []
+  forbiddenBiomeTags: []
 --- !u!212 &212213601836190636
 SpriteRenderer:
   m_ObjectHideFlags: 1

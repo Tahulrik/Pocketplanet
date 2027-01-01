@@ -80,7 +80,7 @@ namespace PocketPlanet.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator ThePowerPlantSmokesFromAllThreeStacks()
+        public IEnumerator ThePowerPlantSmokesFromItsStack()
         {
             yield return LoadCity();
             var plant = Resources.Load<GameObject>("Buildings/Utilities/PowerPlant");
@@ -89,7 +89,7 @@ namespace PocketPlanet.PlayTests
             var built = Object.Instantiate(plant);
             yield return new WaitForSeconds(2f);
             var plumes = built.GetComponentsInChildren<ParticleSystem>().Where(p => p.name == "Smoke").ToArray();
-            Assert.AreEqual(3, plumes.Length);
+            Assert.AreEqual(1, plumes.Length);
             Assert.IsTrue(plumes.All(plume => plume.particleCount > 0));
             Object.Destroy(built);
         }

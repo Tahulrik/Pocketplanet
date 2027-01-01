@@ -13,6 +13,7 @@ namespace Buildings
         const float Overhang = .03f;
         const float BayWidth = .30f;
         const float DeckGap = .28f;
+        const float RoofWorksShare = .85f;
 
         static readonly Color Pole = new Color32(255, 214, 51, 255);
         static readonly Color PoleLight = new Color32(255, 240, 160, 255);
@@ -81,7 +82,7 @@ namespace Buildings
         void Fit(FacadeMap map, Vector2 size)
         {
             frame = CoverOf(map, size);
-            var sills = map == null
+            var sills = map == null || map.HasRoofWorks
                 ? Enumerable.Range(1, Mathf.Max(1, (int)(frame.height / DeckGap) - 1)).Select(i => i * DeckGap)
                 : map.Windows.Select(window => window.yMin - Pixel);
             decks = new List<float>();
@@ -96,7 +97,8 @@ namespace Buildings
         public static Rect CoverOf(FacadeMap map, Vector2 size)
         {
             var wall = map == null ? new Rect(0, 0, size.x, size.y * .9f) : CrackWall.BoundsOf(map, size);
-            return Rect.MinMaxRect(wall.xMin - Overhang, 0, wall.xMax + Overhang, wall.yMax + Overhang);
+            float top = map is { HasRoofWorks: true } ? size.y * RoofWorksShare : wall.yMax;
+            return Rect.MinMaxRect(wall.xMin - Overhang, 0, wall.xMax + Overhang, top + Overhang);
         }
 
         void LateUpdate()

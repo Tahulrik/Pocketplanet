@@ -54,6 +54,7 @@ GameObject:
   - component: {fileID: 95335316458425094}
   - component: {fileID: 82685091292446408}
   - component: {fileID: 114530326637873212}
+  - component: {fileID: 114530977215468304}
   m_Layer: 9
   m_Name: PowerPlant
   m_TagString: Building
@@ -173,7 +174,7 @@ BoxCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0, y: 0.4005}
+  m_Offset: {x: 0, y: 0.31}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -184,7 +185,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 0.597, y: 0.801}
+  m_Size: {x: 0.6, y: 0.62}
   m_EdgeRadius: 0
 --- !u!82 &82685091292446408
 AudioSource:
@@ -322,6 +323,22 @@ MonoBehaviour:
   SoundHolder: {fileID: 1632358959552050, guid: 8fdbd7f77b9a9124c8671334eeaa13c5,
     type: 2}
   service: 0
+--- !u!114 &114530977215468304
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_PrefabParentObject: {fileID: 0}
+  m_PrefabInternal: {fileID: 100100000}
+  m_GameObject: {fileID: 1368885391086694}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53e1d55e6a464314dbef345d0ead498d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  width: 0.597
+  row: 2
+  rule: 0
+  requiredBiomeTags: []
+  forbiddenBiomeTags: []
 --- !u!212 &212104911784896166
 SpriteRenderer:
   m_ObjectHideFlags: 1

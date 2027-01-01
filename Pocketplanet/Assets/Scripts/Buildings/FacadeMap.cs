@@ -17,6 +17,9 @@ namespace Buildings
         public int DoorLeaves { get; private set; }
         public string BoardArt { get; }
 
+        /// <summary>Most of it is machinery above its rooms, so work on it reaches far above the highest window.</summary>
+        public bool HasRoofWorks { get; private set; }
+
         /// <summary>Where flames come out. Without windows that is the way in.</summary>
         public IReadOnlyList<Rect> Hearths => windows.Count > 0 ? windows : new[] { Door };
 
@@ -85,15 +88,9 @@ namespace Buildings
                 .Floors(firstX, 160, 7, floors);
 
         static FacadeMap SmallStation(int firstX) =>
-            new FacadeMap(null, firstX + 160, 30, 280).Row(80, firstX + 10, firstX + 470);
+            new FacadeMap(null, firstX + 230, 30).Row(80, firstX + 40, firstX + 440);
 
-        static FacadeMap Plant(params int[] upperFloors)
-        {
-            var map = new FacadeMap(null, 228, 30).Row(120, 48, 428);
-            foreach (int y in upperFloors)
-                map.Row(y, 48, 238, 428);
-            return map;
-        }
+        static FacadeMap Plant() => new FacadeMap(null, 230, 30) { HasRoofWorks = true }.Row(120, 50, 430);
 
         static FacadeMap Bank(int floors)
         {
@@ -103,12 +100,11 @@ namespace Buildings
             return map;
         }
 
-        static FacadeMap BunkerEntrance(int floors)
+        static FacadeMap BunkerEntrance(int firstX, int y)
         {
             var map = new FacadeMap(null, 200, 30, 200, 230).WithLeaves(0);
-            for (int floor = 0; floor < floors; floor++)
-                foreach (int x in floor == 0 ? new[] { 90, 440 } : new[] { 90, 260, 440 })
-                    map.windows.Add(Opening(x, floor == 0 ? 160 : 210 + 150 * floor, 70, 90));
+            foreach (int x in new[] { firstX, 440 })
+                map.windows.Add(Opening(x, y, 70, 90));
             return map;
         }
 
@@ -162,6 +158,7 @@ namespace Buildings
             var apartment = new FacadeMap("Apartment", 220, 20).Row(80, 60, 410).Floors(60, 170, 3, 7);
             var tower = new FacadeMap("Highrise", 250, 20, 280).Row(80, 60, 600).Floors(70, 170, 4, 14);
             var utility = Plant();
+            var armoredEntrance = BunkerEntrance(80, 170);
             var hardware = new FacadeMap("Hardware", 68, 30);
             hardware.windows.Add(Opening(278, 110, 240, 200));
             var silo = new FacadeMap(null, 530, 0, 140, 160).WithLeaves(2);
@@ -213,8 +210,8 @@ namespace Buildings
                 ["AirportSmall"] = new FacadeMap(null, 110, 60, 180, 200).Row(100, 330, 450, 570),
                 ["HarborSmall"] = new FacadeMap(null, 300, 50, 160, 220).Row(130, 110),
                 ["SubwayStationSmall"] = new FacadeMap(null, 140, 30, 280).WithLeaves(0),
-                ["BunkerEntrance"] = BunkerEntrance(1), ["BunkerEntrance2"] = BunkerEntrance(2), ["BunkerEntrance3"] = BunkerEntrance(3),
-                ["Bank"] = Bank(3),
+                ["BunkerEntrance"] = BunkerEntrance(90, 160), ["BunkerEntrance2"] = armoredEntrance, ["BunkerEntrance3"] = armoredEntrance,
+                ["Bank"] = new FacadeMap(null, 250, 60).Row(130, 110, 410), ["Bank2"] = Bank(3), ["Bank3"] = Bank(5),
                 ["FireStationSmall"] = SmallStation(44),
                 ["HospitalSmall"] = SmallStation(102),
                 ["PoliceSmall"] = SmallStation(63),
@@ -228,9 +225,8 @@ namespace Buildings
                 ["PoliceLarge"] = Station(63, 5),
                 ["MilitaryBaseLarge"] = Station(63, 5),
                 ["PowerPlant"] = utility, ["WaterPlant"] = utility,
-                ["PowerPlant2"] = Plant(290), ["WaterPlant2"] = Plant(290),
-                ["PowerPlant3"] = Plant(290, 450), ["WaterPlant3"] = Plant(290, 450),
-                ["Bank2"] = Bank(4), ["Bank3"] = Bank(5),
+                ["PowerPlant2"] = Plant().Row(330, 420).Row(480, 420), ["PowerPlant3"] = utility,
+                ["WaterPlant2"] = utility, ["WaterPlant3"] = utility,
                 ["Silo"] = silo,
                 ["SiloLarge"] = tallSilo,
                 ["RobotHangar"] = robotHangar, ["RobotHangarEmpty"] = robotHangar

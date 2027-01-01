@@ -1,11 +1,7 @@
-# Draws the floors that levels 2 and 3 dig below a bunker, vault and generator, and the two taller bunker entrances.
-# Run again after changing Districts.png or BunkerEntrance.png. Measurements are in art pixels from the top left.
-import importlib.util, os
+# Draws the floors that levels 2 and 3 dig below a bunker, vault and generator.
+# Run again after changing Districts.png. Measurements are in art pixels from the top left.
+import os
 import pictures
-
-spec = importlib.util.spec_from_file_location("plots", os.path.join(os.path.dirname(os.path.abspath(__file__)), "make-plot-art.py"))
-plots = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(plots)
 
 WIDTH, HEIGHT, MIDDLE = 160, 34, (.5, .5)
 EDGE, DARK, INK, WALL, SEAM = (98, 122, 150, 255), (41, 56, 80, 255), (24, 32, 52, 255), (58, 74, 102, 255), (48, 62, 88, 255)
@@ -80,25 +76,5 @@ def bunker():
         block(image, lamp - 3, 6, 6, 1, PALE)
     save("Bunkers/Floor", image)
 
-CELL = 10
-STOREY, ROOF_ENDS = 15, 28
-
-def entrance(level):
-    source = plots.read("Graphics/Blockwork/BunkerEntrance.png")
-    cells = [[bytes(row[x * 4:x * 4 + 4]) for x in range(CELL // 2, len(row) // 4, CELL)] for row in source[CELL // 2::CELL]]
-    tall = cells[:ROOF_ENDS]
-    for _ in range(level - 1):
-        for row in range(33, 33 + STOREY):
-            line = list(cells[row])
-            line[17:43] = [line[7]] * 26
-            line[25:34] = cells[row][8:17]
-            tall.append(line)
-        tall[-1] = list(cells[28])
-    tall += cells[ROOF_ENDS:]
-    rows = [b"".join(colour * CELL for colour in row) for row in tall]
-    plots.save(f"Resources/StationFronts/BunkerEntrance{level}.png", [row for row in rows for _ in range(CELL)], "Graphics/Blockwork/BunkerEntrance.png")
-
 for draw in (vault, generator, bunker):
     draw()
-for level in (2, 3):
-    entrance(level)

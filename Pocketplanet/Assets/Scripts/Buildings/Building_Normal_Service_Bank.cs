@@ -5,9 +5,9 @@ using PocketPlanet.Planet;
 using UnityEngine;
 namespace Buildings
 {
-	public partial class Building_Normal_Service_Bank : Building_Normal_Service, IGrows {
+	public partial class Building_Normal_Service_Bank : Building_Normal_Service, IStartsSmall, IGrows {
 
-        const float FirstFrontHeight = 963f;
+        const float FullFrontHeight = 963f;
         BuildingGrowth growth;
 
         float MaxMoney = 1000f;
@@ -20,12 +20,13 @@ namespace Buildings
 
         internal BuildingGrowth Growth => growth ??= new BuildingGrowth(this);
         BuildingGrowth IGrows.Growth => Growth;
+        bool IStartsSmall.IsSmall => Growth.Level == 1;
         internal bool Outranks(Building_Normal_Service_Bank other) => Growth.Level != other.Growth.Level
             ? Growth.Level > other.Growth.Level : Growth.Work != null && other.Growth.Work == null;
         internal int PointRoom => LevelRules.At(LevelRules.BankRoom, Growth.Level);
         internal override IWorkInProgress Work => Growth.Work ?? base.Work;
         string IGrows.NextBenefit => $"Room for {LevelRules.At(LevelRules.BankRoom, Growth.Level + 1)} points\nDaily interest, {Interest.Describe(Growth.Level + 1)}";
-        float IGrows.RoomFrontHeight => FirstFrontHeight;
+        float IGrows.RoomFrontHeight => FullFrontHeight;
         Sprite IGrows.FrontAt(int level) => StationFront.Raised("Bank", level);
         ArcRange? IGrows.NextReach(float arc) => null;
         void IGrows.Grow() => Growth.Raise();

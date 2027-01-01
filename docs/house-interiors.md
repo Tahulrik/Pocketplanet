@@ -54,7 +54,7 @@ Shops, the restaurant, the bank, both utility plants, emergency services and the
 
 The launch bay stays locked and empty until the silo has a missile launcher. See [the spaceport](districts.md#spaceport) for its slots. The silo uses its surface structure and missile sprite. Its opening extends below the building’s origin. The camera fits the combined bounds of the surface and underground sections. Underground space is local to this cutaway. It has no separate construction row or bunker placement rules yet.
 
-`WorkplaceLayout` maps the openings and room positions. `WorkRooms.png` contains four columns and four rows of rooms per level in `WorkplaceArt` order, with the three levels stacked vertically.
+`RoomPlans` and `HomePlan` map the rooms to the [storeys of each front](building-scale.md#storeys-and-rooms). `WorkplaceLayout` does it for the silo and the hangar. `WorkRooms.png` contains four columns and four rows of rooms per level in `WorkplaceArt` order, with the three levels stacked vertically.
 
 ## Residence balance
 

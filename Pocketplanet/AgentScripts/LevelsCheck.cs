@@ -172,6 +172,102 @@ public static class LevelsCheck
 		return log.Append("done").ToString();
 	}
 
+	/// <summary>Fronts and the rooms behind them, each from the same place. The number after a path is the level.</summary>
+	public static Task<string> RoomsOfHomes() => OutsideAndInside("SmallHouses/Building_Small_001:1", "SmallHouses/Building_Small_003:1", "Plots/House_Medium_3:1", "Plots/House_Wide_1:1", "MediumHouses/Building_Medium:1", "Plots/Tower_Wide_1:1");
+	public static Task<string> RoomsOfShops() => OutsideAndInside("Plots/Shop_Small:1", "Plots/Shop_Medium:1", "Plots/Shop_Wide:1", "Special/Building_Normal_Store_Hardware:1", "Special/Building_Normal_Store_Electric:1", "Special/Building_Special_ItalianRestaurant:1");
+	public static Task<string> RoomsOfStations() => OutsideAndInside("Special/Special_Building_BrandStation:1", "Special/Special_Building_BrandStation:2", "Special/Special_Building_Politi:3", "Special/Special_Building_Hospital_White:1", "Landmarks/Factory:1", "Landmarks/Factory:2");
+	public static Task<string> RoomsOfUtilities() => OutsideAndInside("Special/Building_Small_Bank:1", "Special/Building_Small_Bank:2", "Utilities/PowerPlant:1", "Utilities/PowerPlant:3", "Utilities/WaterPlant:2", "Utilities/WaterPlant:3");
+
+	/// <summary>The rooms of a resort in the city at each of its sizes.</summary>
+	public static async Task<string> RoomsOfAResort()
+	{
+		Begin();
+		var resort = Object.FindAnyObjectByType<Resort>();
+		BuildRowSelection.Active.Select(resort.GetComponent<RowDepthStyle>().Row);
+		Object.FindAnyObjectByType<CameraController>().FocusOn(resort.transform);
+		await Awaitable.WaitForSecondsAsync(1.2f);
+		for (int size = 1; size <= 3; size++)
+		{
+			await LookInside(resort, "rooms-Resort-" + size);
+			if (size < 3)
+				Call(resort, "Rise");
+			await Awaitable.WaitForSecondsAsync(.5f);
+		}
+		return log.Append("done").ToString();
+	}
+
+	static async Task<string> OutsideAndInside(params string[] buildings)
+	{
+		Begin();
+		var spot = Object.FindObjectsByType<Building_Normal_Residence>().First().transform.position;
+		foreach (string entry in buildings)
+		{
+			string path = entry.Split(':')[0];
+			int level = int.Parse(entry.Split(':')[1]);
+			var building = Object.Instantiate(Resources.Load<GameObject>("Buildings/" + path), spot, Quaternion.identity).GetComponent<Building>();
+			await Awaitable.WaitForSecondsAsync(.3f);
+			if (building is EmergencyStation && level > 1)
+				Call(building, "ShowLevel", level);
+			else if (level > 1)
+				Call(Hidden(building, "Growth"), "Restore", level);
+			BuildRowSelection.Active.Select(building.GetComponent<RowDepthStyle>().Row);
+			Object.FindAnyObjectByType<CameraController>().FocusOn(building.transform);
+			await Awaitable.WaitForSecondsAsync(1.2f);
+			string name = "rooms-" + path.Split('/').Last().Replace(' ', '_') + "-" + level;
+			await Shoot(name);
+			log.AppendLine(name);
+			await LookInside(building, name);
+			Object.Destroy(building.gameObject);
+			await Awaitable.WaitForSecondsAsync(.2f);
+		}
+		return log.Append("done").ToString();
+	}
+
+	/// <summary>Taps a harbor that stands in the city, pays for its upgrade in the menu, and reads one from a save without levels.</summary>
+	public static async Task<string> TapHarbor()
+	{
+		Begin();
+		var harbor = Object.FindAnyObjectByType<Harbor>();
+		BuildRowSelection.Active.Select(harbor.GetComponent<RowDepthStyle>().Row);
+		Object.FindAnyObjectByType<CameraController>().FocusOn(harbor.transform);
+		await Awaitable.WaitForSecondsAsync(1.5f);
+		var middle = harbor.GetComponentInChildren<SpriteRenderer>().bounds.center;
+		var picked = WorldPicker.Pick(middle, .05f);
+		log.AppendLine($"picked {picked?.name} level {LevelOf(harbor)} points {GameHandler.Instance.gamePoints}");
+		Object.FindAnyObjectByType<WorldTapSelector>().Selection.Select(picked);
+		foreach (var action in new BuildingActionProvider().ActionsFor(harbor.gameObject))
+			log.Append(Hidden(action, "Label")).Append(" · ");
+		await Awaitable.WaitForSecondsAsync(.6f);
+		await Shoot("harbor-tap");
+		Press("Upgrade");
+		await Awaitable.WaitForSecondsAsync(.6f);
+		await Shoot("harbor-ask");
+		Press("Confirm");
+		await Awaitable.WaitForSecondsAsync(3f);
+		await Shoot("harbor-work");
+		log.AppendLine($"\npoints {GameHandler.Instance.gamePoints} work {Hidden(harbor, "IsUnderWork")}");
+		if ((bool)Hidden(harbor, "IsUnderWork"))
+			await Finish(harbor);
+		await Shoot("harbor-done");
+		log.AppendLine($"level {LevelOf(harbor)}");
+		var copy = Object.Instantiate(Resources.Load<GameObject>("Buildings/Landmarks/Harbor"), harbor.transform.position, Quaternion.identity).GetComponent<Building>();
+		Call(copy, "Prepare", new Saving.SavedValues());
+		Call(copy, "LoadUpgrades", new Saving.SavedValues());
+		await Awaitable.WaitForSecondsAsync(.3f);
+		log.AppendLine($"old save: level {LevelOf(copy)} {copy.GetComponentInChildren<SpriteRenderer>().sprite.name} ready {Hidden(copy, "Ready")} can grow {Hidden(Hidden(copy, "Growth"), "CanGrow")}");
+		foreach (var action in new BuildingActionProvider().ActionsFor(copy.gameObject))
+			log.Append(Hidden(action, "Label")).Append(" · ");
+		return log.Append("done").ToString();
+	}
+
+	static async Task LookInside(Building building, string name)
+	{
+		log.AppendLine("inside " + HouseInterior.Open(building));
+		await Awaitable.WaitForSecondsAsync(1.5f);
+		await Shoot($"{name}-inside");
+		Object.Destroy(Object.FindAnyObjectByType<HouseInterior>()?.gameObject);
+	}
+
 	static async Task<string> Life(string path)
 	{
 		Begin();
@@ -204,10 +300,7 @@ public static class LevelsCheck
 		await Awaitable.WaitForSecondsAsync(3f);
 		await Shoot($"{name}-3-fire");
 		building.StopFire();
-		log.AppendLine("inside " + HouseInterior.Open(building));
-		await Awaitable.WaitForSecondsAsync(1.5f);
-		await Shoot($"{name}-3-inside");
-		Object.Destroy(Object.FindAnyObjectByType<HouseInterior>()?.gameObject);
+		await LookInside(building, $"{name}-3");
 		Object.Destroy(building.gameObject);
 		Application.logMessageReceived -= Note;
 		return log.Append("done").ToString();

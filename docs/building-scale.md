@@ -13,13 +13,35 @@ Use the hardware shop as a single-door reference and the bank as a double-door r
 
 Keep the canvas size and collider of an existing lot. Add space between openings, extend the wall, or add another bay to fit a wider lot. Align the last grid row to the ground and put fractional blocks of unused space in the margins. The planet scales each row for perspective, so compare buildings on the same row.
 
-The electricity and water plants use the same single doorway and window modules. Their rooftop silhouettes and signs identify the service from a distance. The missile silo uses the same block style. Its bays, doors and rocket pads are separate pictures in `Resources/SiloParts`, placed by `SiloParts`.
+The electricity and water plants use the same single doorway and window modules on a ground floor that is the same at every level. What stands on its roof tells the service and the level: chimneys, then cooling towers and a reactor, or tanks, pipes and a water tower. `AgentScripts/make-plant-art.py` draws them. The missile silo uses the same block style. Its bays, doors and rocket pads are separate pictures in `Resources/SiloParts`, placed by `SiloParts`.
+
+## Storeys and rooms
+
+Every front with rooms follows one set of storeys, so that the rooms fit behind its windows. In blocks from the bottom of the picture:
+
+| Part | Blocks |
+| --- | --- |
+| Ground floor | room from 3 to 23, as high as a door, ceiling up to 25 |
+| Storeys above | 15 each, floors at 25, 40, 55 and so on. A room is 14 high. Houses have 14 for each, a room is 13 high |
+| Window sill | 8 above the ground (12 on the plants), 3 above the floor of a higher storey (2 in houses) |
+| Windows | repeat every 16 or 17 |
+| Outer wall | at least 2, 3 in a new front |
+| Wall between rooms | at least 1 |
+| Room | one storey high, at least 15 wide |
+
+A room gets whole windows. Its edge never cuts through a window or a door, and it stands beside the door. Only a hall, such as the factory's, is higher than a storey. A front may have more windows than its rooms need, never fewer storeys.
+
+[RoomPlans](../Pocketplanet/Assets/Scripts/UI/Interiors/RoomPlans.cs) lists the rooms of every workplace by the name of its picture. `HomePlan` finds those of a home, which takes up two storeys. Add a line there for a new front. `RoomPlanTests` checks all of them against `FacadeMap`.
+
+Fronts share a look too: plain walls in one colour with a light edge on the left and a shaded one on the right, dark outlines, a two-tone edge on the roof and light ledges under the windows. Use `AgentScripts/blockwork.py` for new ones.
 
 ## Station sizes
 
 Fire station, hospital, police and military base start with only their ground floor, about as wide as a small house and lower. Level 2 gives them the full front (`fullFront` on the prefab) and level 3 the taller one in `Resources/StationFronts`. The plot is as wide as the full front from the start (`width` of `PlanetFootprint`), so an upgrade never lacks room. `AgentScripts/make-station-art.py` draws the small fronts from the full ones.
 
 Harbor, airport, factory and subway station ([GrowingLandmark](../Pocketplanet/Assets/Scripts/Buildings/GrowingLandmark.cs)) work the same way. `make-landmark-art.py` draws their small and their taller fronts.
+
+The bank starts with one storey (`make-bank-art.py`) on a plot for its full front. Both plants start with low roofs. A bunker entrance never gets taller: `make-entrance-art.py` gives it steel plates and sandbags at level 2 and thick armor at level 3.
 
 Every level adds 100 health and something of its own:
 

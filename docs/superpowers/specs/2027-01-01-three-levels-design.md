@@ -87,7 +87,16 @@ Level 1 stays exactly what it is today: one plant of each kind supplies the whol
 - `UtilityPlant.RunsAlone` is true at level 3. Its `Posts` are 0 then, and `LabourMarket` lets the worker go. `PlanetUtilities`, `IsVital` and `SupplyRisk` ask it.
 - `PlanetUtilities.BestLevel` gives the level of the best working plant. `Building.OnFire` uses it for water.
 - `Treasury.BaseRoom` follows the bank, `Interest` works out what it pays, `BankEventHandler.CatchUp` adds it to the award.
-- `make-landmark-art.py` draws `StationFronts/PowerPlant2`, `PowerPlant3` and so on, with one and two more storeys. `FacadeMap` and `SmokeStacks` know them.
+- The pictures of each level are in `Blockwork` (level 1) and `StationFronts` (2 and 3). `FacadeMap` and `SmokeStacks` know them.
+
+### Looks
+
+Ulrik on 2027-01-01, after seeing the first version: the bank should start much smaller, the plants should look industrial and the last power plant nuclear.
+
+- **Bank**: one storey, then the front it used to start with, then two storeys more. The plot is as wide as before (`width` of its `PlanetFootprint`), so cities keep their places and the mountains of a new one don't move.
+- **Power plant**: one banded chimney and a boiler, then two taller chimneys and a turbine hall, then two cooling towers and a reactor. Coal smoke is gray, the cooling towers give white steam.
+- **Water plant**: a pump house with one tank, then two big tanks with pipes, then a water tower beside a tank.
+- A bank or plant that stands in a saved city at level 1 gets the new small front. What it does stays the same.
 
 ## Underground
 
@@ -103,7 +112,7 @@ Bunker, vault, backup generator and bunker entrance. A bunker costs 2 points, a 
 | Entrance: how far its corridors go | 3.2 | 4.2 | 5.2 |
 | All: health | as built | 100 more | 100 more |
 
-- **A level digs one more floor** below the room, as wide as the room and a third as high. Two of them end just above the subway, so the ground a room takes stays the same. Beds, gold and fuel tanks stand on it, people sleep there and the gold and fuel show how full it is. The entrance gets one more storey per level, like other buildings above the ground.
+- **A level digs one more floor** below the room, as wide as the room and a third as high. Two of them end just above the subway, so the ground a room takes stays the same. Beds, gold and fuel tanks stand on it, people sleep there and the gold and fuel show how full it is. The entrance gets more armor with each level and stays as tall as it was, because Ulrik asked for that: first steel plates, shutters and sandbags, then thick sloping walls.
 - The dig for it looks like the one for a new room, with green tarps instead of blue. The room above stays in use.
 - **A collapse takes a room back to level 1**, as it already takes the beds and stores of a bunker. Other buildings lose their levels too when they are lost. Work that was going on is lost with it.
 - Rooms underground count for no worth, so their levels don't either.
@@ -113,4 +122,4 @@ Bunker, vault, backup generator and bunker entrance. A bunker costs 2 points, a 
 - `BuriedBuilding.Levels` holds the level and its `TimedWork`, which construction uses too. Saved as `level` and `growth`; a room without them is level 1.
 - `BuriedFloors` draws the floors for all three kinds. `DigSites` keeps a site for each piece of work, not for each room, so the next level can start while the last tarps come down.
 - The entrance is a `Building` and uses `BuildingGrowth`. `IGrows.PriceOf` lets it ask the lower price.
-- `make-underground-art.py` draws the floors and both taller entrances.
+- `make-underground-art.py` draws the floors, `make-entrance-art.py` both armored entrances.

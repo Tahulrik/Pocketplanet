@@ -3,29 +3,30 @@ using UnityEngine;
 
 namespace Buildings
 {
-    // The chimneys painted on the power plant and the factory. They smoke while it works.
+    // The chimneys painted on the power plant and the factory. They smoke while it works. Cooling towers only steam.
     internal sealed class SmokeStacks : RooftopPiece
     {
+        static readonly Color Soot = new(.62f, .62f, .67f);
+        static readonly HashSet<string> BurnsCoal = new() { "PowerPlant", "PowerPlant2" };
+
         // Mouths as fractions of the artwork, with the size and pace of each plume.
         static readonly Dictionary<string, (Vector2 mouth, float scale, float pace)[]> StacksByArtwork = new()
         {
             ["PowerPlant"] = new[]
             {
-                (new Vector2(0.22f, 0.99f), 2.2f, 2.2f),
-                (new Vector2(0.555f, 0.865f), 1.8f, 1.8f),
-                (new Vector2(0.825f, 0.705f), 1f, 1.2f)
+                (new Vector2(0.183f, 0.99f), 2f, 2.2f)
             },
             ["PowerPlant2"] = new[]
             {
-                (new Vector2(0.22f, 0.992f), 2.2f, 2.2f),
-                (new Vector2(0.555f, 0.887f), 1.8f, 1.8f),
-                (new Vector2(0.825f, 0.754f), 1f, 1.2f)
+                (new Vector2(0.15f, 0.99f), 2.2f, 2.2f),
+                (new Vector2(0.4f, 0.88f), 2f, 2f),
+                (new Vector2(0.875f, 0.83f), 1f, 1.2f)
             },
             ["PowerPlant3"] = new[]
             {
-                (new Vector2(0.22f, 0.993f), 2.2f, 2.2f),
-                (new Vector2(0.555f, 0.903f), 1.8f, 1.8f),
-                (new Vector2(0.85f, 0.94f), 1.8f, 2f)
+                (new Vector2(0.28f, 0.98f), 3.4f, 1.6f),
+                (new Vector2(0.45f, 0.98f), 3.4f, 1.6f),
+                (new Vector2(0.75f, 0.83f), 3.2f, 1.8f)
             },
             ["Factory"] = new[]
             {
@@ -41,6 +42,7 @@ namespace Buildings
         };
 
         Smoke[] plumes;
+        Color smoke;
 
         public static bool AreOn(Sprite artwork) => artwork != null && StacksByArtwork.ContainsKey(artwork.name);
 
@@ -49,6 +51,7 @@ namespace Buildings
             var size = Vector3.Scale(facade.sprite.bounds.size, facade.transform.localScale);
             var stacks = StacksByArtwork[facade.sprite.name];
             plumes = new Smoke[stacks.Length];
+            smoke = BurnsCoal.Contains(facade.sprite.name) ? Soot : Color.white;
             for (int i = 0; i < stacks.Length; i++)
             {
                 var (mouth, scale, pace) = stacks[i];
@@ -60,7 +63,7 @@ namespace Buildings
         protected override void Animate()
         {
             foreach (var plume in plumes)
-                plume.Update(Owner is Factory factory ? factory.Running : Owner.IsOperational, Tint);
+                plume.Update(Owner is Factory factory ? factory.Running : Owner.IsOperational, smoke * Tint);
         }
     }
 }

@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System.Collections;
 using NUnit.Framework;
+using PocketPlanet.Planet;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -18,6 +19,7 @@ namespace PocketPlanet.PlayTests
 		static void Raise(Component building) => Call(Growth(building), "End", true);
 		static bool Works(Component plant) => Get<bool>(plant, "IsOperational");
 		static string Picture(Component building) => Get<SpriteRenderer>(building, "Facade").sprite.name;
+		static float Width(Component building) => Get<SpriteRenderer>(building, "Facade").sprite.bounds.size.x;
 		object Treasury => Get<object>(Game, "Treasury");
 		object City => Get<object>(Home, "Utilities");
 		object Water => System.Enum.Parse(GameType("Buildings.UtilityKind"), "Water");
@@ -75,7 +77,11 @@ namespace PocketPlanet.PlayTests
 			yield return Build(Bank, Middle(Here) + 1.5f);
 			Assert.AreEqual(20, Get<int>(Treasury, "Capacity"));
 			Assert.AreEqual(0, InterestOn(20, Made));
+			float small = Width(Made);
 			Raise(Made);
+			Assert.AreEqual("Bank2", Picture(Made));
+			Assert.Greater(Width(Made), small * 1.4f);
+			Assert.LessOrEqual(Width(Made), Get<float>(Made.GetComponent<PlanetFootprint>(), "width") + .001f);
 			Assert.AreEqual(30, Get<int>(Treasury, "Capacity"));
 			Assert.AreEqual(2, InterestOn(29, Made));
 			Assert.AreEqual(3, InterestOn(90, Made));

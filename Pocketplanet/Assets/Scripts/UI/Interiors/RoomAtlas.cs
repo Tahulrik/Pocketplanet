@@ -12,7 +12,8 @@ internal static class RoomAtlas
 		: room.Art >= WorkplaceArt.Lounge ? ("ResortRooms", WorkplaceArt.Lounge, 1)
 		: ("WorkRooms", WorkplaceArt.Barber, 4);
 
-	public static Texture2D Of(WorkplaceRoom room) => Resources.Load<Texture2D>(SheetOf(room).Name);
+	public static Texture2D Of(InteriorRoom room) =>
+		Resources.Load<Texture2D>(room is WorkplaceRoom workplace ? SheetOf(workplace).Name : "HomeRooms");
 
 	public static Rect Frame(InteriorRoom room)
 	{
