@@ -9,6 +9,8 @@ namespace PocketPlanet.Planet
             public Vector2 Up;
             public float Depth;
             public float Age;
+            public float ArcOffset;
+            public float Hardiness;
             public bool Frozen;
         }
 
@@ -46,30 +48,40 @@ namespace PocketPlanet.Planet
             size = dropSize;
             color = dropColor;
             drops = new Drop[count];
+            float arc = CloudArc;
             for (int i = 0; i < count; i++)
             {
                 drops[i] = NewDrop(i);
                 drops[i].Age = (float)random.NextDouble();
+                Settle(ref drops[i], arc);
             }
         }
 
         // Each drop keeps to its own strip under the cloud. Snow falls slower than rain, so with free places
         // the drops of a cloud above the edge of the snow would pile up on the snowy side.
+        // The sideways axis of a cloud runs against the arc.
         Drop NewDrop(int index)
         {
             float a = ((index + (float)random.NextDouble()) / drops.Length - .5f) * angle;
-            var up = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
-            bool frozen = random.NextDouble() < air.At(ArcUnder(up));
-            frozenDrops += (frozen ? 1 : 0) - (drops[index].Frozen ? 1 : 0);
             return new Drop
             {
-                Up = up,
+                Up = new Vector2(Mathf.Sin(a), Mathf.Cos(a)),
                 Depth = (float)random.NextDouble(),
-                Frozen = frozen
+                ArcOffset = -a * radius,
+                Hardiness = (float)random.NextDouble()
             };
         }
 
-        float ArcUnder(Vector2 up) => frame.ToCoord(transform.TransformPoint(center + up * radius)).Arc;
+        // Anything in the air is snow or rain by where it is now, so a flake that leaves the snow turns to rain at once.
+        void Settle(ref Drop drop, float cloudArc)
+        {
+            if (drop.Age < 1f)
+                drop.Frozen = drop.Hardiness < air.At(cloudArc + drop.ArcOffset);
+            if (drop.Frozen)
+                frozenDrops++;
+        }
+
+        float CloudArc => frame.ToCoord(transform.position).Arc;
 
         public static event System.Action<Vector3, float> Falling;
 
@@ -83,16 +95,23 @@ namespace PocketPlanet.Planet
 
         void LateUpdate()
         {
+            Advance(Time.deltaTime);
+            mesh.Present();
+        }
+
+        internal void Advance(float seconds)
+        {
+            frozenDrops = 0;
+            float arc = CloudArc;
             for (int i = 0; i < drops.Length; i++)
             {
                 ref var drop = ref drops[i];
                 float duration = FallSeconds(drop);
-                drop.Age += Time.deltaTime / duration;
+                drop.Age += seconds / duration;
                 if (drop.Age > 1f + (drop.Frozen ? Snowflake.MeltSeconds : SplashSeconds) / duration)
-                {
                     drop = NewDrop(i);
-                    duration = FallSeconds(drop);
-                }
+                Settle(ref drop, arc);
+                duration = FallSeconds(drop);
                 if (intensity <= 0)
                     continue;
                 if (drop.Frozen)
@@ -100,7 +119,6 @@ namespace PocketPlanet.Planet
                 else
                     DrawDrop(drop, duration);
             }
-            mesh.Present();
         }
 
         float FallSeconds(Drop drop) =>

@@ -5,6 +5,7 @@ Shader "PocketPlanet/PlanetSurface"
         [NoScaleOffset] _BiomeMap ("Biome Map", 2D) = "black" {}
         [NoScaleOffset] _Palette ("Palette", 2D) = "white" {}
         [NoScaleOffset] _RoadMap ("Road frontage", 2D) = "black" {}
+        [NoScaleOffset] _SnowMap ("Snow on the road", 2D) = "black" {}
         _PlanetRadius ("Planet radius", Float) = 1
         _BiomeCount ("Biome Count", Float) = 1
         _Mood ("Mood", Range(-1, 1)) = 0
@@ -44,6 +45,7 @@ Shader "PocketPlanet/PlanetSurface"
             TEXTURE2D(_BiomeMap);
             TEXTURE2D(_Palette);
             TEXTURE2D(_RoadMap);
+            TEXTURE2D(_SnowMap);
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BiomeMap_TexelSize;
@@ -84,6 +86,27 @@ Shader "PocketPlanet/PlanetSurface"
                 return curb;
             }
 
+            float Scatter(float2 cell)
+            {
+                return frac(sin(dot(cell, float2(12.9898, 78.233))) * 43758.5453);
+            }
+
+            // Snow covers the street except for the tracks of the cars. Where the snow zone ends it gets patchy.
+            half3 SnowyStreet(half3 street, float depth, float turn, float cover)
+            {
+                float2 cell = floor(float2(turn * round(TWO_PI * _PlanetRadius / 0.03), depth / 0.012));
+                if (Scatter(float2(floor(cell.x / 3.0), cell.y)) >= cover) return street;
+
+                half3 snow = half3(0.94, 0.97, 1.0);
+                float ragged = (Scatter(float2(cell.x, 0.0)) - 0.5) * 0.008;
+                float fromLane = abs(abs(depth - 0.1755) - 0.044);
+                bool track = abs(fromLane - 0.019) + ragged < 0.009;
+                bool gutter = depth >= 0.062 && depth < 0.087 || depth >= 0.279;
+                if (track) snow = lerp(street, half3(0.60, 0.67, 0.78), 0.55);
+                else if (gutter) snow = half3(0.76, 0.84, 0.94);
+                return snow * lerp(1.0, 0.6, saturate(-_Mood));
+            }
+
             half3 ShadePlanet(half3 color, float2 uv, float gridScale)
             {
                 // Sample the hemisphere on quarter-block tiles so the light follows the biome grid.
@@ -107,7 +130,9 @@ Shader "PocketPlanet/PlanetSurface"
                 float turn = frac(atan2(disc.y, disc.x) / TWO_PI + 1.0);
                 float road = SAMPLE_TEXTURE2D_LOD(_RoadMap, sampler_PointClamp, float2(turn, 0.5), 0).r;
                 if (road < 0.5) return ground;
-                return Street(depth, turn, edge * _PlanetRadius);
+                half3 street = Street(depth, turn, edge * _PlanetRadius);
+                float cover = SAMPLE_TEXTURE2D_LOD(_SnowMap, sampler_PointClamp, float2(turn, 0.5), 0).r;
+                return cover > 0.0 ? SnowyStreet(street, depth, turn, cover) : street;
             }
 
             half4 Frag(Varyings input) : SV_Target

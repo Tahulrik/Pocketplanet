@@ -6,7 +6,7 @@ namespace PocketPlanet.Planet.Tests
 {
     public class SnowfallTests
     {
-        const float Spacing = 0.5f;
+        const float Spacing = 0.125f;
         static readonly BiomeTable Biomes = new BiomeTable(DefaultBiomes.Create());
 
         // S is snow, G is grassland and ~ is sea; every letter is two units of the rim.
@@ -37,8 +37,8 @@ namespace PocketPlanet.Planet.Tests
         public void OutsideTheSnow_ItTurnsToRainStepByStep()
         {
             var air = new ColdAir(Rim("GGSSSGG"), Biomes);
-            Assert.That(air.At(10.25f), Is.InRange(0.5f, 0.99f));
-            Assert.That(air.At(10.75f), Is.InRange(0.01f, air.At(10.25f) - 0.01f));
+            Assert.That(air.At(10.06f), Is.InRange(0.5f, 0.99f));
+            Assert.That(air.At(10.3f), Is.InRange(0.01f, air.At(10.06f) - 0.01f));
             Assert.AreEqual(0f, air.At(10f + ColdAir.Reach + Spacing), 1e-4f);
         }
 
@@ -48,7 +48,7 @@ namespace PocketPlanet.Planet.Tests
             var air = new ColdAir(Rim("SGGGGGS"), Biomes);
             Assert.AreEqual(1f, air.At(0.1f), 1e-4f);
             Assert.AreEqual(1f, air.At(13.9f), 1e-4f);
-            Assert.AreEqual(air.At(2.25f), air.At(11.75f), 1e-4f);
+            Assert.AreEqual(air.At(2.2f), air.At(11.8f), 1e-4f);
         }
 
         [Test]
@@ -68,7 +68,12 @@ namespace PocketPlanet.Planet.Tests
         public void AShowerAboveTheEdge_IsPartSnowAndPartRain() =>
             Assert.That(WetnessAt(20.7f), Is.InRange(0.2f, 0.8f));
 
-        static float WetnessAt(float arc)
+        [TestCase(12f, 32f, 1f)]
+        [TestCase(32f, 12f, 0f)]
+        public void WhatIsInTheAir_ChangesAtOnce_WhenTheCloudCrossesTheEdge(float from, float to, float wetness) =>
+            Assert.AreEqual(wetness, WetnessAt(from, to), 0.25f);
+
+        static float WetnessAt(float arc, float? thenTo = null)
         {
             var profile = Rim("SSSSSSSSSSGGGGGGGGGG");
             var frame = new PlanetFrame(new Vector2(3, -4), profile.Circumference / (2f * Mathf.PI));
@@ -78,6 +83,11 @@ namespace PocketPlanet.Planet.Tests
                 cloud.transform.SetPositionAndRotation(frame.ToWorld(new PlanetCoord(arc, 3f)), frame.UprightRotation(arc));
                 var shower = cloud.AddComponent<RainShower>();
                 shower.Begin(frame, new ColdAir(profile, Biomes), 3f, 0f, 4f, 72, 4.5f, Color.blue, new Vector2(.02f, .16f), 1);
+                if (thenTo is { } next)
+                {
+                    cloud.transform.SetPositionAndRotation(frame.ToWorld(new PlanetCoord(next, 3f)), frame.UprightRotation(next));
+                    shower.Advance(0.01f);
+                }
                 return shower.Wetness;
             }
             finally

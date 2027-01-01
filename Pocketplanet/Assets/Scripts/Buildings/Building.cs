@@ -104,6 +104,7 @@ namespace Buildings
 	        Utilities = PlanetUtilities.For(PlanetHost.Active);
 	        SettleIfUnplaced();
 	        WindowLights.Follow(this);
+	        RoofSnow.Follow(this);
 
 	        //FinishedConstruction ();
 

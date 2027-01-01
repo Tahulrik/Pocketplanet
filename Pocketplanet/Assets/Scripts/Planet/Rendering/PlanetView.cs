@@ -10,6 +10,7 @@ namespace PocketPlanet.Planet
         static readonly int BiomeCountId = Shader.PropertyToID("_BiomeCount");
         static readonly int MoodId = Shader.PropertyToID("_Mood");
         static readonly int RoadMapId = Shader.PropertyToID("_RoadMap");
+        static readonly int SnowMapId = Shader.PropertyToID("_SnowMap");
         static readonly int RadiusId = Shader.PropertyToID("_PlanetRadius");
 
         [SerializeField] Material material;
@@ -18,6 +19,7 @@ namespace PocketPlanet.Planet
         Texture2D biomeMap;
         Texture2D palette;
         Texture2D roadTexture;
+        Texture2D snowTexture;
         RoadMap roads;
         Mesh quad;
 
@@ -26,6 +28,7 @@ namespace PocketPlanet.Planet
         public void Render(IPlanet planet)
         {
             BindRoads(planet);
+            BindSnow(planet);
             Replace(ref biomeMap, BiomePalette.BuildBiomeMap(planet.BlockMap));
             BuildQuad(planet.Frame.Radius, planet.BlockMap.Size * planet.BlockMap.BlockSize);
             Renderer.sharedMaterial = material;
@@ -37,14 +40,25 @@ namespace PocketPlanet.Planet
         {
             roads?.Dispose();
             roads = new RoadMap(planet.Surface);
-            Replace(ref roadTexture, new Texture2D(planet.Surface.Profile.SampleCount, 1, TextureFormat.R8, false)
-            {
-                name = "RoadMap", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat
-            });
+            Replace(ref roadTexture, RimTexture(planet, "RoadMap"));
             Properties.SetTexture(RoadMapId, roadTexture);
             Properties.SetFloat(RadiusId, planet.Frame.Radius);
             RefreshRoads();
         }
+
+        void BindSnow(IPlanet planet)
+        {
+            Replace(ref snowTexture, RimTexture(planet, "SnowMap"));
+            snowTexture.SetPixelData(new ColdAir(planet.Surface.Profile, planet.Biomes).ToBytes(), 0);
+            snowTexture.Apply();
+            Properties.SetTexture(SnowMapId, snowTexture);
+        }
+
+        static Texture2D RimTexture(IPlanet planet, string label) =>
+            new Texture2D(planet.Surface.Profile.SampleCount, 1, TextureFormat.R8, false)
+            {
+                name = label, filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat
+            };
 
         void LateUpdate() => RefreshRoads();
 
@@ -110,6 +124,7 @@ namespace PocketPlanet.Planet
         {
             roads?.Dispose();
             if (roadTexture != null) DestroyImmediate(roadTexture);
+            if (snowTexture != null) DestroyImmediate(snowTexture);
             if (biomeMap != null) DestroyImmediate(biomeMap);
             if (palette != null) DestroyImmediate(palette);
             if (quad != null) DestroyImmediate(quad);
