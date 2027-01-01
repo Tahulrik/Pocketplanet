@@ -57,11 +57,8 @@ namespace Citizens
 			return null;
 		}
 
-		static float Price(Building_Normal_Service shop, Goods product, int salesBonus)
-		{
-			var branch = (shop as Building_Normal_Service_Store)?.Branch ?? ShopUpgrade.Root;
-			return branch.Price(product, salesBonus);
-		}
+		static float Price(Building_Normal_Service shop, Goods product, int salesBonus) =>
+			((shop as Building_Normal_Service_Store)?.Type ?? ShopType.Doughnuts).Price(product, salesBonus);
 
 		// Delivered goods earn a shop more, but never make it too expensive for somebody.
 		static float LowestPrice(Building_Normal_Service shop, Goods product) =>

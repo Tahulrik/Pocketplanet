@@ -14,6 +14,7 @@ namespace Buildings
 		const float Landmark = 60f;
 		const float DeepLandmark = 150f;
 
+		const float HouseLook = 20f;
 		const float Downsizing = 30f;
 		const float HouseToMedium = 45f;
 		const float HouseToLarge = 90f;
@@ -52,7 +53,7 @@ namespace Buildings
 			};
 
 		public static float ToRenovate(BuildingSize from, BuildingSize to) =>
-			to == BuildingSize.Small || from == BuildingSize.Large ? Downsizing
+			to == from ? HouseLook : to == BuildingSize.Small || from == BuildingSize.Large ? Downsizing
 			: to == BuildingSize.Medium ? HouseToMedium : HouseToLarge;
 
 		public static float ForShopStep(int depth) => depth <= 1 ? FirstShopStep : SecondShopStep;

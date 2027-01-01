@@ -1,9 +1,17 @@
+using System.Linq;
 using Buildings;
 using UnityEngine;
 using static HouseWidgets;
 
 internal sealed class HouseCutaway
 {
+	const float RoomShape = 1.4f;
+	// Source pixels.
+	const float LowestFlats = 1000;
+	const float WallEdge = 46;
+	const float EntranceTop = 262;
+	const float DoorFrame = 31;
+	const float PaneWidth = 51;
 	readonly RectTransform opening;
 	readonly Vector3 centre;
 	readonly float width;
@@ -20,7 +28,7 @@ internal sealed class HouseCutaway
 		var home = house as Building_Normal_Residence;
 		var sprite = facade.sprite;
 		Tiles = new RoomTile[house.InteriorRooms.Count];
-		var front = home != null ? WindowArea(house.buildingSize, sprite.rect) : WorkplaceLayout.Opening(house.Workplace, sprite.rect);
+		var front = home != null ? WindowArea(sprite.rect) : WorkplaceLayout.Opening(house, sprite.rect);
 		var bounds = facade.localBounds;
 		var frame = bounds;
 		frame.Encapsulate(bounds.min + Vector3.up * (front.yMin * bounds.size.y));
@@ -28,7 +36,8 @@ internal sealed class HouseCutaway
 		centre = bounds.min + Vector3.Scale(bounds.size, front.center);
 		width = bounds.size.x * front.width;
 		float height = bounds.size.y * front.height;
-		int columns = home != null && house.buildingSize == BuildingSize.Small ? 2 : 1;
+		float entrance = home != null && !IsFlats(sprite.rect) ? EntranceTop - front.yMin * sprite.rect.height : 0;
+		int columns = home != null ? Columns(Tiles.Length, front.width * sprite.rect.width, front.height * sprite.rect.height - entrance) : 1;
 		float layoutWidth = columns * RoomTile.Width;
 		float layoutHeight = layoutWidth * height / width;
 		opening = OverlayFactory.CreateRect(parent, "Rooms");
@@ -39,8 +48,10 @@ internal sealed class HouseCutaway
 			RefreshState();
 			return;
 		}
-		float entrance = columns == 2 ? FrameEntrance(facade.sprite.rect, front) : 0;
-		float roomHeight = (layoutHeight - entrance) * columns / Tiles.Length;
+		if (entrance > 0)
+			FrameEntrance(sprite, front, entrance);
+		float scale = layoutWidth / (front.width * sprite.rect.width);
+		float roomHeight = (layoutHeight - entrance * scale) * columns / Tiles.Length;
 		var atlas = Resources.Load<Texture2D>("HomeRooms");
 		foreach (var room in home.Rooms.All)
 		{
@@ -61,35 +72,45 @@ internal sealed class HouseCutaway
 		}
 	}
 
-	// Townhouse doors rise above the neighbouring window frames. Fit a transom over each window.
-	float FrameEntrance(Rect sprite, Rect front)
+	// As many columns as it takes to keep the rooms closest to the shape of their pictures.
+	static int Columns(int rooms, float wide, float high) =>
+		Enumerable.Range(1, rooms).Where(columns => rooms % columns == 0)
+			.OrderBy(columns => Mathf.Abs(Mathf.Log(wide / columns / (high * columns / rooms) / RoomShape))).First();
+
+	// Townhouse doors rise above the neighbouring window frames. Fit a transom over the windows beside the door.
+	void FrameEntrance(Sprite sprite, Rect front, float height)
 	{
-		float doorTop = sprite.height > sprite.width ? .365f : .48f;
-		float height = (doorTop - front.yMin) * opening.rect.height / front.height;
-		float span = (front.width - .335f) * opening.rect.width / front.width / 2f;
-		float x = (opening.rect.width - span) / 2;
-		AddTransom(-x, span, height);
-		AddTransom(x, span, height);
-		return height;
+		var door = FacadeMap.For(sprite.name).Door;
+		float left = front.xMin * sprite.rect.width;
+		float right = front.xMax * sprite.rect.width;
+		float scale = opening.rect.width / (right - left);
+		AddTransom(left, door.xMin * sprite.pixelsPerUnit - DoorFrame);
+		AddTransom(door.xMax * sprite.pixelsPerUnit + DoorFrame, right);
+
+		void AddTransom(float from, float to) =>
+			Transom(opening.rect.xMin + ((from + to) / 2 - left) * scale, (to - from) * scale, height * scale,
+				Mathf.Max(1, Mathf.RoundToInt((to - from) / PaneWidth)));
 	}
 
-	void AddTransom(float x, float span, float height)
+	void Transom(float x, float span, float height, int panes)
 	{
 		var beam = Panel(opening, "Window frame", x, opening.rect.yMin + height / 2, span, height, Ink);
 		Panel(beam.transform, "Sill", 0, height / 2 - 20, span, 40, new Color32(247, 215, 164, 255));
-		float pane = (span - 56) / 3;
-		for (int i = -1; i <= 1; i++)
-			Panel(beam.transform, "Glass", i * (pane + 14), -20, pane, height - 72, new Color32(84, 138, 155, 255));
+		float step = (span - 14) / panes;
+		for (int i = 0; i < panes; i++)
+			Panel(beam.transform, "Glass", (i - (panes - 1) / 2f) * step, -20, step - 14, height - 72, new Color32(84, 138, 155, 255));
 	}
 
+	static bool IsFlats(Rect sprite) => sprite.height > LowestFlats;
+
 	// Normalized window bays above the entrance and below the cornice, measured from the sprite's lower left.
-	static Rect WindowArea(BuildingSize size, Rect sprite) => size switch
+	static Rect WindowArea(Rect sprite)
 	{
-		BuildingSize.Large => Rect.MinMaxRect(.06f, .103f, .94f, .943f),
-		BuildingSize.Medium => Rect.MinMaxRect(.078f, .18f, .922f, .915f),
-		_ when sprite.height > sprite.width => Rect.MinMaxRect(.08f, .265f, .92f, .87f),
-		_ => Rect.MinMaxRect(.075f, .348f, .925f, .87f)
-	};
+		float foot = IsFlats(sprite) ? 260 : 190;
+		float cornice = sprite.height * (IsFlats(sprite) ? .025f : .13f) + (IsFlats(sprite) ? 84 : 0);
+		float side = WallEdge / sprite.width;
+		return Rect.MinMaxRect(side, foot / sprite.height, 1 - side, 1 - cornice / sprite.height);
+	}
 
 	public void Project(Camera camera)
 	{

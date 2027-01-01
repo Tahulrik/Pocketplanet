@@ -75,10 +75,10 @@ sealed class ArchButton
 
 	void CreateChoice()
 	{
-		var sign = OverlayFactory.CreateImage(content, "Sign", Action.Icon, new Vector2(62, 28), Color.white);
+		var sign = OverlayFactory.CreateImage(content, "Sign", Action.Icon, new Vector2(62, 44), Color.white);
 		sign.preserveAspect = true;
 		sign.raycastTarget = false;
-		sign.rectTransform.anchoredPosition = Vector2.up * 23;
+		sign.rectTransform.anchoredPosition = Vector2.up * 27;
 		var label = OverlayFactory.CreateText(content, Action.Label, 18);
 		label.color = Ink;
 		label.rectTransform.anchoredPosition = Vector2.down * 6;

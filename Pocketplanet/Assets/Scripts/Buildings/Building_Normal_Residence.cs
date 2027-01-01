@@ -11,7 +11,17 @@ namespace Buildings{
 			(Rehousing.Current != null ? Rehousing.Current.PromisedPlaces(this) : 0);
 		/// <summary>Plants without workers don't keep people out, or nobody would ever come to work there.</summary>
 		internal bool TakesResidents => IsOperational || Ready && Utilities != null && Utilities.LacksOnlyStaff;
-		public HomeRooms Rooms { get; internal set; } = new HomeRooms();
+		HomeRooms rooms;
+		/// <summary>As many as fit on its plot.</summary>
+		public HomeRooms Rooms
+		{
+			get => rooms ??= new HomeRooms(PlotRules.For(this).HomeRooms);
+			internal set
+			{
+				rooms = value;
+				rooms.GrowTo(PlotRules.For(this).HomeRooms);
+			}
+		}
 
 		public delegate void DispatchedUnit (bool value);
 

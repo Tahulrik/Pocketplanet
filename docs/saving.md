@@ -10,7 +10,7 @@ There is one save file, `city.json` in `Application.persistentDataPath`. The gam
 
 ## Rules
 
-- Never rename a saved name, an enum value that is saved, a building prefab, or a shop upgrade. Old saves look for them.
+- Never rename a saved name, an enum value that is saved, a building prefab, or a shop type. Old saves look for them.
 - Enums that are saved as numbers (`StationModule`, `SiloPart`, `StationPart`, `BudgetEvent`) only get new values at the end.
 - Apply upgrades through the code that applies them in play, without the payment, so a benefit is defined in one place.
 - What can be derived from the rest is not saved.

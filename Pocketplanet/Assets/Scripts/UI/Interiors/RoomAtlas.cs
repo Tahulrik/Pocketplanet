@@ -16,7 +16,7 @@ internal static class RoomAtlas
 
 	public static Rect Frame(InteriorRoom room)
 	{
-		int slot = room.Index;
+		int slot = room is HomeRoom home ? (int)home.Kind : room.Index;
 		int rowsPerLevel = 1;
 		if (room is WorkplaceRoom workplace)
 		{

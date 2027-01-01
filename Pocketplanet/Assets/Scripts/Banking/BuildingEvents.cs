@@ -8,16 +8,16 @@ internal static class BuildingEvents
 	{
 		Goods missing = targeted ? Missing(services) : Goods.None;
 		Building_Normal_Service_Store selected = null;
-		ShopUpgrade next = null;
+		ShopType next = null;
 		int best = -1;
 		int matches = 0;
 		foreach (var service in services)
 		{
 			if (service is not Building_Normal_Service_Store shop || shop == null || !shop.Open || shop.IsUnderWork)
 				continue;
-			foreach (var choice in shop.Branch.Choices)
+			foreach (var choice in ShopType.All)
 			{
-				if (!shop.Offers(choice))
+				if (!shop.GainsFrom(choice, missing))
 					continue;
 				int score = Priority(choice.Products & missing);
 				if (score < best)
@@ -57,11 +57,11 @@ internal static class BuildingEvents
 		Building_Normal_Service_Store selected = null;
 		int count = 0;
 		foreach (var service in game.Finances.Services)
-			if (service is Building_Normal_Service_Store shop && shop != null && shop.Open && !shop.IsUnderWork &&
-				shop.Branch.Parent != null && Random.Range(0, ++count) == 0)
+			if (service is Building_Normal_Service_Store shop && shop != null &&
+				shop.CanLoseLevel && Random.Range(0, ++count) == 0)
 				selected = shop;
-		if (selected != null && selected.TryDemote())
-			return $"Shop down to {selected.DisplayName}";
+		if (selected != null && selected.LoseLevel() is { } lost)
+			return $"{lost.Name} closed, now {selected.DisplayName}";
 
 		Building_Normal_Residence home = null;
 		foreach (var candidate in Object.FindObjectsByType<Building_Normal_Residence>())
@@ -70,8 +70,7 @@ internal static class BuildingEvents
 				home = candidate;
 		if (home == null)
 			return "No upgrades to lose";
-		var options = home.buildingSize == BuildingSize.Large ? game.MediumHouses : game.SmallHouses;
-		return game.ConstructionHandler.UpgradeSelectedBuilding(home, options[Random.Range(0, options.Length)])
+		return game.ConstructionHandler.UpgradeSelectedBuilding(home, HomeCatalog.Below(home).gameObject)
 			? "House downsized" : "No room to downsize";
 	}
 

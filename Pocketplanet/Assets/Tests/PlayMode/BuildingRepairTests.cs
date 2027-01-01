@@ -175,8 +175,7 @@ namespace PocketPlanet.PlayTests
         {
             yield return Place("Special/Building_Normal_Store_Barber");
             var type = building.GetType();
-            var branch = type.GetProperty("Branch", Any).GetValue(building);
-            var choices = (IEnumerable)branch.GetType().GetProperty("Choices", Any).GetValue(branch);
+            var choices = (IEnumerable)System.Type.GetType("Buildings.ShopType, Assembly-CSharp", true).GetField("All").GetValue(null);
             var next = choices.Cast<object>().First(choice =>
                 (bool)type.GetMethod("Offers", Any).Invoke(building, new[] { choice }));
             bool Upgrade() => (bool)type.GetMethod("TryUpgrade", Any).Invoke(building, new[] { next, null });

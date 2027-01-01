@@ -53,7 +53,7 @@ namespace Buildings
 		protected bool IsStaffed => !LabourMarket.StaffNeeded || Staff is { AnyoneAtWork: true };
 		RoomDamage roomDamage;
 		internal IReadOnlyList<InteriorRoom> InteriorRooms => this is Building_Normal_Residence home
-			? home.Rooms.All : (Workplace ??= new WorkplaceRooms(this, Facade.sprite.name)).All;
+			? home.Rooms.All : (Workplace ??= new WorkplaceRooms(this)).All;
 
 		public GameObject personPrefab;
 

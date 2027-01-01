@@ -80,6 +80,47 @@ namespace Buildings
                 .Row(80, firstX + 10, firstX + 130, firstX + 250, firstX + 710, firstX + 830, firstX + 950)
                 .Floors(firstX, 160, 7, floors);
 
+        static void AddShops(Dictionary<string, FacadeMap> maps)
+        {
+            var medium = new FacadeMap("ShopMedium", 400, 30).Row(80, 130, 250, 570).Floors(90, 160, 4, 1);
+            foreach (string type in new[] { "General store", "Doughnuts", "Tool shop", "Barber", "Electronics",
+                "Market", "Dealership", "Supermarket", "Auto mall", "Car plaza" })
+            {
+                maps.Add(type + "_Small", maps["Barber"]);
+                maps.Add(type + "_Medium", medium);
+                maps.Add(type + "_Wide", maps["Bakery"]);
+            }
+        }
+
+        static void AddHomes(Dictionary<string, FacadeMap> maps)
+        {
+            var townhouse = new FacadeMap("TownhouseMedium", 231, 30)
+                .Row(80, 71, 411, 581).Row(220, 71, 411, 581).Row(360, 71, 241, 411, 581).Row(500, 71, 241, 411, 581);
+            var cottage = new FacadeMap("CottageMedium", 225, 30)
+                .Row(80, 65, 405, 575).Row(220, 65, 405, 575).Row(360, 65, 235, 405, 575);
+            var wideTownhouse = new FacadeMap("TownhouseWide", 401, 30)
+                .Row(80, 71, 241, 581, 751).Row(220, 71, 241, 581, 751)
+                .Row(360, 71, 241, 411, 581, 751).Row(500, 71, 241, 411, 581, 751);
+            var wideCottage = new FacadeMap("CottageWide", 395, 30)
+                .Row(80, 65, 235, 575, 745).Row(220, 65, 235, 575, 745).Row(360, 65, 235, 405, 575, 745);
+            var smallTower = new FacadeMap("TowerSmall", 220, 20).Row(80, 60, 410).Floors(60, 170, 3, 14);
+            var flats = new FacadeMap("FlatsMedium", 250, 20, 280).Row(80, 60, 600).Floors(70, 170, 4, 7);
+            var wideFlats = new FacadeMap("FlatsWide", 250, 20, 280).Row(80, 60, 600, 770).Floors(70, 170, 5, 7);
+            var wideTower = new FacadeMap("TowerWide", 250, 20, 280).Row(80, 60, 600, 770).Floors(70, 170, 5, 14);
+            for (int i = 1; i <= 4; i++)
+            {
+                maps.Add("House_Medium_" + i, i <= 2 ? townhouse : cottage);
+                maps.Add("House_Wide_" + i, i <= 2 ? wideTownhouse : wideCottage);
+            }
+            for (int i = 1; i <= 5; i++)
+            {
+                maps.Add("Tower_Small_" + i, smallTower);
+                maps.Add("Flats_Medium_" + i, flats);
+                maps.Add("Flats_Wide_" + i, wideFlats);
+                maps.Add("Tower_Wide_" + i, wideTower);
+            }
+        }
+
         static Dictionary<string, FacadeMap> Catalogue()
         {
             var townhouse = new FacadeMap("Townhouse", 231, 30)
@@ -143,6 +184,8 @@ namespace Buildings
                 maps.Add("Apartment" + i, apartment);
                 maps.Add("Highrise" + i, tower);
             }
+            AddShops(maps);
+            AddHomes(maps);
             return maps;
         }
     }

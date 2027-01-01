@@ -26,9 +26,13 @@ public readonly struct CardInfo
 
 	public static CardInfo Of(GameObject prefab) => new CardInfo(Describe(prefab), prefab.TryGetComponent<IBuried>(out _));
 
-	/// <summary>Bigger homes only come from upgrades and events, never straight from the menu.</summary>
-	public static bool IsOffered(GameObject prefab) =>
-		!prefab.TryGetComponent<Building_Normal_Residence>(out var home) || home.buildingSize == BuildingSize.Small;
+	/// <summary>Shops and homes are offered once for each plot. What they become is chosen later.</summary>
+	public static bool IsOffered(GameObject prefab)
+	{
+		if (prefab.TryGetComponent<Building_Normal_Residence>(out var home))
+			return home.buildingSize == BuildingSize.Small && HomeCatalog.Looks(home)[0] == home;
+		return !prefab.TryGetComponent<Building_Normal_Service_Store>(out _) || prefab.TryGetComponent<BuildingPlot>(out _);
+	}
 
 	static CardInfo Describe(GameObject prefab)
 	{
@@ -45,10 +49,10 @@ public readonly struct CardInfo
 
 	static CardInfo OfBuilding(Building building) => building switch
 	{
-		Building_Normal_Residence home => new CardInfo(CardCategory.Homes, home.buildingSize + " house", "A home for residents"),
+		Building_Normal_Residence home => OfHome(home, PlotRules.For(home)),
 		Building_Normal_Service_Bank => new CardInfo(CardCategory.Services, "Planet Bank", "Keeps the residents' money"),
 		Building_Normal_Service_Restaurant => new CardInfo(CardCategory.Shops, "Restaurant", "Sells food"),
-		Building_Normal_Service_Store shop => OfShop(shop.Products),
+		Building_Normal_Service_Store shop => OfShop(PlotRules.SizeOf(shop), PlotRules.For(shop)),
 		Building_PublicService_Hospital => new CardInfo(CardCategory.Services, "Hospital", "Sends medics to the injured"),
 		Building_PublicService_FireDepartment => new CardInfo(CardCategory.Services, "Fire station", "Sends crews to put out fires"),
 		Building_PublicService_PoliceStation => new CardInfo(CardCategory.Services, "Police station", "Sends officers after criminals"),
@@ -66,13 +70,17 @@ public readonly struct CardInfo
 		_ => Unknown(building.name)
 	};
 
-	static CardInfo OfShop(Goods goods) => goods switch
+	static CardInfo OfHome(Building_Normal_Residence home, PlotRules rules) => new CardInfo(CardCategory.Homes, home.DisplayName,
+		$"{rules.HomeRooms} rooms\nUpgrades from {rules.Residents(BuildingSize.Small)} to {rules.Residents(BuildingSize.Large)} residents");
+
+	static CardInfo OfShop(PlotSize plot, PlotRules rules) => new CardInfo(CardCategory.Shops, $"{plot} shop",
+		$"{rules.ShopRooms} rooms, opens as a general store\n{FurthestType(plot)}");
+
+	static string FurthestType(PlotSize plot) => plot switch
 	{
-		Goods.Food => new CardInfo(CardCategory.Shops, "Doughnut shop", "Sells food"),
-		Goods.Construction => new CardInfo(CardCategory.Shops, "Tool shop", "Sells construction supplies"),
-		Goods.Haircuts => new CardInfo(CardCategory.Shops, "Barber", "Gives haircuts"),
-		Goods.Electronics => new CardInfo(CardCategory.Shops, "Electronics shop", "Sells electronics"),
-		_ => new CardInfo(CardCategory.Shops, "Shop", "Sells goods")
+		PlotSize.Wide => "Can become any kind of shop",
+		PlotSize.Medium => "Can become a market or a dealership",
+		_ => "Can become a market"
 	};
 
 	static CardInfo OfEvent(EventCategory type, string fallback) => type switch

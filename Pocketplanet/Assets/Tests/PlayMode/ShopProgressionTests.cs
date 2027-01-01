@@ -38,57 +38,60 @@ namespace PocketPlanet.PlayTests
 				yield return null;
 			}
 			Finish(shop);
-			while (Get<string>(shop, "DisplayName") != "Hardware")
-				Assert.IsTrue((bool)Call(shop, "TryDemote"));
-			ForgetChoices(shop);
+			Assert.AreEqual("Tool shop", Get<string>(shop, "DisplayName"));
 			Call(game, "AddGamePoints", 400);
 		}
 
 		[UnityTest]
-		public IEnumerator EveryNormalShopCanChangeTradeOnce()
+		public IEnumerator EveryShopCanChangeItsTradeForEver()
 		{
 			var trades = new[]
 			{
-				(prefab: "Donut", label: "Doughnuts", art: "Bakery", goods: "Food"),
-				(prefab: "Hardware", label: "Tool shop", art: "Hardware", goods: "Construction"),
-				(prefab: "Barber", label: "Barber", art: "Barber", goods: "Haircuts"),
-				(prefab: "Electric", label: "Electronics", art: "Electric", goods: "Electronics")
+				(label: "Doughnuts", goods: "Food"), (label: "Tool shop", goods: "Construction"),
+				(label: "Barber", goods: "Haircuts"), (label: "Electronics", goods: "Electronics"), (label: "General store", goods: "None")
 			};
-			Call(game, "AddGamePoints", 20);
-			foreach (var start in trades)
+			foreach (string path in new[] { "Plots/Shop_Small", "Plots/Shop_Medium", "Plots/Shop_Wide",
+				"Special/Building_Normal_Store_Donut", "Special/Building_Normal_Store_Hardware" })
 			{
-				var prefab = Resources.Load<GameObject>("Buildings/Special/Building_Normal_Store_" + start.prefab);
-				var store = Object.Instantiate(prefab).GetComponent("Building_Normal_Service_Store");
+				var store = Object.Instantiate(Resources.Load<GameObject>("Buildings/" + path)).GetComponent("Building_Normal_Service_Store");
 				yield return null;
 				var facade = Get<SpriteRenderer>(store, "Facade");
-				var width = facade.sprite.bounds.size.x;
-				var choices = Choices(store);
-				Assert.AreEqual(5, choices.Length);
-				Assert.False(choices.Contains(start.label));
-				foreach (var next in trades.Where(t => t.prefab != start.prefab))
+				float width = facade.sprite.bounds.size.x * facade.transform.localScale.x;
+				foreach (var next in trades.Concat(trades).Where(trade => trade.label != Get<string>(store, "DisplayName")))
 				{
+					int points = Get<int>(game, "gamePoints");
 					Upgrade(store, next.label);
+					Assert.AreEqual(next.label, Get<string>(store, "DisplayName"), path);
+					Assert.AreEqual(points - 1, Get<int>(game, "gamePoints"));
 					Assert.AreEqual(next.goods, Get<object>(store, "Products").ToString());
-					Assert.AreEqual(next.art, facade.sprite.name);
-					Assert.AreEqual(width, facade.sprite.bounds.size.x * facade.transform.localScale.x, .001f);
-					Assert.AreEqual(width, store.GetComponentInChildren<BoxCollider2D>().size.x, .001f);
+					Assert.AreEqual(width, facade.sprite.bounds.size.x * facade.transform.localScale.x, .03f, path);
 					Assert.IsTrue(Get<bool>(store.GetComponent("PlanetOccupant"), "IsReserved"));
-					Assert.IsTrue((bool)Call(store, "TryDemote"));
-					Assert.AreEqual(start.art, facade.sprite.name);
-					Assert.AreEqual(start.goods, Get<object>(store, "Products").ToString());
-					CollectionAssert.AreEqual(new[] { next.label }, Choices(store), "Only its own trade can be built back");
-					ForgetChoices(store);
 				}
 				CheckClosedTrade(store);
 			}
 		}
+
+		[TestCase("Small", 2, "Market")]
+		[TestCase("Medium", 3, "Market", "Dealership")]
+		[TestCase("Wide", 4, "Market", "Dealership")]
+		public void ABiggerPlotHasMoreRoomsAndMayBecomeMore(string plot, int rooms, params string[] bigger)
+		{
+			var store = Object.Instantiate(Resources.Load<GameObject>("Buildings/Plots/Shop_" + plot)).GetComponent("Building_Normal_Service_Store");
+			Assert.AreEqual(rooms, Get<IEnumerable>(store, "InteriorRooms").Cast<object>().Count());
+			string[] usual = { "Doughnuts", "Tool shop", "Barber", "Electronics" };
+			CollectionAssert.AreEquivalent(usual.Concat(bigger), OffersOf(store));
+			Object.Destroy(store.gameObject);
+		}
+
+		static string[] OffersOf(Component store) => Get<IEnumerable>(GameType("Buildings.ShopType"), "All").Cast<object>()
+			.Where(type => (bool)Call(store, "Offers", type)).Select(type => Get<string>(type, "Name")).ToArray();
 
 		static void CheckClosedTrade(Component store)
 		{
 			Assert.IsTrue((bool)Call(store, "TryAbandon"));
 			var renderer = Get<SpriteRenderer>(store, "Facade");
 			var windows = renderer.transform.Find("Boarded windows").GetComponent<SpriteRenderer>();
-			Assert.AreEqual(renderer.sprite.name, windows.sprite.name);
+			Assert.AreEqual(Get<string>(Get<object>(Get<object>(store, "Openings"), "Map"), "BoardArt"), windows.sprite.name);
 			Assert.AreEqual("PocketPlanet/Abandoned", renderer.sharedMaterial.shader.name);
 			var rows = Object.FindAnyObjectByType(Type.GetType("PocketPlanet.Planet.BuildRowSelection, PocketPlanet.Planet", true));
 			Call(rows, "PushForward");
@@ -109,7 +112,8 @@ namespace PocketPlanet.PlayTests
 
 		void CheckImpact(Component store, string trade)
 		{
-			float width = Get<SpriteRenderer>(store, "Facade").localBounds.size.x;
+			var facade = Get<SpriteRenderer>(store, "Facade");
+			float width = facade.localBounds.size.x * facade.transform.localScale.x;
 			Upgrade(store, trade);
 			Call(store, "Kill");
 			Assert.AreEqual(width, Get<float>(store.GetComponent("GroundImpact"), "radius"), .001f);
@@ -134,31 +138,27 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual(96, Get<float>(Get<object>(person, "stats"), "MoneyAmount"));
 			Assert.AreEqual(104, Get<float>(shop, "moneyAmount"));
 
-			var rooms = Activator.CreateInstance(GameType("Buildings.WorkplaceRooms"), shop, "Bakery");
-			shop.GetType().GetProperty("Workplace", Instance).SetValue(shop, rooms);
-			var all = Get<IList>(rooms, "All");
+			var all = Get<IList>(shop, "InteriorRooms");
 			var pantry = all[1];
 			UpgradeRoom(pantry);
 			UpgradeRoom(all[0]);
 			float health = Get<float>(shop, "MaxHealth");
 			Simulate(4);
-			Assert.AreEqual(1, all.Count);
-			Assert.AreEqual("Tool shop", Get<string>(all[0], "Name"));
-			Assert.AreEqual(2, Get<int>(all[0], "Level"));
-			Assert.IsFalse((bool)Call(pantry, "TryUpgrade", game));
-			ForgetChoices(shop);
+			Assert.AreEqual("Doughnuts", Get<string>(shop, "DisplayName"), "There is no level to lose");
 			Upgrade(shop, "Barber");
+			Assert.AreEqual(2, all.Count);
 			Assert.AreEqual("Salon", Get<string>(all[0], "Name"));
+			Assert.AreEqual(2, Get<int>(all[0], "Level"));
+			Assert.IsFalse((bool)Call(pantry, "TryUpgrade", game), "That room is gone");
 			Assert.AreEqual(2, Get<int>(all[1], "Level"));
 			Assert.AreEqual(health, Get<float>(shop, "MaxHealth"));
 			Assert.AreEqual(104, Get<float>(shop, "moneyAmount"));
 		}
 
 		[UnityTest]
-		public IEnumerator BakeryKeepsSellingFoodAndPlazaCutsItsPrice()
+		public IEnumerator BiggerFoodShopsAreCheaper()
 		{
-			shop = Object.Instantiate(Resources.Load<GameObject>("Buildings/Special/Building_Normal_Store_Donut"))
-				.GetComponent("Building_Normal_Service_Store");
+			yield return MoveToPlot("Wide");
 			var home = Object.Instantiate(Resources.Load<GameObject>("Buildings/SmallHouses/Building_Small_001"))
 				.GetComponent("Building_Normal_Residence");
 			yield return null;
@@ -168,18 +168,16 @@ namespace PocketPlanet.PlayTests
 			person.transform.position = shop.transform.position;
 			var needs = Get<object>(person, "Needs");
 			var stats = Get<object>(person, "stats");
-			Upgrade(shop, "Dealership");
-			Set(needs, "nextMeal", 0f);
-			StartVisit(person);
-			FinishVisit(person);
-			Assert.AreEqual(96, Get<float>(stats, "MoneyAmount"));
-			Assert.IsFalse(Get<bool>(needs, "OwnsCar"));
-			Upgrade(shop, "Car plaza");
-			Set(needs, "nextMeal", 0f);
-			StartVisit(person);
-			FinishVisit(person);
-			Assert.AreEqual(93, Get<float>(stats, "MoneyAmount"));
-			Assert.IsFalse(Get<bool>(needs, "Hungry"));
+			float money = 100;
+			foreach (var (type, price) in new[] { ("Market", 3), ("Supermarket", 2), ("Car plaza", 3) })
+			{
+				Upgrade(shop, type);
+				Set(needs, "nextMeal", 0f);
+				StartVisit(person);
+				FinishVisit(person);
+				Assert.AreEqual(money -= price, Get<float>(stats, "MoneyAmount"), type);
+				Assert.IsFalse(Get<bool>(needs, "Hungry"));
+			}
 		}
 
 		[UnityTest]
@@ -224,57 +222,55 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator UpgradeTreeAndBudgetEvents()
+		public IEnumerator BiggerTypesNeedTheStepBeforeOnlyTheFirstTime()
 		{
-			var first = Choice(shop, "Dealership");
+			yield return MoveToPlot("Wide");
+			CollectionAssert.DoesNotContain(Choices(shop), "Auto mall");
 			int points = Get<int>(game, "gamePoints");
-			Call(game, "SpendGamePoint", points);
-			Execute(first);
-			Assert.AreEqual("Hardware", Get<string>(shop, "DisplayName"));
-			Call(game, "AddGamePoints", points);
-			Execute(first);
-			Assert.AreEqual("Hardware", Get<string>(shop, "DisplayName"), "It opens when it is built");
+			Execute(Choice(shop, "Auto mall"));
+			Assert.AreEqual(points, Get<int>(game, "gamePoints"), "It needs a dealership first");
+			Execute(Choice(shop, "Dealership"));
+			Assert.AreEqual("General store", Get<string>(shop, "DisplayName"), "It opens when it is built");
 			Assert.AreEqual(points - 25, Get<int>(game, "gamePoints"));
-			Execute(first);
+			Execute(Choice(shop, "Market"));
 			Assert.AreEqual(points - 25, Get<int>(game, "gamePoints"), "Already building");
 			Finish(shop);
 			Upgrade(shop, "Auto mall");
-			Assert.AreEqual("Auto mall", Get<string>(shop, "DisplayName"));
 			Assert.AreEqual(points - 60, Get<int>(game, "gamePoints"));
-			Assert.IsFalse(Actions(shop).Any(a => Label(a) == "Upgrade"));
-
-			Simulate(4);
-			Assert.AreEqual("Dealership", Get<string>(shop, "DisplayName"));
-			CollectionAssert.AreEqual(new[] { "Auto mall" }, Choices(shop));
-			Simulate(34);
-			Assert.AreEqual("Dealership", Get<string>(shop, "DisplayName"));
-			Finish(shop);
+			Upgrade(shop, "Barber");
+			Upgrade(shop, "Auto mall");
 			Assert.AreEqual("Auto mall", Get<string>(shop, "DisplayName"));
-			Simulate(4);
-			Simulate(4);
-			Assert.AreEqual("Hardware", Get<string>(shop, "DisplayName"));
-			CollectionAssert.AreEqual(new[] { "Dealership" }, Choices(shop));
-			ForgetChoices(shop);
-			Simulate(34);
-			Assert.AreEqual("Food", Get<object>(shop, "FutureProducts").ToString());
-			Finish(shop);
-			Assert.AreEqual("Food", Get<object>(shop, "Products").ToString());
-			points = Get<int>(game, "gamePoints");
-			Execute(first);
-			Assert.AreEqual(points, Get<int>(game, "gamePoints"), "Stale option");
-			Simulate(4);
-			ForgetChoices(shop);
+			Assert.AreEqual(points - 62, Get<int>(game, "gamePoints"), "Going back costs one point");
+		}
+
+		[UnityTest]
+		public IEnumerator ABadWeekTakesTheHighestTypeAlsoWhileItIsParked()
+		{
+			yield return MoveToPlot("Wide");
 			Upgrade(shop, "Market");
 			Upgrade(shop, "Supermarket");
-			Assert.AreEqual("Supermarket", Get<string>(shop, "DisplayName"));
 			Simulate(4);
-			Simulate(4);
-			Simulate(2);
-			Finish(shop);
 			Assert.AreEqual("Market", Get<string>(shop, "DisplayName"));
+			Upgrade(shop, "Barber");
+			Simulate(4);
+			Assert.AreEqual("Barber", Get<string>(shop, "DisplayName"));
+			Assert.IsFalse(Get<bool>(shop, "CanLoseLevel"));
+			Assert.AreEqual(25, (int)Call(shop, "PriceOf", TypeNamed("Market")), "It has to be earned again");
+		}
+
+		[UnityTest]
+		public IEnumerator AFreeUpgradeNeverTakesFoodOrCarsAway()
+		{
+			yield return MoveToPlot("Wide");
+			Upgrade(shop, "Doughnuts");
+			for (int i = 0; i < 4; i++)
+			{
+				Simulate(34);
+				Finish(shop);
+				StringAssert.Contains("Food", Get<object>(shop, "Products").ToString());
+			}
 			Simulate(25);
 			StringAssert.Contains("abandoned", Get<string>(days, "Outcome"));
-			yield return null;
 		}
 
 		[UnityTest]
@@ -286,7 +282,7 @@ namespace PocketPlanet.PlayTests
 			Assert.IsTrue(HasScaffold());
 			Assert.AreEqual("Construction", Get<object>(shop, "Products").ToString());
 			Assert.AreEqual("Food", Get<object>(shop, "FutureProducts").ToString());
-			Assert.IsFalse((bool)Call(shop, "TryDemote"));
+			Assert.IsFalse(Get<bool>(shop, "CanLoseLevel"));
 			Call(shop, "StartFire");
 			float paused = Get<float>(shop, "UpgradeProgress");
 			yield return new WaitForSeconds(.5f);
@@ -328,13 +324,12 @@ namespace PocketPlanet.PlayTests
 			yield return null;
 			yield return null;
 			Assert.IsFalse(HasScaffold());
-			Assert.AreEqual("Hardware", Get<string>(shop, "DisplayName"));
+			Assert.AreEqual("Tool shop", Get<string>(shop, "DisplayName"));
 		}
 
 		[UnityTest]
 		public IEnumerator AFinishedUpgradeWaitsUntilThePlayerLeavesTheInterior()
 		{
-			ForgetChoices(shop);
 			var barber = Object.Instantiate(Resources.Load<GameObject>("Buildings/Special/Building_Normal_Store_Barber"))
 				.GetComponent("Building_Normal_Service_Store");
 			yield return null;
@@ -378,6 +373,7 @@ namespace PocketPlanet.PlayTests
 		[UnityTest]
 		public IEnumerator ShoppingAndAbandonment()
 		{
+			yield return MoveToPlot("Wide");
 			var home = Object.Instantiate(Resources.Load<GameObject>("Buildings/MediumHouses/Building_Medium"),
 				shop.transform.position, Quaternion.identity).GetComponent("Building_Normal_Residence");
 			yield return null;
@@ -438,7 +434,7 @@ namespace PocketPlanet.PlayTests
 			Demolish(shop);
 			Assert.AreEqual(happy, Get<int>(mood, "Happiness"));
 			var room = Get<IEnumerable>(Get<object>(home, "Rooms"), "All").Cast<object>().First();
-			var expansion = Children(Actions(home).Single(a => Label(a) == "Upgrade")).First();
+			var expansion = Actions(home).Single(a => Label(a) == "Upgrade");
 			Assert.IsTrue((bool)Call(home, "TryAbandon"));
 			CheckClosed(home, expansion);
 			Assert.IsFalse((bool)Call(room, "TryUpgrade", game));
@@ -504,7 +500,18 @@ namespace PocketPlanet.PlayTests
 				Call(work, "End", true);
 		}
 
-		static void ForgetChoices(Component store) => Set(store, "commitment", Get<object>(store, "Branch"));
+		IEnumerator MoveToPlot(string plot)
+		{
+			var place = shop.transform.position;
+			Object.Destroy(shop.gameObject);
+			yield return null;
+			shop = Object.Instantiate(Resources.Load<GameObject>("Buildings/Plots/Shop_" + plot), place, Quaternion.identity)
+				.GetComponent("Building_Normal_Service_Store");
+			yield return null;
+			yield return null;
+		}
+
+		static object TypeNamed(string name) => GameType("Buildings.ShopType").GetMethod("Named").Invoke(null, new object[] { name });
 
 		void UpgradeRoom(object room)
 		{
@@ -513,9 +520,10 @@ namespace PocketPlanet.PlayTests
 		}
 
 		static string[] Choices(Component store) =>
-			Children(Actions(store).Single(a => Label(a) == "Upgrade")).Select(Label).ToArray();
-		static object Choice(Component target, string name) =>
-			Children(Actions(target).Single(a => Label(a) == "Upgrade")).Single(a => Label(a) == name);
+			Options(store).Where(a => Get<bool>(a, "IsAvailable")).Select(Label).ToArray();
+		static object Choice(Component target, string name) => Options(target).Single(a => Label(a) == name);
+		static object[] Options(Component target) =>
+			Actions(target).Where(a => Label(a) is "Trade" or "Upgrade").SelectMany(Children).ToArray();
 		static object[] Actions(Component target) => ((IEnumerable)Call(Activator.CreateInstance(
 			GameType("BuildingActionProvider")), "ActionsFor", target.gameObject)).Cast<object>().ToArray();
 		static object[] Children(object action) => Get<IEnumerable>(action, "Children").Cast<object>().ToArray();

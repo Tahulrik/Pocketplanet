@@ -70,8 +70,7 @@ namespace PocketPlanet.PlayTests
             yield return null;
             var store = shop.GetComponent("Building_Normal_Service_Store");
             var old = Get<Component>(store, "Openings");
-            var trades = Get<IEnumerable>(Get<object>(store, "Branch"), "Choices");
-            var bakery = trades.Cast<object>().Single(trade => Get<string>(trade, "Name") == "Doughnuts");
+            var bakery = Type.GetType("Buildings.ShopType, Assembly-CSharp", true).GetMethod("Named").Invoke(null, new object[] { "Doughnuts" });
             Assert.IsTrue((bool)store.GetType().GetMethod("TryUpgrade", Instance)
                 .Invoke(store, new[] { bakery, null }));
             var work = store.GetType().GetField("conversion", Instance).GetValue(store);
@@ -80,12 +79,12 @@ namespace PocketPlanet.PlayTests
             Assert.IsFalse(old.gameObject.activeSelf);
             var openings = Get<Component>(store, "Openings");
             var map = Get<object>(openings, "Map");
-            Assert.AreEqual("Bakery", Get<string>(map, "BoardArt"));
-            Assert.AreEqual(21, Get<IReadOnlyList<Rect>>(map, "Windows").Count);
+            Assert.AreEqual("Barber", Get<string>(map, "BoardArt"), "It keeps its narrow plot");
+            Assert.AreEqual(5, Get<IReadOnlyList<Rect>>(map, "Windows").Count);
             Assert.IsTrue((bool)store.GetType().GetMethod("TryAbandon", Instance).Invoke(store, null));
             Assert.IsTrue(Get<bool>(openings, "Closed"));
             var boards = openings.transform.parent.Find("Boarded windows").GetComponent<SpriteRenderer>();
-            Assert.AreEqual("Bakery", boards.sprite.name);
+            Assert.AreEqual("Barber", boards.sprite.name);
             yield return null;
             var shade = openings.GetComponent<MeshFilter>().sharedMesh;
             var before = shade.colors32[0];

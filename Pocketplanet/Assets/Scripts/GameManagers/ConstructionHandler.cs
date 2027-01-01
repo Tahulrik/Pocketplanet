@@ -19,7 +19,6 @@ public class ConstructionHandler : MonoBehaviour {
 	//TileInfo[] tiles;
 	public int MaxBuilding = 40;
 	const float MaxPlacementNudge = 1.5f;
-	const float PlotTolerance = .001f;
 
 	//resources.load these sites
 	GameObject[] ConstructionSite;
@@ -137,7 +136,7 @@ public class ConstructionHandler : MonoBehaviour {
 		var placement = FindServedPlacement(buildingType) ?? FindRandomPlacement(buildingType);
 		if (!placement.HasValue)
 			return false;
-		PlaceConstructionSite(buildingType, GetConstructionSiteSize(buildingType), placement.Value);
+		PlaceConstructionSite(StreetLook.Vary(buildingType, placement.Value), GetConstructionSiteSize(buildingType), placement.Value);
 		return true;
 	}
 
@@ -179,36 +178,21 @@ public class ConstructionHandler : MonoBehaviour {
 
 	bool TryUpgrade(Building_Normal_Residence house, GameObject newBuilding)
 	{
-		if (house == null || !house.CanRenovate || !TryMakeRoom(house, newBuilding))
+		if (house == null || !house.CanRenovate || !FitsPlotOf(house, newBuilding))
 			return false;
 		house.Renovate(newBuilding);
 		return true;
 	}
 
-	// A house that gets smaller keeps its plot.
-	bool TryMakeRoom(Building_Normal_Residence house, GameObject newBuilding)
-	{
-		var occupant = house.GetComponent<PlanetOccupant>();
-		if (occupant.Placement is not { } old)
-			return false;
-		if (newBuilding.GetComponent<Building>().buildingSize < house.buildingSize
-			|| PlanetFootprint.For(newBuilding).Width <= old.Range.Length + PlotTolerance)
-			return true;
-		occupant.Release();
-		var placement = FindPlacement(house.transform.position, newBuilding, old.Row);
-		occupant.Settle(placement ?? old);
-		if (!placement.HasValue)
-			return false;
-		BuildingFoundation.Widen(house.gameObject, old.Range.Length, placement.Value.Range.Length, PlanetHost.Active.Planet.Frame.Radius);
-		return true;
-	}
+	static bool FitsPlotOf(Building house, GameObject newBuilding) =>
+		PlotRules.SizeOf(newBuilding.GetComponent<Building>()) == PlotRules.SizeOf(house);
 
 	internal bool TryPlaceConstructionSite(Vector2 position, GameObject buildingType, SurfaceRow? row = null)
 	{
 		var placement = FindPlacement(position, buildingType, row);
 		if (!placement.HasValue)
 			return false;
-		PlaceConstructionSite(buildingType, GetConstructionSiteSize(buildingType), placement.Value);
+		PlaceConstructionSite(StreetLook.Vary(buildingType, placement.Value), GetConstructionSiteSize(buildingType), placement.Value);
 		return true;
 	}
 
@@ -260,6 +244,7 @@ public class ConstructionHandler : MonoBehaviour {
 		var newConstructionSite = Instantiate (constructionSize);
 		var site = newConstructionSite.GetComponent<Building_ConstructionSite>();
 		site.Plan(buildingPrefab);
+		PlotSite.Fit(newConstructionSite, buildingPrefab.GetComponent<Building>());
 		if (buildingPrefab.TryGetComponent<IShapesItsGround>(out _))
 			newConstructionSite.AddComponent<ShapedGround>();
 		if (buildingPrefab.TryGetComponent<IStandsAcrossLayers>(out _))
@@ -276,9 +261,7 @@ public class ConstructionHandler : MonoBehaviour {
 
 	public GameObject GetConstructionSiteSize(GameObject buildingPrefab)
 	{
-		var size = buildingPrefab.GetComponent<Building>().buildingSize;
-
-		return ConstructionSite [(int)size];
+		return ConstructionSite [(int)PlotSite.SizeFor(buildingPrefab.GetComponent<Building>())];
 	}
 
 }

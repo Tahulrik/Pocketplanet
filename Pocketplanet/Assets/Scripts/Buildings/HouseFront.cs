@@ -16,11 +16,16 @@ namespace Buildings
 				box.offset = picture.center;
 			}
 			house.GetComponent<Animator>().runtimeAnimatorController = plan.GetComponent<Animator>().runtimeAnimatorController;
+			bool isOtherLevel = house.buildingSize != plan.buildingSize;
 			house.buildingSize = plan.buildingSize;
+			// A tower of before there were plots can still be on its way, on a plot that was made wider for it.
+			BuildingPlot.Pin(house, PlotRules.SizeOf(plan));
+			house.Rooms.GrowTo(PlotRules.For(house).HomeRooms);
 			house.MaxInhabitants = plan.MaxInhabitants;
 			// A saved house is found again by the name of its prefab.
 			house.name = plan.name;
-			house.Renew(plan.MaxHealth);
+			if (isOtherLevel)
+				house.Renew(plan.MaxHealth);
 			BuildingLife.RefitRoof(house);
 		}
 

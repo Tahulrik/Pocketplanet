@@ -1,3 +1,4 @@
+using Buildings;
 using Lean.Touch;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,6 +15,7 @@ public class DragObjectToWorld : MonoBehaviour
 	EventCost cost;
 	ObjectSpawner placement;
 	EventCategory category;
+	CardFace face;
 	readonly Vector3[] corners = new Vector3[4];
 
 	internal CardInfo Info { get; private set; }
@@ -37,7 +39,9 @@ public class DragObjectToWorld : MonoBehaviour
 		cost = item.GetComponentInChildren<EventCost>();
 		selection = GetComponent<Image>();
 		HudFrame.Apply(selection, HudFrame.Dark, 9f);
-		icon.sprite = item.GetComponentInChildren<SpriteRenderer>().sprite;
+		face = new CardFace(transform, icon, item, Info.Name);
+		face.Show(item);
+		ShowAnyLook();
 		price.text = cost.Cost.ToString();
 		Refresh();
 	}
@@ -80,7 +84,18 @@ public class DragObjectToWorld : MonoBehaviour
 		placement = null;
 		if (scroller != null)
 			scroller.enabled = true;
+		ShowAnyLook();
 		Refresh();
+	}
+
+	// A home is built with the look on its card, which is a random one each time.
+	void ShowAnyLook()
+	{
+		if (!prefab.TryGetComponent<Building_Normal_Residence>(out var home))
+			return;
+		prefab = HomeCatalog.AnyLook(home).gameObject;
+		cost = prefab.GetComponentInChildren<EventCost>();
+		face.Show(prefab);
 	}
 
 	void Refresh(int delta = 0)

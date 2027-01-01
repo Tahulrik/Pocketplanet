@@ -229,7 +229,7 @@ MonoBehaviour:
   MaxHealth: 100
   Health: 0
   IsOnFire: 0
-  MaxInhabitants: 5
+  MaxInhabitants: 7
   Inhabitants: []
   PeopleInside: []
   personPrefab: {fileID: 1839947689382894, guid: ebbab4faac56c441f8e89d0c85767aa9,

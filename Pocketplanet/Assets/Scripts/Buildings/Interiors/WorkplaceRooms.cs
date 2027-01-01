@@ -69,7 +69,7 @@ namespace Buildings
 					building.DamageReduction = Bonus;
 					break;
 				case RoomBenefit.Sales when building is Building_Normal_Service shop:
-					shop.SalesBonus = Bonus;
+					shop.RoomSales += Increase;
 					break;
 				case RoomBenefit.Stock when building is Factory factory:
 					factory.ExtraStockBonus = Bonus;
@@ -100,7 +100,7 @@ namespace Buildings
 			}
 		}
 
-		public WorkplaceRooms(Building owner, string sprite)
+		public WorkplaceRooms(Building owner)
 		{
 			building = owner;
 			switch (owner)
@@ -113,8 +113,8 @@ namespace Buildings
 					Sell(WorkplaceArt.Restaurant, "Dining room", "Eating", "Table service", "Chef’s menu");
 					Reinforce(WorkplaceArt.Stock, "Pantry");
 					break;
-				case Building_Normal_Service_Store:
-					Shop(sprite);
+				case Building_Normal_Service_Store shop:
+					FurnishShop(shop.Type);
 					break;
 				case UtilityPlant plant:
 					if (plant.Service == UtilityKind.Power)
@@ -151,23 +151,19 @@ namespace Buildings
 			}
 		}
 
-		// The tool shop has no second room. Its reinforcement returns with the next two-room layout.
-		int reinforcementLevel = 1;
-
-		internal void RefitShop(string sprite)
+		/// <summary>A shop of another type has the same rooms with other names and furniture, so they keep their levels.</summary>
+		internal void RefitShop(ShopType type)
 		{
 			foreach (var room in rooms)
+			{
 				room.FinishWork();
-			int salesLevel = rooms[0].Level;
-			if (rooms.Count > 1)
-				reinforcementLevel = rooms[1].Level;
-			foreach (var room in rooms)
 				room.Close();
+			}
+			var levels = rooms.ConvertAll(room => room.Level);
 			rooms.Clear();
-			Shop(sprite);
-			rooms[0].RestoreLevel(salesLevel);
-			if (rooms.Count > 1)
-				rooms[1].RestoreLevel(reinforcementLevel);
+			FurnishShop(type);
+			for (int i = 0; i < levels.Count; i++)
+				rooms[i].RestoreLevel(levels[i]);
 		}
 
 		internal void GrowResort(ResortLevel level, ResortKind kind)
@@ -201,24 +197,33 @@ namespace Buildings
 			}
 		}
 
-		void Shop(string sprite)
+		void FurnishShop(ShopType type)
 		{
-			switch (sprite)
-			{
-				case "Barber":
-					Sell(WorkplaceArt.Barber, "Salon", "Haircut", "Styling chairs", "Deluxe mirrors");
-					Reinforce(WorkplaceArt.Stock, "Supply room");
-					break;
-				case "Bakery":
-					Sell(WorkplaceArt.Bakery, "Bakery", "Shopping", "Pastry case", "Fresh doughnuts");
-					Reinforce(WorkplaceArt.Stock, "Pantry");
-					break;
-				case "Electric":
-					Sell(WorkplaceArt.Electric, "Showroom", "Shopping", "Demo screens", "Display wall");
-					Reinforce(WorkplaceArt.Stock, "Stockroom");
-					break;
-				default: Sell(WorkplaceArt.Hardware, "Tool shop", "Shopping", "Tool racks", "Custom workbench"); break;
-			}
+			int size = PlotRules.For(building).ShopRooms;
+			var art = SellIn(type);
+			Reinforce(WorkplaceArt.Stock, "Stockroom");
+			if (size > 2)
+				Sell(art, "Extra counter", "Shopping", "Second till", "Self-service");
+			if (size > 3)
+				Protect(WorkplaceArt.Control, "Security desk", "Cameras", "Night guard");
+		}
+
+		WorkplaceArt SellIn(ShopType type)
+		{
+			var art = type == ShopType.Barber ? WorkplaceArt.Barber
+				: (type.Products & Goods.Food) != 0 ? WorkplaceArt.Bakery
+				: type == ShopType.General || type == ShopType.Tools ? WorkplaceArt.Hardware : WorkplaceArt.Electric;
+			if (type == ShopType.Barber)
+				Sell(art, "Salon", "Haircut", "Styling chairs", "Deluxe mirrors");
+			else if (type == ShopType.Doughnuts)
+				Sell(art, "Bakery", "Shopping", "Pastry case", "Fresh doughnuts");
+			else if (type == ShopType.Tools)
+				Sell(art, "Tool shop", "Shopping", "Tool racks", "Custom workbench");
+			else if (art == WorkplaceArt.Electric)
+				Sell(art, "Showroom", "Shopping", "Demo models", "Display wall");
+			else
+				Sell(art, "Sales floor", "Shopping", "Full shelves", "Fresh displays");
+			return art;
 		}
 
 		void Sell(WorkplaceArt art, string name, string activity, string first, string second) =>

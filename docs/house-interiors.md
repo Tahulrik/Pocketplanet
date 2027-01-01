@@ -16,7 +16,7 @@ On a PC, drag with the mouse and zoom with the wheel. Leave with Tab, Shift + wh
 
 The city camera turns to face the selected building and adjusts its orthographic size to fit the whole cutaway between the controls. If the view is already closer than that, the camera pulls back enough to show the roof and entrance. Neighbours and the planet fade together. The original building stays on its plot at its usual scale. Entering ends any active citizen follow so leaving restores the previous city view.
 
-Townhouses have two rooms per floor. Apartments and high-rises stack four rooms vertically. `HouseCutaway.WindowArea` defines the opening in sprite coordinates for the two townhouse shapes, apartments and high-rises. When changing a façade, check its cornice and side trim against those bounds and its door against `FrameEntrance`.
+Wide fronts have two rooms per floor and narrow ones stack their rooms. `HouseCutaway.WindowArea` defines the opening in sprite coordinates for the two townhouse shapes, apartments and high-rises. When changing a façade, check its cornice and side trim against those bounds and its door against `FrameEntrance`.
 
 ## Damage
 
@@ -58,7 +58,7 @@ The launch bay stays locked and empty until the silo has a missile launcher. See
 
 ## Residence balance
 
-All residence sizes share four rooms. Each room starts at level 1. Spending one game point buys the next level. The bonus at the new level replaces the previous bonus.
+A home has four, six or eight rooms, depending on its [plot](plots.md). The first four are one of each kind. A bigger plot adds a guest room, a den, a hobby room and a dining room with the bonuses of a bedroom, living room, study and kitchen. Each room starts at level 1. Spending one game point buys the next level. The bonus at the new level replaces the previous bonus.
 
 | Room | Level 2 | Level 3 | Effect |
 | --- | --- | --- | --- |

@@ -8,18 +8,15 @@ internal static class WorkplaceLayout
 	const float SiloFooting = 40f;
 
 	// Sprite-local bounds. A negative lower edge extends the cutaway below the surface.
-	public static Rect Opening(WorkplaceRooms rooms, Rect sprite) => rooms.All[0].Art switch
+	public static Rect Opening(Building building, Rect sprite) => building is Building_Normal_Service_Store
+		? ShopLayout.Opening(PlotRules.SizeOf(building)) : building.Workplace.All[0].Art switch
 	{
-		WorkplaceArt.Barber => Rect.MinMaxRect(.06f, .07f, .94f, .315f),
-		WorkplaceArt.Bakery => Rect.MinMaxRect(.08f, .26f, .92f, .735f),
-		WorkplaceArt.Electric => Rect.MinMaxRect(.052f, .075f, .948f, .385f),
-		WorkplaceArt.Hardware => Rect.MinMaxRect(.445f, .091f, .928f, .39f),
 		WorkplaceArt.Bank => Rect.MinMaxRect(.126f, .31f, .874f, .615f),
 		WorkplaceArt.Restaurant => Rect.MinMaxRect(.065f, .088f, .935f, .545f),
 		WorkplaceArt.Fire => UpperFloors(Rect.MinMaxRect(.045f, .191f, .955f, .766f), 1306f, sprite),
 		WorkplaceArt.Hospital => UpperFloors(Rect.MinMaxRect(.076f, .204f, .924f, .805f), 1233f, sprite),
 		WorkplaceArt.Police or WorkplaceArt.Armory => UpperFloors(Rect.MinMaxRect(.055f, .289f, .945f, .813f), 892f, sprite),
-		WorkplaceArt.Lounge or WorkplaceArt.BeachBar => ResortOpening(rooms.All.Count),
+		WorkplaceArt.Lounge or WorkplaceArt.BeachBar => ResortOpening(building.Workplace.All.Count),
 		WorkplaceArt.Shaft => Rect.MinMaxRect(.018f, -.8f * sprite.width / sprite.height, .982f, -SiloFooting / sprite.height),
 		_ => Rect.MinMaxRect(.048f, .084f, .952f, .308f)
 	};
@@ -46,7 +43,8 @@ internal static class WorkplaceLayout
 			Framing(opening);
 		foreach (var room in rooms)
 		{
-			var slot = kind is WorkplaceArt.Lounge or WorkplaceArt.BeachBar ? ResortSlot(room.Index, rooms.Count) : Slot(kind, room.Index);
+			var slot = building is Building_Normal_Service_Store ? ShopLayout.Slot(PlotRules.SizeOf(building), room.Index)
+				: kind is WorkplaceArt.Lounge or WorkplaceArt.BeachBar ? ResortSlot(room.Index, rooms.Count) : Slot(kind, room.Index);
 			var size = opening.rect.size;
 			var area = new Rect(Vector2.Scale(size, slot.position), Vector2.Scale(size, slot.size));
 			var tile = new RoomTile(opening, room, RoomAtlas.Of(room), select, area);
@@ -69,14 +67,11 @@ internal static class WorkplaceLayout
 		if (kind == WorkplaceArt.Shaft)
 			return index == 0 ? new Rect(.545f, .015f, .44f, .96f)
 				: new Rect(.016f, .015f + (index - 1) * .48f, .529f, .48f);
-		if (kind == WorkplaceArt.Hardware)
-			return new Rect(0, 0, 1, 1);
 		if (kind is WorkplaceArt.Fire or WorkplaceArt.Police or WorkplaceArt.Hospital or WorkplaceArt.Armory)
 			return new Rect(0, index == 0 ? .5f : 0, 1, .5f);
 		float span = kind switch
 		{
-			WorkplaceArt.Barber => .36f,
-			WorkplaceArt.Restaurant or WorkplaceArt.Electric => .405f,
+			WorkplaceArt.Restaurant => .405f,
 			WorkplaceArt.Water or WorkplaceArt.Power => .344f,
 			_ => .5f
 		};

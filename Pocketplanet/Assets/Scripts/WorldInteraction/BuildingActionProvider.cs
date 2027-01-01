@@ -24,16 +24,14 @@ public class BuildingActionProvider : IContextActionProvider
 		}
 		if (building.NeedsRepair)
 			yield return Repair(building);
-		var house = building as Building_Normal_Residence;
 		if (CityInterior.HasInside(target))
 			yield return InsideAction.For(target);
-		if (house != null && house.buildingSize == BuildingSize.Small)
-			yield return Upgrade(house, GameHandler.Instance.MediumHouses, UpgradePrice.SecondLevel);
-		else if (house != null && house.buildingSize == BuildingSize.Medium)
-			yield return Upgrade(house, GameHandler.Instance.LargeHouses, UpgradePrice.ThirdLevel);
-
-		if (building is Building_Normal_Service_Store shop && shop.Branch.Choices.Count > 0)
-			yield return ShopChoices(shop);
+		if (building is Building_Normal_Residence home)
+			foreach (var action in HomeActions.For(home))
+				yield return action;
+		if (building is Building_Normal_Service_Store shop)
+			foreach (var action in ShopActions.For(shop))
+				yield return action;
 		if (building is Bridge bridge)
 			yield return BridgeActions.Upgrade(bridge);
 		if (building is Resort { Level: { Next: not null } } resort)
@@ -71,49 +69,6 @@ public class BuildingActionProvider : IContextActionProvider
 			new ContextAction("Cancel", _ => { }, closesMenu: false),
 			new ContextAction("Confirm", _ => building.Kill())
 		}, ActionIcons.Demolish);
-
-	static ContextAction ShopChoices(Building_Normal_Service_Store shop)
-	{
-		var branch = shop.Branch;
-		var choices = new List<ContextAction>();
-		foreach (var next in branch.Choices)
-		{
-			if (!shop.Offers(next))
-				continue;
-			string benefit = next.Products switch
-			{
-				Goods.Construction => "Construction",
-				Goods.Haircuts => "Haircuts",
-				Goods.Electronics => "Devices",
-				Goods.Food => $"Food · {next.Price(Goods.Food, shop.SalesBonus):0.##}",
-				Goods.Cars => $"Cars · {next.Price(Goods.Cars, shop.SalesBonus):0.##}",
-				_ => $"Food {next.Price(Goods.Food, shop.SalesBonus):0.##} + cars"
-			};
-			choices.Add(new ContextAction(next.Name, menu =>
-			{
-				if (shop != null && shop.TryUpgrade(next, GameHandler.Instance))
-					menu.Close();
-				else
-					menu.ShowInfo("Upgrade unavailable");
-			}, detail: DetailOf(next, benefit), closesMenu: false, availableWhen: () => GameHandler.Instance.gamePoints >= next.Cost,
-				icon: BuildingSign.Art(next.IsTrade ? ShopFront.Artwork(next).name : next.Name))
-				.AskFirst($"{next.Name}\n{benefit}\n{WorkTimes.Describe(next.WorkSeconds)} of work, for good"));
-		}
-		return new ContextAction("Upgrade", choices, ActionIcons.Upgrade, PriceOfChoices(shop),
-			() => shop != null && shop.Open && !shop.IsUnderWork && shop.Branch == branch && choices.Any(choice => choice.IsAvailable));
-	}
-
-	static string DetailOf(ShopUpgrade next, string benefit)
-	{
-		string price = GameHandler.Instance.PriceTag(next.Cost);
-		return GameHandler.Instance.Treasury.VaultsMissingFor(next.Cost) > 0 ? price : $"{price} · {benefit}";
-	}
-
-	static string PriceOfChoices(Building_Normal_Service_Store shop)
-	{
-		var costs = shop.Branch.Choices.Where(shop.Offers).Select(next => next.Cost).DefaultIfEmpty().ToArray();
-		return (costs.Min() < costs.Max() ? "From " : "") + GameHandler.Instance.PriceTag(costs.Min());
-	}
 
 	static IEnumerable<ContextAction> SiloActions(Building_PublicService_MissileSilo silo)
 	{
@@ -301,43 +256,4 @@ public class BuildingActionProvider : IContextActionProvider
 
 	static string Condition(Building building) =>
 		$"Health {building.Health:0} / {building.MaxHealth:0} · {BuildingDamage.NameOf(BuildingDamage.StageOf(building))}";
-
-	static ContextAction Upgrade(Building_Normal_Residence house, GameObject[] options, int cost)
-	{
-		var choices = new List<ContextAction>();
-		foreach (var prefab in options)
-		{
-			var sprite = prefab.GetComponentInChildren<SpriteRenderer>()?.sprite;
-			var label = sprite != null ? prefab.name : $"Style {choices.Count + 1}";
-			choices.Add(new ContextAction(label, menu => Build(menu, house, prefab, cost), closesMenu: false, icon: sprite)
-				.AskFirst(HomeQuestion(house, prefab)));
-		}
-		choices.Add(new ContextAction("Random", menu => Build(menu, house, options[Random.Range(0, options.Length)], cost),
-			closesMenu: false).AskFirst($"Bigger home\nThe style is a surprise\n{HomeWork(house, options[0])}"));
-		return new ContextAction("Upgrade", choices, ActionIcons.Upgrade, GameHandler.Instance.PriceTag(cost),
-			() => house != null && house.CanRenovate && GameHandler.Instance.gamePoints >= cost && options.Length > 0);
-	}
-
-	static string HomeQuestion(Building house, GameObject prefab) =>
-		$"Bigger home\nRoom for {prefab.GetComponent<Building>().MaxInhabitants} residents\n{HomeWork(house, prefab)}";
-
-	static string HomeWork(Building house, GameObject prefab) =>
-		$"{WorkTimes.Describe(WorkTimes.ToRenovate(house.buildingSize, prefab.GetComponent<Building>().buildingSize))} of work";
-
-	static void Build(IContextMenu menu, Building_Normal_Residence house, GameObject prefab, int cost)
-	{
-		var game = GameHandler.Instance;
-		if (game.gamePoints < cost)
-		{
-			menu.ShowInfo($"Needs {cost} build points");
-			return;
-		}
-		if (!game.ConstructionHandler.UpgradeSelectedBuilding(house, prefab))
-		{
-			menu.ShowInfo("No room to upgrade");
-			return;
-		}
-		game.SpendGamePoint(cost);
-		menu.Close();
-	}
 }

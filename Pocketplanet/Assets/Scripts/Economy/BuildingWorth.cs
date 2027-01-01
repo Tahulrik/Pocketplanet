@@ -35,7 +35,7 @@ internal static class BuildingWorth
     {
         Bridge or BunkerEntrance => 0,
         Building_Normal_Residence home => OfHome(home.buildingSize),
-        Building_Normal_Service_Store shop => shop.Branch.IsTrade ? 1 : 1 + shop.Branch.Depth,
+        Building_Normal_Service_Store shop => shop.Type.Level,
         EmergencyStation station => station.IsUpgraded ? 2 : 1,
         Building_PublicService_MissileSilo silo => silo.Slots.IsExpanded ? 2 : 1,
         Resort resort => OfResort(resort.Level),

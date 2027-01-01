@@ -50,7 +50,7 @@ namespace Citizens.Actions
 			foreach (var guest in house.PeopleInside)
 				if (guest != null && guest.TryGetComponent<CitizenBehaviour>(out var person)
 					&& person.CurrentAction is HomeVisit visit && visit.Room != null)
-					counts[(int)visit.Room.Kind]++;
+					counts[visit.Room.Index]++;
 			int best = Random.Range(0, rooms.Count);
 			for (int i = 0; i < counts.Length; i++)
 				if (rooms[best].IsUnderConstruction || (counts[i] < counts[best] && !rooms[i].IsUnderConstruction))

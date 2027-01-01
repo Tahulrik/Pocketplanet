@@ -12,13 +12,11 @@ public partial class Building_Normal_Service : Building_Normal {
 	internal bool Trading => DoesBusiness && IsStaffed;
 	internal override bool DoesBusiness => Open && GoodsSupply.Covers(this);
 	internal override int Posts => 1;
-	int roomSales;
+	internal int RoomSales { get; set; }
 	internal ShopStock Stock { get; } = new();
-	internal int SalesBonus
-	{
-		get => roomSales + Stock.BonusAt(Time.time);
-		set => roomSales = value;
-	}
+	internal int SalesBonus => RoomSales + Stock.BonusAt(Time.time);
+	private protected virtual string Sign => Facade.sprite.name;
+	protected void ShowSign() => BuildingSign.Show(this, Sign);
 	internal bool IsEstablished => Ready;
 	HostileCitizenTarget targetScript;
 
@@ -39,7 +37,7 @@ public partial class Building_Normal_Service : Building_Normal {
 	protected override void Start()
 	{
 		base.Start ();
-		BuildingSign.Show(this, Facade.sprite.name);
+		ShowSign();
 		if (GameHandler.Instance != null)
 			GameHandler.Instance.Finances.Register(this);
 

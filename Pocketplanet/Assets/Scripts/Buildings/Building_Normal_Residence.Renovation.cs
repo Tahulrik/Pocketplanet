@@ -34,10 +34,10 @@ namespace Buildings
 			renovation = null;
 			if (!completed)
 				return;
+			bool hasOtherSize = MaxInhabitants != plan.MaxInhabitants;
 			HouseFront.Become(this, plan);
 			LetGoOfTheRest();
-			populated = false;
-			AudioManager.Active?.At(Cue.Build, transform.position, .42f);
+			populated &= !hasOtherSize;
 			RefreshActions();
 			RefreshCondition();
 		}

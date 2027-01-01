@@ -68,7 +68,7 @@ public static class BuildMenuCheck
         yield return Shoot("homes");
         Press("Shops");
         yield return Shoot("shops");
-        Vector2 card = Centre("Building_Normal_Store_Barber Button");
+        Vector2 card = Centre("Shop_Small Button");
         yield return Move(card, card, 30);
         yield return Shoot("tooltip");
         yield return Move(card, card, 1, false);
@@ -125,7 +125,7 @@ public static class BuildMenuCheck
 
     static float Arc(IPlanet planet, PlacementReason reason)
     {
-        var footprint = PlanetFootprint.For(Resources.Load<GameObject>("Buildings/Special/Building_Normal_Store_Barber"));
+        var footprint = PlanetFootprint.For(Resources.Load<GameObject>("Buildings/Plots/Shop_Small"));
         var row = BuildRowSelection.ActiveRow ?? SurfaceRow.Front;
         float top = planet.Frame.ToCoord(Vector2.up * planet.Frame.Radius).Arc;
         for (float step = 0f; step < planet.Frame.Circumference / 2f; step += .2f)

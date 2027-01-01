@@ -1,22 +1,25 @@
 # Shops and abandoned buildings
 
-Select any ordinary shop and choose **Upgrade**. For one build point, choose a different trade or open a market or dealership. The current trade is omitted. The market and dealership offer a second upgrade for two points.
+A shop can become another kind of shop as often as the player likes. Select it and choose **Trade** for what it sells at the first level, or **Upgrade** for a bigger kind of shop. What a shop needs counts only the first time: it can always go back to what it has been, for one point.
 
-| First upgrade | Second upgrade | Service |
-| --- | --- | --- |
-| Doughnuts | — | Food for 4 |
-| Tool shop | — | Construction supplies, with no building bonus yet |
-| Barber | — | Haircuts |
-| Electronics | — | Electronics |
-| Market | — | Food for 3 |
-| Market | Supermarket | Food for 2 |
-| Dealership | — | A car for 50 |
-| Dealership | Auto mall | A car for 30 |
-| Market or dealership | Car plaza | Food for 3 and a car for 50 |
+| Type | Level | First time | Needs | Service |
+| --- | --- | --- | --- | --- |
+| General store | 1 | 1 | — | General goods |
+| Doughnuts | 1 | 1 | — | Food for 4 |
+| Tool shop | 1 | 1 | — | Construction supplies, with no building bonus yet |
+| Barber | 1 | 1 | — | Haircuts |
+| Electronics | 1 | 1 | — | Electronics |
+| Market | 2 | 25 | — | Food for 3 |
+| Dealership | 2 | 25 | Medium plot | A car for 50 |
+| Supermarket | 3 | 35 | Wide plot, has been a market | Food for 2 |
+| Auto mall | 3 | 35 | Wide plot, has been a dealership | A car for 30 |
+| Car plaza | 3 | 35 | Wide plot, has been a market or dealership | Food for 3 and a car for 50 |
 
-Switching trades changes the façade, rooms and goods on the existing plot. Demotion restores the previous shop. The till and paid room levels stay with the building. A tool shop has only one room, so the second room’s reinforcement stays in effect and its level returns with the next two-room layout.
+The table is `ShopType`, and `ShopPast` remembers what a shop has been. See [plots](plots.md) for the sizes.
 
-The market and dealership paths keep the original shop’s rooms and any bakery food counter. The Italian restaurant also sells food for 4. Sales upgrades in [workplace rooms](house-interiors.md) raise prices by 10% or 20%. Room upgrades have no shopping prerequisites.
+A change swaps the front, the names and furniture of the rooms, and the goods. The till and the room levels stay. A shop has two, three or four rooms: the sales room, a stockroom, an extra counter on a medium plot and a security desk on a wide one. The Italian restaurant also sells food for 4. Sales upgrades in [workplace rooms](house-interiors.md) raise prices by 10% or 20%. Two sales rooms add up.
+
+Doughnut shops from before this that had become a market or dealership keep their extra food counter until they change again.
 
 ## Civilian needs
 
@@ -31,8 +34,8 @@ The existing budget replay can grant one free shop upgrade and one decline each 
 | Mock day | Effect | Rule |
 | --- | --- | --- |
 | 2 | Free random upgrade | First eligible transaction day from Thursday through Sunday, with money left below the weekly allowance |
-| 34 | Free upgrade for a missing service | At least the full weekly allowance remains. Fill missing food first, then car sales. If neither can be added, pick a random available upgrade. |
-| 4 | Demotion | Another net spending day while over budget. Remove one shop upgrade, or downsize a medium or large home through the normal construction process. |
+| 34 | Free upgrade for a missing service | At least the full weekly allowance remains. Fill missing food first, then car sales. If neither can be added, pick a random available upgrade. It never takes food or cars away. |
+| 4 | Demotion | Another net spending day while over budget. A shop loses the highest type it has ever been, also while it is something else at the moment, and has to earn it again. Without such a shop, flats or a tower lose a level on the same plot. |
 | 25 | Abandonment | On that further spending day, the deficit is at least three weekly allowances. A home or normal shop closes. |
 
 A city with no upgrades to lose skips demotion. Try upgrading a shop before simulating day 4. As with rooms, the city keeps these changes for the current play session. Jumping to a day applies only that day’s outcome.

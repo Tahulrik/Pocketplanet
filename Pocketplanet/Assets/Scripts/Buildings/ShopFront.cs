@@ -2,40 +2,36 @@ using UnityEngine;
 
 namespace Buildings
 {
+	/// <summary>Gives a shop the front of its type, as wide as the one it was built with.</summary>
 	internal sealed class ShopFront
 	{
 		readonly Building_Normal_Service_Store shop;
 		readonly SpriteRenderer facade;
-		readonly Sprite original;
-		readonly Vector3 scale;
 		readonly BoxCollider2D box;
-		readonly Vector2 size;
-		readonly Vector2 offset;
+		readonly Vector3 scale;
+		readonly float width;
 
 		public ShopFront(Building_Normal_Service_Store shop)
 		{
 			this.shop = shop;
 			facade = shop.Facade;
-			original = facade.sprite;
 			scale = facade.transform.localScale;
+			width = facade.sprite.bounds.size.x;
 			box = shop.GetComponentInChildren<BoxCollider2D>();
-			size = box.size;
-			offset = box.offset;
 		}
 
-		public static Sprite Artwork(ShopUpgrade trade) =>
-			Resources.Load<GameObject>(trade.StorePrefab).GetComponent<Building_Normal_Service_Store>().Facade.sprite;
+		public static Sprite Artwork(ShopType type, PlotSize plot) => Resources.Load<Sprite>($"ShopFronts/{type.Name}_{plot}");
 
-		public void ChangeTo(ShopUpgrade branch)
+		public void Show(ShopType type, PlotSize plot)
 		{
-			var sprite = branch.IsTrade ? Artwork(branch) : original;
-			float fit = original.bounds.size.x / sprite.bounds.size.x;
+			var sprite = Artwork(type, plot);
+			float fit = Mathf.Min(1, width / sprite.bounds.size.x);
 			shop.ResetFacadeEffects();
 			facade.sprite = sprite;
 			facade.transform.localScale = scale * fit;
-			box.size = branch.IsTrade ? (Vector2)sprite.bounds.size * fit : size;
-			box.offset = branch.IsTrade ? (Vector2)sprite.bounds.center * fit : offset;
-			shop.Workplace?.RefitShop(sprite.name);
+			box.size = (Vector2)sprite.bounds.size * fit;
+			box.offset = (Vector2)sprite.bounds.center * fit;
+			shop.Workplace?.RefitShop(type);
 		}
 	}
 }

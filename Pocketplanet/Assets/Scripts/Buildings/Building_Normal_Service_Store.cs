@@ -3,38 +3,61 @@ using UnityEngine;
 
 public partial class Building_Normal_Service_Store : Building_Normal_Service
 {
+	const Goods Needed = Goods.Food | Goods.Cars;
+
 	[SerializeField] Goods originalTrade;
+	readonly ShopPast past = new();
 	ShopFront front;
 	UpgradeWork conversion;
-	ShopUpgrade commitment = ShopUpgrade.Root;
-	internal ShopUpgrade Upcoming { get; private set; }
+	ShopType type;
+	// Shops from before there were plots kept the food counter of their doughnut days.
+	bool foodCounter;
+
+	internal ShopType Type => type ??= ShopType.Selling(originalTrade);
+	internal ShopType Upcoming { get; private set; }
 	internal float UpgradeProgress => conversion == null ? 0 : conversion.Progress;
 	internal override IWorkInProgress Work => conversion != null ? conversion : base.Work;
-	internal ShopUpgrade Branch { get; private set; } = ShopUpgrade.Root;
-	internal override int UpgradeSteps => base.UpgradeSteps + Branch.Depth;
-	internal override Goods Products => ProductsOf(Branch);
-	internal Goods FutureProducts => ProductsOf(Upcoming ?? Branch);
-	internal string DisplayName => Branch == ShopUpgrade.Root ? Facade.sprite.name : Branch.Name;
+	internal override int UpgradeSteps => base.UpgradeSteps + Type.Level - 1;
+	internal override Goods Products => foodCounter ? Type.Products | Goods.Food : Type.Products;
+	internal Goods FutureProducts => Upcoming?.Products ?? Products;
+	internal string DisplayName => Type.Name;
+	internal bool IsBroad => originalTrade is Goods.Food or Goods.Electronics;
+	PlotSize Footprint => PlotRules.SizeOf(this);
+	private protected override string Sign => Type.Sign;
 
-	internal bool Offers(ShopUpgrade next) => next != null && next.Parent == Branch &&
-		!(next.IsTrade && next.Products == originalTrade) &&
-		(commitment == Branch || next.LeadsTo(commitment));
-
-	Goods ProductsOf(ShopUpgrade branch) => branch == ShopUpgrade.Root ? originalTrade :
-		branch.IsTrade ? branch.Products : branch.Products | (originalTrade & Goods.Food);
-
-	internal bool TryUpgrade(ShopUpgrade next, GameHandler payer = null)
+	protected override void Start()
 	{
-		if (!Open || IsUnderWork || !Offers(next))
+		past.Add(Type);
+		ShowFront();
+		base.Start();
+	}
+
+	internal string Missing(ShopType next) => next.Missing(Footprint, past.Types);
+	internal int PriceOf(ShopType next) => next.PriceAfter(past.Types);
+	internal bool Offers(ShopType next) => next != null && next != Type && next.IsOpenTo(Footprint, past.Types);
+
+	/// <summary>Whether it gains a level or goods by becoming this, and the city loses neither food nor cars.</summary>
+	internal bool GainsFrom(ShopType next, Goods missing) => Offers(next) && !past.Contains(next) &&
+		(next.Level > Type.Level || (next.Products & missing) != 0) && (Products & Needed & ~next.Products) == 0;
+
+	internal bool TryUpgrade(ShopType next, GameHandler payer = null)
+	{
+		if (!CanConvert || !Offers(next))
 			return false;
-		if (payer != null && payer.gamePoints < next.Cost)
+		int price = PriceOf(next);
+		if (payer != null && payer.gamePoints < price)
 			return false;
-		Upcoming = next;
-		conversion = UpgradeWork.Begin(this, next.WorkSeconds, EndUpgrade);
+		Convert(next);
 		RefreshActions();
 		if (payer != null)
-			payer.SpendGamePoint(next.Cost);
+			payer.SpendGamePoint(price);
 		return true;
+	}
+
+	void Convert(ShopType next)
+	{
+		Upcoming = next;
+		conversion = UpgradeWork.Begin(this, next.WorkSeconds, EndUpgrade);
 	}
 
 	void EndUpgrade(bool completed)
@@ -44,30 +67,41 @@ public partial class Building_Normal_Service_Store : Building_Normal_Service
 		conversion = null;
 		if (completed)
 		{
-			commitment = target.LeadsTo(commitment) ? commitment : target;
-			ChangeBranch(target);
-			AudioManager.Active?.At(Cue.Build, transform.position, .42f);
+			past.Add(target);
+			ChangeTo(target);
 		}
 		RefreshCondition();
 	}
 
-	internal bool TryDemote()
+	/// <summary>It needs no power or water for this, so a new shop can be set up before they are there.</summary>
+	internal bool CanConvert => Ready && !IsOnFire && !IsUnderWork;
+	internal bool CanLoseLevel => Open && !IsUnderWork && past.Best.Level > 1;
+
+	/// <summary>Takes away the highest type it has had, also while it is something else at the moment.</summary>
+	internal ShopType LoseLevel()
 	{
-		if (!Open || IsUnderWork || Branch.Parent == null)
-			return false;
-		ChangeBranch(Branch.Parent);
-		return true;
+		if (!CanLoseLevel)
+			return null;
+		var lost = past.LoseBest(Type);
+		if (lost == Type)
+			ChangeTo(past.Best);
+		else
+			RefreshActions();
+		return lost;
 	}
 
-	void ChangeBranch(ShopUpgrade branch)
+	void ChangeTo(ShopType next)
 	{
-		if (branch.IsTrade || Branch.IsTrade)
-		{
-			front ??= new ShopFront(this);
-			front.ChangeTo(branch);
-		}
-		Branch = branch;
-		BuildingSign.Show(this, branch == ShopUpgrade.Root || branch.IsTrade ? Facade.sprite.name : branch.Name);
+		type = next;
+		foodCounter = false;
+		ShowFront();
+		ShowSign();
 		RefreshActions();
+	}
+
+	void ShowFront()
+	{
+		front ??= new ShopFront(this);
+		front.Show(Type, Footprint);
 	}
 }

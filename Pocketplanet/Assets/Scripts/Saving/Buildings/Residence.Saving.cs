@@ -1,4 +1,3 @@
-using System.Linq;
 using Saving;
 
 namespace Buildings
@@ -19,14 +18,9 @@ namespace Buildings
 
 		private protected override void ResumeWork(SavedValues from)
 		{
-			if (!from.Has("renovation"))
+			if (!from.Has("renovation") || HomeCatalog.Find(from.Text("renovation")) is not { } plan)
 				return;
-			var game = GameHandler.Instance;
-			var prefab = game.SmallHouses.Concat(game.MediumHouses).Concat(game.LargeHouses)
-				.FirstOrDefault(house => house.name == from.Text("renovation"));
-			if (prefab == null)
-				return;
-			Renovate(prefab);
+			Renovate(plan.gameObject);
 			renovation.Resume(from.Number("renovationWork"));
 		}
 	}

@@ -12,7 +12,7 @@ namespace PocketPlanet.PlayTests
 {
 	public class BuildMenuTests : TownTest
 	{
-		const string Surface = "Building_Normal_Store_Barber";
+		const string Surface = "Shop_Small";
 
 		static Component Drawer => (Component)Object.FindAnyObjectByType(GameType("BuildDrawer"));
 
@@ -37,20 +37,22 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator Homes_AreOfferedSmallOnly_WhileUpgradesKeepTheBiggerOnes()
+		public IEnumerator ShopsAndHomes_AreOfferedOncePerPlot()
 		{
 			yield return null;
-			var names = Cards.Select(card => card.transform.parent.name).ToArray();
-			foreach (var home in Resources.LoadAll<GameObject>("Buildings/SmallHouses"))
-				CollectionAssert.Contains(names, home.name + " Button");
-			foreach (var folder in new[] { "MediumHouses", "LargeHouses" })
-			{
-				var homes = Resources.LoadAll<GameObject>("Buildings/" + folder);
-				Assert.IsNotEmpty(homes);
-				foreach (var home in homes)
-					CollectionAssert.DoesNotContain(names, home.name + " Button");
-				Assert.AreEqual(homes.Length, Get<GameObject[]>(Game, folder).Length);
-			}
+			string[] NamesIn(string category) => Cards.Where(card => CategoryOf(card) == category)
+				.Select(card => Get<string>(Get<object>(card, "Info"), "Name")).ToArray();
+			CollectionAssert.AreEquivalent(new[] { "Small house", "Medium house", "Wide house" }, NamesIn("Homes"));
+			CollectionAssert.IsSubsetOf(new[] { "Small shop", "Medium shop", "Wide shop" }, NamesIn("Shops"));
+			CollectionAssert.DoesNotContain(Cards.Select(card => card.transform.parent.name).ToArray(), "Building_Normal_Store_Barber Button");
+		}
+
+		[UnityTest]
+		public IEnumerator EveryShopAndHome_HasASymbol()
+		{
+			yield return null;
+			foreach (var card in Cards.Where(card => CategoryOf(card) is "Homes" or "Shops"))
+				Assert.IsNotNull(card.transform.Find("Symbol"), card.transform.parent.name);
 		}
 
 		[UnityTest]

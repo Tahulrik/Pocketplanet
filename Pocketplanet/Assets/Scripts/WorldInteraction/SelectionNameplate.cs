@@ -106,7 +106,7 @@ sealed class SelectionNameplate
 
 	internal static string BuildingName(Building building) => building switch
 	{
-		Building_Normal_Residence home => home.buildingSize + " house",
+		Building_Normal_Residence home => home.DisplayName,
 		Building_Normal_Service_Bank => "Planet Bank",
 		Building_Normal_Service_Restaurant => "Restaurant",
 		Building_Normal_Service_Store shop => shop.DisplayName,

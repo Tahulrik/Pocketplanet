@@ -156,6 +156,50 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator AShopKeepsItsTypeAndEverythingItHasBeen()
+		{
+			yield return Build("Shop_Wide", Middle(Here) + 1.5f);
+			foreach (string type in new[] { "Market", "Supermarket", "Barber" })
+			{
+				Call(Game, "AddGamePoints", 100);
+				Assert.IsTrue((bool)Call(Made, "TryUpgrade", ShopTypeNamed(type), Game), type);
+				FinishWork(Made);
+				yield return Until(() => Get<string>(Made, "DisplayName") == type, 30);
+			}
+			yield return SaveAndOpen();
+			var shop = Reopened("Shop_Wide");
+			Assert.AreEqual("Barber", Get<string>(shop, "DisplayName"));
+			Assert.AreEqual(4, Get<IEnumerable>(shop, "InteriorRooms").Cast<object>().Count());
+			Assert.AreEqual(1, Call(shop, "PriceOf", ShopTypeNamed("Supermarket")));
+			Assert.IsTrue(Get<bool>(shop, "CanLoseLevel"));
+		}
+
+		// As it was written before shops could change type for ever.
+		[UnityTest]
+		public IEnumerator AShopFromAnOlderSaveOpensAsWhatItWas()
+		{
+			yield return Build(Shop, Middle(Here) + 1.5f);
+			yield return SaveAndOpen(city =>
+			{
+				var records = Get<IList>(Call(city, "Find", "Buildings"), "records").Cast<object>();
+				var record = records.Single(one => (string)Call(one, "Text", "prefab", null) == Shop);
+				var entries = Get<IList>(record, "entries");
+				for (int i = entries.Count - 1; i >= 0; i--)
+					if (Get<string>(entries[i], "name").StartsWith("shopType"))
+						entries.RemoveAt(i);
+				Call(record, "Set", "branch", "/Dealership/Auto mall");
+				Call(record, "Set", "rooms", "2 3");
+			});
+			var shop = Reopened(Shop);
+			Assert.AreEqual("Auto mall", Get<string>(shop, "DisplayName"));
+			Assert.AreEqual("Food, Cars", Get<object>(shop, "Products").ToString(), "It keeps its doughnut counter");
+			CollectionAssert.AreEqual(new[] { 2, 3 }, Get<IEnumerable>(shop, "InteriorRooms").Cast<object>().Take(2).Select(room => Get<int>(room, "Level")).ToArray());
+			Assert.AreEqual(1, Call(shop, "PriceOf", ShopTypeNamed("Dealership")));
+		}
+
+		static object ShopTypeNamed(string name) => Call(GameType("Buildings.ShopType"), "Named", name);
+
+		[UnityTest]
 		public IEnumerator BunkersStayFurnishedAndConnected()
 		{
 			var city = Get<object>(GameType("PlanetDistricts"), "Current");
