@@ -5,6 +5,7 @@ using UnityEngine;
 internal static class BuildingIcons
 {
 	public static Sprite Shop => Load("Shop");
+	public static Sprite Food => Load("Restaurant");
 	public static Sprite BiggerHome => Load("BiggerHome");
 	public static Sprite Look => Load("Look");
 

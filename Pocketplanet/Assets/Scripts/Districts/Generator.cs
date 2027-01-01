@@ -23,7 +23,6 @@ internal sealed partial class Generator : BuriedBuilding, ICoversBuildings
     static ArcRange Around(int level, float arc, float circumference) =>
         ArcRange.Centered(arc, LevelRules.At(BuriedRules.GeneratorReach, level) * 2, circumference);
 
-    string ICoversBuildings.Cover => "Backup power";
     bool ICoversBuildings.Covers(Building building) => BuildingNeeds.UsesUtilities(building);
     ArcRange IHasRange.ReachedFrom(float arc) => Around(arc, Citizens.Reach.Frame.Circumference);
 

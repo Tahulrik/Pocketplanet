@@ -34,7 +34,6 @@ namespace Buildings
 		internal bool Open => Ready && !IsOnFire;
 		public override bool IsOperational => Ready;
 
-		string ICoversBuildings.Cover => "Shelter";
 		bool ICoversBuildings.Covers(Building building) => BuildingNeeds.UsesUtilities(building);
 		string ICoversBuildings.ObstacleAt(float arc) => PlanetDistricts.Current is { } city && city.Entrances.LeadsWithin(arc, CorridorSpan).Count == 0 ? "No bunker yet" : null;
 		ArcRange IHasRange.ReachedFrom(float arc) => AlarmedFrom(arc, Growth.Level);

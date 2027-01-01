@@ -5,8 +5,6 @@ namespace Buildings
 	/// <summary>Smoke from factories, which bothers the people who live nearby, and everything that would change the mood in a new home.</summary>
 	internal sealed class HappinessEffect : IEffectRule
 	{
-		const string Name = "Happiness";
-
 		public void OnOthers(Candidate candidate, IReadOnlyList<Building> city, List<BuildingEffect> found)
 		{
 			if (candidate.Building is not Factory factory)
@@ -31,8 +29,8 @@ namespace Buildings
 		}
 
 		internal static BuildingEffect Change(Building target, int change) =>
-			new(target, EffectKind.Happiness, Label(change), change > 0, Label(-change));
+			new(target, EffectKind.Happiness, Signed(change), change > 0, Signed(-change));
 
-		static string Label(int change) => $"{Name} {(change > 0 ? "+" : "−")}{System.Math.Abs(change)}";
+		static string Signed(int change) => $"{(change > 0 ? "+" : "−")}{System.Math.Abs(change)}";
 	}
 }

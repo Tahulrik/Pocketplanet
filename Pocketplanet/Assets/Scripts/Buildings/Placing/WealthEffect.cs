@@ -6,8 +6,6 @@ namespace Buildings
 	/// <summary>Each plus is a wealth level that the neighbours would then be enough for. Until they are, it counts them.</summary>
 	internal sealed class WealthEffect : IEffectRule
 	{
-		const string Name = "Wealth";
-
 		public void OnOthers(Candidate candidate, IReadOnlyList<Building> city, List<BuildingEffect> found)
 		{
 			if (candidate.Building is not Building supporter)
@@ -35,11 +33,11 @@ namespace Buildings
 			int gained = WealthRules.HighestWith(before + added, level) - highest;
 			// Losing a neighbour never costs a level. It only stops the growth, which the count explains.
 			found.Add(gained > 0
-				? BuildingEffect.Graded(target, EffectKind.Wealth, Name, gained, Count(before, needed))
+				? BuildingEffect.Graded(target, EffectKind.Wealth, gained, Count(before, needed))
 				: new BuildingEffect(target, EffectKind.Wealth, Count(before + added, needed), true));
 		}
 
-		static string Count(int supporters, int needed) => $"{Name} {supporters}/{needed}";
+		static string Count(int supporters, int needed) => $"{supporters}/{needed}";
 
 		static int Supporters(Building building, Vector2 position, IReadOnlyList<Building> city)
 		{

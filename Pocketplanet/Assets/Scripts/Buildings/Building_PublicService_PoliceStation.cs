@@ -18,7 +18,6 @@ public class Building_PublicService_PoliceStation : CallStation {
 	static void SentenceServed(CitizenBehaviour prisoner) => Destroy(prisoner.gameObject);
 
 	internal override string Livery => "Police";
-	private protected override string Cover => "Police";
 	internal override Special.SpecialType Uniform => Special.SpecialType.Police;
 	protected override List<GameObject> Resting => InactiveOfficers;
 

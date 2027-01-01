@@ -18,14 +18,14 @@ namespace PocketPlanet.PlayTests
 
 		static Component BuildingOn(GameObject prefab) => prefab.GetComponent(GameType("Buildings.Building"));
 
-		/// <summary>The labels on one building, or on the candidate itself.</summary>
+		/// <summary>The effects on one building, or on the candidate itself.</summary>
 		static string[] Effects(Component candidate, float arc, Component target)
 		{
 			var survey = Make("Buildings.EffectSurvey", candidate);
 			Call(survey, "Look", arc);
 			return Get<IEnumerable>(survey, target == null ? "Itself" : "Others").Cast<object>()
 				.Where(effect => target == null || Get<Component>(effect, "Target") == target)
-				.Select(effect => Get<string>(effect, "Label")).ToArray();
+				.Select(effect => $"{Get<object>(effect, "Kind")} {Get<string>(effect, "Amount")}").ToArray();
 		}
 
 		IEnumerator LookAt(Component building)
@@ -162,8 +162,8 @@ namespace PocketPlanet.PlayTests
 			var shop = Made;
 			CollectionAssert.Contains(Effects(factory, arc + 3f, Home), "Happiness −10");
 			CollectionAssert.DoesNotContain(Effects(factory, arc + 4.5f, Home), "Happiness −10");
-			CollectionAssert.AreEqual(new[] { "Income +20%" }, Effects(factory, arc + 3f, shop).Where(label => !label.StartsWith("Wealth")));
-			CollectionAssert.Contains(Effects(factory, arc + Frame.Circumference / 2f, shop), "No goods");
+			CollectionAssert.AreEqual(new[] { "Goods +20%" }, Effects(factory, arc + 3f, shop).Where(label => !label.StartsWith("Wealth")));
+			CollectionAssert.Contains(Effects(factory, arc + Frame.Circumference / 2f, shop), "Goods None");
 			yield return Build("Factory", arc + 3.5f);
 			CollectionAssert.DoesNotContain(Effects(factory, arc + 3f, Home), "Happiness −10", "Only the worst smoke counts");
 			CollectionAssert.Contains(Effects(BuildingOn(Get<GameObject[]>(Game, "SmallHouses")[0]), arc, null), "Happiness −5", "The shop makes up for some of the smoke");
@@ -176,13 +176,13 @@ namespace PocketPlanet.PlayTests
 			var shop = BuildingOn(Prefab(Shop));
 			var home = BuildingOn(Get<GameObject[]>(Game, "SmallHouses")[0]);
 			float arc = ArcOf(Home);
-			CollectionAssert.IsSubsetOf(new[] { "Happiness +5", "Food" }, Effects(shop, arc + 3f, Home));
-			CollectionAssert.Contains(Effects(home, arc, null), "No food shop");
+			CollectionAssert.IsSubsetOf(new[] { "Happiness +5", "Food +" }, Effects(shop, arc + 3f, Home));
+			CollectionAssert.Contains(Effects(home, arc, null), "Food None");
 			yield return Build(Shop, arc + 3f);
 			CollectionAssert.IsEmpty(Effects(shop, arc - 3f, Home).Except(new[] { "Wealth 1/2", "Wealth +" }), "A second one adds nothing");
 			CollectionAssert.Contains(Effects(home, arc, null), "Happiness +5");
-			CollectionAssert.DoesNotContain(Effects(home, arc, null), "No food shop");
-			CollectionAssert.IsSubsetOf(new[] { "Happiness −5", "No food shop" }, Effects(Made, arc + Frame.Circumference / 2f, Home));
+			CollectionAssert.DoesNotContain(Effects(home, arc, null), "Food None");
+			CollectionAssert.IsSubsetOf(new[] { "Happiness −5", "Food None" }, Effects(Made, arc + Frame.Circumference / 2f, Home));
 		}
 
 		[UnityTest]
@@ -190,10 +190,10 @@ namespace PocketPlanet.PlayTests
 		{
 			var fire = BuildingOn(Prefab(FireStation));
 			float arc = ArcOf(Home);
-			CollectionAssert.Contains(Effects(fire, arc + 2f, Home), "Fire safety ++");
-			CollectionAssert.DoesNotContain(Effects(fire, arc + 3.5f, Home), "Fire safety ++");
+			CollectionAssert.Contains(Effects(fire, arc + 2f, Home), "Cover ++");
+			CollectionAssert.DoesNotContain(Effects(fire, arc + 3.5f, Home), "Cover ++");
 			yield return Build(FireStation, arc + 2f);
-			CollectionAssert.Contains(Effects(fire, arc - 2f, Home), "Fire safety +");
+			CollectionAssert.Contains(Effects(fire, arc - 2f, Home), "Cover +");
 		}
 
 		[UnityTest]

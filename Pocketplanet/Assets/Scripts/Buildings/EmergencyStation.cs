@@ -41,9 +41,7 @@ public abstract partial class EmergencyStation : Building_PublicService, ICovers
 	internal float ServiceRange => LevelRules.At(LevelRules.StationRange, Level);
 	private protected virtual float DriveRange => StationFleet.DriveRange;
 
-	string ICoversBuildings.Cover => Cover;
 	bool ICoversBuildings.Covers(Building building) => LooksAfter(building);
-	private protected abstract string Cover { get; }
 	private protected virtual bool LooksAfter(Building building) => BuildingNeeds.UsesUtilities(building);
 
 	ArcRange IHasRange.ReachedFrom(float arc) =>

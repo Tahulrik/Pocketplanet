@@ -20,7 +20,7 @@ namespace Buildings
 			{
 				float arc = Reach.ArcOf(building);
 				if (cover.Covers(building) && range.Contains(arc))
-					found.Add(BuildingEffect.Graded(building, EffectKind.Cover, cover.Cover, IsCovered(arc) ? 1 : 2));
+					found.Add(BuildingEffect.Graded(building, EffectKind.Cover, IsCovered(arc) ? 1 : 2));
 			}
 		}
 

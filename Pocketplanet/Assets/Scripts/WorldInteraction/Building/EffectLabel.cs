@@ -1,81 +1,96 @@
 using System.Collections.Generic;
+using Buildings;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>A small panel on the screen that tells what happens to some buildings, with a line to each. It never catches a finger.</summary>
+/// <summary>The effects on one building as icons with a short text, one above the other. It never catches a finger.</summary>
 internal sealed class EffectLabel
 {
-	const int FontSize = 28;
-	const float LineHeight = 36f;
-	const float Padding = 12f;
-	const float LineWidth = 4f;
-	static readonly Color LineColor = new Color(1f, .965f, .86f, .75f);
+	public static readonly Color Good = HudFrame.Mint;
+	public static readonly Color Bad = new Color32(255, 128, 112, 255);
 
-	readonly List<RectTransform> lines = new();
-	readonly Transform lineLayer;
-	readonly RectTransform panel;
-	readonly Text text;
+	const int FontSize = 30;
+	const float IconSize = 36f;
+	const float RowHeight = 40f;
+	const float Gap = 6f;
+	const float Edge = 2.5f;
 
-	/// <summary>The lines of all labels share a layer behind the panels.</summary>
-	public EffectLabel(Transform panelLayer, Transform lineLayer)
+	sealed class Row
 	{
-		this.lineLayer = lineLayer;
-		var frame = OverlayFactory.CreateImage(panelLayer, "Effect", null, Vector2.zero, Color.white);
-		HudFrame.Apply(frame, HudFrame.Dark, 4f);
-		frame.raycastTarget = false;
-		panel = frame.rectTransform;
-		panel.anchorMin = panel.anchorMax = Vector2.zero;
-		panel.pivot = new Vector2(.5f, 0f);
-		text = OverlayFactory.CreateText(panel, "", FontSize);
-		text.supportRichText = true;
+		public Image Icon;
+		public Text Amount;
 	}
 
-	public Vector2 Size => panel.sizeDelta;
+	readonly List<Row> rows = new();
+	readonly RectTransform root;
 
-	public void Write(string value)
+	public EffectLabel(Transform parent)
 	{
-		if (text.text == value)
-			return;
-		text.text = value;
-		panel.sizeDelta = new Vector2(text.preferredWidth + 3f * Padding, value.Split('\n').Length * LineHeight + 2f * Padding);
+		root = OverlayFactory.CreateRect(parent, "Effect");
+		root.anchorMin = root.anchorMax = Vector2.zero;
+		root.pivot = new Vector2(.5f, 0f);
 	}
 
-	/// <summary>Puts the lower middle of the panel at a place on the canvas.</summary>
-	public void Place(Vector2 position, IReadOnlyList<Vector2> targets)
+	public Vector2 Size => root.sizeDelta;
+
+	public void Write(IReadOnlyList<BuildingEffect> effects, Sprite giver)
+	{
+		while (rows.Count < effects.Count)
+			rows.Add(AddRow());
+		float widest = 0f;
+		for (int i = 0; i < rows.Count; i++)
+		{
+			bool used = i < effects.Count;
+			rows[i].Icon.gameObject.SetActive(used);
+			rows[i].Amount.gameObject.SetActive(used);
+			if (used)
+				widest = Mathf.Max(widest, Fill(rows[i], effects[i], giver));
+		}
+		root.sizeDelta = new Vector2(widest, effects.Count * RowHeight);
+		for (int i = 0; i < effects.Count; i++)
+			Arrange(rows[i], (effects.Count - i - .5f) * RowHeight);
+	}
+
+	static float Fill(Row row, BuildingEffect effect, Sprite giver)
+	{
+		row.Icon.sprite = EffectIcons.Of(effect, giver);
+		row.Amount.text = effect.Amount;
+		row.Amount.color = effect.IsGood ? Good : Bad;
+		return IconSize + Gap + row.Amount.preferredWidth;
+	}
+
+	static void Arrange(Row row, float height)
+	{
+		float width = IconSize + Gap + row.Amount.preferredWidth;
+		row.Icon.rectTransform.anchoredPosition = new Vector2((IconSize - width) / 2f, height);
+		row.Amount.rectTransform.anchoredPosition = new Vector2(IconSize + Gap - width / 2f, height);
+	}
+
+	Row AddRow()
+	{
+		var icon = OverlayFactory.CreateImage(root, "Icon", null, Vector2.one * IconSize, Color.white);
+		icon.raycastTarget = false;
+		icon.preserveAspect = true;
+		var amount = OverlayFactory.CreateText(root, "", FontSize);
+		amount.alignment = TextAnchor.MiddleLeft;
+		var edge = amount.gameObject.AddComponent<Outline>();
+		edge.effectColor = HudFrame.Ink;
+		edge.effectDistance = Vector2.one * Edge;
+		icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = new Vector2(.5f, 0f);
+		amount.rectTransform.anchorMin = amount.rectTransform.anchorMax = new Vector2(.5f, 0f);
+		amount.rectTransform.pivot = new Vector2(0f, .5f);
+		amount.rectTransform.sizeDelta = new Vector2(0f, RowHeight);
+		return new Row { Icon = icon, Amount = amount };
+	}
+
+	/// <summary>Puts the lower middle at a place on the canvas.</summary>
+	public void Place(Vector2 position)
 	{
 		Show(true);
-		panel.anchoredPosition = position;
-		while (lines.Count < targets.Count)
-			lines.Add(AddLine());
-		for (int i = 0; i < lines.Count; i++)
-		{
-			lines[i].gameObject.SetActive(i < targets.Count);
-			if (i < targets.Count)
-				Draw(lines[i], targets[i], position + Vector2.up * Padding);
-		}
+		root.anchoredPosition = position;
 	}
 
-	RectTransform AddLine()
-	{
-		var line = OverlayFactory.CreateImage(lineLayer, "Line", null, Vector2.zero, LineColor);
-		line.raycastTarget = false;
-		line.rectTransform.anchorMin = line.rectTransform.anchorMax = Vector2.zero;
-		line.rectTransform.pivot = new Vector2(.5f, 0f);
-		return line.rectTransform;
-	}
+	public void Show(bool visible) => root.gameObject.SetActive(visible);
 
-	static void Draw(RectTransform line, Vector2 from, Vector2 to)
-	{
-		line.anchoredPosition = from;
-		line.sizeDelta = new Vector2(LineWidth, (to - from).magnitude);
-		line.localRotation = Quaternion.FromToRotation(Vector3.up, to - from);
-	}
-
-	public void Show(bool visible)
-	{
-		panel.gameObject.SetActive(visible);
-		if (!visible)
-			foreach (var line in lines)
-				line.gameObject.SetActive(false);
-	}
+	public void Destroy() => Object.Destroy(root.gameObject);
 }

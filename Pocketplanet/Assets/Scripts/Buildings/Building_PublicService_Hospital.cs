@@ -13,7 +13,6 @@ public class Building_PublicService_Hospital : CallStation {
 	internal override StationGuests Guests => ward ??= new HospitalWard(this);
 
 	internal override string Livery => "Medical";
-	private protected override string Cover => "Medical care";
 	internal override Special.SpecialType Uniform => Special.SpecialType.Doctor;
 	protected override List<GameObject> Resting => InactiveParamedics;
 

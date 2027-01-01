@@ -1,5 +1,6 @@
 using Buildings;
 using Citizens;
+using PocketPlanet.Planet;
 using UnityEngine;
 
 /// <summary>Zooms out while a building looks for a place, and shows its range and what it would change there.</summary>
@@ -11,7 +12,7 @@ internal sealed class EffectPreview : MonoBehaviour
 	Component building;
 	EffectSurvey survey;
 	EffectView effects;
-	RangeView range;
+	RangeBand range;
 	float shownArc = float.NaN;
 	float checkedAt = float.NegativeInfinity;
 
@@ -23,11 +24,11 @@ internal sealed class EffectPreview : MonoBehaviour
 		var preview = new GameObject("Effect preview").AddComponent<EffectPreview>();
 		preview.building = building;
 		preview.survey = new EffectSurvey(building);
-		preview.effects = EffectView.Create();
+		preview.effects = EffectView.Create(BuildingIcons.Of(building.gameObject));
 		preview.effects.transform.SetParent(preview.transform, false);
 		if (building is IHasRange)
 		{
-			preview.range = RangeView.Create();
+			preview.range = RangeBand.Create();
 			preview.range.transform.SetParent(preview.transform, false);
 		}
 		if (CameraRig.Controller != null)
@@ -56,7 +57,7 @@ internal sealed class EffectPreview : MonoBehaviour
 	{
 		gameObject.SetActive(true);
 		if (range != null)
-			range.Show(arc, ((IHasRange)building).ReachedFrom(arc));
+			range.Show(Reach.Frame, ((IHasRange)building).ReachedFrom(arc));
 		effects.gameObject.SetActive(fits);
 		effects.OwnArc = arc;
 		if (!fits || Time.unscaledTime < checkedAt + (arc == shownArc ? Recheck : RecheckWhileMoving))

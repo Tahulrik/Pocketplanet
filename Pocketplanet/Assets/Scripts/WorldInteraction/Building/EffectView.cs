@@ -5,96 +5,74 @@ using Citizens;
 using PocketPlanet.Planet;
 using UnityEngine;
 
-/// <summary>Lights up the buildings that something would change, and says how.</summary>
+/// <summary>Lights up the buildings that something would change, and shows the effect above each.</summary>
 internal sealed class EffectView : MonoBehaviour
 {
 	const int SortingOrder = 56;
-	const float AboveRoof = 44f;
+	const float AboveRoof = 8f;
 	const float BelowStreet = 1.1f;
-	const float RightOfLayers = 262f;
-	const float Margin = 12f;
-	static readonly Color Good = HudFrame.Mint;
-	static readonly Color Bad = new Color32(255, 128, 112, 255);
-	static readonly Vector2[] Nothing = { };
 
 	sealed class Mark
 	{
 		public BuildingOutline Outline;
+		public EffectLabel Label;
 		public Color Color;
-		public string Text;
 	}
 
 	readonly Dictionary<Building, Mark> marks = new();
 	readonly List<Building> gone = new();
-	readonly List<EffectLabel> labels = new();
-	readonly LabelGroups groups = new();
+	readonly List<KeyValuePair<Building, Mark>> lowestFirst = new();
 	readonly LabelStack stack = new();
 	Canvas canvas;
-	Transform lineLayer;
 	EffectLabel own;
+	Sprite giver;
 	Material flat;
 	bool hasOwn;
 
 	/// <summary>Where the building itself would stand.</summary>
 	public float OwnArc { get; set; }
 
-	public static EffectView Create()
+	/// <summary>The giver is the icon of the building that causes the effects.</summary>
+	public static EffectView Create(Sprite giver)
 	{
 		var view = new GameObject("Building effects").AddComponent<EffectView>();
+		view.giver = giver;
 		view.canvas = OverlayFactory.CreateOverlay(view.transform, "Effects", SortingOrder);
-		view.lineLayer = view.AddLineLayer();
 		// The font shader fills a picture with one colour, and every build has it.
 		view.flat = new Material(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf").material.shader);
-		view.own = view.AddLabel();
+		view.own = new EffectLabel(view.canvas.transform);
+		view.own.Show(false);
 		return view;
-	}
-
-	Transform AddLineLayer()
-	{
-		var layer = OverlayFactory.CreateRect(canvas.transform, "Lines");
-		layer.anchorMin = Vector2.zero;
-		layer.anchorMax = Vector2.one;
-		layer.offsetMin = layer.offsetMax = Vector2.zero;
-		return layer;
-	}
-
-	EffectLabel AddLabel()
-	{
-		var label = new EffectLabel(canvas.transform, lineLayer);
-		label.Show(false);
-		return label;
 	}
 
 	public void Show(EffectSurvey survey)
 	{
 		hasOwn = survey.Itself.Count > 0;
-		own.Write(Describe(survey.Itself));
+		own.Write(survey.Itself, giver);
 		gone.Clear();
 		gone.AddRange(marks.Keys);
 		foreach (var effects in survey.Others.GroupBy(effect => effect.Target))
 		{
 			gone.Remove(effects.Key);
 			var mark = MarkOf(effects.Key);
-			mark.Color = effects.All(effect => effect.IsGood) ? Good : Bad;
-			mark.Text = Describe(effects);
+			mark.Color = effects.All(effect => effect.IsGood) ? EffectLabel.Good : EffectLabel.Bad;
+			mark.Label.Write(effects.ToList(), giver);
 		}
 		foreach (var building in gone)
 			Remove(building);
 	}
 
-	static string Describe(IEnumerable<BuildingEffect> effects) => string.Join("\n",
-		effects.Select(effect => $"<color=#{ColorUtility.ToHtmlStringRGB(effect.IsGood ? Good : Bad)}>{effect.Label}</color>"));
-
 	Mark MarkOf(Building building)
 	{
 		if (!marks.TryGetValue(building, out var mark))
-			marks[building] = mark = new Mark { Outline = new BuildingOutline(transform, building, flat) };
+			marks[building] = mark = new Mark { Outline = new BuildingOutline(transform, building, flat), Label = new EffectLabel(canvas.transform) };
 		return mark;
 	}
 
 	void Remove(Building building)
 	{
 		marks[building].Outline.Destroy();
+		marks[building].Label.Destroy();
 		marks.Remove(building);
 	}
 
@@ -106,38 +84,20 @@ internal sealed class EffectView : MonoBehaviour
 		RemoveLostBuildings();
 		stack.Clear();
 		PlaceOwn(camera);
-		groups.Clear();
-		foreach (var (building, mark) in marks)
+		SortLabels();
+		foreach (var (building, mark) in lowestFirst)
 		{
 			mark.Outline.Follow(mark.Color, camera.orthographicSize * 2f);
-			var top = OnCanvas(camera, TopOf(building));
-			if (new Rect(Vector2.zero, ((RectTransform)canvas.transform).rect.size).Contains(top))
-				groups.Add(mark.Text, top);
-		}
-		groups.Form();
-		PlaceLabels();
-	}
-
-	void PlaceLabels()
-	{
-		while (labels.Count < groups.All.Count)
-			labels.Add(AddLabel());
-		for (int i = 0; i < labels.Count; i++)
-		{
-			if (i >= groups.All.Count)
-			{
-				labels[i].Show(false);
-				continue;
-			}
-			labels[i].Write(groups.All[i].Text);
-			labels[i].Place(stack.Add(BesideTheLayers(groups.All[i].Top, labels[i].Size.x) + Vector2.up * AboveRoof, labels[i].Size), groups.All[i].Points);
+			mark.Label.Place(stack.Add(OnCanvas(camera, TopOf(building)) + Vector2.up * AboveRoof, mark.Label.Size));
 		}
 	}
 
-	Vector2 BesideTheLayers(Vector2 point, float width)
+	// A short label lifted over a tall one would float far above its building.
+	void SortLabels()
 	{
-		float right = ((RectTransform)canvas.transform).rect.width - Margin - width / 2f;
-		return new Vector2(Mathf.Clamp(point.x, RightOfLayers + width / 2f, right), point.y);
+		lowestFirst.Clear();
+		lowestFirst.AddRange(marks);
+		lowestFirst.Sort((a, b) => a.Value.Label.Size.y.CompareTo(b.Value.Label.Size.y));
 	}
 
 	void RemoveLostBuildings()
@@ -157,7 +117,7 @@ internal sealed class EffectView : MonoBehaviour
 		if (!hasOwn)
 			return;
 		var point = OnCanvas(camera, Reach.Frame.ToWorld(new PlanetCoord(OwnArc, -BelowStreet))) + Vector2.down * own.Size.y;
-		own.Place(stack.Add(point, own.Size), Nothing);
+		own.Place(stack.Add(point, own.Size));
 	}
 
 	static Vector2 TopOf(Building building)

@@ -16,7 +16,6 @@ public class Building_PublicService_MilitaryBase : EmergencyStation
 	internal int Firepower { get; set; }
 
 	internal override string Livery => "Military";
-	private protected override string Cover => "Defense";
 	private protected override float DriveRange => ArmyRules.TankRange;
 	internal override Special.SpecialType Uniform => Special.SpecialType.Soldier;
 	protected override List<GameObject> Resting => soldiersInside;

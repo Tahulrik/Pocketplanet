@@ -11,7 +11,7 @@ public sealed class SelectedRange : MonoBehaviour
 	static SelectedRange active;
 
 	WorldTapSelector selector;
-	RangeView view;
+	RangeBand band;
 	GameObject growing;
 	Func<float, ArcRange?> grownReach;
 
@@ -38,11 +38,11 @@ public sealed class SelectedRange : MonoBehaviour
 			Hide();
 			return;
 		}
-		if (view == null)
-			view = RangeView.Create();
+		if (band == null)
+			band = RangeBand.Create();
 		float arc = Reach.Frame.ToCoord(Buried.PositionOf(target)).Arc;
 		var current = building.ReachedFrom(arc);
-		view.Show(arc, current, (target == growing ? grownReach(arc) : null) ?? current);
+		band.Show(Reach.Frame, current, (target == growing ? grownReach(arc) : null) ?? current);
 	}
 
 	static bool CanShow => Reach.Land != null && !CityInterior.IsOpen && !MoveSpotPicker.IsOpen && ObjectSpawner.Active == null && CameraRig.IsInCityView();
@@ -51,8 +51,8 @@ public sealed class SelectedRange : MonoBehaviour
 
 	void Hide()
 	{
-		if (view != null)
-			Destroy(view.gameObject);
-		view = null;
+		if (band != null)
+			Destroy(band.gameObject);
+		band = null;
 	}
 }

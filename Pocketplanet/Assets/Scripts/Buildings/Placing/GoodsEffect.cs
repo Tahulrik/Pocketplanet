@@ -6,7 +6,6 @@ namespace Buildings
 	/// <summary>Shops earn more with deliveries from a factory. Once any factory makes their goods, a shop that gets none has to close.</summary>
 	internal sealed class GoodsEffect : IEffectRule
 	{
-		const string NoGoods = "No goods";
 		readonly List<Building_Normal_Service> inReach = new();
 		readonly List<Building_Normal_Service> leftOut = new();
 
@@ -19,24 +18,24 @@ namespace Buildings
 				if (!HasOtherSource(inReach[i], factory))
 				{
 					if (i < factory.MostCustomers)
-						found.Add(new BuildingEffect(inReach[i], EffectKind.Goods, $"Income +{factory.StockBonus}%", true));
+						found.Add(new BuildingEffect(inReach[i], EffectKind.Goods, $"+{factory.StockBonus}%", true));
 					else if (!GoodsSupply.Covers(inReach[i]))
-						found.Add(new BuildingEffect(inReach[i], EffectKind.Goods, "Gets goods", true));
+						found.Add(new BuildingEffect(inReach[i], EffectKind.Goods, "+", true));
 				}
 			foreach (var shop in leftOut)
-				found.Add(new BuildingEffect(shop, EffectKind.Goods, NoGoods, false));
+				found.Add(new BuildingEffect(shop, EffectKind.Goods, BuildingEffect.None, false));
 		}
 
 		public void OnItself(Candidate candidate, IReadOnlyList<Building> city, List<BuildingEffect> found)
 		{
 			if (candidate.Building is Building_Normal_Service shop && !GoodsSupply.CoversAt(candidate.Arc, shop.Products))
-				found.Add(new BuildingEffect(null, EffectKind.Goods, NoGoods, false));
+				found.Add(new BuildingEffect(null, EffectKind.Goods, BuildingEffect.None, false));
 			if (candidate.Building is not Factory factory)
 				return;
 			// They may stand on the other side of the planet, so the factory tells it too.
 			FindShops(factory, candidate.Arc, city);
 			if (leftOut.Count > 0)
-				found.Add(new BuildingEffect(null, EffectKind.Goods, $"{NoGoods} for {leftOut.Count} {(leftOut.Count == 1 ? "shop" : "shops")}", false));
+				found.Add(new BuildingEffect(null, EffectKind.Goods, $"{leftOut.Count} {(leftOut.Count == 1 ? "shop" : "shops")} without", false));
 		}
 
 		// The nearest come first, as the vans only serve a few. A shop that is closed already has nothing to lose.

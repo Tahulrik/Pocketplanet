@@ -12,7 +12,6 @@ public class Building_PublicService_FireDepartment : CallStation {
 	internal int ExtraWater { get; set; }
 
 	internal override string Livery => "Fire";
-	private protected override string Cover => "Fire safety";
 	private protected override bool LooksAfter(Buildings.Building building) => building.Burns;
 	internal override Special.SpecialType Uniform => Special.SpecialType.Firefighter;
 	protected override List<GameObject> Resting => InactiveFireFighters;
