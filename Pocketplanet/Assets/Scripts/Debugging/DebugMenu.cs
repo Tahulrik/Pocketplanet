@@ -53,6 +53,7 @@ public sealed class DebugMenu : MonoBehaviour
 		rows.Add(new DebugChoice<WealthLevel>(panel, "Wealth", RowWidth,
 			((WealthLevel[])Enum.GetValues(typeof(WealthLevel))).Select(level => (((int)level + 1).ToString(), level)).ToArray(),
 			() => wealth.Fixed, level => wealth.Fixed = level));
+		rows.Add(new DebugAction(panel, "Show a rainbow", RowWidth, GetComponent<RainbowSky>().ShowInView));
 	}
 
 	void StackRows()

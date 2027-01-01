@@ -66,6 +66,7 @@ public class GameHandler : MonoBehaviour{
 		Income = gameObject.AddComponent<BuildingIncome>();
 		gameObject.AddComponent<VersionLabel>();
 		gameObject.AddComponent<Saving.CitySaver>();
+		gameObject.AddComponent<RainbowSky>();
 		gameObject.AddComponent<DebugMenu>();
 		gameObject.AddComponent<CityVitals>();
 

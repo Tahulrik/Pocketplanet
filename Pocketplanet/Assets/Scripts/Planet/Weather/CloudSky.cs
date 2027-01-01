@@ -46,6 +46,18 @@ namespace PocketPlanet.Planet
         float nextSpawn;
         SkyState state = SkyState.Normal;
 
+        public float RainbowChance => Look.RainbowChance;
+
+        public IEnumerable<CloudFormation> Formations
+        {
+            get
+            {
+                foreach (var formation in formations)
+                    if (formation.Cloud != null)
+                        yield return formation.Cloud;
+            }
+        }
+
         // The first sky waits for the city's mood, so the game opens under the right clouds.
         IEnumerator Start()
         {
@@ -107,8 +119,6 @@ namespace PocketPlanet.Planet
             var raining = shape.Width >= minRainCloudWidth && rng.NextDouble() < CurrentRainChance();
             var look = Look;
             formation.Begin(frame, shape, flight, raining ? look.Raining : look.Dry, sortingOrder);
-            if (rng.NextDouble() < look.RainbowChance)
-                formation.AddRainbow(shape.Width, sortingOrder - 1);
             if (raining)
                 StartRain(formation, shape);
             formations.Add((formation, state));

@@ -27,13 +27,13 @@ namespace PocketPlanet.Planet.Tests
         }
 
         [Test]
-        public void OnlyAFewHappyCloudsCarryRainbows_AndGloomyOnesAreDarkAndMany()
+        public void RainbowsComeMoreOftenWhenHappy_AndGloomyCloudsAreDarkAndMany()
         {
             var gloomy = CloudLook.For(SkyState.Gloomy);
             var normal = CloudLook.For(SkyState.Normal);
             var happy = CloudLook.For(SkyState.Happy);
-            Assert.That(happy.RainbowChance, Is.InRange(0.01f, 0.15f));
-            Assert.AreEqual(0f, normal.RainbowChance);
+            Assert.Greater(happy.RainbowChance, normal.RainbowChance);
+            Assert.Greater(normal.RainbowChance, 0f);
             Assert.AreEqual(0f, gloomy.RainbowChance);
             Assert.Less(gloomy.Dry.grayscale, normal.Raining.grayscale);
             Assert.Greater(gloomy.ExtraFormations, normal.ExtraFormations);
