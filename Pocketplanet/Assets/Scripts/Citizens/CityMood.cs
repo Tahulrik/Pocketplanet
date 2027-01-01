@@ -15,7 +15,8 @@ namespace Citizens
 		public int BudgetMorale { get; set; }
 		public int Happiness => Mathf.RoundToInt(Average);
 		internal int? Fixed { get; set; }
-		float Average => Fixed ?? average ?? Neutral + BudgetMorale;
+		internal bool IsKnown => Fixed.HasValue || average.HasValue;
+		internal float Average => Fixed ?? average ?? Neutral + BudgetMorale;
 
 		void Start()
 		{

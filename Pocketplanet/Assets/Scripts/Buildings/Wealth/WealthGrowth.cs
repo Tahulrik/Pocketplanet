@@ -20,6 +20,9 @@ namespace Buildings
 			}
 		}
 
+		/// <summary>The average of all working buildings, from 0 for abysmal to 4 for wealthy. Nothing while there are none.</summary>
+		internal float? Average { get; private set; }
+
 		static bool IsOverBudget(BankEventHandler bank) => bank != null && bank.Current is { Remaining: < 0 };
 
 		void Start() => bank = FindAnyObjectByType<BankEventHandler>();
@@ -40,6 +43,7 @@ namespace Buildings
 			{
 				foreach (var building in city.Buildings)
 					building.Wealth.Pretend(level);
+				Average = Survey();
 				return;
 			}
 			bool growing = !IsOverBudget(bank);
@@ -55,6 +59,21 @@ namespace Buildings
 					city.OutlookFor(building).Meets(WealthRules.NeedsAfter(wealth.Level)))
 					wealth.Grow(seconds);
 			}
+			Average = Survey();
+		}
+
+		float? Survey()
+		{
+			float total = 0;
+			int count = 0;
+			foreach (var building in city.Buildings)
+			{
+				if (!building.Ready)
+					continue;
+				total += building.Wealth.Value;
+				count++;
+			}
+			return count > 0 ? total / count : null;
 		}
 
 		public static string Describe(Building building)

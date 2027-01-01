@@ -1,44 +1,50 @@
+using PocketPlanet.Planet;
 using UnityEngine;
+using UnityEngine.UI;
 
-internal static class Subsoil
+/// <summary>The earth behind everything underground. It follows the same mood as the surface: lava when bad, crystals when good.</summary>
+internal sealed class Subsoil : IWorldMoodEffect
 {
-    static Sprite soil;
+    const int Size = 768;
+    const int Seed = 32;
+    static readonly int PatternId = Shader.PropertyToID("_Pattern");
+    static readonly int PaletteId = Shader.PropertyToID("_Palette");
+    static readonly int MoodId = Shader.PropertyToID("_Mood");
 
-    internal static Sprite Disc
+    readonly Material material;
+    readonly Texture2D pattern;
+    readonly Texture2D palette;
+    readonly WorldMoodController mood;
+
+    internal Subsoil(Image earth, WorldMoodController mood)
     {
-        get
-        {
-            if (soil == null)
-                soil = Generate();
-            return soil;
-        }
+        this.mood = mood;
+        pattern = CreatePattern();
+        palette = SubsoilPalette.BuildTexture();
+        material = new Material(Resources.Load<Material>("PlanetSubsoil"));
+        material.SetTexture(PatternId, pattern);
+        material.SetTexture(PaletteId, palette);
+        earth.material = material;
+        if (mood != null)
+            mood.Register(this);
     }
 
-    static Sprite Generate()
+    public void Apply(float value) => material.SetFloat(MoodId, value);
+
+    internal void Dispose()
     {
-        const int size = 768;
-        var pixels = new Color32[size * size];
-        var random = new System.Random(32);
-        var colors = new Color32[] {
-            new(117,79,59,255), new(95,63,53,255), new(75,49,47,255),
-            new(61,42,45,255), new(48,35,43,255), new(37,31,43,255)
-        };
-        for (int y = 0; y < size; y++)
-        for (int x = 0; x < size; x++)
-        {
-            float dx = x - size / 2f, dy = y - size / 2f;
-            float depth = size / 2f - Mathf.Sqrt(dx * dx + dy * dy);
-            if (depth < 0)
-                continue;
-            int band = depth < 5 ? 0 : depth < 12 ? 1 : depth < 29 ? 2 : depth < 55 ? 3 : depth < 89 ? 4 : 5;
-            var color = colors[band];
-            int shade = random.Next(16);
-            int add = shade == 0 ? 13 : shade == 1 ? -11 : 0;
-            pixels[y * size + x] = new Color32((byte)(color.r + add), (byte)(color.g + add), (byte)(color.b + add), 255);
-        }
-        var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
-        texture.SetPixels32(pixels);
+        if (mood != null)
+            mood.Unregister(this);
+        Object.Destroy(material);
+        Object.Destroy(pattern);
+        Object.Destroy(palette);
+    }
+
+    static Texture2D CreatePattern()
+    {
+        var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false, true) { filterMode = FilterMode.Point, name = "Subsoil" };
+        texture.SetPixels32(SubsoilPattern.Generate(Size, Seed).Pack());
         texture.Apply(false, true);
-        return Sprite.Create(texture, new Rect(0,0,size,size), Vector2.one * .5f, size, 0, SpriteMeshType.FullRect);
+        return texture;
     }
 }

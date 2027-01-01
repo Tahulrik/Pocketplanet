@@ -6,6 +6,9 @@ public sealed class CityHudLayout : MonoBehaviour
 	const float Padding = 36f;
 	const float LayerWidth = 192f;
 	const float LayerHeight = 236f;
+	const float StripGap = 10f;
+	const float StripShift = -102f;
+	const float StripScale = 1.6f;
 	[SerializeField] RectTransform status;
 	[SerializeField] RectTransform points;
 	[SerializeField] RectTransform tray;
@@ -14,15 +17,29 @@ public sealed class CityHudLayout : MonoBehaviour
 	[SerializeField] RectTransform eventsMenu;
 
 	bool compact;
+	float stripHeight;
 	public bool TrayOpen { get; private set; }
 	internal float FilterHeight { get; set; }
 	public float MaxRadiusFraction { get; private set; } = .5f;
 	public float TopLeftInset => compact ? Padding + LayerHeight * status.localScale.y : 0f;
 
 	/// <summary>How far the status bar reaches down from the top of the screen, in pixels.</summary>
-	internal float HeaderInset => (status.rect.height * status.localScale.y * .5f - status.anchoredPosition.y) * ((RectTransform)transform).lossyScale.y;
+	internal float HeaderInset => ((status.rect.height * .5f + stripHeight) * status.localScale.y - status.anchoredPosition.y) * ((RectTransform)transform).lossyScale.y;
 
 	void OnEnable() => Layout();
+
+	/// <summary>Adds room for more readings right below the planet panel, which it follows on every screen shape.</summary>
+	internal RectTransform AddStrip(string title, Vector2 size)
+	{
+		var strip = OverlayFactory.CreateRect(status, title);
+		strip.anchorMin = strip.anchorMax = new Vector2(.5f, 0f);
+		strip.pivot = new Vector2(.5f, 1f);
+		strip.sizeDelta = size;
+		strip.localScale = Vector3.one * StripScale;
+		strip.anchoredPosition = new Vector2(StripShift, -StripGap);
+		stripHeight = StripGap + size.y * StripScale;
+		return strip;
+	}
 
 	void OnRectTransformDimensionsChange()
 	{
@@ -75,15 +92,15 @@ public sealed class CityHudLayout : MonoBehaviour
 
 	public bool CoversHeader(Vector2 center, float radius)
 	{
-		return compact && (Touches(status, LayerWidth, center, radius) || Touches(points, 0f, center, radius));
+		return compact && (Touches(status, LayerWidth, stripHeight, center, radius) || Touches(points, 0f, 0f, center, radius));
 	}
 
-	static bool Touches(RectTransform panel, float extraLeft, Vector2 center, float radius)
+	static bool Touches(RectTransform panel, float extraLeft, float extraBelow, Vector2 center, float radius)
 	{
 		Vector2 local = panel.InverseTransformPoint(center);
 		var rect = panel.rect;
 		var nearest = new Vector2(Mathf.Clamp(local.x, rect.xMin - extraLeft, rect.xMax),
-			Mathf.Clamp(local.y, rect.yMin, rect.yMax));
+			Mathf.Clamp(local.y, rect.yMin - extraBelow, rect.yMax));
 		return (local - nearest).magnitude * panel.lossyScale.x < radius;
 	}
 

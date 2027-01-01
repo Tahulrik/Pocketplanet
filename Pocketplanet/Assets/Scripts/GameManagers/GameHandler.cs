@@ -66,6 +66,7 @@ public class GameHandler : MonoBehaviour{
 		gameObject.AddComponent<VersionLabel>();
 		gameObject.AddComponent<Saving.CitySaver>();
 		gameObject.AddComponent<DebugMenu>();
+		gameObject.AddComponent<CityVitals>();
 
 		ShowPoints();
 

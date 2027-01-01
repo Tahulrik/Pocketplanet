@@ -27,6 +27,7 @@ internal sealed class UndergroundMap
     readonly Canvas canvas;
     readonly CanvasGroup group;
     readonly RectTransform structures;
+    readonly Subsoil soil;
     readonly SubwayMap subway;
     readonly VaultMap vaults;
     readonly GeneratorMap generators;
@@ -48,7 +49,7 @@ internal sealed class UndergroundMap
         root.localScale = Vector3.one / Units;
         Panel(root, "Surface shade", 0, 0, ShadeWidth * Units, ShadeWidth * Units, new Color32(9, 21, 48, 82));
         float diameter = (frame.Radius - .065f) * 2 * Units;
-        Panel(root, "Earth", 0, 0, diameter, diameter, Color.white, Subsoil.Disc);
+        soil = new Subsoil(Panel(root, "Earth", 0, 0, diameter, diameter, Color.white), PlanetHost.Active.GetComponent<WorldMoodController>());
         ways = new EntranceDrawing(root, "Entrances", frame);
         structures = OverlayFactory.CreateRect(root, "Under the street");
         plannedWays = new EntranceDrawing(root, "Planned entrance", frame);
@@ -73,6 +74,7 @@ internal sealed class UndergroundMap
         track.Changed -= Mark;
         network.Changed -= Mark;
         entrances.Changed -= Mark;
+        soil.Dispose();
     }
 
     internal void Fade(float opacity)
