@@ -1,4 +1,3 @@
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -25,4 +24,3 @@ internal sealed class DebugButton
 		label.color = selected ? HudFrame.Ink : HudFrame.Cream;
 	}
 }
-#endif

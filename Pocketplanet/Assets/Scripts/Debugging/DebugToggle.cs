@@ -1,4 +1,3 @@
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using UnityEngine;
 
@@ -28,4 +27,3 @@ internal sealed class DebugToggle : IDebugRow
 		button.Show($"{title}: {(on ? "on" : "off")}", on);
 	}
 }
-#endif

@@ -3,7 +3,7 @@
 # in a copy of the project (git-ignored, .superpowers/sdd/build). The first build imports it, which takes a while.
 #
 #   tools/build       release build of this folder as it stands: Pocketplanet/Builds/Android/Pocket Planet.apk
-#   tools/build dev   the same with the profiler, the debug menu and the error console: Pocket Planet dev.apk
+#   tools/build dev   the same with the profiler and the error console: Pocket Planet dev.apk
 #
 # In the checkout that tools/release start makes, the build is named after its version and noted for tools/release check.
 # Takes a place in the shared Unity queue (tools/unity-turn), so it may start late when the PC is busy.

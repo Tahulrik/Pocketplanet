@@ -1,4 +1,3 @@
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -54,4 +53,3 @@ internal sealed class DebugChoice<T> : IDebugRow where T : struct
 			button.Show(text, EqualityComparer<T?>.Default.Equals(value, current));
 	}
 }
-#endif

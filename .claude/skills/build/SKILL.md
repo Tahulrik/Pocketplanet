@@ -9,7 +9,7 @@ Builds and versions always go through the scripts, never by hand and never throu
 
 ## A build
 
-- `tools/build` makes the Android build (release); `tools/build dev` the one with the profiler, the debug menu and the error console. Release unless Ulrik asks for dev or is chasing an error. In the editor: **Pocket Planet > Build > Android** or **Android Dev**, which run the same script in a window of their own.
+- `tools/build` makes the Android build (release, with the debug menu for now); `tools/build dev` the one with the profiler and the error console. Release unless Ulrik asks for dev or is chasing an error. In the editor: **Pocket Planet > Build > Android** or **Android Dev**, which run the same script in a window of their own.
 - It builds the main folder as it stands, with every session's unfinished work, in a private copy. The editor can stay open. Run it in the background: it waits for its turn in the Unity queue, and the first build imports the whole project.
 - It lands in `Pocketplanet/Builds/Android` (git-ignored) as `Pocket Planet.apk` or `Pocket Planet dev.apk`. Check for `Build Android: Succeeded` and 0 errors, and give Ulrik the path.
 - The scenes are the enabled ones of the build settings. The settings of the build (64-bit ARM, IL2CPP) are in the project settings. iPhone builds need a Mac.
