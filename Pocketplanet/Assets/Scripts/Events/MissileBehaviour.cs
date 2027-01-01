@@ -5,9 +5,8 @@ using PocketPlanet.Planet;
 
 public class MissileBehaviour : MonoBehaviour {
 
-	internal const float Countdown = 2f;
-	const float ClimbBeforeHoming = 1f;
 	const float SearchInterval = .25f;
+	const float SelfDestructAfter = 10f;
 	const int ShaftOrder = -4;
 	const int FlightOrder = 1;
 
@@ -20,19 +19,17 @@ public class MissileBehaviour : MonoBehaviour {
 	private ParticleSystem[] trailParticles;
 	private ParticleSystem[] explosionParticles;
 
-	bool launched = false;
-	bool homing = false;
+	/// <summary>Null until the countdown is over.</summary>
+	MissileCourse course;
 	bool spent = false;
 	float nextSearch;
-
-	public float rotationSpeed = 2;
-	public float speed = 1;
-	public float maxSpeed = 10;
-	public float speedIncrease = 2;
-	public float destroyAfter = 10;
+	float radius;
+	Vector2 gap;
 
 	SpriteRenderer rend;
-	Collider2D body;
+	CircleCollider2D body;
+
+	internal float Speed => course?.Speed ?? 0f;
 
 	internal static bool IsChased(MeteorImpact meteor)
 	{
@@ -56,12 +53,13 @@ public class MissileBehaviour : MonoBehaviour {
 	void Start ()
 	{
 		rend = GetComponent<SpriteRenderer> ();
-		body = GetComponent<Collider2D> ();
 		trailParticles = transform.GetChild(0).GetComponentsInChildren<ParticleSystem>();
 		explosionParticles = transform.GetChild(1).GetComponentsInChildren<ParticleSystem>();
 
-		// Missiles launch from inside the planet and the silo, so only meteors may touch them.
-		body.excludeLayers = ~LayerMask.GetMask("Meteor");
+		// It starts inside the planet and the silo, so it finds its meteor by distance. The collider is only there to be tapped.
+		body = GetComponent<CircleCollider2D> ();
+		body.excludeLayers = ~0;
+		radius = body.radius * Mathf.Abs(transform.lossyScale.x);
 		body.enabled = false;
 		SetLayerSortingOrder (LaunchSortingOrder());
 		StartCoroutine (Launch ());
@@ -73,32 +71,38 @@ public class MissileBehaviour : MonoBehaviour {
 
 	void Update()
 	{
-		if (launched && rend.enabled)
-			AudioManager.Active?.Fly(transform.position, Mathf.InverseLerp(0, maxSpeed, speed), rocket: true);
+		if (course != null && rend.enabled)
+			AudioManager.Active?.Fly(transform.position, course.Speed / MissileCourse.TopSpeed, rocket: true);
 	}
 
 	void FixedUpdate ()
 	{
-		if (!launched)
+		if (course == null || spent)
 			return;
 
-		if (homing && !spent)
-		{
-			if (!IsFalling(target))
-				FindTarget();
-			if (IsFalling(target))
-				TurnTowards(target.transform.position);
-		}
-
-		transform.position = Vector3.MoveTowards(transform.position, transform.up * 100, Time.deltaTime * speed);
-		speed = Mathf.Clamp(speed + Time.deltaTime * speedIncrease, 1, maxSpeed);
+		if (!IsFalling(target))
+			FindTarget();
+		if (IsFalling(target))
+			Chase();
+		else
+			course.Coast(Time.deltaTime);
+		transform.SetPositionAndRotation(course.Position, Quaternion.LookRotation(Vector3.forward, course.Heading));
 	}
 
-	void TurnTowards(Vector3 point)
+	void Chase()
 	{
-		var dir = point - transform.position;
-		var angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90;
-		transform.rotation = Quaternion.Lerp(transform.rotation, Quaternion.AngleAxis(angle, Vector3.forward), rotationSpeed * Time.deltaTime);
+		course.Chase(target.transform.position, MissileDefence.VelocityOf(target), Time.deltaTime);
+		var before = gap;
+		gap = (Vector2)target.transform.position - course.Position;
+		if (new MeteorPath(before, gap, radius).Meets(Vector2.zero, target.Radius))
+			Explode();
+	}
+
+	void Aim(MeteorImpact meteor)
+	{
+		target = meteor;
+		if (meteor != null && course != null)
+			gap = (Vector2)meteor.transform.position - course.Position;
 	}
 
 	static bool IsFalling(MeteorImpact meteor) => meteor != null && !meteor.isDestroyed;
@@ -108,7 +112,6 @@ public class MissileBehaviour : MonoBehaviour {
 		if (Time.time < nextSearch)
 			return;
 		nextSearch = Time.time + SearchInterval;
-		target = null;
 		MeteorImpact chased = null;
 		foreach (var meteor in FindObjectsByType<MeteorImpact>())
 		{
@@ -116,38 +119,25 @@ public class MissileBehaviour : MonoBehaviour {
 				continue;
 			if (!IsChased(meteor))
 			{
-				target = meteor;
+				Aim(meteor);
 				return;
 			}
 			chased = meteor;
 		}
-		target = chased;
+		Aim(chased);
 	}
 
-	void OnCollisionEnter2D(Collision2D col)
+	void Explode()
 	{
-		if (!spent && col.gameObject.layer == LayerMask.NameToLayer("Meteor"))
-		{
-			spent = true;
-			rend.enabled = false;
-			body.enabled = false;
-			foreach (ParticleSystem p in trailParticles)
-			{
-				p.Stop();
-			}
-			foreach (ParticleSystem p in explosionParticles)
-			{
-				p.Play();
-			}
-
-			Destroy(gameObject, 1);
-		}
-	}
-
-	void OnDestroy()
-	{
-		if (home != null)
-			home.MissileGone();
+		spent = true;
+		target.ShootDown();
+		rend.enabled = false;
+		body.enabled = false;
+		foreach (ParticleSystem p in trailParticles)
+			p.Stop();
+		foreach (ParticleSystem p in explosionParticles)
+			p.Play();
+		Destroy(gameObject, 1);
 	}
 
 	void SetLayerSortingOrder(int layerval)
@@ -160,24 +150,24 @@ public class MissileBehaviour : MonoBehaviour {
 	IEnumerator Launch()
 	{
 		// The silo moves, shrinks and changes depth when the player switches layer.
-		for (float launchTime = Time.time + Countdown; Time.time < launchTime;)
+		for (float launchTime = Time.time + MissileCourse.Countdown; Time.time < launchTime;)
 		{
 			if (home != null)
 				transform.position = home.ShaftPoint(slot);
 			SetLayerSortingOrder(LaunchSortingOrder());
 			yield return null;
 		}
-		Destroy(gameObject, destroyAfter);
-		launched = true;
+		Destroy(gameObject, SelfDestructAfter);
+		course = new MissileCourse(PlanetHost.Active.Planet.Frame, transform.position, transform.up);
+		Aim(target);
 		body.enabled = true;
 		AudioManager.Active?.At(Cue.Launch, transform.position, .49f);
 
-		for (float homingTime = Time.time + ClimbBeforeHoming; Time.time < homingTime;)
+		while (!course.IsHoming)
 		{
 			SetLayerSortingOrder(LaunchSortingOrder());
 			yield return null;
 		}
-		homing = true;
 		SetLayerSortingOrder(FlightOrder);
 	}
 }

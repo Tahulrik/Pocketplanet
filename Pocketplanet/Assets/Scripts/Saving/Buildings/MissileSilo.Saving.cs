@@ -9,6 +9,7 @@ public partial class Building_PublicService_MissileSilo
 		to.Set("core", Slots.IsExpanded);
 		to.Set("parts", Slots.Parts.Select(part => (int)part));
 		to.Set("rockets", Enumerable.Range(0, SiloSlots.Capacity).Select(slot => Rockets.ProgressAt(slot) ?? -1f));
+		to.Set("missiles", Missiles.Count);
 	}
 
 	private protected override void LoadUpgrades(SavedValues from)
@@ -23,6 +24,10 @@ public partial class Building_PublicService_MissileSilo
 			if (rockets[slot] >= 0f)
 				Pads.Resume(slot, rockets[slot]);
 	}
+
+	// The launch bay has its level back by now, so the stock fits. Older saves know no stock and get a full one.
+	private protected override void ResumeWork(SavedValues from) =>
+		Missiles.Restore(from.Whole("missiles", Missiles.Capacity));
 
 	// A spaceplane stands on what was a rocket pad.
 	void Restore(SiloPart part, int slot)

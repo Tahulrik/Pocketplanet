@@ -51,12 +51,6 @@ public class UpgradeUIHandler : MonoBehaviour {
 			hospital.DispatchParamedic(hospital.gameObject, null);
 			GameHandler.Instance.SpendGamePoint(spawnCost);
 		}
-		else if (selected.GetComponent<Building_PublicService_MissileSilo>() != null)
-		{
-			var silo = selected.GetComponent<Building_PublicService_MissileSilo>();
-			silo.DispatchMissile(null);
-			GameHandler.Instance.SpendGamePoint(spawnCost);
-		}
 		SetButtonInteractive(spawnCost, GameHandler.Instance.UpgradeUI.GetComponent<Button>());
 	}
 

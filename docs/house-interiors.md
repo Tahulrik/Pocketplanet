@@ -50,7 +50,7 @@ Shops, the restaurant, the bank, both utility plants, emergency services and the
 | Bank reserve recovery rate | +50% | +100% |
 | Damage reduction in protected buildings | 10% | 20% |
 | Reinforcement added to current and maximum health | +25 | +50 total |
-| Simultaneous missile capacity | +1 | +2 total |
+| Missiles in stock | +1 | +2 total |
 
 The launch bay stays locked and empty until the silo has a missile launcher. See [the spaceport](districts.md#spaceport) for its slots. The silo uses its surface structure and missile sprite. Its opening extends below the building’s origin. The camera fits the combined bounds of the surface and underground sections. Underground space is local to this cutaway. It has no separate construction row or bunker placement rules yet.
 

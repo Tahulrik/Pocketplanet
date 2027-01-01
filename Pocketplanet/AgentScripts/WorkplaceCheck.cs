@@ -105,10 +105,10 @@ public static class WorkplaceCheck
 				Check(tile.transform.position.y < Camera.main.WorldToScreenPoint(point).y, "Underground " + tile.name);
 				if (tile.name == "Launch bay")
 				{
-					int capacity = silo.MaxWorkers;
+					int capacity = silo.Missiles.Capacity;
 					await Capture("launch");
 					await Upgrade(building);
-					Check(silo.MaxWorkers == capacity + 1, "Launch bay capacity");
+					Check(silo.Missiles.Capacity == capacity + 1, "Launch bay capacity");
 					await Tap(GameObject.Find("Close details").GetComponent<Button>());
 					continue;
 				}

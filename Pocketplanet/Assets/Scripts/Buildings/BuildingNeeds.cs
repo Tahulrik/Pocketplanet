@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Buildings
 {
-	internal enum NeedKind { Power, Water, Workers, Goods }
+	internal enum NeedKind { Power, Water, Workers, Goods, Missiles }
 
 	/// <summary>Short means it still works, but not fully or not for long.</summary>
 	internal enum NeedLevel { Supplied, Short, Missing }
@@ -42,6 +42,8 @@ namespace Buildings
 				needs.Add(Workers(building));
 			if (building is Building_Normal_Service { Products: not Goods.None } shop)
 				needs.Add(Stock(shop));
+			if (building is Building_PublicService_MissileSilo { HasLauncher: true } silo)
+				needs.Add(Ammunition(silo.Missiles));
 			return needs;
 		}
 
@@ -82,6 +84,10 @@ namespace Buildings
 			return new BuildingNeed(NeedKind.Workers, NeedLevel.Missing,
 				building.Staff is { AnyoneHired: true } ? "Nobody at work yet" : "Nobody works here");
 		}
+
+		static BuildingNeed Ammunition(MissileStock stock) => new(NeedKind.Missiles,
+			stock.Count == 0 ? NeedLevel.Missing : stock.Count * 2 <= stock.Capacity ? NeedLevel.Short : NeedLevel.Supplied,
+			$"{stock.Count} of {stock.Capacity} left{(stock.Count == 0 ? ", refill them" : "")}");
 
 		static BuildingNeed Stock(Building_Normal_Service shop) => GoodsSupply.Covers(shop)
 			? new BuildingNeed(NeedKind.Goods, NeedLevel.Supplied, "Has goods to sell")

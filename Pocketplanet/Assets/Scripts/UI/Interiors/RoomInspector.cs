@@ -147,7 +147,7 @@ internal sealed class RoomInspector
 			RoomBenefit.Reserves => "% reserve recovery",
 			RoomBenefit.Protection => "% damage reduction",
 			RoomBenefit.Durability => "building health",
-			RoomBenefit.Capacity => "missile capacity",
+			RoomBenefit.Capacity => "missiles in stock",
 			RoomBenefit.Chairs => PlacesAt(house as Resort),
 			RoomBenefit.Guests => "guests",
 			RoomBenefit.Stock => "% for stocked shops",

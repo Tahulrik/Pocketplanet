@@ -37,7 +37,7 @@ namespace Buildings
 			switch (Benefit)
 			{
 				case RoomBenefit.Capacity when building is Building_PublicService_MissileSilo silo:
-					silo.MaxWorkers += Increase;
+					silo.Missiles.Enlarge(Increase);
 					break;
 				case RoomBenefit.Chairs when building is Resort resort:
 					resort.ExtraChairs = Bonus;

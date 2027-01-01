@@ -30,12 +30,20 @@ Surface meteors transfer 42% of their damage to nearby bunkers. Blockzilla's foo
 
 A missile silo costs 12 points and starts as an empty base that neither fires nor launches. It is a command bunker with a bay on each side. The right bay is open from the start. The left one is closed off by a barbed-wire fence until the **Core upgrade** for 25 points. Tap the silo and choose **Upgrade** for the core, or to fill an open bay for 3 points:
 
-- **Missiles** stand underground, below two doors. The doors open just before a launch and shut again after it. Each bay lets the silo keep four missiles in the air at once. Two missile bays take turns. The first one unlocks the underground launch bay. Each meteor gets one missile, so a second bay helps in meteor showers.
+- **Missiles** stand underground, below two doors. The doors open just before a launch and shut again after it. Each bay holds [four missiles](#missiles) and comes loaded. Two missile bays take turns. The first one unlocks the underground launch bay, which makes room for up to two more.
 - **Rocket pad** lets the silo build one rocket at a time and keep it until launch. A second pad holds a second rocket.
 
 Both bays may hold the same part. The right bay fills first. Parts stay until the silo is demolished or destroyed. They cannot be added during a fire or a repair. **Info** lists what is installed.
 
 [New silo](superpowers/previews/silo-bays-new.png) · [Launch](superpowers/previews/silo-bays-launch.png) · [Missiles and a rocket](superpowers/previews/silo-bays-full.png) · [Upgrade menu](superpowers/previews/silo-bays-menu.png) · [Inside](superpowers/previews/silo-bays-inside.png)
+
+#### Missiles
+
+Every meteor gets one missile, from the nearest silo that can still hit it in time. The missile climbs out of its shaft, flies around the planet to where the meteor will be and bursts it high in the air, without harm below. One silo covers the whole planet.
+
+The stock only goes down. The panel under the doors shows a small missile for each one left and a dark shape for each one fired, and gets a red rim when it is empty. The missile icon over a selected silo turns yellow at half the stock and red at none. **Refill** in the silo's menu fills everything for 1 point per two missing missiles. It is not possible during a fire or a repair. A city saved before silos had a stock starts with a full one.
+
+`MissileStock` holds the numbers and `MissileCourse` the flight. Missiles find their meteor by distance, so physics layers have no part in it.
 
 A silo with a free pad shows **Rocket** in its menu. A rocket costs 3 points and takes 20 seconds. The crane lowers a booster, a tank and a nose, and the finished rocket waits on its pad. A fire or a repair pauses construction, a power or water outage does not. The rocket is lost only when the silo is destroyed or demolished. **Info** shows how far each rocket is.
 

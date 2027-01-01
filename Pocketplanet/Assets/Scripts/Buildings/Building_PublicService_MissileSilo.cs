@@ -9,13 +9,13 @@ public partial class Building_PublicService_MissileSilo : Building_PublicService
 	internal const int CoreUpgradeCost = UpgradePrice.SecondLevel;
 	internal const int RocketCost = 3;
 	internal const int SpaceplaneCost = 6;
-	const int MissilesPerLauncher = 4;
 
 	public GameObject missilePrefab;
-	[HideInInspector]
-	public int numberOfMissiles = 0;
 
 	internal SiloSlots Slots { get; } = new SiloSlots();
+	internal MissileStock Missiles => missiles ??= new MissileStock(Slots);
+	internal bool CanFire => IsOperational && Missiles.Count > 0;
+	internal bool CanRefill => CanBuild && Missiles.Missing > 0;
 	internal bool HasLauncher => Slots.Has(SiloPart.Missiles);
 	internal bool HasPad => Slots.Has(SiloPart.RocketPad);
 	internal bool CanInstall => CanBuild && Slots.HasRoom;
@@ -27,6 +27,7 @@ public partial class Building_PublicService_MissileSilo : Building_PublicService
 	RocketPads Pads => pads ??= new RocketPads(this, Slots);
 	bool CanBuild => Ready && !IsOnFire && !IsUnderRepair;
 
+	MissileStock missiles;
 	RocketPads pads;
 	readonly SiloDoors[] doors = new SiloDoors[SiloSlots.Capacity];
 	readonly Spaceport[] ports = new Spaceport[SiloSlots.Capacity];
@@ -48,7 +49,7 @@ public partial class Building_PublicService_MissileSilo : Building_PublicService
 	{
 		base.OnEnable ();
 
-		MeteorHandler.MeteorFired += DispatchMissile;
+		MeteorHandler.MeteorFired += AnswerMeteor;
 		PlanetDistricts.Current?.Orbit.Register(this);
 	}
 
@@ -56,7 +57,7 @@ public partial class Building_PublicService_MissileSilo : Building_PublicService
 	{
 		base.OnDisable ();
 
-		MeteorHandler.MeteorFired -= DispatchMissile;
+		MeteorHandler.MeteorFired -= AnswerMeteor;
 		PlanetDistricts.Current?.Orbit.Remove(this);
 		if (gameObject.scene.isLoaded)
 			ClosePorts();
@@ -176,31 +177,47 @@ public partial class Building_PublicService_MissileSilo : Building_PublicService
 			SiloParts.MountPad(this, slot);
 		else
 		{
-			doors[slot] = SiloParts.MountDoors(this, slot);
-			MaxWorkers += MissilesPerLauncher;
+			var hatch = SiloParts.MountHatch(this, slot);
+			doors[slot] = SiloDoors.Create(hatch, GetComponent<RowDepthStyle>());
+			SiloRack.Mount(this, hatch, Slots.Count(SiloPart.Missiles) - 1);
+			Missiles.AddLauncher();
 		}
+	}
+
+	internal bool TryRefill(GameHandler payer)
+	{
+		if (!CanRefill || payer == null || payer.gamePoints < Missiles.RefillPrice)
+			return false;
+		payer.SpendGamePoint(Missiles.RefillPrice);
+		Missiles.Refill();
+		ResumeService();
+		RefreshActions();
+		return true;
 	}
 
 	protected override void ResumeService()
 	{
 		foreach (var meteor in FindObjectsByType<MeteorImpact>())
-			if (!meteor.isDestroyed && !MissileBehaviour.IsChased(meteor))
-				DispatchMissile(meteor.gameObject);
+			if (!meteor.isDestroyed)
+				MissileDefence.Answer(meteor);
 	}
 
-	public void DispatchMissile(GameObject target)
+	void AnswerMeteor(GameObject meteor) => MissileDefence.Answer(meteor.GetComponent<MeteorImpact>());
+
+	internal void Fire(MeteorImpact target)
 	{
-		if (!IsOperational || !HasLauncher || numberOfMissiles >= MaxWorkers)
+		if (!CanFire || !Missiles.TryTake())
 			return;
-		lastLauncher = Slots.Next(SiloPart.Missiles, lastLauncher);
-		doors[lastLauncher].OpenFor(Time.time + MissileBehaviour.Countdown);
-
-		var missile = Instantiate (missilePrefab, ShaftPoint(lastLauncher), transform.rotation).GetComponent<MissileBehaviour> ();
-		missile.Prepare(this, target.GetComponent<MeteorImpact>(), lastLauncher);
-		numberOfMissiles++;
+		lastLauncher = NextLauncher;
+		doors[lastLauncher].OpenFor(Time.time + MissileCourse.Countdown);
+		Instantiate (missilePrefab, ShaftPoint(lastLauncher), transform.rotation).GetComponent<MissileBehaviour> ()
+			.Prepare(this, target, lastLauncher);
+		RefreshCondition();
 	}
+
+	int NextLauncher => Slots.Next(SiloPart.Missiles, lastLauncher);
+
+	internal Vector2 NextShaft => ShaftPoint(NextLauncher);
 
 	internal Vector2 ShaftPoint(int slot) => SiloParts.ShaftPoint(Facade, slot);
-
-	internal void MissileGone() => numberOfMissiles--;
 }

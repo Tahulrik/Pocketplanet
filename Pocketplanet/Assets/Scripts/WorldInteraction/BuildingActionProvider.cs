@@ -73,6 +73,8 @@ public class BuildingActionProvider : IContextActionProvider
 
 	static IEnumerable<ContextAction> SiloActions(Building_PublicService_MissileSilo silo)
 	{
+		if (silo.Missiles.Missing > 0)
+			yield return Refill(silo);
 		if (silo.Slots.HasRoom || !silo.Slots.IsExpanded || silo.Rockets.HasFreePad)
 			yield return SiloChoices(silo);
 		if (silo.Rockets.HasFreePad)
@@ -88,6 +90,17 @@ public class BuildingActionProvider : IContextActionProvider
 		if (silo.Rockets.HasFinished || PlanetDistricts.Current?.Orbit.Station.Exists == true)
 			yield return LaunchChoices(silo);
 	}
+
+	static ContextAction Refill(Building_PublicService_MissileSilo silo) =>
+		new ContextAction("Refill", menu =>
+		{
+			if (silo != null && silo.TryRefill(GameHandler.Instance))
+				menu.Close();
+			else
+				menu.ShowInfo("Refill unavailable");
+		}, $"{silo.Missiles.RefillPrice} pt", closesMenu: false, icon: SiloParts.Icon(SiloPart.Missiles),
+			availableWhen: () => silo != null && silo.CanRefill
+				&& GameHandler.Instance.gamePoints >= silo.Missiles.RefillPrice);
 
 	static ContextAction LaunchChoices(Building_PublicService_MissileSilo silo)
 	{
@@ -139,7 +152,7 @@ public class BuildingActionProvider : IContextActionProvider
 		var choices = new List<ContextAction>();
 		if (silo.Slots.HasRoom)
 		{
-			choices.Add(SiloChoice(silo, SiloPart.Missiles, "+4 in the air"));
+			choices.Add(SiloChoice(silo, SiloPart.Missiles, $"+{MissileStock.PerLauncher} in stock"));
 			choices.Add(SiloChoice(silo, SiloPart.RocketPad, silo.HasPad ? "One more rocket" : "For rockets"));
 		}
 		if (!silo.Slots.IsExpanded)
@@ -199,6 +212,9 @@ public class BuildingActionProvider : IContextActionProvider
 		? "No missiles or rocket pad yet"
 		: string.Join(" + ", slots.Parts.Select(PartName));
 
+	static string MissileState(MissileStock stock) =>
+		stock.Capacity == 0 ? "" : $"Missiles {stock.Count} / {stock.Capacity}";
+
 	static IEnumerable<string> RocketStates(RocketYard rockets)
 	{
 		for (int slot = 0; slot < SiloSlots.Capacity; slot++)
@@ -226,7 +242,7 @@ public class BuildingActionProvider : IContextActionProvider
 		if (building is Resort resort)
 			occupancy = $"Guests {resort.PeopleInside.Count} / {resort.GuestPlaces}";
 		if (building is Building_PublicService_MissileSilo silo)
-			occupancy = string.Join("\n", Contents(silo.Slots), string.Join(" + ", RocketStates(silo.Rockets))).TrimEnd() + silo.DescribePlanes() + OrbitState();
+			occupancy = string.Join("\n", Contents(silo.Slots), MissileState(silo.Missiles), string.Join(" + ", RocketStates(silo.Rockets))).TrimEnd() + silo.DescribePlanes() + OrbitState();
 		if (building is EmergencyStation station)
 			occupancy = StationActions.Describe(station);
 		if (building is SubwayStation && PlanetDistricts.Current != null)

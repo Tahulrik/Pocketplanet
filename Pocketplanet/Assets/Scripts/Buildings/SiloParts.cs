@@ -39,11 +39,8 @@ namespace Buildings
 
 		static string PadName(int slot) => $"{SiloPart.RocketPad} {slot + 1}";
 
-		public static SiloDoors MountDoors(Building silo, int slot)
-		{
-			var hatch = Attach(silo, $"{SiloPart.Missiles} {slot + 1}", "Hatch", OnBay(silo.Facade, slot, Vector2.zero));
-			return SiloDoors.Create(hatch, silo.GetComponent<RowDepthStyle>());
-		}
+		public static SpriteRenderer MountHatch(Building silo, int slot) =>
+			Attach(silo, $"{SiloPart.Missiles} {slot + 1}", "Hatch", OnBay(silo.Facade, slot, Vector2.zero));
 
 		public static Vector2 ShaftPoint(SpriteRenderer facade, int slot) =>
 			facade.transform.TransformPoint(BayPoint(facade, slot, Shaft));

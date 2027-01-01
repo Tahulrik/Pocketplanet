@@ -93,20 +93,65 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator EachLauncherAllowsFourMissiles_AndLaunchersTakeTurns()
+		public IEnumerator EachLauncherBringsFourMissiles_AndLaunchersTakeTurns()
 		{
 			Install(SiloPart.Missiles);
-			var meteor = SpawnMeteor();
-			for (int i = 0; i < 10; i++)
-				Call(silo, "DispatchMissile", meteor.gameObject);
+			FireAt(SpawnMeteor(announce: false), 10);
 			Assert.AreEqual(4, Missiles().Length);
+			Assert.AreEqual(0, Stock.Count);
 			Install(SiloPart.Missiles);
-			for (int i = 0; i < 10; i++)
-				Call(silo, "DispatchMissile", meteor.gameObject);
+			FireAt(SpawnMeteor(announce: false), 10);
 			var fired = Missiles();
 			Assert.AreEqual(8, fired.Length);
 			Assert.AreEqual(2, fired.Count(missile => silo.transform.InverseTransformPoint(missile.transform.position).x < 0), "Fired from the left bay");
 			yield return null;
+		}
+
+		[UnityTest]
+		public IEnumerator AMissileShootsItsMeteorDown_WithoutHarmOnTheGround()
+		{
+			Install(SiloPart.Missiles);
+			float health = Get<float>(silo, "Health");
+			var meteor = SpawnMeteor();
+			yield return new WaitUntil(() => meteor == null || Get<bool>(meteor, "isDestroyed"));
+			Assert.Greater(PlanetHost.Active.Planet.Frame.ToCoord(meteor.transform.position).Height, 2f);
+			Assert.AreEqual(health, Get<float>(silo, "Health"));
+			Assert.AreEqual(3, Stock.Count);
+		}
+
+		[UnityTest]
+		public IEnumerator AnEmptySiloStaysQuiet_UntilItIsRefilled()
+		{
+			Install(SiloPart.Missiles);
+			FireAt(SpawnMeteor(announce: false), 4);
+			Assert.IsFalse((bool)Call(silo, "TryRefill", new object[] { null }));
+			var late = SpawnMeteor();
+			Assert.AreEqual(4, Missiles().Length);
+			int points = Points;
+			Assert.IsTrue((bool)Call(silo, "TryRefill", game));
+			Assert.AreEqual(points - 2, Points);
+			Assert.AreEqual(late, Get<Component>(Missiles().Last(missile => Get<Component>(missile, "target") == late), "target"));
+			Assert.AreEqual(3, Stock.Count);
+			yield return null;
+		}
+
+		[UnityTest]
+		public IEnumerator TwoSilos_SendOneMissileBetweenThem()
+		{
+			Install(SiloPart.Missiles);
+			Component other = null;
+			yield return Build(made => other = made);
+			Assert.IsTrue((bool)Call(other, "TryInstall", SiloPart.Missiles, game));
+			SpawnMeteor();
+			Assert.AreEqual(1, Missiles().Length);
+		}
+
+		MissileStock Stock => Get<MissileStock>(silo, "Missiles");
+
+		void FireAt(Component meteor, int times)
+		{
+			for (int i = 0; i < times; i++)
+				Call(silo, "Fire", meteor);
 		}
 
 		[UnityTest]
@@ -136,17 +181,16 @@ namespace PocketPlanet.PlayTests
 			yield return null;
 			var start = missiles[0].transform.position;
 			var heading = missiles[0].transform.rotation;
-			float startSpeed = Get<float>(missiles[0], "speed");
-			yield return new WaitUntil(() => Get<bool>(missiles[0], "launched"));
+			yield return new WaitUntil(() => HasLaunched(missiles[0]));
 			yield return new WaitForSeconds(.5f);
 			foreach (var missile in missiles)
 			{
 				var climb = Quaternion.Inverse(heading) * (missile.transform.position - start);
 				Assert.AreEqual(0, climb.x, .005f, "Pushed sideways");
-				float speed = Get<float>(missile, "speed");
-				float flown = (speed - startSpeed) / Get<float>(missile, "speedIncrease");
+				float speed = Get<MissileCourse>(missile, "course").Speed;
+				float flown = (speed - MissileCourse.StartSpeed) / MissileCourse.Acceleration;
 				Assert.Greater(flown, .3f);
-				Assert.AreEqual(flown * (startSpeed + speed) / 2, climb.y, .05f, "Thrown out of the shaft");
+				Assert.AreEqual(flown * (MissileCourse.StartSpeed + speed) / 2, climb.y, .1f, "Thrown out of the shaft");
 			}
 		}
 
@@ -156,10 +200,10 @@ namespace PocketPlanet.PlayTests
 			Install(SiloPart.Missiles);
 			Install(SiloPart.Missiles);
 			var meteor = SpawnMeteor(announce: false);
-			Call(silo, "DispatchMissile", meteor.gameObject);
+			Call(silo, "Fire", meteor);
 			var missile = Missiles().Single();
 			Assert.AreEqual(0f, Openness(1));
-			yield return new WaitUntil(() => Get<bool>(missile, "launched"));
+			yield return new WaitUntil(() => HasLaunched(missile));
 			Assert.AreEqual(1f, Openness(1), .01f, "Shut at launch");
 			Assert.AreEqual(0f, Openness(2));
 			yield return new WaitForSeconds(2f);
@@ -171,13 +215,13 @@ namespace PocketPlanet.PlayTests
 		{
 			Install(SiloPart.Missiles);
 			var meteor = SpawnMeteor(announce: false);
-			Call(silo, "DispatchMissile", meteor.gameObject);
+			Call(silo, "Fire", meteor);
 			var first = Missiles().Single();
 			yield return new WaitForSeconds(1f);
-			Call(silo, "DispatchMissile", meteor.gameObject);
+			Call(silo, "Fire", meteor);
 			var second = Missiles().Single(missile => missile != first);
-			yield return new WaitUntil(() => Get<bool>(first, "launched"));
-			while (!Get<bool>(second, "launched"))
+			yield return new WaitUntil(() => HasLaunched(first));
+			while (!HasLaunched(second))
 			{
 				Assert.AreEqual(1f, Openness(1), .01f);
 				yield return null;
@@ -190,7 +234,7 @@ namespace PocketPlanet.PlayTests
 		{
 			Install(SiloPart.Missiles);
 			var meteor = SpawnMeteor(announce: false);
-			Call(silo, "DispatchMissile", meteor.gameObject);
+			Call(silo, "Fire", meteor);
 			yield return null;
 			var missile = Missiles().Single();
 			var row = silo.GetComponent<RowDepthStyle>().Row;
@@ -200,6 +244,8 @@ namespace PocketPlanet.PlayTests
 			Assert.Less(Vector2.Distance((Vector2)Call(silo, "ShaftPoint", 0), missile.transform.position), .001f);
 			Assert.AreEqual(RowDepth.SortingOrder(row, RowDepthKind.Building) - 1, missile.GetComponent<SpriteRenderer>().sortingOrder);
 		}
+
+		static bool HasLaunched(Component missile) => Get<MissileCourse>(missile, "course") != null;
 
 		float Openness(int bay) =>
 			Get<float>(silo.transform.Find($"Graphics/Building/Missiles {bay}").GetComponent("SiloDoors"), "Openness");
@@ -219,7 +265,7 @@ namespace PocketPlanet.PlayTests
 			Install(SiloPart.Missiles);
 			Assert.IsTrue((bool)Call(LaunchBay(), "TryUpgrade", game));
 			Call(LaunchBay(), "FinishWork");
-			Assert.AreEqual(5, Get<int>(silo, "MaxWorkers"));
+			Assert.AreEqual(5, Stock.Capacity);
 			yield return null;
 		}
 

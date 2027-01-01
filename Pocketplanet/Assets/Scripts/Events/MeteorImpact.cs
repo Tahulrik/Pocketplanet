@@ -38,6 +38,15 @@ public class MeteorImpact : MonoBehaviour {
 		previous = position;
 	}
 
+	internal float Radius => collisionRadius;
+
+	/// <summary>It bursts in the air and harms nobody.</summary>
+	internal void ShootDown()
+	{
+		if (!dealtDamage)
+			MeteorHit(transform.position, true);
+	}
+
 	void OnCollisionEnter2D(Collision2D col)
 	{
 		//apparently meteor is hitting more than just the ground
