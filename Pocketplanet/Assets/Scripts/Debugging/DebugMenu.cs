@@ -68,6 +68,11 @@ public sealed class DebugMenu : MonoBehaviour
 		rows.Add(new DebugToggle(list, "God mode", RowWidth, () => GodMode.Enabled, on => GodMode.Enabled = on));
 		rows.Add(new DebugToggle(list, "Unlimited funds", RowWidth, () => game.UnlimitedFunds, game.SetUnlimitedFunds));
 		rows.Add(new DebugAction(list, "Next bank day", RowWidth, SkipDay));
+		rows.Add(new DebugChoice<float>(list, "Time speed", RowWidth,
+			new[] { ("Pause", 0f), ("x2", 2f), ("x5", 5f), ("x10", 10f) }, () => TestTime.Speed, speed => TestTime.Speed = speed, "x1"));
+		rows.Add(new DebugChoice<float>(list, "Time of day", RowWidth,
+			new[] { ("Dawn", Daylight.Sunrise), ("Noon", Daylight.Noon), ("Dusk", Daylight.Sunset), ("Night", Daylight.Midnight) },
+			() => TestTime.Hour, hour => TestTime.Hour = hour));
 		rows.Add(new DebugToggle(list, "Buildings need staff", RowWidth,
 			() => LabourMarket.StaffNeeded, on => LabourMarket.StaffNeeded = on));
 		rows.Add(new DebugChoice<int>(list, "Happiness", RowWidth,
@@ -76,12 +81,6 @@ public sealed class DebugMenu : MonoBehaviour
 		rows.Add(new DebugChoice<float>(list, "Wealth", RowWidth,
 			Levels.Select(level => (level.ToString(), (float)level)).ToArray(),
 			() => wealth.Fixed, level => wealth.Fixed = level));
-		rows.Add(new DebugAction(list, "Show a rainbow", RowWidth, GetComponent<RainbowSky>().ShowInView));
-		rows.Add(new DebugAction(list, "Giant robot appears (god mode)", RowWidth, RobotArrival.Summon));
-		rows.Add(new DebugAction(list, "Thunderstorm here", RowWidth, GetComponent<AirAccidents>().SummonStorm));
-		rows.Add(new DebugAction(list, "Birds hit the next plane", RowWidth, GetComponent<AirAccidents>().SummonBirds));
-		rows.Add(new DebugAction(list, "Send a robber", RowWidth, EventHandler.TriggerRobber));
-		rows.Add(new DebugAction(list, "Send the mafia", RowWidth, EventHandler.TriggerMafia));
 	}
 
 	void SkipDay()

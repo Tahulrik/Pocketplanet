@@ -5,15 +5,17 @@ using UnityEngine;
 /// <summary>Keeps the cards of whatever comes by itself out of the events menu, except in god mode.</summary>
 internal sealed class GodModeCards : MonoBehaviour
 {
-	List<GameObject> cards;
+	readonly List<GameObject> cards = new();
 	bool shown;
 
 	void Start()
 	{
-		cards = GetComponentsInChildren<DragObjectToWorld>(true).Where(card => card.Info.NeedsGodMode)
-			.Select(card => card.transform.parent.gameObject).ToList();
+		cards.AddRange(GetComponentsInChildren<DragObjectToWorld>(true).Where(card => card.Info.NeedsGodMode)
+			.Select(card => card.transform.parent.gameObject));
 		Show(GodMode.Enabled);
 	}
+
+	internal void Add(GameObject card) => cards.Add(card);
 
 	// Hiding a card cancels its placement, so it stays while one is held.
 	void Update()

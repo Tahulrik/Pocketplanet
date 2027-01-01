@@ -58,7 +58,7 @@ internal sealed class RainbowSky : MonoBehaviour
 		Show(new RainbowPath(cloud.Arc - behind, cloud.Speed, Within(radius), Within(lifetime)), LightAt);
 	}
 
-	/// <summary>For the debug menu: a rainbow where the camera looks, whatever the weather and the hour.</summary>
+	/// <summary>For the events menu: a rainbow where the camera looks, whatever the weather and the hour.</summary>
 	internal void ShowInView()
 	{
 		if (!enabled)

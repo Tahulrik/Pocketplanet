@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Holds a value at one of a few levels. "Auto" gives it back to the game.</summary>
+/// <summary>Holds a value at one of a few levels. The first button gives it back to the game.</summary>
 internal sealed class DebugChoice<T> : IDebugRow where T : struct
 {
 	const float CaptionHeight = 56;
@@ -17,7 +17,7 @@ internal sealed class DebugChoice<T> : IDebugRow where T : struct
 	public RectTransform Rect { get; }
 
 	internal DebugChoice(Transform parent, string title, float width, IReadOnlyList<(string text, T value)> levels,
-		Func<T?> read, Action<T?> write)
+		Func<T?> read, Action<T?> write, string release = "Auto")
 	{
 		this.title = title;
 		this.read = read;
@@ -28,7 +28,7 @@ internal sealed class DebugChoice<T> : IDebugRow where T : struct
 		caption.alignment = TextAnchor.UpperCenter;
 
 		float buttonWidth = (width - levels.Count * Spacing) / (levels.Count + 1);
-		AddOption("Auto", null, buttonWidth, write);
+		AddOption(release, null, buttonWidth, write);
 		foreach (var (text, value) in levels)
 			AddOption(text, value, buttonWidth, write);
 	}
@@ -48,8 +48,13 @@ internal sealed class DebugChoice<T> : IDebugRow where T : struct
 	public void Refresh()
 	{
 		var current = read();
-		caption.text = $"{title}: {(current.HasValue ? current.Value.ToString() : "auto")}";
+		caption.text = title;
 		foreach (var (button, text, value) in options)
-			button.Show(text, EqualityComparer<T?>.Default.Equals(value, current));
+		{
+			bool chosen = EqualityComparer<T?>.Default.Equals(value, current);
+			button.Show(text, chosen);
+			if (chosen)
+				caption.text = $"{title}: {text.ToLowerInvariant()}";
+		}
 	}
 }

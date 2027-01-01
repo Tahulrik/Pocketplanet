@@ -9,8 +9,9 @@ namespace Buildings
     {
         public const float Noon = 0f;
         public const float FullTurn = 360f;
-        const float Sunset = 90f;
-        const float Sunrise = 270f;
+        internal const float Sunset = 90f;
+        internal const float Midnight = 180f;
+        internal const float Sunrise = 270f;
 
         Transform sun;
         float turning = 1f;
@@ -20,6 +21,29 @@ namespace Buildings
 
         /// <summary>None on a planet without a sky.</summary>
         internal Transform Sun => sun;
+
+        /// <summary>The hour the sun was stopped at. Null while it moves by itself.</summary>
+        internal float? Held { get; private set; }
+
+        /// <summary>Stops the sun where it gives this place that hour.</summary>
+        internal void Hold(float hour, Vector2 place)
+        {
+            if (sun == null)
+                return;
+            sun.parent.RotateAround(transform.position, Vector3.forward, Mathf.DeltaAngle(HourAt(place), hour) * turning);
+            Held = hour;
+            Move(false);
+        }
+
+        internal void Release()
+        {
+            if (sun == null)
+                return;
+            Held = null;
+            Move(true);
+        }
+
+        void Move(bool moving) => sun.parent.GetComponent<RotateBackground>().enabled = moving;
 
         void Awake()
         {

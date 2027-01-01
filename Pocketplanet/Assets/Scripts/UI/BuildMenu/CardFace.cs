@@ -36,6 +36,17 @@ internal sealed class CardFace
 		Write(name);
 	}
 
+	/// <summary>A card without anything to place: only its symbol and its name.</summary>
+	public CardFace(Transform card, Image picture, Sprite symbol, string name)
+	{
+		this.card = card;
+		this.picture = picture;
+		picture.sprite = symbol;
+		picture.preserveAspect = true;
+		Place(picture.rectTransform, PictureAlone, new Vector2(0, Middle));
+		Write(name);
+	}
+
 	public void Show(GameObject prefab) => picture.sprite = prefab.GetComponentInChildren<SpriteRenderer>().sprite;
 
 	static bool IsPlotted(Building building) => building is Building_Normal_Residence or Building_Normal_Service_Store;

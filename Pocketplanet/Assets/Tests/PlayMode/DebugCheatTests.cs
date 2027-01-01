@@ -75,6 +75,24 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator AFixedHourHoldsUntilItIsReleased()
+		{
+			yield return null;
+			var hour = GameType("TestTime").GetProperty("Hour", Members);
+			var sky = Call(GameType("Buildings.Daylight"), "For", Get<object>(GameType("PocketPlanet.Planet.PlanetHost"), "Active"));
+			var place = (Vector2)(((Component)sky).transform.position + Camera.main.transform.up);
+			foreach (float chosen in new[] { 270f, 90f, 180f })
+			{
+				hour.SetValue(null, chosen);
+				yield return new WaitForSeconds(1);
+				Assert.AreEqual(chosen, (float)Call(sky, "HourAt", place), 1f);
+			}
+			hour.SetValue(null, null);
+			yield return new WaitForSeconds(1);
+			Assert.AreNotEqual(180f, (float)Call(sky, "HourAt", place), "The sun moves again");
+		}
+
+		[UnityTest]
 		public IEnumerator UnlimitedFundsSpendNothingAndGiveTheOldBalanceBack()
 		{
 			Call(Game, "AddGamePoints", 5);

@@ -25,7 +25,7 @@ public class MenuContentFiller : MonoBehaviour
 		if (Content == InteractionCategory.Buildings)
 			gameObject.AddComponent<BuildDrawer>().Bind(scroller);
 		else
-			gameObject.AddComponent<GodModeCards>();
+			gameObject.AddComponent<EventCards>().Fill(ContentButton, gameObject.AddComponent<GodModeCards>());
 	}
 
 	static int CostOf(GameObject prefab)

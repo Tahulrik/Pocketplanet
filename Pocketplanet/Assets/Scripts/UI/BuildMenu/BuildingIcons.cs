@@ -9,7 +9,7 @@ internal static class BuildingIcons
 	public static Sprite BiggerHome => Load("BiggerHome");
 	public static Sprite Look => Load("Look");
 
-	static Sprite Load(string name) => Resources.Load<Sprite>("Icons/" + name);
+	internal static Sprite Load(string name) => Resources.Load<Sprite>("Icons/" + name);
 
 	/// <summary>Null for whatever its own picture explains, such as a meteor.</summary>
 	public static Sprite Of(GameObject prefab)

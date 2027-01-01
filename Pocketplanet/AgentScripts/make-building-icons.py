@@ -363,7 +363,33 @@ def look(c):
     c.polygon([(7.5, 11.5), (12.5, 16.5), (9, 20), (2, 22), (4, 15)], RED)
     c.polygon([(7.5, 11.5), (9, 13), (4, 19), (2, 22), (4, 15)], ROSE)
 
-ICONS = {"House": house, "Shop": shop, "Restaurant": restaurant, "Bank": bank, "Hospital": hospital, "Fire": fire, "Police": police,
+def rainbow(c):
+    for outer, colour in ((10.4, RED), (8.6, GOLD), (6.8, GREEN), (5, BLUE)):
+        c.shape(lambda x, y: y <= 17 and 10 <= (x - 12) ** 2 + (y - 15) ** 2 <= outer ** 2, colour)
+    for x in (5, 19):
+        c.disc(x, 18, 3, WHITE)
+        c.rect(x - 3, 19, x + 2, 20, SILVER)
+
+def storm(c):
+    c.disc(7, 9, 4.5, STEEL)
+    c.disc(13, 7, 5.5, SILVER)
+    c.disc(18, 10, 3.8, STEEL)
+    c.rect(4, 10, 20, 13, SLATE)
+    c.polygon([(13, 11), (17, 11), (14, 15), (17, 15), (9, 23), (11, 17), (8, 17)], GOLD)
+    c.polygon([(13, 11), (14.5, 11), (10, 17), (8, 17)], LEMON)
+
+def birds(c):
+    for x, y, colour in ((12, 7, SKY), (6, 15, BLUE), (18, 16, BLUE)):
+        c.polygon([(x - 5, y - 4), (x - 3, y - 4), (x, y), (x + 3, y - 4), (x + 5, y - 4), (x + 1, y + 3), (x - 1, y + 3)], colour)
+        c.rect(x - 1, y - 1, x, y + 2, WHITE)
+        c.dots(GOLD, (x - 1, y + 3), (x, y + 3))
+
+def guest(c):
+    c.polygon([(12, 1), (15, 8), (22.5, 8.5), (17, 13.5), (19, 21.5), (12, 17), (5, 21.5), (7, 13.5), (1.5, 8.5), (9, 8)], GOLD)
+    c.polygon([(12, 1), (12, 12), (1.5, 8.5), (9, 8)], LEMON)
+    c.polygon([(12, 12), (19, 21.5), (12, 17)], AMBER)
+
+ICONS = {"Rainbow": rainbow, "Storm": storm, "Birds": birds, "Guest": guest, "House": house, "Shop": shop, "Restaurant": restaurant, "Bank": bank, "Hospital": hospital, "Fire": fire, "Police": police,
     "Military": military, "Silo": silo, "Robot": robot, "Factory": factory, "Airport": airport, "Harbor": harbor, "Subway": subway,
     "Bridge": bridge, "Entrance": entrance, "Bunker": bunker, "Vault": vault, "Generator": generator, "Resort": resort, "Power": power,
     "Water": water, "BiggerHome": bigger_home, "Look": look}

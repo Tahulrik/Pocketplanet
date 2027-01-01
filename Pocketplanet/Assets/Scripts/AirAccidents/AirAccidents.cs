@@ -38,14 +38,14 @@ internal sealed class AirAccidents : MonoBehaviour
         birdsAreWaiting |= Random.value < BirdChance;
     }
 
-    /// <summary>For the debug menu: a thunderstorm where the camera looks.</summary>
+    /// <summary>For the events menu: a thunderstorm where the camera looks.</summary>
     internal void SummonStorm()
     {
         if (storm == null)
             Gather(Frame.ToCoord(Frame.Center + (Vector2)Camera.main.transform.up).Arc);
     }
 
-    /// <summary>For the debug menu: the flock waits for the next plane in the air.</summary>
+    /// <summary>For the events menu: the flock waits for the next plane in the air.</summary>
     internal void SummonBirds() => birdsAreWaiting = true;
 
     void Gather(float arc)
