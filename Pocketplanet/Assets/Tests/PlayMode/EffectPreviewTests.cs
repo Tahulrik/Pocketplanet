@@ -160,18 +160,22 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator AShop_CountsTowardsTheWealthOfAHome_AndThenRaisesIt()
+		public IEnumerator HomesMakeAShopWealthier_ButAShopNeverMakesHomesWealthier()
 		{
 			var shop = BuildingOn(Prefab(Shop));
+			var home = BuildingOn(Get<GameObject[]>(Game, "SmallHouses")[0]);
 			float arc = ArcOf(Home);
-			CollectionAssert.Contains(Effects(shop, arc + 1.5f, Home), "Wealth 1/2");
-			CollectionAssert.DoesNotContain(Effects(shop, arc + 3.5f, Home), "Wealth 1/2");
+			CollectionAssert.IsEmpty(Effects(shop, arc + 1.5f, Home).Where(IsWealth));
+			CollectionAssert.Contains(Effects(shop, arc + 1.5f, null), "Wealth 1/2");
 			yield return Build(Shop, arc + 1.5f);
-			CollectionAssert.Contains(Effects(shop, arc - 1.5f, Home), "Wealth +");
-			CollectionAssert.Contains(Effects(BuildingOn(Get<GameObject[]>(Game, "SmallHouses")[0]), arc, null), "Wealth 1/2");
-			yield return Build(Shop, arc - 1.5f);
-			CollectionAssert.Contains(Effects(Made, arc - 3.5f, Home), "Wealth 1/2", "Growth stops, the level stays");
+			CollectionAssert.IsEmpty(Effects(home, arc, null).Where(IsWealth));
+			CollectionAssert.Contains(Effects(home, arc + 2.5f, Made), "Wealth +");
+			var second = Made;
+			yield return PlaceHome(arc + 3);
+			CollectionAssert.Contains(Effects(Home, arc - 3.5f, second), "Wealth 1/2", "Growth stops, the level stays");
 		}
+
+		static bool IsWealth(string effect) => effect.StartsWith("Wealth");
 
 		[UnityTest]
 		public IEnumerator AFactory_BothersHomes_AndDecidesWhichShopsHaveGoods()
@@ -199,7 +203,7 @@ namespace PocketPlanet.PlayTests
 			CollectionAssert.IsSubsetOf(new[] { "Happiness +5", "Food +" }, Effects(shop, arc + 3f, Home));
 			CollectionAssert.Contains(Effects(home, arc, null), "Food None");
 			yield return Build(Shop, arc + 3f);
-			CollectionAssert.IsEmpty(Effects(shop, arc - 3f, Home).Except(new[] { "Wealth 1/2", "Wealth +" }), "A second one adds nothing");
+			CollectionAssert.IsEmpty(Effects(shop, arc - 3f, Home), "A second one adds nothing");
 			CollectionAssert.Contains(Effects(home, arc, null), "Happiness +5");
 			CollectionAssert.DoesNotContain(Effects(home, arc, null), "Food None");
 			CollectionAssert.IsSubsetOf(new[] { "Happiness −5", "Food None" }, Effects(Made, arc + Frame.Circumference / 2f, Home));

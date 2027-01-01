@@ -1,6 +1,6 @@
 # Building wealth
 
-Status: agreed with Ulrik on 2026-12-31, except where marked *default*. This is step 2 of "interiors show condition and wealth". Step 1 is [interior damage](2026-12-31-interior-damage-design.md).
+Status: agreed with Ulrik on 2026-12-31, except where marked *default*. Since 2027-01-01 homes no longer get wealthier from services nearby but from [jobs](2027-01-01-worker-wealth-design.md). This is step 2 of "interiors show condition and wealth". Step 1 is [interior damage](2026-12-31-interior-damage-design.md).
 
 ## Decisions
 

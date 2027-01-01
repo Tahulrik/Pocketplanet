@@ -34,7 +34,7 @@ Select a building in the city to see **Damaged** or **Wrecked** after its name. 
 
 Buildings are abysmal, poor, modest, comfortable or wealthy, and start modest. Wealth changes the look of the rooms, and decides how far rooms in homes can be upgraded. Choose **Info** on a building to see its level and what it needs to grow.
 
-A building grows slowly while enough supporting buildings stand nearby and residents are happy enough. Homes need services and other buildings need homes. Nearby means about four small houses to each side. Growth pauses in a week over budget. A good budget event raises one building regardless. Bad ones lower a quarter or half of the city.
+A home grows slowly while somebody who lives there has a job in a building that does business, and its residents are happy enough. Where the work is doesn't matter, and breaks and the way to work count too. Shops and stations never make the homes around them wealthier ([why](superpowers/specs/2027-01-01-worker-wealth-design.md)). Any other building grows while enough homes stand nearby and their residents are happy enough. Nearby means about four small houses to each side. Without a job or neighbours growth only stops, and nobody gets poorer. Growth pauses in a week over budget. A good budget event raises one building regardless. Bad ones lower a quarter or half of the city.
 
 The numbers are in `WealthRules` and the look in `WealthPattern`. See the [design](superpowers/specs/2026-12-31-building-wealth-design.md). Run `WealthCheck.Run` for captures of a home and a shop at every level.
 

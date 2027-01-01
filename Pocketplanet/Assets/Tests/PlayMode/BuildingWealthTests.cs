@@ -75,7 +75,7 @@ namespace PocketPlanet.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator NeighboursHappinessAndBudgetDecideGrowth()
+        public IEnumerator ResidentsHappinessAndBudgetDecideGrowthOfAHome()
         {
             yield return LoadCity();
             var bank = Object.FindAnyObjectByType(Game("BankEventHandler"));
@@ -93,7 +93,7 @@ namespace PocketPlanet.PlayTests
             happiness.SetValue(mood, 50);
             float before = Value(Read(home, "Wealth"));
             Call(growth, "Advance", 12f);
-            Assert.AreEqual(before + 4, Value(Read(home, "Wealth")), .001f, "Two services and happy");
+            Assert.AreEqual(before + 4, Value(Read(home, "Wealth")), .001f, "Happy, and everybody earns money while no staff is needed");
 
             happiness.SetValue(mood, -60);
             before = Value(Read(home, "Wealth"));
@@ -101,15 +101,6 @@ namespace PocketPlanet.PlayTests
             Assert.AreEqual(before, Value(Read(home, "Wealth")), "Unhappy");
 
             happiness.SetValue(mood, 50);
-            var lonely = Object.Instantiate(Resources.Load<GameObject>("Buildings/SmallHouses/Building_Small_001"))
-                .GetComponent(Game("Buildings.Building"));
-            yield return null;
-            lonely.transform.position = home.transform.position * 5;
-            before = Value(Read(lonely, "Wealth"));
-            Call(growth, "Advance", 12f);
-            Assert.AreEqual(before, Value(Read(lonely, "Wealth")), "No services in range");
-            Object.Destroy(lonely.gameObject);
-
             Assert.IsTrue((bool)Call(bank, "SimulateDay", 3), "Over budget");
             before = Value(Read(home, "Wealth"));
             bool settling = (bool)Read(Read(home, "Wealth"), "IsSettling");

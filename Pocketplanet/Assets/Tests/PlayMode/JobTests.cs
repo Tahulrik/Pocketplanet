@@ -51,6 +51,37 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator AHomeGetsWealthier_OnlyWhileSomebodyWhoLivesThereHasAJob_HoweverFarAway()
+		{
+			yield return PlaceHome(Middle(Here) - 1);
+			var homes = new[] { Home, Made };
+			((Behaviour)Game.GetComponent(GameType("Buildings.WealthGrowth"))).enabled = false;
+			Call(UnityEngine.Object.FindAnyObjectByType(GameType("BankEventHandler")), "SimulateDay", 1);
+			yield return Until(() => homes.All(HasResident), 30, "Nobody moved in");
+			Assert.AreEqual(0f, Growth(Home) + Growth(Made), "Nobody has a job");
+			yield return Build(Shop, Middle(Here) + 3);
+			yield return Staffed(Made);
+			var worker = WorkerAt(Made);
+			foreach (var home in homes)
+				Assert.AreEqual(home == Get<Component>(worker, "HomeBuilding") ? 4f : 0f, Growth(home), .01f);
+			((Behaviour)Game.GetComponent(GameType("Citizens.Jobs.LabourMarket"))).enabled = false;
+			UnityEngine.Object.Destroy(Made.gameObject);
+			yield return null;
+			Assert.IsNotNull(JobOf(worker), "The job outlives the shop for a moment");
+			Assert.AreEqual(0f, Growth(Home) + Growth(homes[1]), "The shop is gone");
+		}
+
+		static bool HasResident(Component home) => Get<IList>(home, "Inhabitants").Count > 0;
+
+		float Growth(Component home)
+		{
+			var wealth = Get<object>(home, "Wealth");
+			Call(wealth, "Set", -30f);
+			Call(Game.GetComponent(GameType("Buildings.WealthGrowth")), "Advance", 12f);
+			return Get<float>(wealth, "Value") + 30f;
+		}
+
+		[UnityTest]
 		public IEnumerator SomeoneTakesOverAfterADay()
 		{
 			yield return PlaceHome(Middle(Here) - 1);
@@ -142,6 +173,7 @@ namespace PocketPlanet.PlayTests
 			float before = Money(worker);
 			yield return new WaitForSeconds(10);
 			Assert.AreEqual(before, Money(worker), .01f);
+			Assert.AreEqual(0f, Growth(Get<Component>(worker, "HomeBuilding")));
 		}
 
 		[UnityTest]

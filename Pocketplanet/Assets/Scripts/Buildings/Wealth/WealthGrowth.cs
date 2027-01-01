@@ -58,7 +58,7 @@ namespace Buildings
 				if (wealth.IsSettling)
 					Settle(building, seconds);
 				else if (growing && wealth.CanRise && Neighbourhood.IsActive(building) &&
-					city.OutlookFor(building).Meets(WealthRules.NeedsAfter(wealth.Level)))
+					city.OutlookFor(building).Meets(WealthRules.NeedsOf(building)))
 					wealth.Grow(seconds);
 			}
 			Average = Survey();
@@ -105,9 +105,9 @@ namespace Buildings
 			var city = new Neighbourhood();
 			city.Refresh();
 			var outlook = city.OutlookFor(building);
-			var needs = WealthRules.NeedsAfter(wealth.Level);
+			var needs = WealthRules.NeedsOf(building);
 			if (outlook.Supporters < needs.Supporters)
-				return $"{(building is Building_Normal_Residence ? "Services" : "Homes")} {outlook.Supporters}/{needs.Supporters}";
+				return building is Building_Normal_Residence ? "Nobody earns money" : $"Homes {outlook.Supporters}/{needs.Supporters}";
 			if (outlook.Happiness is not { } happiness)
 				return "No residents";
 			return outlook.Meets(needs) ? "Growing" : $"Happiness {CityScale.Signed(Mathf.Floor(happiness))}, needs {CityScale.Signed(needs.Happiness)}";

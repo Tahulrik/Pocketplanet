@@ -49,18 +49,22 @@ namespace Buildings
 
 		public WealthOutlook OutlookFor(Building building)
 		{
+			if (building is Building_Normal_Residence)
+				return Outlook(HomeIncome.Earners(building), moods.TryGetValue(building, out var own) ? own : default);
 			int supporters = 0;
-			moods.TryGetValue(building, out var mood);
+			var mood = new Mood();
 			foreach (var other in Buildings)
 			{
 				if (other == building || !WealthRules.Supports(other, building) || !InRange(other, building) || !IsActive(other))
 					continue;
 				supporters++;
-				if (building is not Building_Normal_Residence)
-					mood += moods[other];
+				mood += moods[other];
 			}
-			return new WealthOutlook(supporters, mood.People == 0 ? null : (float)mood.Total / mood.People);
+			return Outlook(supporters, mood);
 		}
+
+		static WealthOutlook Outlook(int supporters, Mood mood) =>
+			new(supporters, mood.People == 0 ? null : (float)mood.Total / mood.People);
 
 		public static bool IsActive(Building building) => building != null && building.IsOperational && !building.IsOnFire;
 

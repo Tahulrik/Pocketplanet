@@ -24,8 +24,8 @@ The camera zooms out until the widest range of the building fits, measured to it
 
 | Icon | Text | Meaning | Rule |
 | --- | --- | --- | --- |
-| Gold | +, ++ | One plus for each level the building could now rise, if its people are happy enough | `WealthEffect`, within 2.5 |
-| Gold | 1/2 | The next level needs more neighbours. In red: growth stops, as a neighbour moves away | `WealthEffect` |
+| Gold | +, ++ | One plus for each level the building could now rise, if its people are happy enough. Only homes do this, for the other buildings near them, as homes get wealthier from the jobs of their residents | `WealthEffect`, within 2.5 |
+| Gold | 1/2 | The next level needs more homes nearby. In red: growth stops, as a neighbour moves away | `WealthEffect` |
 | Face | −10 | Smoke of a factory within 4 on foot. Only the worst one counts | `HappinessEffect` |
 | Face | +5 | A kind of shop that the home or workplace did not have in range yet. On a new home everything that changes the mood there is one number | `ShopEffect`, `HappinessEffect` |
 | Pizza | +, None | A home gets its first food shop in range, or has none and goes hungry | `ShopEffect` |
