@@ -61,12 +61,15 @@ namespace PocketPlanet.PlayTests
 
 		static float Health(Component monster) => Get<float>(monster, "Health");
 
+		// A new monster has no health until its first frame.
+		static bool IsHurt(Component monster) => Health(monster) is > 0f and < 100f;
+
 		[UnityTest]
 		public IEnumerator SoldiersShootANearbyMonster_AndGoHomeWhenItIsGone()
 		{
 			yield return BuildBase(Middle(Here));
 			var monster = Summon(Middle(Here) + 2);
-			yield return Until(() => Health(monster) < 100, 40);
+			yield return Until(() => IsHurt(monster), 40);
 			Assert.Greater(Soldiers.Length, 0);
 			Object.Destroy(monster.gameObject);
 			yield return Until(() => Soldiers.All(IsHome), 40);
@@ -119,7 +122,7 @@ namespace PocketPlanet.PlayTests
 				}
 				return inFront && behind;
 			}, 60);
-			yield return Until(() => Health(monster) < 100, 30);
+			yield return Until(() => IsHurt(monster), 30);
 			yield return Until(() => !Get<bool>(jet, "IsOut"), 60);
 			Assert.AreEqual("Deck", jet.transform.parent.name);
 			yield return Until(() => Soldiers.All(IsHome), 10);
@@ -199,7 +202,7 @@ namespace PocketPlanet.PlayTests
 		public IEnumerator TheArmoryMakesWeaponsStronger()
 		{
 			yield return BuildBase(Middle(Here));
-			var armory = ((IEnumerable)Get<object>(Get<object>(Made, "Workplace"), "All")).Cast<object>().First();
+			var armory = Get<IEnumerable>(Made, "InteriorRooms").Cast<object>().First();
 			float before = (float)Call(Made, "Strengthen", 10f);
 			Set(armory, "<IsUnderConstruction>k__BackingField", true);
 			Call(armory, "FinishWork");
