@@ -17,6 +17,9 @@ namespace Buildings
         public int DoorLeaves { get; private set; }
         public string BoardArt { get; }
 
+        /// <summary>Where flames come out. Without windows that is the way in.</summary>
+        public IReadOnlyList<Rect> Hearths => windows.Count > 0 ? windows : new[] { Door };
+
         /// <summary>Everything that can light up. The way in comes first.</summary>
         public IReadOnlyList<Rect> Glass => glass ??= DoorAndWindows();
 
@@ -173,6 +176,10 @@ namespace Buildings
                 ["Airport"] = new FacadeMap(null, 480, 60, 180, 200).Row(250, 710, 950, 1190, 1430, 1670).GlassHall(460, 12, 2),
                 ["Harbor"] = new FacadeMap(null, 320, 50, 160, 220).Row(130, 120, 560),
                 ["SubwayStation"] = new FacadeMap(null, 460, 30, 280).WithLeaves(0).Row(110, 130, 290, 790, 950),
+                ["FactorySmall"] = new FacadeMap(null, 600, 40, 140, 200).Row(120, 100),
+                ["AirportSmall"] = new FacadeMap(null, 110, 60, 180, 200).Row(100, 330, 450, 570),
+                ["HarborSmall"] = new FacadeMap(null, 300, 50, 160, 220).Row(130, 110),
+                ["SubwayStationSmall"] = new FacadeMap(null, 140, 30, 280).WithLeaves(0),
                 ["BunkerEntrance"] = entrance,
                 ["Bank"] = new FacadeMap(null, 350, 90, 280)
                     .Row(170, 130, 730).Row(320, 130, 330, 530, 730).Row(470, 130, 330, 530, 730),

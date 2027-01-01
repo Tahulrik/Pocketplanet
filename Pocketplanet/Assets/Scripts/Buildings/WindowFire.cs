@@ -13,7 +13,7 @@ namespace Buildings
 
         public static WindowFire[] Plan(FacadeMap map, float height, float phase)
         {
-            var panes = map.Windows;
+            var panes = map.Hearths;
             var plan = new WindowFire[panes.Count];
             var start = panes[0].center;
             float furthest = .01f;
@@ -41,6 +41,8 @@ namespace Buildings
             this.reach = reach;
             this.seed = seed;
         }
+
+        public float Sill => sill.y;
 
         float Strength(float spread) => Mathf.Clamp01((spread - delay) / .23f);
 

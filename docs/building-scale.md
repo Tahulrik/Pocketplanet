@@ -19,6 +19,8 @@ The electricity and water plants use the same single doorway and window modules.
 
 Fire station, hospital, police and military base start with only their ground floor, about as wide as a small house and lower. Their first upgrade gives them the full front (`fullFront` on the prefab). The plot is as wide as the full front from the start (`width` of `PlanetFootprint`), so an upgrade never lacks room. Stations saved before this keep the size they had, and their upgrade still gives them the taller front in `Resources/StationFronts`. `AgentScripts/make-station-art.py` draws the small fronts from the full ones, and `AgentScripts/StationSizeCheck.cs` takes pictures of every step in Play Mode.
 
+Harbor, airport, factory and subway station ([GrowingLandmark](../Pocketplanet/Assets/Scripts/Buildings/GrowingLandmark.cs)) work the same way. One upgrade for 25 points and 90 seconds of work gives them the full front and 100 more health. Nothing else depends on the size: seats, waiting places, range and rooms are the same from the start. One saved before this counts as grown. `make-landmark-art.py` draws their small fronts and `LandmarkSizeCheck.cs` takes the pictures.
+
 ## Façade openings
 
 [FacadeMap](../Pocketplanet/Assets/Scripts/Buildings/FacadeMap.cs) pairs the active sprite name with its windows, doorway and optional boarding artwork. Add new layouts in source pixels from the bottom left, starting at the lowest sill and working up. The first window is the ignition point. Reuse a layout for colour variants with identical openings.

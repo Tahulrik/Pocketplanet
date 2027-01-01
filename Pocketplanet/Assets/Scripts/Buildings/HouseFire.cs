@@ -77,7 +77,8 @@ namespace Buildings
             for (int i = 0; i < windows.Length; i++)
             {
                 ref readonly var window = ref windows[i];
-                window.Damage(openings, i, age, spread);
+                if (i < openings.Map.Windows.Count)
+                    window.Damage(openings, i, age, spread);
                 if (!window.Active(spread))
                     continue;
 
@@ -85,7 +86,7 @@ namespace Buildings
                 if (draw)
                     window.Draw(mesh, age, spread, heat, height);
 
-                float tip = openings.Map.Windows[i].yMin + height;
+                float tip = window.Sill + height;
                 if (tip > highest)
                 {
                     highest = tip;

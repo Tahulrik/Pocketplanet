@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Buildings
 {
 	/// <summary>A building that sends one ship or plane back and forth to another of its kind.</summary>
-	public abstract class Terminal : Building, ILandmark
+	public abstract class Terminal : GrowingLandmark
 	{
 		static readonly List<Terminal> terminals = new();
 		internal static IReadOnlyList<Terminal> All => terminals;
