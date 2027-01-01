@@ -4,7 +4,7 @@ Every building above ground can be moved, the bank included: tap it, press Move,
 
 The selector at the left edge lights the layer it lands in. Hovering over another layer there, with the mouse or a finger, switches to it at once (`LayerPicker`). The swipe with two fingers works too. A new building held from the Build menu has the same selector.
 
-- It costs 2 points and takes as long as building it new (20 to 60 seconds). Both are in `Buildings/Moving/MoveRules.cs`.
+- It costs 2 points and takes as long as building it new (20 seconds to 2.5 minutes). Both are in `Buildings/Moving/MoveRules.cs`.
 - Green scaffolding stands around the building and on the new plot. The building keeps working at the old place until the time is up, then it stands at the new one with everything it had.
 - Both plots stay taken until then. The old one is free afterwards.
 - A move can't start during a fire or other work. A fire, somebody looking inside or a spaceplane in the air makes it wait.
