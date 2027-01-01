@@ -34,11 +34,11 @@ namespace PocketPlanet.PlayTests
             var wealth = NewWealth();
             Assert.AreEqual("Modest", Level(wealth));
             Pass(wealth, "Grow", 60);
-            Assert.AreEqual(2.5f, Value(wealth), .01f);
-            Pass(wealth, "Grow", 62);
+            Assert.AreEqual(30, Value(wealth), .01f);
             Assert.AreEqual("Comfortable", Level(wealth));
             Pass(wealth, "Grow", 500);
-            Assert.AreEqual(4f, Value(wealth));
+            Assert.AreEqual(100, Value(wealth));
+            Assert.AreEqual("Wealthy", Level(wealth));
             Assert.IsFalse((bool)Read(wealth, "CanRise"));
         }
 
@@ -48,12 +48,15 @@ namespace PocketPlanet.PlayTests
             var wealth = NewWealth();
             Call(wealth, "Lower");
             Call(wealth, "Lower");
-            Assert.AreEqual(2f, Value(wealth));
-            Assert.IsFalse((bool)Read(wealth, "CanFall"));
+            Assert.AreEqual(10, Value(wealth));
             Pass(wealth, "Settle", 30);
-            Assert.AreEqual(1f, Value(wealth), .01f);
+            Assert.AreEqual(-30, Value(wealth), .01f);
             Pass(wealth, "Settle", 31);
-            Assert.AreEqual(0f, Value(wealth));
+            Assert.AreEqual(-70, Value(wealth));
+            Call(wealth, "Lower");
+            Assert.IsFalse((bool)Read(wealth, "CanFall"));
+            Pass(wealth, "Settle", 31);
+            Assert.AreEqual(-100, Value(wealth));
             Assert.IsFalse((bool)Read(wealth, "IsSettling"));
             Call(wealth, "Raise");
             Pass(wealth, "Settle", 31);
@@ -67,8 +70,8 @@ namespace PocketPlanet.PlayTests
             Pass(wealth, "Grow", 60);
             Call(wealth, "Lower");
             Pass(wealth, "Settle", 31);
-            Assert.AreEqual(1.5f, Value(wealth), .01f);
-            Assert.AreEqual("Poor", Level(wealth));
+            Assert.AreEqual(-10, Value(wealth), .01f);
+            Assert.AreEqual("Modest", Level(wealth));
         }
 
         [UnityTest]
@@ -87,17 +90,17 @@ namespace PocketPlanet.PlayTests
             var mood = ((GameObject)residents[0]).GetComponent("PersonMood");
             var happiness = mood.GetType().GetField("happiness", Any);
 
-            happiness.SetValue(mood, 90);
+            happiness.SetValue(mood, 50);
             float before = Value(Read(home, "Wealth"));
             Call(growth, "Advance", 12f);
-            Assert.AreEqual(before + .1f, Value(Read(home, "Wealth")), .001f, "Two services and happy");
+            Assert.AreEqual(before + 4, Value(Read(home, "Wealth")), .001f, "Two services and happy");
 
-            happiness.SetValue(mood, 20);
+            happiness.SetValue(mood, -60);
             before = Value(Read(home, "Wealth"));
             Call(growth, "Advance", 12f);
             Assert.AreEqual(before, Value(Read(home, "Wealth")), "Unhappy");
 
-            happiness.SetValue(mood, 90);
+            happiness.SetValue(mood, 50);
             var lonely = Object.Instantiate(Resources.Load<GameObject>("Buildings/SmallHouses/Building_Small_001"))
                 .GetComponent(Game("Buildings.Building"));
             yield return null;
@@ -157,6 +160,17 @@ namespace PocketPlanet.PlayTests
             yield return null;
             Assert.AreEqual("Medium", home.GetType().GetField("buildingSize", Any).GetValue(home).ToString());
             Assert.AreSame(wealth, Read(home, "Wealth"));
+        }
+
+        [Test]
+        public void AnOlderSaveKeepsItsLookAndLevel([Values(0, .5f, 1, 1.9f, 2, 2.5f, 3, 4)] float levels)
+        {
+            var saved = Activator.CreateInstance(Game("Saving.SavedValues"));
+            saved.GetType().GetMethod("Set", new[] { typeof(string), typeof(float) }).Invoke(saved, new object[] { "wealth", levels });
+            var wealth = NewWealth();
+            Call(wealth, "Load", saved);
+            Assert.AreEqual(levels, (float)Read(wealth, "Look"), .001f);
+            Assert.GreaterOrEqual((int)Read(wealth, "Level"), Mathf.FloorToInt(levels));
         }
 
         static IEnumerator LoadCity()

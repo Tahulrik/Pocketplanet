@@ -8,7 +8,9 @@ namespace Citizens
 	{
 		HomeRoom currentRoom;
 		public int Comfort => currentRoom?.Benefit == RoomBenefit.Comfort ? currentRoom.Bonus : 0;
-		int happiness = 50;
+		int happiness = CityScale.Start;
+		// Without this limit, many evenings at home would make up for any budget.
+		const int HappiestFromVisits = 60;
 		const int ChatBonus = 3;
 		const int RobberyPenalty = 10;
 		readonly FadingMood holiday = new();
@@ -43,7 +45,7 @@ namespace Citizens
 				penalty += DamagePenalty(home) + robbery.BonusAt(Time.time)
 					+ (civilian != null ? civilian.Job?.Penalty ?? 0 : 0) + overtime.BonusAt(Time.time);
 				int shops = civilian != null && Reach.Land != null ? DailyPlaces.Of(civilian).ShopBonus : 0;
-				return Mathf.Clamp(happiness + shops + holiday.BonusAt(Time.time) + chat.BonusAt(Time.time) + morale + (PlanetDistricts.Current?.Orbit.Bonus ?? 0) - penalty, 0, 100)
+				return Mathf.Clamp(happiness + shops + holiday.BonusAt(Time.time) + chat.BonusAt(Time.time) + morale + (PlanetDistricts.Current?.Orbit.Bonus ?? 0) - penalty, CityScale.Lowest, CityScale.Highest)
 					+ (IsBackFromSpace ? spaceBoost : 0);
 			}
 		}
@@ -61,7 +63,7 @@ namespace Citizens
 		public void EndVisit(bool completed)
 		{
 			if (completed && currentRoom?.Benefit == RoomBenefit.Happiness)
-				happiness = Mathf.Min(100, happiness + currentRoom.Bonus);
+				happiness = Mathf.Min(HappiestFromVisits, happiness + currentRoom.Bonus);
 			currentRoom = null;
 		}
 

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Buildings
 {
-	// Rubbish, weeds and washing on the front of a poor building; flowers, lanterns and a carpet on a rich one.
+	// Rubbish, weeds and washing on the front of a poor building; hedges, lanterns and a carpet on a rich one.
 	internal sealed class FacadeDetails
 	{
 		const float Block = .01f;
@@ -25,7 +25,6 @@ namespace Buildings
 		static readonly Color32 Carpet = new(184, 38, 58, 255);
 		static readonly Color32 CarpetShade = new(130, 24, 48, 255);
 		static readonly Color32[] Washing = { new(214, 220, 226, 255), new(190, 92, 78, 255), new(94, 128, 168, 255), new(206, 176, 104, 255) };
-		static readonly Color32[] Flowers = { new(255, 110, 130, 255), new(255, 214, 92, 255), new(250, 246, 240, 255), new(190, 120, 226, 255) };
 
 		readonly List<WealthDetail> details = new();
 		readonly System.Random random;
@@ -46,7 +45,8 @@ namespace Buildings
 			AddRubbish();
 			AddWeeds();
 			foreach (var window in windows)
-				AddAtWindow(InBlocks(window));
+				if (random.NextDouble() < .4)
+					AddWashing(InBlocks(window));
 			AddEntrance();
 		}
 
@@ -54,13 +54,6 @@ namespace Buildings
 		{
 			var min = Vector2Int.RoundToInt(area.min / Block);
 			return new RectInt(min, Vector2Int.RoundToInt(area.max / Block) - min);
-		}
-
-		void AddAtWindow(RectInt window)
-		{
-			if (window.yMin > door.yMax && random.NextDouble() < .4)
-				AddWashing(window);
-			AddFlowerBox(window);
 		}
 
 		void AddRubbish()
@@ -112,22 +105,12 @@ namespace Buildings
 
 		void AddWashing(RectInt window)
 		{
+			if (window.yMin <= door.yMax)
+				return;
 			float turn = Turn();
 			Add(window.xMin - 2, window.yMin - 1, window.width + 4, 1, Line, WealthLevel.Poor, turn);
 			for (int x = window.xMin - 1; x < window.xMax; x += 4)
 				Add(x, window.yMin - 1 - random.Next(3, 5), 3, 4, Washing[random.Next(Washing.Length)], WealthLevel.Poor, turn);
-		}
-
-		void AddFlowerBox(RectInt window)
-		{
-			const WealthLevel level = WealthLevel.Comfortable;
-			float turn = Turn();
-			Add(window.xMin, window.yMin - 4, window.width, 2, Box, level, turn);
-			Add(window.xMin, window.yMin - 2, window.width, 1, LeafDark, level, turn);
-			for (int x = window.xMin; x < window.xMax; x += 2)
-				Add(x, window.yMin - 1, 1, 1, random.Next(3) == 0 ? Leaf : Flowers[random.Next(Flowers.Length)], level, turn);
-			Add(window.xMin, window.yMin - 3, window.width, 1, Gold, WealthLevel.Wealthy, turn);
-			Add(window.xMin, window.yMin - 4, window.width, 1, GoldShade, WealthLevel.Wealthy, turn);
 		}
 
 		void AddEntrance()

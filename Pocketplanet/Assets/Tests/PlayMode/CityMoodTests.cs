@@ -44,12 +44,13 @@ namespace PocketPlanet.PlayTests
             int happiness = (int)Read(resident, "Happiness");
             Call(mood, "Refresh");
             float before = PlanetMood;
-            Assert.AreEqual((Convert.ToSingle(Read(mood, "Average")) - 50) / 50, before, .001f);
+            Assert.GreaterOrEqual(before, 0, "A new city starts on the good side");
 
-            mood.GetType().GetProperty("BudgetMorale").SetValue(mood, -25);
-            Assert.AreEqual(happiness - 30, Read(resident, "Happiness"), "Every resident feels the budget");
+            mood.GetType().GetProperty("BudgetMorale").SetValue(mood, -75);
+            Assert.AreEqual(happiness - 80, Read(resident, "Happiness"), "Every resident feels the budget");
             Call(mood, "Refresh");
-            Assert.AreEqual(before - .6f, PlanetMood, .001f, "So does the planet");
+            Assert.AreEqual((Convert.ToSingle(Read(mood, "Average")) + 20) / 80, PlanetMood, .001f, "So does the planet");
+            Assert.Less(PlanetMood, -.3f);
         }
 
         [UnityTest]
@@ -58,7 +59,7 @@ namespace PocketPlanet.PlayTests
             yield return LoadCity();
             Assert.IsTrue((bool)Call(bank, "SimulateDay", 1));
             foreach (var person in Object.FindObjectsByType(Game("Citizens.PersonMood")))
-                person.GetType().GetField("happiness", Any).SetValue(person, 0);
+                person.GetType().GetField("happiness", Any).SetValue(person, -100);
             Call(mood, "Refresh");
             float gloomy = PlanetMood;
             Assert.Less(gloomy, 0);
@@ -67,6 +68,33 @@ namespace PocketPlanet.PlayTests
             Call(mood, "Refresh");
             Assert.AreEqual(gloomy, PlanetMood, .001f);
         }
+
+        [Test]
+        public void NothingLooksBadBeforeMinusTwenty([Values(-20, -5, 0, 10)] int value) => Assert.AreEqual(0, Look(value));
+
+        [Test]
+        public void TheLookReachesBothEnds()
+        {
+            Assert.Less(Look(-21), 0);
+            Assert.AreEqual(-1, Look(-100));
+            Assert.Greater(Look(11), 0);
+            Assert.AreEqual(1, Look(60));
+        }
+
+        [UnityTest]
+        public IEnumerator AnOlderSaveKeepsItsDistanceFromTheStart()
+        {
+            yield return LoadCity();
+            foreach (var (old, now) in new[] { (50, 10), (100, 60), (0, -40) })
+            {
+                var saved = Activator.CreateInstance(Game("Saving.SavedValues"));
+                saved.GetType().GetMethod("Set", new[] { typeof(string), typeof(int) }).Invoke(saved, new object[] { "happiness", old });
+                Call(resident, "Load", saved);
+                Assert.AreEqual(now, resident.GetType().GetField("happiness", Any).GetValue(resident));
+            }
+        }
+
+        static float Look(float value) => (float)Game("CityScale").GetMethod("Look", Any).Invoke(null, new object[] { value, 60f });
 
         IEnumerator LoadCity()
         {

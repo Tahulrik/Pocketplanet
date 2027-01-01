@@ -27,7 +27,7 @@ namespace Citizens.Actions
 
 		internal static bool IsWorthIt(Building_Normal building) => building is not Building_Normal_Service_Restaurant_ItalianRestaurant
 			&& building.IsOperational && !building.IsOnFire
-			&& (building.Wealth.HasAny || building is Building_Normal_Service { moneyAmount: > 0 });
+			&& (building.Wealth.CanFall || building is Building_Normal_Service { moneyAmount: > 0 });
 
 		bool CanGoOn => target != null && target.Ready && !target.IsOnFire;
 

@@ -37,7 +37,7 @@ namespace Buildings
 				enabled = false;
 				return;
 			}
-			int next = Mathf.RoundToInt(building.Wealth.Value * Steps);
+			int next = Mathf.RoundToInt(building.Wealth.Look * Steps);
 			if (next == step && facade.sprite == art && facade.color == tint)
 				return;
 			if (facade.sprite != art)

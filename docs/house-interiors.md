@@ -32,7 +32,7 @@ Select a building in the city to see **Damaged** or **Wrecked** after its name. 
 
 ![Abysmal, poor, modest, comfortable, wealthy, and a wrecked comfortable home](superpowers/previews/wealth-levels.png)
 
-Buildings are abysmal, poor, modest, comfortable or wealthy, and start modest. Wealth only changes the look of the rooms. Choose **Info** on a building to see its level and what it needs to grow.
+Buildings are abysmal, poor, modest, comfortable or wealthy, and start modest. Wealth changes the look of the rooms, and decides how far rooms in homes can be upgraded. Choose **Info** on a building to see its level and what it needs to grow.
 
 A building grows slowly while enough supporting buildings stand nearby and residents are happy enough. Homes need services and other buildings need homes. Nearby means about four small houses to each side. Growth pauses in a week over budget. A good budget event raises one building regardless. Bad ones lower a quarter or half of the city.
 
@@ -60,6 +60,8 @@ The launch bay stays locked and empty until the silo has a missile launcher. See
 
 A home has four, six or eight rooms, depending on its [plot](plots.md). The first four are one of each kind. A bigger plot adds a guest room, a den, a hobby room and a dining room with the bonuses of a bedroom, living room, study and kitchen. Each room starts at level 1. Spending one game point buys the next level. The bonus at the new level replaces the previous bonus.
 
+Level 2 needs a Comfortable home (20 wealth) and level 3 a Wealthy one (60). When the wealth of a home falls below that, its rooms drop to the level it can still afford, and an upgrade that was under way is stopped and paid back. Rooms only drop while wealth is falling, so homes from before this rule keep theirs until then. Other buildings have no such limit.
+
 | Room | Level 2 | Level 3 | Effect |
 | --- | --- | --- | --- |
 | Bedroom | Cotton quilt +2 | Canopy bed +4 | Comfort while resting |
@@ -67,7 +69,7 @@ A home has four, six or eight rooms, depending on its [plot](plots.md). The firs
 | Living room | Plush sofa +3 | Fireside lounge +6 | Comfort while relaxing |
 | Kitchen | Breakfast nook +1 | Family table +3 | Happiness after eating |
 
-Comfort ends when the citizen leaves. Happiness starts at 50 and caps at 100. An interrupted visit earns no happiness. House expansion transfers furniture through the construction site. Demolition removes it. The game keeps room levels in memory for the current session.
+Comfort ends when the citizen leaves. Visits lift happiness to 60 at most, on a scale from -100 to 100 that starts at 10. An interrupted visit earns no happiness. House expansion transfers furniture through the construction site. Demolition removes it. The game keeps room levels in memory for the current session.
 
 ## Simulation
 

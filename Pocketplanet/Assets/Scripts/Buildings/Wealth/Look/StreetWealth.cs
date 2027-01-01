@@ -30,7 +30,7 @@ namespace Buildings
 			var planet = PlanetHost.Active.Planet;
 			var places = growth.Buildings.Where(building => building != null && building.Ready)
 				.Select(building => (Arc: planet.Frame.ToCoord(building.transform.position).Arc,
-					Wealth: Mathf.Round(building.Wealth.Value * Smoothing) / Smoothing / (int)WealthLevel.Wealthy))
+					Wealth: Mathf.Round(building.Wealth.Look * Smoothing) / Smoothing / (int)WealthLevel.Wealthy))
 				.OrderBy(place => place.Arc).ToArray();
 			int state = places.Aggregate(places.Length, (hash, place) => hash * 397 ^ place.GetHashCode());
 			if (state == shown)

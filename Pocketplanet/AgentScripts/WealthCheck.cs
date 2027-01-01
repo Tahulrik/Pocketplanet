@@ -24,7 +24,7 @@ public static class WealthCheck
 			string name = path.Substring(path.IndexOf('/') + 1);
 			for (int level = 0; level <= 4; level++)
 			{
-				wealth.GetType().GetProperty("Value").SetValue(wealth, (float)level);
+				wealth.GetType().GetProperty("Value").SetValue(wealth, level * 50f - 100);
 				await Awaitable.WaitForSecondsAsync(1f);
 				ScreenCapture.CaptureScreenshot($"Temp/wealth-{name}-{level}.png");
 				await Awaitable.WaitForSecondsAsync(.3f);

@@ -66,7 +66,7 @@ internal sealed class HouseCutaway
 	{
 		for (int i = 0; i < Tiles.Length; i++)
 		{
-			Tiles[i].ShowWealth(house.Wealth.Value);
+			Tiles[i].ShowWealth(house.Wealth.Look);
 			Tiles[i].ShowDamage(house.StageOfRoom(i));
 			Tiles[i].ShowWork();
 		}

@@ -26,7 +26,7 @@ public static class DebugMenuCheck
         if (!Application.isPlaying)
             return "skipped: not playing";
         string report = "";
-        foreach (var (happiness, wealth) in new[] { ("0", "1"), ("25", "2"), ("50", "3"), ("75", "4"), ("100", "5"), ("Auto", "Auto") })
+        foreach (var (happiness, wealth) in new[] { ("-100", "-100"), ("-50", "-50"), ("0", "0"), ("50", "50"), ("100", "100"), ("Auto", "Auto") })
         {
             Press("Happiness " + happiness);
             Press("Wealth " + wealth);

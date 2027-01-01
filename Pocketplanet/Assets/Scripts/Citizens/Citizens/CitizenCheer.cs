@@ -6,7 +6,8 @@ namespace Citizens
 	[DisallowMultipleComponent]
 	public sealed class CitizenCheer : MonoBehaviour
 	{
-		internal const int HappyFrom = 65;
+		internal const int HappyFrom = 25;
+		const float HappiestFrom = 60;
 		const float HopHeight = 0.05f;
 		const float HopSeconds = 0.3f;
 		const float LongestWait = 9f;
@@ -52,7 +53,7 @@ namespace Citizens
 		{
 			hopping = false;
 			SetHeight(0f);
-			float joy = Mathf.InverseLerp(HappyFrom, 100f, person.mood.Happiness);
+			float joy = Mathf.InverseLerp(HappyFrom, HappiestFrom, person.mood.Happiness);
 			nextHop = Time.time + Mathf.Lerp(LongestWait, ShortestWait, joy) * Random.Range(0.7f, 1.3f);
 		}
 

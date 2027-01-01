@@ -12,6 +12,8 @@ internal sealed class VitalChip
 	const float TextLeft = 74;
 	const float BarWidth = 150;
 	const float BarHeight = 14;
+	const float MiddleWidth = 4;
+	const float FairReach = .2f;
 	const int FontSize = 24;
 	static readonly Color Good = new Color32(24, 150, 104, 255);
 	static readonly Color Fair = new Color32(236, 168, 52, 255);
@@ -32,8 +34,8 @@ internal sealed class VitalChip
 		state.rectTransform.offsetMin = new Vector2(TextLeft, 30);
 		state.rectTransform.offsetMax = new Vector2(0, -6);
 		Child(frame, "Bar back", TextLeft + BarWidth / 2, -12, new Vector2(BarWidth, BarHeight), HudFrame.Slate);
-		bar = Child(frame, "Bar", TextLeft, -12, new Vector2(0, BarHeight), Good);
-		bar.rectTransform.pivot = new Vector2(0, .5f);
+		bar = Child(frame, "Bar", TextLeft + BarWidth / 2, -12, new Vector2(0, BarHeight), Good);
+		Child(frame, "Bar middle", TextLeft + BarWidth / 2, -12, new Vector2(MiddleWidth, BarHeight + 6), HudFrame.Ink);
 		arrow = Child(frame, name + " trend", Width - 14 - ArrowSize / 2, 2, new Vector2(ArrowSize, ArrowSize), Color.white, PixelIcon.Level);
 	}
 
@@ -47,13 +49,15 @@ internal sealed class VitalChip
 
 	internal Sprite Icon { set => icon.sprite = value; }
 
+	/// <summary>The bar grows from the middle: to the left down to -1, to the right up to 1.</summary>
 	internal void Show(string text, float share, TrendDirection trend)
 	{
-		share = Mathf.Clamp01(share);
+		share = Mathf.Clamp(share, -1, 1);
 		if (state.text != text)
 			state.text = text;
-		bar.rectTransform.sizeDelta = new Vector2(Mathf.Round(BarWidth * share), BarHeight);
-		bar.color = share < .4f ? Poor : share < .6f ? Fair : Good;
+		bar.rectTransform.pivot = new Vector2(share < 0 ? 1 : 0, .5f);
+		bar.rectTransform.sizeDelta = new Vector2(Mathf.Round(BarWidth / 2 * Mathf.Abs(share)), BarHeight);
+		bar.color = share < -FairReach ? Poor : share < FairReach ? Fair : Good;
 		arrow.sprite = trend switch
 		{
 			TrendDirection.Rising => PixelIcon.Up,

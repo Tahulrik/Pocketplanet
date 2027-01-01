@@ -25,6 +25,8 @@ internal sealed class RoomInspector
 	int points = -1;
 	int secondsLeft;
 	int? staffed;
+	int level;
+	string upgradeLock;
 	bool asking;
 	int SecondsLeft => Room.IsUnderConstruction ? Mathf.CeilToInt(Room.SecondsLeft) : -1;
 
@@ -96,7 +98,8 @@ internal sealed class RoomInspector
 			return;
 		if (portrait != null && (portrait.Root == null || Person == null || !house.PeopleInside.Contains(Person.gameObject)))
 			Dismiss();
-		else if (house.Staff?.Present != staffed || points != GameHandler.Instance.gamePoints || secondsLeft != SecondsLeft)
+		else if (house.Staff?.Present != staffed || points != GameHandler.Instance.gamePoints || secondsLeft != SecondsLeft
+			|| level != Room.Level || upgradeLock != Room.UpgradeLock)
 			Refresh();
 	}
 
@@ -120,6 +123,8 @@ internal sealed class RoomInspector
 		staffed = house.Staff?.Present;
 		points = GameHandler.Instance.gamePoints;
 		secondsLeft = SecondsLeft;
+		level = Room.Level;
+		upgradeLock = Room.UpgradeLock;
 		wallet.gameObject.SetActive(person == null);
 		wallet.text = $"{points} pt{(points == 1 ? "" : "s")}";
 		viewRoom.gameObject.SetActive(person != null);
@@ -129,7 +134,7 @@ internal sealed class RoomInspector
 			heading.text = Activity(person);
 			item.text = CharacterNames.Of(person.gameObject);
 			effect.text = person.mood != null
-				? $"Comfort  +{person.mood.Comfort}     Happiness  {person.mood.Happiness}/100"
+				? $"Comfort  +{person.mood.Comfort}     Happiness  {CityScale.Signed(person.mood.Happiness)}"
 				: Room.Name;
 			return;
 		}
@@ -172,6 +177,12 @@ internal sealed class RoomInspector
 		if (Room.IsUnderConstruction)
 		{
 			SetButton(WorkTimes.Left(Room.SecondsLeft), false);
+			return;
+		}
+		if (upgradeLock != null)
+		{
+			asking = false;
+			SetButton(upgradeLock, false);
 			return;
 		}
 		bool affordable = points >= InteriorRoom.Price;

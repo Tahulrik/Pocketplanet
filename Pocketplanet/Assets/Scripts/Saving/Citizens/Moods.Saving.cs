@@ -23,10 +23,14 @@ namespace Citizens
 
 	public partial class PersonMood
 	{
+		const string Saved = "happinessPoints";
+		const string SavedFromZero = "happiness";
+		const int OldStart = 50;
+
 		internal void Save(SavedValues to)
 		{
 			float now = Time.time;
-			to.Set("happiness", happiness);
+			to.Set(Saved, happiness);
 			holiday.Save(to, nameof(holiday), now);
 			chat.Save(to, nameof(chat), now);
 			robbery.Save(to, nameof(robbery), now);
@@ -40,7 +44,7 @@ namespace Citizens
 		internal void Load(SavedValues from)
 		{
 			float now = Time.time;
-			happiness = Mathf.Clamp(from.Whole("happiness", happiness), 0, 100);
+			happiness = Mathf.Clamp(SavedHappiness(from), CityScale.Lowest, HappiestFromVisits);
 			holiday.Load(from, nameof(holiday), now);
 			chat.Load(from, nameof(chat), now);
 			robbery.Load(from, nameof(robbery), now);
@@ -51,6 +55,11 @@ namespace Citizens
 			spaceUntil = now + from.Number("spaceLeft");
 			TravellerStar.Show(GetComponent<CitizenBehaviour>());
 		}
+
+		// Older saves went from 0 to 100.
+		int SavedHappiness(SavedValues from) => !from.Has(Saved) && from.Has(SavedFromZero)
+			? from.Whole(SavedFromZero) - OldStart + CityScale.Start
+			: from.Whole(Saved, happiness);
 	}
 
 	public sealed partial class ShoppingNeeds

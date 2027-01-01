@@ -15,10 +15,16 @@ namespace Buildings{
 		/// <summary>As many as fit on its plot.</summary>
 		public HomeRooms Rooms
 		{
-			get => rooms ??= new HomeRooms(PlotRules.For(this).HomeRooms);
+			get
+			{
+				if (rooms == null)
+					Rooms = new HomeRooms();
+				return rooms;
+			}
 			internal set
 			{
 				rooms = value;
+				rooms.SetHome(this);
 				rooms.GrowTo(PlotRules.For(this).HomeRooms);
 			}
 		}

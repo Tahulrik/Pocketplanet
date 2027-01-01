@@ -8,19 +8,19 @@ namespace Buildings
 		readonly Neighbourhood city = new();
 		BankEventHandler bank;
 		float elapsed;
-		WealthLevel? fixedLevel;
+		float? fixedPoints;
 
-		internal WealthLevel? Fixed
+		internal float? Fixed
 		{
-			get => fixedLevel;
+			get => fixedPoints;
 			set
 			{
-				fixedLevel = value;
+				fixedPoints = value;
 				Advance(0);
 			}
 		}
 
-		/// <summary>The average of all working buildings, from 0 for abysmal to 4 for wealthy. Nothing while there are none.</summary>
+		/// <summary>The average of all working buildings, on the CityScale. Nothing while there are none.</summary>
 		internal float? Average { get; private set; }
 
 		internal System.Collections.Generic.IReadOnlyList<Building> Buildings => city.Buildings;
@@ -41,10 +41,10 @@ namespace Buildings
 		void Advance(float seconds)
 		{
 			city.Refresh();
-			if (fixedLevel is { } level)
+			if (fixedPoints is { } points)
 			{
 				foreach (var building in city.Buildings)
-					building.Wealth.Pretend(level);
+					building.Wealth.Pretend(points);
 				Average = Survey();
 				return;
 			}
@@ -56,12 +56,20 @@ namespace Buildings
 					continue;
 				var wealth = building.Wealth;
 				if (wealth.IsSettling)
-					wealth.Settle(seconds);
+					Settle(building, seconds);
 				else if (growing && wealth.CanRise && Neighbourhood.IsActive(building) &&
 					city.OutlookFor(building).Meets(WealthRules.NeedsAfter(wealth.Level)))
 					wealth.Grow(seconds);
 			}
 			Average = Survey();
+		}
+
+		static void Settle(Building building, float seconds)
+		{
+			bool isFalling = building.Wealth.IsFalling;
+			building.Wealth.Settle(seconds);
+			if (isFalling && building is Building_Normal_Residence home)
+				home.Rooms.DropTo(building.Wealth.Level);
 		}
 
 		float? Survey()
@@ -81,7 +89,7 @@ namespace Buildings
 		public static string Describe(Building building)
 		{
 			var wealth = building.Wealth;
-			return $"{wealth.Level} · {Progress(building, wealth)}";
+			return $"{wealth.Level} {CityScale.Signed(wealth.Value)} · {Progress(building, wealth)}";
 		}
 
 		static string Progress(Building building, BuildingWealth wealth)
@@ -100,7 +108,9 @@ namespace Buildings
 			var needs = WealthRules.NeedsAfter(wealth.Level);
 			if (outlook.Supporters < needs.Supporters)
 				return $"{(building is Building_Normal_Residence ? "Services" : "Homes")} {outlook.Supporters}/{needs.Supporters}";
-			return outlook.Meets(needs) ? "Growing" : $"Happiness {Mathf.FloorToInt(outlook.Happiness ?? 0)}/{needs.Happiness}";
+			if (outlook.Happiness is not { } happiness)
+				return "No residents";
+			return outlook.Meets(needs) ? "Growing" : $"Happiness {CityScale.Signed(Mathf.Floor(happiness))}, needs {CityScale.Signed(needs.Happiness)}";
 		}
 	}
 }

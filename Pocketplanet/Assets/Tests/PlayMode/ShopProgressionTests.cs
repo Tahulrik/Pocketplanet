@@ -208,6 +208,7 @@ namespace PocketPlanet.PlayTests
 			yield return null;
 			yield return null;
 			var rooms = Get<IEnumerable>(Get<object>(home, "Rooms"), "All").Cast<object>().ToArray();
+			Call(Get<object>(home, "Wealth"), "Set", 100f);
 			UpgradeRoom(rooms[0]);
 			Simulate(4);
 			StringAssert.Contains("House downsized", Get<string>(days, "Outcome"));
@@ -351,6 +352,7 @@ namespace PocketPlanet.PlayTests
 			yield return null;
 			var rooms = Get<IEnumerable>(Get<object>(home, "Rooms"), "All").Cast<object>().ToArray();
 			int points = Get<int>(game, "gamePoints");
+			Call(Get<object>(home, "Wealth"), "Set", 100f);
 			Assert.IsTrue((bool)Call(rooms[0], "TryUpgrade", game));
 			Assert.IsFalse((bool)Call(rooms[0], "TryUpgrade", game));
 			Assert.AreEqual(points - 1, Get<int>(game, "gamePoints"));

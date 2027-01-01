@@ -65,11 +65,11 @@ namespace PocketPlanet.PlayTests
 		{
 			var growth = Game.GetComponent(GameType("Buildings.WealthGrowth"));
 			var wealth = Get<object>(Home, "Wealth");
-			growth.GetType().GetProperty("Fixed", Members).SetValue(growth, Enum.Parse(GameType("Buildings.WealthLevel"), "Wealthy"));
-			Assert.AreEqual(4f, Get<float>(wealth, "Value"));
+			growth.GetType().GetProperty("Fixed", Members).SetValue(growth, 100f);
+			Assert.AreEqual(100f, Get<float>(wealth, "Value"));
 			Call(wealth, "Lower");
 			Call(growth, "Advance", 1f);
-			Assert.AreEqual(4f, Get<float>(wealth, "Value"));
+			Assert.AreEqual(100f, Get<float>(wealth, "Value"));
 			Assert.IsFalse(Get<bool>(wealth, "IsSettling"));
 			yield break;
 		}

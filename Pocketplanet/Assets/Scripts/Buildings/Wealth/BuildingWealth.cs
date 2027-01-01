@@ -1,41 +1,46 @@
-using Saving;
 using UnityEngine;
 
 namespace Buildings
 {
 	internal enum WealthLevel { Abysmal, Poor, Modest, Comfortable, Wealthy }
 
-	internal sealed class BuildingWealth
+	/// <summary>How wealthy a building is, on the CityScale. Every 40 points are a level.</summary>
+	internal sealed partial class BuildingWealth
 	{
+		internal const int PointsPerLevel = (CityScale.Highest - CityScale.Lowest) / 5;
 		const float GrowthSeconds = 120;
 		const float EventSeconds = 30;
-		const int Top = (int)WealthLevel.Wealthy;
+		const int OrdinaryLook = (int)WealthLevel.Modest;
 		float? goal;
 		(float Value, float? Goal)? real;
 
-		// The whole part is the level, the rest the way to the next one.
-		public float Value { get; private set; } = (int)WealthLevel.Modest;
-		public WealthLevel Level => (WealthLevel)Mathf.FloorToInt(Value);
+		public float Value { get; private set; } = CityScale.Start;
+		public WealthLevel Level => LevelAt(Value);
+		/// <summary>For pictures: 0 for the poorest, 2 for the way it was drawn and 4 for the richest.</summary>
+		public float Look => OrdinaryLook * (1 + CityScale.Look(Value, CityScale.Highest));
 		public bool IsSettling => goal.HasValue;
-		public bool CanRise => Aim < Top;
-		public bool CanFall => Aim >= 1;
-		public bool HasAny => Aim > 0;
+		public bool IsFalling => goal < Value;
+		public bool CanRise => Aim < CityScale.Highest;
+		public bool CanFall => Aim > CityScale.Lowest;
 		float Aim => goal ?? Value;
 
-		public void Raise() => goal = Mathf.Min(Aim + 1, Top);
-		public void Lower() => goal = Mathf.Max(Aim - 1, 0);
+		static WealthLevel LevelAt(float points) =>
+			(WealthLevel)Mathf.Min(Mathf.FloorToInt((points - CityScale.Lowest) / PointsPerLevel), (int)WealthLevel.Wealthy);
 
-		public void Set(WealthLevel level)
+		public void Raise() => goal = Mathf.Min(Aim + PointsPerLevel, CityScale.Highest);
+		public void Lower() => goal = Mathf.Max(Aim - PointsPerLevel, CityScale.Lowest);
+
+		public void Set(float points)
 		{
-			Value = (int)level;
+			Value = Mathf.Clamp(points, CityScale.Lowest, CityScale.Highest);
 			goal = null;
 		}
 
-		/// <summary>Shows this level for testing and remembers what it really is.</summary>
-		public void Pretend(WealthLevel level)
+		/// <summary>Shows this much for testing and remembers what it really is.</summary>
+		public void Pretend(float points)
 		{
 			real ??= (Value, goal);
-			Set(level);
+			Set(points);
 		}
 
 		public void StopPretending()
@@ -45,27 +50,13 @@ namespace Buildings
 			real = null;
 		}
 
-		public void Save(SavedValues to)
-		{
-			var (value, aim) = real ?? (Value, goal);
-			to.Set("wealth", value);
-			if (aim.HasValue)
-				to.Set("wealthGoal", aim.Value);
-		}
-
-		public void Load(SavedValues from)
-		{
-			Value = Mathf.Clamp(from.Number("wealth", Value), 0, Top);
-			goal = from.Has("wealthGoal") ? Mathf.Clamp(from.Number("wealthGoal"), 0, Top) : null;
-		}
-
-		public void Grow(float seconds) => Value = Mathf.Min(Value + seconds / GrowthSeconds, Top);
+		public void Grow(float seconds) => Value = Mathf.Min(Value + seconds * PointsPerLevel / GrowthSeconds, CityScale.Highest);
 
 		public void Settle(float seconds)
 		{
 			if (!goal.HasValue)
 				return;
-			Value = Mathf.MoveTowards(Value, goal.Value, seconds / EventSeconds);
+			Value = Mathf.MoveTowards(Value, goal.Value, seconds * PointsPerLevel / EventSeconds);
 			if (Value == goal.Value)
 				goal = null;
 		}

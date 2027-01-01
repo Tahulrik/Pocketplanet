@@ -28,10 +28,10 @@ namespace Buildings
 				PlannedLook = from.Choice("look", BridgeKind.Beam);
 			if (from.Has("rooms"))
 			{
-				InheritedRooms = new HomeRooms();
+				InheritedRooms = new HomeRooms(from.Wholes("rooms").Length);
 				InteriorRoom.Load(InheritedRooms.All, from, game);
 			}
-			if (from.Has("wealth"))
+			if (BuildingWealth.IsIn(from))
 			{
 				InheritedWealth = new BuildingWealth();
 				InheritedWealth.Load(from);

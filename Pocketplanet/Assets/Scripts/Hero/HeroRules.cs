@@ -2,10 +2,10 @@
 internal static class HeroRules
 {
     internal const int SmallestCity = 20;
-    /// <summary>Of all residents, from 0 to 100. Without keeping the budget for a while it stays near 50.</summary>
-    internal const float Happiness = 80f;
-    /// <summary>Of all buildings, from 0 to 4. At 3.5 half of them are wealthy and the rest comfortable.</summary>
-    internal const float Wealth = 3.5f;
+    /// <summary>Of all residents, from -100 to 100. Without keeping the budget for a while it stays near 10.</summary>
+    internal const float Happiness = 40f;
+    /// <summary>Of all buildings, from -100 to 100. They are wealthy from 60.</summary>
+    internal const float Wealth = 75f;
     /// <summary>On how many different days the city has to be like that. They don't have to follow each other.</summary>
     internal const int Days = 7;
 

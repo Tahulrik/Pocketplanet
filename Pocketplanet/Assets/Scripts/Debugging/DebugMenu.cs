@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Buildings;
@@ -13,7 +12,7 @@ public sealed class DebugMenu : MonoBehaviour
 	const float Gap = 20;
 	const float RowWidth = 760;
 	static readonly Vector2 TabSize = new(150, 76);
-	static readonly int[] HappinessLevels = { 0, 25, 50, 75, 100 };
+	static readonly int[] Levels = { -100, -50, 0, 50, 100 };
 
 	readonly List<IDebugRow> rows = new();
 	Canvas canvas;
@@ -48,10 +47,10 @@ public sealed class DebugMenu : MonoBehaviour
 		rows.Add(new DebugToggle(panel, "Buildings need staff", RowWidth,
 			() => LabourMarket.StaffNeeded, on => LabourMarket.StaffNeeded = on));
 		rows.Add(new DebugChoice<int>(panel, "Happiness", RowWidth,
-			HappinessLevels.Select(level => (level.ToString(), level)).ToArray(),
+			Levels.Select(level => (level.ToString(), level)).ToArray(),
 			() => game.Mood.Fixed, level => game.Mood.Fixed = level));
-		rows.Add(new DebugChoice<WealthLevel>(panel, "Wealth", RowWidth,
-			((WealthLevel[])Enum.GetValues(typeof(WealthLevel))).Select(level => (((int)level + 1).ToString(), level)).ToArray(),
+		rows.Add(new DebugChoice<float>(panel, "Wealth", RowWidth,
+			Levels.Select(level => (level.ToString(), (float)level)).ToArray(),
 			() => wealth.Fixed, level => wealth.Fixed = level));
 		rows.Add(new DebugAction(panel, "Show a rainbow", RowWidth, GetComponent<RainbowSky>().ShowInView));
 		rows.Add(new DebugAction(panel, "Giant robot appears (god mode)", RowWidth, RobotArrival.Summon));

@@ -92,7 +92,7 @@ namespace PocketPlanet.PlayTests
 			yield return Until(() => Get<List<GameObject>>(building, "PeopleInside").Contains(mobster.gameObject), 60);
 			Assert.IsTrue(Get<bool>(mobster, "committedCrime"));
 			yield return Until(() => Get<bool>(Wealth(building), "IsSettling"), 20);
-			Assert.AreEqual(1, Get<float>(Wealth(building), "Value") - Get<float?>(Wealth(building), "goal"), .1f);
+			Assert.AreEqual(40, Get<float>(Wealth(building), "Value") - Get<float?>(Wealth(building), "goal"), 3f);
 			if (target == "shop")
 				Assert.AreEqual(180, Get<float>(building, "moneyAmount"), .1f);
 			yield return Until(() => mobster == null, 60, "The mobster never left");

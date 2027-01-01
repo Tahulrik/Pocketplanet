@@ -125,7 +125,7 @@ namespace PocketPlanet.PlayTests
 		public IEnumerator PickedClothesGoBeforeWealth_ButNotBeforeAUniform()
 		{
 			yield return MeetSomebody();
-			Call(Get<object>(Home, "Wealth"), "Set", Enum.Parse(GameType("Buildings.WealthLevel"), "Wealthy"));
+			Call(Get<object>(Home, "Wealth"), "Set", 100f);
 			yield return new WaitForSeconds(1.2f);
 			Assert.IsTrue(Layer("Wealth outfit").enabled);
 			Wear(Slot("Top"), 2);

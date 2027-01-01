@@ -24,12 +24,12 @@ namespace Buildings
 		static void Add(Building target, Building building, int before, int added, List<BuildingEffect> found)
 		{
 			var level = building.Wealth.Level;
-			if (added == 0 || level == WealthLevel.Wealthy)
+			if (added == 0 || !building.Wealth.CanRise)
 				return;
 			var highest = WealthRules.HighestWith(before, level);
-			if (highest == WealthLevel.Wealthy)
-				return;
 			int needed = WealthRules.NeedsAfter(highest).Supporters;
+			if (before >= needed)
+				return;
 			int gained = WealthRules.HighestWith(before + added, level) - highest;
 			// Losing a neighbour never costs a level. It only stops the growth, which the count explains.
 			found.Add(gained > 0

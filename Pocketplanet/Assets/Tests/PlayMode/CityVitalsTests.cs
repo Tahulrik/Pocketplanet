@@ -18,12 +18,12 @@ namespace PocketPlanet.PlayTests
 		public IEnumerator TheMainScreenFollowsHappinessAndWealth()
 		{
 			var vitals = (Component)Object.FindAnyObjectByType(GameType("CityVitals"));
-			Fix(Get<object>(Game, "Mood"), 20);
-			Fix(Game.GetComponent(GameType("Buildings.WealthGrowth")), System.Enum.Parse(GameType("Buildings.WealthLevel"), "Poor"));
+			Fix(Get<object>(Game, "Mood"), -35);
+			Fix(Game.GetComponent(GameType("Buildings.WealthGrowth")), 40f);
 			Call(vitals, "Refresh");
 			yield return null;
-			Assert.AreEqual("Happy 20", State("Happiness"));
-			Assert.AreEqual("Poor", State("Wealth"));
+			Assert.AreEqual("Mood −35", State("Happiness"));
+			Assert.AreEqual("Wealth +40", State("Wealth"));
 		}
 	}
 }

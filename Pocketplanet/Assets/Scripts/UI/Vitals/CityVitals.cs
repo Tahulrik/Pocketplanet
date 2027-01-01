@@ -9,10 +9,10 @@ internal sealed class CityVitals : MonoBehaviour
 	const float Interval = .5f;
 	const float TrendSeconds = 20;
 	const float HappinessStep = 1;
-	const float WealthStep = .003f;
+	const float WealthStep = .12f;
 	const float Gap = 12;
-	const float HappyFrom = 60;
-	const float SadBelow = 40;
+	const float HappyFrom = CityScale.GoodFrom;
+	const float SadBelow = CityScale.BadFrom;
 
 	readonly Trend happinessTrend = new(TrendSeconds, HappinessStep);
 	readonly Trend wealthTrend = new(TrendSeconds, WealthStep);
@@ -57,17 +57,17 @@ internal sealed class CityVitals : MonoBehaviour
 		if (mood.IsKnown)
 			happinessTrend.Add(Time.time, happiness);
 		happinessChip.Icon = happiness >= HappyFrom ? PixelIcon.Happy : happiness < SadBelow ? PixelIcon.Sad : PixelIcon.Content;
-		happinessChip.Show($"Happy {Mathf.RoundToInt(happiness)}", happiness / 100, happinessTrend.Direction);
+		happinessChip.Show($"Mood {CityScale.Signed(happiness)}", happiness / CityScale.Highest, happinessTrend.Direction);
 	}
 
 	void ShowWealth(float? average)
 	{
-		if (average is not { } level)
+		if (average is not { } points)
 		{
 			wealthChip.Show("No wealth", 0, TrendDirection.Steady);
 			return;
 		}
-		wealthTrend.Add(Time.time, level);
-		wealthChip.Show(((WealthLevel)Mathf.FloorToInt(level)).ToString(), level / (int)WealthLevel.Wealthy, wealthTrend.Direction);
+		wealthTrend.Add(Time.time, points);
+		wealthChip.Show($"Wealth {CityScale.Signed(points)}", points / CityScale.Highest, wealthTrend.Direction);
 	}
 }

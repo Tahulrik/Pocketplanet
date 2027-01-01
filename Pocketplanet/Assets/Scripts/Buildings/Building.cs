@@ -109,6 +109,7 @@ namespace Buildings
 	        WindowLights.Follow(this);
 	        RoofSnow.Follow(this);
 	        WealthFacade.Follow(this);
+	        WindowMood.Follow(this);
 
 	        //FinishedConstruction ();
 

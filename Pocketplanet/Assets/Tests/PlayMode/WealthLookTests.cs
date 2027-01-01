@@ -11,10 +11,11 @@ namespace PocketPlanet.PlayTests
 {
 	public class WealthLookTests : TownTest
 	{
+		static readonly string[] Levels = { "Abysmal", "Poor", "Modest", "Comfortable", "Wealthy" };
 		const string Looks = "GraphicsParent/Graphics/Close/";
 
 		static void Enrich(Component building, string level) =>
-			Call(Get<object>(building, "Wealth"), "Set", Enum.Parse(GameType("Buildings.WealthLevel"), level));
+			Call(Get<object>(building, "Wealth"), "Set", 40f * Array.IndexOf(Levels, level) - 80);
 
 		static int DetailsOn(Component building) =>
 			building.GetComponentsInChildren<MeshFilter>().Single(part => part.name == "Wealth").sharedMesh.vertexCount;

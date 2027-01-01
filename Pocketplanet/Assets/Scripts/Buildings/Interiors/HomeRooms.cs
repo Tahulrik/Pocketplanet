@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Buildings
 {
@@ -7,10 +8,40 @@ namespace Buildings
 	public sealed class HomeRoom : InteriorRoom
 	{
 		public RoomKind Kind { get; }
+		internal Building Home { private get; set; }
 
 		internal HomeRoom(int index, RoomKind kind, string name, string activity, RoomBenefit benefit,
 			string first, int firstBonus, string second, int secondBonus)
 			: base(index, name, activity, benefit, first, firstBonus, second, secondBonus) => Kind = kind;
+
+		public override string UpgradeLock => !Complete && Home != null && HighestFor(Home.Wealth.Level) <= Level
+			? Level == 1 ? "Needs Comfortable" : "Needs Wealthy" : null;
+
+		static int HighestFor(WealthLevel wealth) => wealth switch
+		{
+			WealthLevel.Wealthy => MaxLevel,
+			WealthLevel.Comfortable => MaxLevel - 1,
+			_ => 1
+		};
+
+		/// <summary>People who got poorer lose what they can't afford any more. Work that was under way is paid back.</summary>
+		internal void DropTo(WealthLevel wealth)
+		{
+			int highest = HighestFor(wealth);
+			if (IsUnderConstruction && Level >= highest)
+			{
+				StopWork();
+				PayBack(GameHandler.Instance);
+			}
+			Level = Mathf.Min(Level, highest);
+		}
+
+		// It was theirs already, so it comes back even when the vaults are full.
+		static void PayBack(GameHandler game)
+		{
+			if (!game.UnlimitedFunds)
+				game.AddGamePoints(Price);
+		}
 	}
 
 	/// <summary>The rooms of a home. The first four are one of each kind, a bigger plot adds more of them.</summary>
@@ -18,6 +49,7 @@ namespace Buildings
 	{
 		const int OneOfEach = 4;
 		readonly List<HomeRoom> rooms = new();
+		Building home;
 
 		public IReadOnlyList<HomeRoom> All => rooms;
 		public HomeRoom this[RoomKind kind] => rooms[(int)kind];
@@ -28,6 +60,20 @@ namespace Buildings
 		{
 			while (rooms.Count < count)
 				rooms.Add(Furnish(rooms.Count));
+			SetHome(home);
+		}
+
+		internal void SetHome(Building building)
+		{
+			home = building;
+			foreach (var room in rooms)
+				room.Home = home;
+		}
+
+		internal void DropTo(WealthLevel wealth)
+		{
+			foreach (var room in rooms)
+				room.DropTo(wealth);
 		}
 
 		static HomeRoom Furnish(int index) => index switch

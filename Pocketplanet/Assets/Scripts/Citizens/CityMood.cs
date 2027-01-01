@@ -6,7 +6,8 @@ namespace Citizens
 	internal sealed class CityMood : MonoBehaviour
 	{
 		const float Interval = .5f;
-		const float Neutral = 50;
+		/// <summary>The land is at its best from here on.</summary>
+		const float LandBest = 60;
 
 		ManualMoodSource planet;
 		float elapsed;
@@ -16,7 +17,7 @@ namespace Citizens
 		public int Happiness => Mathf.RoundToInt(Average);
 		internal int? Fixed { get; set; }
 		internal bool IsKnown => Fixed.HasValue || average.HasValue;
-		internal float Average => Fixed ?? average ?? Neutral + BudgetMorale;
+		internal float Average => Fixed ?? average ?? CityScale.Start + BudgetMorale;
 
 		void Start()
 		{
@@ -37,7 +38,7 @@ namespace Citizens
 		{
 			Survey();
 			if (planet != null)
-				planet.SetMood((Average - Neutral) / Neutral);
+				planet.SetMood(CityScale.Look(Average, LandBest));
 		}
 
 		// Without civilians the last average stays, so losing the last of them never brightens the planet.

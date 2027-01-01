@@ -78,7 +78,7 @@ namespace PocketPlanet.PlayTests
 			var home = Reopened(Get<GameObject[]>(Game, "SmallHouses")[0].name);
 			Assert.AreEqual(health, Get<float>(home, "Health"), .01f);
 			Assert.AreEqual(most, Get<float>(home, "MaxHealth"), .01f);
-			Assert.AreEqual(wealth, Get<float>(Get<object>(home, "Wealth"), "Value"), .05f);
+			Assert.AreEqual(wealth, Get<float>(Get<object>(home, "Wealth"), "Value"), 2f);
 			foreach (var room in Get<IEnumerable>(home, "InteriorRooms"))
 				Assert.AreEqual(3, Get<int>(room, "Level"));
 		}
