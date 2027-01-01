@@ -13,7 +13,7 @@ namespace Buildings
 		float worked;
 
 		public float Progress => Mathf.Min(1f, worked / seconds);
-		public float SecondsLeft => Mathf.Max(0f, seconds - worked);
+		public float SecondsLeft => Mathf.Max(0f, seconds - worked) / WorkTimes.Pace(seconds);
 		public PlanetOccupant Plot => destination.Plot;
 		public MoveStand Destination => destination;
 
@@ -41,7 +41,7 @@ namespace Buildings
 
 		void Work()
 		{
-			worked += Time.deltaTime;
+			worked += Time.deltaTime * WorkTimes.Pace(seconds);
 			// Nothing jumps away from under the eyes of a player who looks inside.
 			if (worked >= seconds && HouseInterior.Observed != building && building.CanLeaveNow)
 				Arrive();
