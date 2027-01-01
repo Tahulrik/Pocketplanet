@@ -12,23 +12,20 @@ namespace PocketPlanet.PlayTests
 {
 	public class CrimeTests : TownTest
 	{
-		static float Money(Component person) => Get<float>(Stats(person), "MoneyAmount");
+		static int Level(Component person) => Get<int>(Get<object>(person, "Wealth"), "Level");
 		static object Wealth(Component building) => Get<object>(building, "Wealth");
 		static bool IsStopped(Component person) => Get<bool>(ActionOf(person), "actionPaused");
 		static Component SendMobster(Component hideout) =>
 			(Component)Call(GameType("Citizens.Citizen_Criminal_Mafia"), "SpawnAt", hideout);
 
 		[UnityTest]
-		public IEnumerator ARobberTakesACitizensMoney_AndKeepsNothing()
+		public IEnumerator ARobberOnlyMakesTheirVictimUnhappier()
 		{
 			Component victim = null, robber = null;
 			yield return Mug((person, criminal) => (victim, robber) = (person, criminal));
-			float before = Money(victim) + Get<float>(ActionOf(robber), "RobbedMoney");
-			yield return Until(() => Get<float>(ActionOf(robber), "RobbedMoney") > 10, 30);
-			Assert.AreEqual(before - Get<float>(ActionOf(robber), "RobbedMoney"), Money(victim), .1f);
-			Assert.AreEqual(0, Money(robber));
+			int before = Level(victim);
 			yield return Until(() => robber == null, 120, "The robber never left");
-			Assert.AreEqual(before - 50, Money(victim), .1f);
+			Assert.AreEqual(before, Level(victim));
 			Assert.IsFalse(IsStopped(victim));
 		}
 
@@ -86,16 +83,12 @@ namespace PocketPlanet.PlayTests
 			else
 				yield return PlaceHome(Middle(Here) + 2);
 			var building = Made;
-			if (target == "shop")
-				Set(building, "moneyAmount", 200f);
 			var mobster = SendMobster(Home);
 			Set(mobster, "PayingChance", 1f);
 			yield return Until(() => Get<List<GameObject>>(building, "PeopleInside").Contains(mobster.gameObject), 60);
 			Assert.IsTrue(Get<bool>(mobster, "committedCrime"));
-			yield return Until(() => Get<bool>(Wealth(building), "IsSettling"), 20);
-			Assert.AreEqual(40, Get<float>(Wealth(building), "Value") - Get<float?>(Wealth(building), "goal"), 3f);
-			if (target == "shop")
-				Assert.AreEqual(180, Get<float>(building, "moneyAmount"), .1f);
+			yield return Until(() => Get<bool>(Wealth(building), "IsFalling"), 20);
+			Assert.AreEqual(-40, Get<float>(Wealth(building), "push"), 3f);
 			yield return Until(() => mobster == null, 60, "The mobster never left");
 			Assert.IsFalse(Get<List<GameObject>>(building, "PeopleInside").Exists(person => person == null));
 		}

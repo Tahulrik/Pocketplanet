@@ -43,6 +43,8 @@ public class GameHandler : MonoBehaviour{
 	internal bool UnlimitedFunds { get; private set; }
 	internal Buildings.AbandonedLots AbandonedLots { get; } = new();
 	internal CityFinances Finances { get; } = new();
+	Buildings.WealthGrowth wealth;
+	internal float CityWealth => wealth != null && wealth.Average is { } average ? average : CityScale.Start;
 	internal Treasury Treasury { get; private set; }
 	internal BuildingIncome Income { get; private set; }
 	int shownCapacity;
@@ -60,7 +62,7 @@ public class GameHandler : MonoBehaviour{
 		gameObject.AddComponent<Citizens.SkyGloom>();
 		gameObject.AddComponent<PocketPlanet.Planet.Hellscape>();
 		gameObject.AddComponent<PlanetDistricts>();
-		gameObject.AddComponent<Buildings.WealthGrowth>();
+		wealth = gameObject.AddComponent<Buildings.WealthGrowth>();
 		gameObject.AddComponent<Buildings.StreetCondition>();
 		gameObject.AddComponent<Buildings.Rehousing>();
 		gameObject.AddComponent<Citizens.Jobs.LabourMarket>();
@@ -105,7 +107,7 @@ public class GameHandler : MonoBehaviour{
 
 	void LateUpdate()
 	{
-		Finances.Sample(Time.time);
+		Finances.Sample(Time.time, CityWealth);
 		if (shownCapacity == Treasury.Capacity)
 			return;
 		ShowPoints();

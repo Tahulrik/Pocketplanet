@@ -16,7 +16,6 @@ namespace Citizens
 		protected override void Start()
 		{
 			base.Start();
-			stats.MoneyAmount = 0;
 			if (CurrentAction == null)
 				PlanCrime();
 		}

@@ -35,8 +35,10 @@ namespace Buildings
 			if (!completed)
 				return;
 			bool hasOtherSize = MaxInhabitants != plan.MaxInhabitants;
+			bool isSmaller = plan.MaxInhabitants < MaxInhabitants;
 			HouseFront.Become(this, plan);
-			LetGoOfTheRest();
+			if (isSmaller)
+				LetGoOfTheRest();
 			populated &= !hasOtherSize;
 			RefreshActions();
 			RefreshCondition();
@@ -45,7 +47,7 @@ namespace Buildings
 		void LetGoOfTheRest()
 		{
 			foreach (var resident in Inhabitants.Where(person => person != null && person.TryGetComponent<Citizen_Civilian>(out _))
-				.Skip(MaxInhabitants).ToList())
+				.Skip(MaxInhabitants + Rooms.Places).ToList())
 			{
 				Inhabitants.Remove(resident);
 				if (Rehousing.Current != null)

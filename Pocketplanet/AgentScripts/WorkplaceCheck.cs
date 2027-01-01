@@ -145,14 +145,9 @@ public static class WorkplaceCheck
 
 	static void CheckSale(Building_Normal_Service shop, Citizen_Civilian customer)
 	{
-		customer.stats.MoneyAmount = 100;
-		float till = shop.moneyAmount;
-		var before = UnityEngine.Random.state;
-		float expected = UnityEngine.Random.Range(1f, 15f) * 1.1f;
-		UnityEngine.Random.state = before;
-		shop.BuyItem(customer);
-		Check(Mathf.Abs(shop.moneyAmount - till - expected) < .001f &&
-			Mathf.Abs(100 - customer.stats.MoneyAmount - expected) < .001f, "Upgraded sale balances");
+		int before = customer.mood.Happiness;
+		typeof(Building_Normal_Service).GetMethod("Please", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(shop, new object[] { customer });
+		Check(customer.mood.Happiness == before + 1, "An upgraded shop makes its customers happier");
 	}
 
 	static async Task Upgrade(Building building)

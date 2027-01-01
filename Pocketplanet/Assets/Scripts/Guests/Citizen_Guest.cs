@@ -41,7 +41,6 @@ namespace Citizens
 			var guest = body.AddComponent<Citizen_Guest>();
 			body.GetComponent<Citizen>().CreateGuest(System.Array.Find(CitizenManager.instance.allSpecials, special => special.name == key));
 			guest.stats.MaxHealth = guest.stats.Health = MaxHealth;
-			guest.stats.MoneyAmount = 0f;
 			guest.Profile = profile;
 			guest.home = home;
 			guest.Stay = GuestStay.For(profile, home);
@@ -104,7 +103,11 @@ namespace Citizens
 
 		internal void See(Building building)
 		{
-			if (!Stay.TrySee(building) || !IsStaying || Stay.Presents == 0 || !building.Wealth.CanRise)
+			if (!Stay.TrySee(building) || !IsStaying)
+				return;
+			if (Profile.BuysShops && building is Building_Normal_Service_Store shop)
+				shop.Sell();
+			if (Stay.Presents == 0 || !building.Wealth.CanRise)
 				return;
 			Stay.Presents--;
 			building.Wealth.Raise();
@@ -245,8 +248,6 @@ namespace Citizens
 
 		CitizenAction Deed()
 		{
-			if (Profile.TakesMoney)
-				return TakeMoney.FindVictim(this) is { } victim ? new TakeMoney(this, victim) : null;
 			if (Profile.Repairs)
 				return MendBuilding.FindPatient(this) is { } patient ? new MendBuilding(this, patient) : null;
 			if (Profile.SearchesHomes)

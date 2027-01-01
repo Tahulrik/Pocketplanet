@@ -22,7 +22,6 @@ namespace Buildings
 
 		public override bool IsOperational => Ready && !IsBroken;
 		internal override IWorkInProgress Work => work != null ? work : base.Work;
-		internal override int UpgradeSteps => base.UpgradeSteps + (HasWalkway ? 1 : 0);
 		protected override bool CanBurn => false;
 
 		internal bool HasWalkway { get; private set; }

@@ -32,6 +32,7 @@ namespace Citizens.Jobs
 			foreach (var someone in WorldObjects.People)
 			{
 				if (someone is not Citizen_Civilian person || !CanCome(person) || !IsFree(person, post)
+					|| person.KeptAt != post && !person.Wealth.Accepts(plant)
 					|| !plant.IsOperational && !Reach.CanReach(person, plant))
 					continue;
 				float score = LabourMarket.ScoreOf(person, plant);

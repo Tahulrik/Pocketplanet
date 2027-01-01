@@ -10,9 +10,8 @@ namespace Buildings
 		internal static IReadOnlyList<Office> All => offices;
 
 		internal override int Posts => LevelRules.At(PostsPerLevel, Level);
-		internal override int UpgradeSteps => base.UpgradeSteps + Level - 1;
 		internal override string NextBenefit =>
-			$"{LevelRules.At(PostsPerLevel, Level + 1) - Posts} more jobs, {LevelRules.At(PostsPerLevel, Level + 1)} in all\nBetter pay";
+			$"{LevelRules.At(PostsPerLevel, Level + 1) - Posts} more jobs, {LevelRules.At(PostsPerLevel, Level + 1)} in all";
 
 		void OnEnable() => offices.Add(this);
 		void OnDisable() => offices.Remove(this);

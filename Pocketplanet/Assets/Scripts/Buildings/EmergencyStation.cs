@@ -33,7 +33,6 @@ public abstract partial class EmergencyStation : Building_PublicService, ICovers
 	internal abstract Special.SpecialType Uniform { get; }
 	internal override int Posts => MaxWorkers;
 	internal override bool StaffStaysOnDuty => true;
-	internal override int UpgradeSteps => base.UpgradeSteps + Level - 1;
 	internal Citizen_Civilian ResidentBehind(GameObject member) => Roster.WorkerFor(member);
 	internal override bool CanRelease(Citizen_Civilian worker) => !Roster.IsOut(worker);
 	CrewRoster Roster => roster ??= new CrewRoster(this);

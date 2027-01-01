@@ -97,7 +97,6 @@ public static class TalkCheck
         await Awaitable.WaitForSecondsAsync(6);
         var eater = (Citizen_Civilian)Outsiders()[0];
         eater.transform.position = shop.transform.position;
-        eater.stats.MoneyAmount = 1000;
         typeof(ShoppingNeeds).GetField("nextMeal", any).SetValue(eater.Needs, 0f);
         int before = eater.mood.Happiness;
         var goods = System.Enum.Parse(typeof(CitizenBehaviour).Assembly.GetType("Buildings.Goods") ?? typeof(CitizenBehaviour).Assembly.GetType("Goods"), "Food");
@@ -131,7 +130,6 @@ public static class TalkCheck
         Object.DestroyImmediate(robber.GetComponent<Citizen_Civilian>());
         var thief = robber.AddComponent<Citizen_Criminal_Robber>();
         thief.HomeBuilding = people[0].HomeBuilding;
-        people[2].stats.MoneyAmount = 100;
         thief.CurrentAction = new RobPersonAction(thief, people[2]);
         await Awaitable.WaitForSecondsAsync(.5f);
         return log + "\nrobbery " + Moods(people);

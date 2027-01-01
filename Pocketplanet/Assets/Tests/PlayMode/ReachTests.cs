@@ -47,9 +47,7 @@ namespace PocketPlanet.PlayTests
 			var shop = Made;
 			Component person = null;
 			yield return Outside(Middle(Here), one => person = one);
-			foreach (float money in new[] { 0f, 500f })
 			{
-				Set(Stats(person), "MoneyAmount", money);
 				int busy = 0;
 				for (int i = 0; i < 40; i++)
 				{
@@ -154,7 +152,6 @@ namespace PocketPlanet.PlayTests
 		{
 			yield return Build(Shop, Middle(There));
 			var shop = Made;
-			Set(shop, "moneyAmount", 200f);
 			Assert.AreNotEqual("Robber arrived", Call(GameType("CrimeEvents"), "StartShopRobbery", Get<object>(Game, "Finances")));
 			yield return PlaceHome(Middle(There) + 3);
 			Assert.AreEqual("Robber arrived", Call(GameType("CrimeEvents"), "StartShopRobbery", Get<object>(Game, "Finances")));

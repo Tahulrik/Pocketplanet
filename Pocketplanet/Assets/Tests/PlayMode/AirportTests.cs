@@ -35,7 +35,6 @@ namespace PocketPlanet.PlayTests
 			yield return Build(Shop, Middle(There) + 1.5f);
 			Component person = null;
 			yield return Outside(ArcOf(here), one => person = one);
-			Set(Stats(person), "MoneyAmount", 500f);
 			SetAction(person, "BuyFromStore", person, Made);
 			found(person);
 		}

@@ -19,9 +19,11 @@ internal static class HomeActions
 	static ContextAction Upgrade(Building_Normal_Residence home, Building_Normal_Residence bigger)
 	{
 		int price = UpgradePrice.Today(bigger.buildingSize == BuildingSize.Large ? UpgradePrice.ThirdLevel : UpgradePrice.SecondLevel);
-		return new ContextAction("Upgrade", menu => Build(menu, home, bigger, price), GameHandler.Instance.PriceTag(price),
-			closesMenu: false, icon: BuildingIcons.BiggerHome, availableWhen: () => CanPay(home, price))
-			.AskFirst($"{bigger.DisplayName}\nRoom for {bigger.MaxInhabitants} residents\n{TimeFor(home, bigger)}");
+		int level = HomeCatalog.LevelOf(bigger);
+		return new ContextAction("Upgrade", menu => Build(menu, home, bigger, price),
+			IsWealthyEnough(home, level) ? GameHandler.Instance.PriceTag(price) : $"Needs a level {level} job",
+			closesMenu: false, icon: BuildingIcons.BiggerHome, availableWhen: () => CanPay(home, price) && IsWealthyEnough(home, level))
+			.AskFirst($"{bigger.DisplayName}\nRoom for {bigger.MaxInhabitants + home.Rooms.Places} residents\n{TimeFor(home, bigger)}");
 	}
 
 	static ContextAction ChooseLook(Building_Normal_Residence home)
@@ -33,6 +35,8 @@ internal static class HomeActions
 				.AskFirst($"Another look\nThe home stays as big as it is\n{TimeFor(home, choice.look)}")).ToArray();
 		return new ContextAction("Look", choices, BuildingIcons.Look, GameHandler.Instance.PriceTag(LookPrice), () => CanPay(home, LookPrice));
 	}
+
+	static bool IsWealthyEnough(Building_Normal_Residence home, int level) => WealthStanding.HomeLimit(home) >= level;
 
 	static bool CanPay(Building_Normal_Residence home, int price) =>
 		home != null && home.CanRenovate && GameHandler.Instance.gamePoints >= price;

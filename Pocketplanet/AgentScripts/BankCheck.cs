@@ -31,7 +31,7 @@ public static class BankCheck
 		await Awaitable.WaitForSecondsAsync(.7f);
 		await Tap("Inside");
 		Check(BankDialog.IsOpen, "Bank opens");
-		Expect("Money in circulation");
+		Expect("City wealth");
 		await Capture("city");
 		var points = game.gamePoints;
 		var balance = game.CPRData.currentBalance;
@@ -54,7 +54,7 @@ public static class BankCheck
 		Expect("Month 2", "755.369,82 kr.");
 		await Capture("surplus");
 		await Tap("City tab");
-		Expect("Money in circulation");
+		Expect("City wealth");
 		Check(points == game.gamePoints && balance == game.CPRData.currentBalance, "Browsing is read-only");
 		selector.SendMessage("OnTap", new LeanFinger { StartedOverGui = true, TapCount = 1 });
 		await Tap("Close bank");

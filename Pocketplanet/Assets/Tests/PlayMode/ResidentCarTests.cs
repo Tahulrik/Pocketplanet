@@ -38,7 +38,6 @@ namespace PocketPlanet.PlayTests
 		IEnumerator Resident(float arc, bool owner)
 		{
 			yield return Outside(arc, one => person = one);
-			Set(Stats(person), "MoneyAmount", 500f);
 			if (owner)
 				Call(Get<object>(person, "Needs"), "set_OwnsCar", true);
 		}

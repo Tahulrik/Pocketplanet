@@ -4,9 +4,7 @@ namespace Citizens
 {
 	public class Citizen_Criminal_Robber : Citizen_Criminal
 	{
-		public float RobbingSpeed = 1f;
-
-		bool IsSomebodyWorthIt => WorldObjects.People.Exists(person => RobPersonAction.HasMoney(person) && Reach.SameLand(this, person));
+		bool IsSomebodyWorthIt => WorldObjects.People.Exists(person => person is Citizen_Civilian && person != null && Reach.SameLand(this, person));
 
 		internal override void PlanCrime()
 		{

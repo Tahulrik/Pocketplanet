@@ -24,8 +24,6 @@ namespace Citizens
 
 		public Status CurrentStatus = Status.Alive;
 
-		public float MoneyAmount = 100;
-
 		float fainted;
 
 		void Update()

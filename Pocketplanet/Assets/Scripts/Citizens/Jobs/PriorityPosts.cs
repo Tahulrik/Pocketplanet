@@ -31,7 +31,7 @@ namespace Citizens.Jobs
 			foreach (var post in posts)
 			{
 				if (post.Priority >= open.Priority || post.Priority > bestPriority || post.Place.IsVital || post.Worker is not { } worker
-					|| !LabourMarket.IsAvailable(worker.Person) || worker.Person.KeptAt != null || !post.Place.CanRelease(worker.Person))
+					|| !LabourMarket.IsAvailable(worker.Person) || worker.Person.KeptAt != null || !worker.Person.Wealth.Accepts(open.Place) || !post.Place.CanRelease(worker.Person))
 					continue;
 				float score = LabourMarket.ScoreOf(worker.Person, open.Place);
 				if (score <= (post.Priority < bestPriority ? 0f : bestScore))

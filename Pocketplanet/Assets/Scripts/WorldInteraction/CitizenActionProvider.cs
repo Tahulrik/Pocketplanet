@@ -30,7 +30,7 @@ public class CitizenActionProvider : IContextActionProvider
 			return role;
 		if (citizen is Citizen_Civilian civilian)
 		{
-			return $"{citizen.stats.CurrentStatus} · {citizen.stats.MoneyAmount:0} money · {citizen.CurrentState}\n" +
+			return $"{citizen.stats.CurrentStatus} · {civilian.Wealth.Describe()}\n{citizen.CurrentState} · " +
 				$"{ShopReport.Meals(civilian)} · {(civilian.Car is { } car ? $"Car {car.Whereabouts}" : "No car")}\n" +
 				$"Happiness {CityScale.Signed(citizen.mood.Happiness)}{(citizen.HomeBuilding == null ? " · No home" : "")}{HappinessReport.Of(citizen.mood)}{Citizens.Jobs.StaffReport.Of(civilian)}" +
 				(citizen.CurrentAction is SeekShelter { Inside: true } stay ? $"\nSheltered{(stay.IsOutOfFood ? " · No food left" : "")}" : "") +
@@ -38,7 +38,7 @@ public class CitizenActionProvider : IContextActionProvider
 		}
 		if (citizen is Citizen_Guest guest)
 			return $"Special guest · {citizen.stats.CurrentStatus}\n{guest.Profile.Detail}\n{(guest.IsStaying ? Buildings.WorkTimes.Left(guest.SecondsLeft) : "About to leave")}{Company(guest)}";
-		return $"{role}\n{citizen.stats.CurrentStatus} · {citizen.stats.MoneyAmount:0} money\n{citizen.CurrentState}";
+		return $"{role}\n{citizen.stats.CurrentStatus}\n{citizen.CurrentState}";
 	}
 
 	static string Company(Citizen_Guest guest) =>

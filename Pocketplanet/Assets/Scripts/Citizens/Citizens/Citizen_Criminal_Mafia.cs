@@ -8,7 +8,6 @@ namespace Citizens
 	{
 		public float ExtortionSpeed = 10f;
 		public float PayingChance = .5f;
-		public float StealAmount = 10;
 		public float GunDamage = 40;
 
 		internal static Citizen_Criminal_Mafia SpawnAt(Building hideout)

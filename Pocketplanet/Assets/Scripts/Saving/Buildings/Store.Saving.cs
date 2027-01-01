@@ -11,6 +11,8 @@ public partial class Building_Normal_Service_Store
 		to.Set("shopType", Type.Name);
 		to.Set("shopTypes", past.Write());
 		to.Set("foodCounter", foodCounter);
+		if (untilDecline is { } left)
+			to.Set("untilDecline", left);
 		if (conversion == null)
 			return;
 		to.Set("upcoming", Upcoming.Name);
@@ -20,6 +22,7 @@ public partial class Building_Normal_Service_Store
 	private protected override void LoadUpgrades(SavedValues from)
 	{
 		base.LoadUpgrades(from);
+		untilDecline = from.Has("untilDecline") ? from.Number("untilDecline") : null;
 		if (from.Has("shopType"))
 			LoadType(from);
 		else

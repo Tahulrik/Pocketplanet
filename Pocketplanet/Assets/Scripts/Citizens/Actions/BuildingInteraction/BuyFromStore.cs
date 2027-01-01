@@ -32,9 +32,8 @@ namespace Citizens.Actions
 		{
 			if (!completed || store == null)
 				return;
-			if (Product == Goods.None)
-				store.BuyItem(Self);
-			else if (Self is Citizen_Civilian customer)
+			store.Please(Self);
+			if (Product != Goods.None && Self is Citizen_Civilian customer)
 				ShoppingNeeds.Checkout(customer, store, Product);
 			Self.mood.BuyAt(store.Kinds);
 		}

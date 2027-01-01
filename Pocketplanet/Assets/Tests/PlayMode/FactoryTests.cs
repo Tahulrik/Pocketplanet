@@ -11,7 +11,7 @@ namespace PocketPlanet.PlayTests
 {
 	public class FactoryTests : TownTest
 	{
-		static int SalesBonus(Component shop) => Get<int>(shop, "SalesBonus");
+		static int Extra(Component shop) => Get<int>(shop, "VisitorHappiness");
 		static int Smoke(Component home) => (int)Call(GameType("Buildings.NeighbourNuisance"), "At", home);
 
 		void Upgrade(Component factory, int room)
@@ -30,9 +30,9 @@ namespace PocketPlanet.PlayTests
 			var near = Made;
 			yield return Build(Shop, Middle(There));
 			var overseas = Made;
-			Assert.AreEqual(0, SalesBonus(near));
-			yield return Until(() => SalesBonus(near) == 20, 30, "The van never came");
-			Assert.AreEqual(0, SalesBonus(overseas));
+			Assert.AreEqual(0, Extra(near));
+			yield return Until(() => Extra(near) == 1, 30, "The van never came");
+			Assert.AreEqual(0, Extra(overseas));
 		}
 
 		[UnityTest]
@@ -43,28 +43,13 @@ namespace PocketPlanet.PlayTests
 			Upgrade(factory, 0);
 			yield return Build(Shop, Middle(Here) - 2);
 			var shop = Made;
-			yield return Until(() => SalesBonus(shop) == 30, 30, "The van never came");
+			yield return Until(() => Extra(shop) == 2, 30, "The van never came");
 			UnityEngine.Object.Destroy(factory.gameObject);
-			yield return Until(() => SalesBonus(shop) == 0, 95);
+			yield return Until(() => Extra(shop) == 0, 95);
 		}
 
 		static PropertyInfo Required => GameType("Buildings.GoodsSupply")
 			.GetProperty("Required", BindingFlags.Static | BindingFlags.NonPublic);
-
-		[UnityTest]
-		public IEnumerator DeliveredGoods_NeverMakeAShopTooExpensive()
-		{
-			yield return Build(Shop, Middle(Here) - 2);
-			var shop = Made;
-			Component person = null;
-			yield return Until(() => (person = People("Citizen_Civilian").FirstOrDefault()) != null, 90);
-			Set(Stats(person), "MoneyAmount", 4.2f);
-			var needs = GameType("Citizens.ShoppingNeeds");
-			var food = Enum.Parse(GameType("Buildings.Goods"), "Food");
-			Assert.IsTrue((bool)Call(needs, "CanBuy", person, shop, food));
-			Call(Get<object>(shop, "Stock"), "Fill", 20, Time.time);
-			Assert.IsTrue((bool)Call(needs, "CanBuy", person, shop, food));
-		}
 
 		static bool Supplies(Component shop) => (bool)Call(GameType("Buildings.GoodsSupply"), "Covers", shop);
 

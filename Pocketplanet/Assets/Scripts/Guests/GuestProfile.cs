@@ -17,7 +17,8 @@ internal sealed class GuestProfile
     internal int PointsOnArrival { get; private set; }
     internal int PointsPerVisit { get; private set; }
     internal bool StopsCrimes { get; private set; }
-    internal bool TakesMoney { get; private set; }
+    /// <summary>Every shop they drop in at loses a level a while later, or closes for good at the first.</summary>
+    internal bool BuysShops { get; private set; }
     internal bool TurnsBackTime { get; private set; }
     internal bool Repairs { get; private set; }
     /// <summary>The prefab of the building they bring along and live in, or null for guests of a hotel.</summary>
@@ -40,7 +41,7 @@ internal sealed class GuestProfile
     internal bool ComesTogether => IsPair || IsTroupe;
     /// <summary>A building they drop in at gets wealthier, and one more for each attraction they saw.</summary>
     internal bool SpreadsWealth { get; private set; }
-    internal bool IsBad => Happiness < 0;
+    internal bool IsBad => BuysShops;
 
     GuestProfile(string detail, params string[] keys)
     {
@@ -67,7 +68,7 @@ internal sealed class GuestProfile
         new GuestProfile("Cheer people up, and buildings they visit get wealthier", "Guest_Pingu", "Guest_Kanguu") { Happiness = 4, SpreadsWealth = true, IsPair = true },
         new GuestProfile("Performs for people on the street and makes them happier", "Circus_Ringmaster", "Circus_Clown", "Circus_Strongman",
             "Circus_Acrobat", "Circus_Mime", "Circus_Magician") { Happiness = 3, MostMeetings = 8, Home = "Circus", IsGroup = true, IsTroupe = true },
-        new GuestProfile("Takes money from everybody and leaves with it", "Tronald Dump") { Happiness = -6, TakesMoney = true }
+        new GuestProfile("Buys shops he visits, and each of them loses a level", "Tronald Dump") { BuysShops = true }
     };
 
     internal static GuestProfile Of(string key)

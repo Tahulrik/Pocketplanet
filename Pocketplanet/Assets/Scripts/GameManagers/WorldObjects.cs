@@ -10,6 +10,9 @@ public static class WorldObjects {
 
     public static int maxPeople = 100;
 
+	/// <summary>Guests of the city take nobody's place.</summary>
+	internal static bool IsCityFull => People.Count - (CityGuests.Current != null ? CityGuests.Current.All.Count : 0) >= maxPeople;
+
 	public static Transform Planet;
 
 	public static List<GameObject> Targets = new List<GameObject>(0);

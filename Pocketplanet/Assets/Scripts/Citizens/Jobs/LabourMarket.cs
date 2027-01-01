@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Citizens.Jobs
 {
-	/// <summary>Finds workers for every employer, changes shifts and pays wages.</summary>
+	/// <summary>Finds workers for every employer, and changes shifts.</summary>
 	internal sealed class LabourMarket : MonoBehaviour
 	{
 		const float Interval = .5f;
@@ -15,12 +15,14 @@ namespace Citizens.Jobs
 			public readonly Citizen_Civilian Person;
 			public readonly float Arc;
 			public readonly PrivateCar Car;
+			public readonly int LeastWork;
 
 			public Seeker(Citizen_Civilian person)
 			{
 				Person = person;
 				Arc = Reach.ArcOf(person);
 				Car = PrivateCar.Of(person);
+				LeastWork = person.Wealth.LeastWork;
 			}
 		}
 
@@ -54,7 +56,6 @@ namespace Citizens.Jobs
 			foreach (var post in posts)
 			{
 				DropLost(post, seconds);
-				Pay(post, seconds);
 				post.Work(seconds);
 				post.HandOver();
 				post.ClearOut();
@@ -107,13 +108,9 @@ namespace Citizens.Jobs
 			if (job.Person == null)
 				return true;
 			job.NoteReach(job.AtWork || Reach.Connected(job.Person, job.Place), seconds);
+			if (job.IsCutOff)
+				job.Person.LastWorkplace = null;
 			return job.IsCutOff;
-		}
-
-		static void Pay(JobPost post, float seconds)
-		{
-			if (post.Worker is { AtWork: true } worker && post.Place.DoesBusiness)
-				worker.Person.stats.MoneyAmount += JobRules.PayFor(post.Place) * seconds / JobRules.ShiftSeconds;
 		}
 
 		// Closed buildings come before tired workers, or one spare citizen would only ever replace others.
@@ -151,10 +148,13 @@ namespace Citizens.Jobs
 					continue;
 				bool outranks = best != null && post.Priority > best.Priority;
 				float arc = Reach.ArcOf(post.Place);
-				float pay = JobRules.PayFor(post.Place);
+				float appeal = JobRules.AppealOf(post.Place);
+				int level = WorkLevel.Of(post.Place);
 				foreach (var seeker in seekers)
 				{
-					float score = Score(pay, seeker.Arc, arc, seeker.Car);
+					if (level < seeker.LeastWork)
+						continue;
+					float score = Score(appeal, seeker.Arc, arc, seeker.Car);
 					if (score <= (outranks ? 0f : bestScore))
 						continue;
 					outranks = false;
@@ -169,9 +169,9 @@ namespace Citizens.Jobs
 
 		/// <summary>How much somebody would like to work there. Zero when no way leads there.</summary>
 		internal static float ScoreOf(Citizen_Civilian person, Building place) =>
-			Score(JobRules.PayFor(place), Reach.ArcOf(person), Reach.ArcOf(place), PrivateCar.Of(person));
+			Score(JobRules.AppealOf(place), Reach.ArcOf(person), Reach.ArcOf(place), PrivateCar.Of(person));
 
-		internal static float Score(float pay, float from, float to, PrivateCar car)
+		internal static float Score(float appeal, float from, float to, PrivateCar car)
 		{
 			float distance = Reach.Land.Walk(from, to);
 			if (float.IsPositiveInfinity(distance) && car != null)
@@ -182,7 +182,7 @@ namespace Citizens.Jobs
 					return 0f;
 				distance = JobRules.OverseasDistance;
 			}
-			return JobRules.Score(pay, distance);
+			return JobRules.Score(appeal, distance);
 		}
 
 		void BeginExtraShift(JobPost post)
@@ -190,7 +190,7 @@ namespace Citizens.Jobs
 			var worker = post.Worker;
 			if (!worker.AtWork || !post.Place.CanRelease(worker.Person))
 				return;
-			if (!post.Place.IsVital && post.Rule != SlotRule.First && !post.IsKept(worker) && FindBetterPost(post, PrivateCar.Of(worker.Person)) is { } better)
+			if (!post.Place.IsVital && post.Rule != SlotRule.First && !post.IsKept(worker) && FindBetterPost(post, worker.Person) is { } better)
 			{
 				post.Dismiss(worker);
 				better.Hire(worker.Person);
@@ -199,16 +199,18 @@ namespace Citizens.Jobs
 				worker.StepOut();
 		}
 
-		JobPost FindBetterPost(JobPost current, PrivateCar car)
+		JobPost FindBetterPost(JobPost current, Citizen_Civilian person)
 		{
+			var car = PrivateCar.Of(person);
+			int least = person.Wealth.LeastWork;
 			JobPost best = null;
 			float from = Reach.ArcOf(current.Place);
-			float bestScore = JobRules.PayFor(current.Place) * JobRules.SwitchMargin;
+			float bestScore = JobRules.AppealOf(current.Place) * JobRules.SwitchMargin;
 			foreach (var post in posts)
 			{
-				if (!post.IsOpen || !post.Place.Ready || post.Priority < current.Priority)
+				if (!post.IsOpen || !post.Place.Ready || post.Priority < current.Priority || WorkLevel.Of(post.Place) < least)
 					continue;
-				float score = Score(JobRules.PayFor(post.Place), from, Reach.ArcOf(post.Place), car);
+				float score = Score(JobRules.AppealOf(post.Place), from, Reach.ArcOf(post.Place), car);
 				if (score <= bestScore)
 					continue;
 				best = post;

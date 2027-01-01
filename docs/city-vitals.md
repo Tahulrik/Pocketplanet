@@ -3,7 +3,7 @@
 Happiness and wealth are on the main screen, under the planet panel, above and below ground. Each has a picture, its number, a bar that grows from the middle and an arrow. Both go from -100 to 100 and start at 10 (`CityScale`).
 
 - **Happiness** is the average of all residents, from -100 to 100 (`CityMood.Average`). The face smiles from 20 and frowns below -20. 100 is not the end: people back from space can be happier.
-- **Wealth** is the average of all working buildings (`WealthGrowth.Average`). A level is 40 points: Abysmal below -60, Poor below -20, Modest below 20, Comfortable below 60, then Wealthy. It is not the number of power points.
+- **Wealth** is the average of all homes and of all workplaces with levels (`WealthGrowth.Average`), and comes from the [jobs of the people](house-interiors.md#wealth). A look is 40 points: Abysmal below -60, Poor below -20, Modest below 20, Comfortable below 60, then Wealthy. It is not the number of power points.
 - **The arrow** compares with 20 seconds ago (`Trend`): green up, red down, a grey bar for steady. Happiness has to move by 1 point, the wealth average by 0.12, which is less than one building growing in a city of fifty.
 
 ## What changes happiness

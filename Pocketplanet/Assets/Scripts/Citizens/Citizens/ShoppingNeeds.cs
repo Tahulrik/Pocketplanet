@@ -40,7 +40,7 @@ namespace Citizens
 					continue;
 				if (person.Job is { AtWork: true } job && job.Place == shop)
 					continue;
-				if ((product != Goods.None && !CanBuy(person, shop, product)) || !shop.Trading || !Reach.CanReach(person, shop))
+				if ((product != Goods.None && !CanBuy(shop, product)) || !shop.Trading || !Reach.CanReach(person, shop))
 					continue;
 				bool near = Reach.SameLand(person, shop) || Reach.ByCar(person, shop);
 				if (!near && person.Job is { Place: { IsVital: true } })
@@ -61,30 +61,18 @@ namespace Citizens
 			return null;
 		}
 
-		static float Price(Building_Normal_Service shop, Goods product, int salesBonus) =>
-			((shop as Building_Normal_Service_Store)?.Type ?? ShopType.Doughnuts).Price(product, salesBonus);
-
-		// Delivered goods earn a shop more, but never make it too expensive for somebody.
-		static float LowestPrice(Building_Normal_Service shop, Goods product) =>
-			Price(shop, product, shop.SalesBonus - shop.Stock.BonusAt(Time.time));
-
-		static bool CanBuy(Citizen_Civilian person, Building_Normal_Service shop, Goods product) =>
-			(shop.Products & product) != 0 && person.stats.MoneyAmount >= LowestPrice(shop, product);
+		static bool CanBuy(Building_Normal_Service shop, Goods product) =>
+			(shop.Products & product) != 0;
 
 		internal static void Checkout(Citizen_Civilian person, Building_Normal_Service shop, Goods product)
 		{
 			var needs = person.Needs;
-			if (!shop.Trading || !CanBuy(person, shop, product))
+			if (!shop.Trading || !CanBuy(shop, product))
 				return;
 			if (product == Goods.Food && needs.Hungry)
 				needs.nextMeal = Time.time + 120f;
 			else if (product == Goods.Cars && !needs.OwnsCar)
 				needs.OwnsCar = true;
-			else
-				return;
-			float price = Mathf.Min(Price(shop, product, shop.SalesBonus), person.stats.MoneyAmount);
-			person.stats.MoneyAmount -= price;
-			shop.moneyAmount += price;
 		}
 	}
 }

@@ -10,8 +10,8 @@ namespace Citizens.Actions
 
 		public delegate void RobberCrime (GameObject GO);
 
-		public float RobAmount = 50f;
-		public float RobbedMoney = 0f;
+		/// <summary>How long it takes to get what they came for.</summary>
+		protected const float RobSeconds = 12f;
 
 		protected override void OnUnreachable() => MonoBehaviour.Destroy(Self.gameObject);
 

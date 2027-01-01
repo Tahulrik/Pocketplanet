@@ -9,7 +9,7 @@ namespace PocketPlanet.PlayTests
 {
 	public class GuestTests : TownTest
 	{
-		const string Thief = "Tronald Dump";
+		const string Buyer = "Tronald Dump";
 		const string Ninja = "Ninja_01";
 
 		Component box;
@@ -73,19 +73,31 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator TheThiefTakesMoney_AndItLeavesWithHim()
+		public IEnumerator AShopHeBuysLosesALevelAWhileLater_AndIsAbandonedAfterTheLast()
 		{
 			yield return BringTraveler();
-			Component victim = null;
-			yield return Outside(ArcOf(Home) + 1f, person => victim = person);
-			float before = Money(victim);
-			var thief = Bring(Thief);
-			thief.transform.position = victim.transform.position;
-			SetAction(thief, "TakeMoney", thief, victim);
-			yield return Until(() => Money(thief) > 1f, 60);
-			Assert.Less(Money(victim), before);
-			Assert.AreEqual(before, Money(victim) + Money(thief), .1f);
+			yield return Build("Building_Normal_Store_Donut", ArcOf(Home) + 2f);
+			var shop = Made;
+			foreach (string type in new[] { "Market", "Supermarket" })
+			{
+				var next = Call(GameType("Buildings.ShopType"), "Named", type);
+				Call(Get<object>(shop, "past"), "Add", next);
+				Call(shop, "ChangeTo", next);
+			}
+			foreach (int level in new[] { 2, 1, 0 })
+			{
+				Call(Bring(Buyer), "See", shop);
+				yield return null;
+				Assert.AreEqual(level + 1, ShopLevel(shop), "It takes a while");
+				Set(shop, "untilDecline", .01f);
+				yield return new WaitForSeconds(.2f);
+				Assert.AreEqual(level == 0, Get<bool>(shop, "IsAbandoned"));
+				if (level > 0)
+					Assert.AreEqual(level, ShopLevel(shop));
+			}
 		}
+
+		static int ShopLevel(Component shop) => Get<int>(Get<object>(shop, "Type"), "Level");
 
 		[UnityTest]
 		public IEnumerator TheNinjaTeleportsToACrime_AndStopsIt()
@@ -185,7 +197,7 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual(1, Get<int>(Get<object>(king, "Stay"), "Presents"));
 			Call(king, "See", Home);
 			Assert.AreEqual(0, Get<int>(Get<object>(king, "Stay"), "Presents"));
-			Assert.IsTrue(Get<bool>(Get<object>(Home, "Wealth"), "IsSettling"));
+			Assert.IsTrue(Get<bool>(Get<object>(Home, "Wealth"), "IsRising"));
 		}
 
 		[UnityTest]
@@ -298,7 +310,6 @@ namespace PocketPlanet.PlayTests
 
 		static void LeaveIn(Component guest, float seconds) => Set(Get<object>(guest, "Stay"), "<SecondsLeft>k__BackingField", seconds);
 		void NoPoints() => Set(Game, "gamePoints", 0);
-		static float Money(Component person) => Get<float>(Get<object>(person, "stats"), "MoneyAmount");
 	}
 }
 #endif

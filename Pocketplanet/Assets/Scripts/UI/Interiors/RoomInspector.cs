@@ -19,6 +19,7 @@ internal sealed class RoomInspector
 	readonly PersonButtons personButtons;
 	readonly RectTransform guestTag;
 	readonly Text caption;
+	readonly RoomPickButtons pickButtons;
 	readonly Text wallet;
 	readonly Button work;
 	readonly Text workCaption;
@@ -66,6 +67,7 @@ internal sealed class RoomInspector
 		var button = Frame(root, "Room action", 102, -103, 386, 98, HudFrame.Selected);
 		action = Click(button, Press);
 		caption = Label(button.transform, "", 36, Ink, 5);
+		pickButtons = new RoomPickButtons(root, -103, Pick);
 		personButtons = new PersonButtons(root, -103);
 		guestTag = GuestTag.Create(root, new Vector2(132, 58), 30, 4);
 		guestTag.anchoredPosition = new Vector2(-236, 130);
@@ -145,12 +147,23 @@ internal sealed class RoomInspector
 			slots.CloseAnyway();
 			return;
 		}
-		if (asking)
+		if (asking && Room is not HomeRoom)
 			Room.TryUpgrade(GameHandler.Instance);
 		asking = !asking;
 		askingSuite = false;
 		Refresh();
 	}
+
+	void Pick(RoomPick pick)
+	{
+		if (Room is not HomeRoom room || !HouseInterior.Available(house))
+			return;
+		room.TryUpgrade(GameHandler.Instance, pick);
+		asking = false;
+		Refresh();
+	}
+
+	static string WealthOf(CitizenBehaviour person) => person is Citizen_Civilian resident ? $"     Wealth level  {resident.Wealth.Level}" : "";
 
 	void Refresh()
 	{
@@ -162,6 +175,7 @@ internal sealed class RoomInspector
 	void Describe()
 	{
 		Tile.Refresh(true);
+		pickButtons.Hide();
 		var person = Person;
 		ShowWork(person);
 		points = GameHandler.Instance.gamePoints;
@@ -176,7 +190,7 @@ internal sealed class RoomInspector
 			heading.text = Activity(person);
 			item.text = CharacterNames.Of(person.gameObject);
 			effect.text = person is Citizen_Guest visitor ? visitor.Profile.Detail : person.mood != null
-				? $"Comfort  +{person.mood.Comfort}     Happiness  {CityScale.Signed(person.mood.Happiness)}"
+				? $"Happiness  {CityScale.Signed(person.mood.Happiness)}{WealthOf(person)}"
 				: Room.Name;
 			return;
 		}
@@ -202,16 +216,14 @@ internal sealed class RoomInspector
 		item.text = Room.UpgradeName;
 		var benefit = Room.Benefit switch
 		{
-			RoomBenefit.Comfort => "comfort while here",
-			RoomBenefit.Happiness => house is Resort ? "happiness after a stay" : "happiness once",
-			RoomBenefit.Sales => "% sale value",
-			RoomBenefit.Reserves => "% reserve recovery",
+			RoomBenefit.Happiness => "happiness after a stay",
+			RoomBenefit.Visitors => "happiness per customer",
 			RoomBenefit.Protection => "% damage reduction",
 			RoomBenefit.Durability => "building health",
 			RoomBenefit.Capacity => "missiles in stock",
 			RoomBenefit.Chairs => PlacesAt(house as Resort),
 			RoomBenefit.Guests => "guests",
-			RoomBenefit.Stock => "% for stocked shops",
+			RoomBenefit.Stock => "happiness per customer of its shops",
 			RoomBenefit.CleanAir => "% less smoke",
 			RoomBenefit.Places => house is Building_PublicService_PoliceStation ? "cells" : "beds",
 			RoomBenefit.Crew => "crew",
@@ -220,7 +232,7 @@ internal sealed class RoomInspector
 			_ => ""
 		};
 		var change = Room.Complete ? $"+{Room.Bonus}" : $"{Room.Bonus}  →  +{Room.NextBonus}";
-		effect.text = benefit.StartsWith("%") ? change + benefit : $"{change} {benefit}";
+		effect.text = Room is HomeRoom picked ? RoomPickReport.Of(picked) : benefit.StartsWith("%") ? change + benefit : $"{change} {benefit}";
 		if (Room.IsUnderConstruction)
 		{
 			SetButton(WorkTimes.Left(Room.SecondsLeft), false);
@@ -238,6 +250,11 @@ internal sealed class RoomInspector
 		{
 			heading.text = $"{WorkTimes.Describe(Room.WorkNeeded)} of work";
 			item.text = $"{Room.UpgradeName}?";
+			if (Room is HomeRoom)
+			{
+				OfferPicks();
+				return;
+			}
 		}
 		SetButton(Room.Complete ? "Fully upgraded" : affordable ? $"{(asking ? "Confirm" : "Upgrade")}   ·   {InteriorRoom.Price} pt" : "Need 1 point",
 			!Room.Complete && affordable);
@@ -273,6 +290,15 @@ internal sealed class RoomInspector
 		ResortKind.Country => "seats by the fire",
 		_ => "sun chairs"
 	};
+
+	void OfferPicks()
+	{
+		heading.text += $"   ·   {InteriorRoom.Price} pt";
+		effect.text = RoomPickReport.Choice;
+		wallet.gameObject.SetActive(false);
+		action.gameObject.SetActive(false);
+		pickButtons.Show();
+	}
 
 	void DescribeSuite()
 	{

@@ -9,6 +9,7 @@ internal sealed class EffectPreview : MonoBehaviour
 	const float Recheck = .25f;
 	const float RecheckWhileMoving = .08f;
 	const float ReachStep = .5f;
+	const float UsualReach = 2.5f;
 
 	Component building;
 	EffectSurvey survey;
@@ -40,9 +41,9 @@ internal sealed class EffectPreview : MonoBehaviour
 	// The same everywhere, so that the view keeps still while the building passes a shore.
 	static float WidestReach(Component building)
 	{
-		float widest = building is Building ? WealthRules.Range : 0f;
 		if (building is not IHasRange ranged)
-			return widest;
+			return UsualReach;
+		float widest = building is Building ? UsualReach : 0f;
 		float circumference = Reach.Frame.Circumference;
 		for (float arc = 0f; arc < circumference; arc += ReachStep)
 			if (!Reach.Land.IsSea(arc))

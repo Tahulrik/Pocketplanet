@@ -5,12 +5,15 @@ using UnityEngine;
 public partial class Building_Normal_Service_Store : Building_Normal_Service, IHasRange
 {
 	const Goods Needed = Goods.Food | Goods.Cars;
+	const float SecondsToDecline = 120f;
 
 	[SerializeField] Goods originalTrade;
 	readonly ShopPast past = new();
 	ShopFront front;
 	UpgradeWork conversion;
 	ShopType type;
+	// Set while it belongs to somebody who will ruin it.
+	float? untilDecline;
 	// Shops from before there were plots kept the food counter of their doughnut days.
 	bool foodCounter;
 
@@ -18,7 +21,6 @@ public partial class Building_Normal_Service_Store : Building_Normal_Service, IH
 	internal ShopType Upcoming { get; private set; }
 	internal float UpgradeProgress => conversion == null ? 0 : conversion.Progress;
 	internal override IWorkInProgress Work => conversion != null ? conversion : base.Work;
-	internal override int UpgradeSteps => base.UpgradeSteps + Type.Level - 1;
 	internal override Goods Products => foodCounter ? Type.Products | Goods.Food : Type.Products;
 	internal override bool IsShop => true;
 	ArcRange IHasRange.ReachedFrom(float arc) => GroundServedFrom(arc);
@@ -91,6 +93,32 @@ public partial class Building_Normal_Service_Store : Building_Normal_Service, IH
 		else
 			RefreshActions();
 		return lost;
+	}
+
+	protected override void Update()
+	{
+		base.Update();
+		if (untilDecline is not { } left)
+			return;
+		untilDecline = left - Time.deltaTime;
+		if (untilDecline <= 0f && CanConvert)
+			Decline();
+	}
+
+	/// <summary>The new owner lets it go to ruin, which shows after a while.</summary>
+	internal void Sell() => untilDecline ??= SecondsToDecline;
+
+	// It loses this level for good, or closes when there is none to lose.
+	void Decline()
+	{
+		untilDecline = null;
+		if (Type.Level == 1)
+			TryAbandon();
+		else
+		{
+			past.LoseFrom(Type.Level);
+			ChangeTo(past.Best);
+		}
 	}
 
 	void ChangeTo(ShopType next)

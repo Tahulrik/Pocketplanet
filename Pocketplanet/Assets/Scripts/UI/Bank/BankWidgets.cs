@@ -30,7 +30,6 @@ internal static class BankWidgets
 		return label;
 	}
 
-	internal static string Coins(decimal value) => value.ToString("N2", CultureInfo.InvariantCulture);
 	internal static string DanishAmount(decimal value) => value.ToString("N2", Danish);
 	internal static string Kroner(decimal value) => DanishAmount(value) + " kr.";
 }

@@ -17,7 +17,6 @@ namespace Citizens
 		float untilCheck;
 		LivingConditions life;
 
-		public int Comfort => currentRoom?.Benefit == RoomBenefit.Comfort ? currentRoom.Bonus : 0;
 		public bool IsBackFromSpace => Time.time < starUntil;
 		internal int KnownShops => life?.KnownShops ?? 0;
 

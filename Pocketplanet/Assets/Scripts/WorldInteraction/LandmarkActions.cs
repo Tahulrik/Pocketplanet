@@ -17,7 +17,7 @@ internal static class LandmarkActions
 					menu.ShowInfo("Upgrade unavailable");
 			}, GameHandler.Instance.PriceTag(price), closesMenu: false, icon: ActionIcons.Upgrade,
 				availableWhen: () => building != null && growth.CanGrow && GameHandler.Instance.gamePoints >= price)
-			.AskFirst($"Level {next}\n{plan.NextBenefit}\n{health}"
+			.AskFirst($"Level {next}\n{plan.NextBenefit}\n{Citizens.Jobs.StaffReport.Promise(building, next)}{health}"
 				+ $"{WorkTimes.Describe(LevelRules.SecondsFor(next))} of work, for good", open =>
 				SelectedRange.Preview(open ? building : null, plan.NextReach));
 	}

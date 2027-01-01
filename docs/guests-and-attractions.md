@@ -18,7 +18,7 @@ Special guests visit the city for a while, and the city gets something out of it
 | Goldie | 1 point on arrival, 2 at each attraction | Casino |
 | Bolt | Walks to the nearest damaged building and mends it | Star observatory |
 | Fern | 4 happiness for each person she meets, and factories and plants bother half as much | Zoo or garden pyramid |
-| Tronald Dump | Bad: takes up to 25 money from each person he meets, which makes them 6 unhappier, once. The money is gone with him | |
+| Tronald Dump | Bad: buys every shop he drops in at. Two minutes later it loses a level for good, and a level 1 shop is abandoned. Its workers are then less wealthy, and so are their homes | |
 | Archie Beam | Upgrades cost a fifth less | Garden pyramid or star observatory |
 | Pip Longway | 5 happiness for each person he meets, volcanoes stay quiet, walks from shore to shore | Anything |
 | Baroness Monologue | Explains her plan: the next attack of a bank day is called off. One more for each attraction, at most three waiting, and they stay after she has left | Casino |
@@ -41,4 +41,4 @@ Special guests visit the city for a while, and the city gets something out of it
 
 ## Offices
 
-An office costs 6 points and can be built from the menu. It gives 3, 5 and 8 jobs by level, 30 pay, and nothing else. It bothers nobody.
+An office costs 6 points and can be built from the menu. It gives 3, 5 and 8 jobs by level, which make the workers as wealthy as the office is high, and nothing else. It bothers nobody.

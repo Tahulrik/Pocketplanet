@@ -51,7 +51,6 @@ namespace PocketPlanet.PlayTests
 			var shop = made;
 			for (int robbery = 0; robbery < 2; robbery++)
 			{
-				Set(shop, "moneyAmount", 200f);
 				var robber = RobShop(shop);
 				yield return Until(() => robber == null || Status(robber) == "Arrested", 60);
 				Assert.IsTrue(robber != null, "The robber got away");
@@ -71,7 +70,6 @@ namespace PocketPlanet.PlayTests
 			var shop = made;
 			yield return Build(Hospital);
 			yield return Build(FireStation);
-			Set(shop, "moneyAmount", 200f);
 			var robber = RobShop(shop);
 			yield return Until(() => Get<bool>(robber, "committedCrime"), 60);
 			yield return Until(() => People(Officer).Length > 0, 10);
@@ -80,19 +78,17 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator AMuggerTakesTheVictimsMoney()
+		public IEnumerator AMuggerMakesTheVictimUnhappier()
 		{
 			Component victim = null;
 			yield return SomeoneOutside(person => victim = person);
 			var robber = (Component)Call(home, "SpawnRobber");
 			yield return null;
-			float before = Get<float>(Stats(victim), "MoneyAmount");
+			int before = Get<int>(Get<object>(victim, "mood"), "Happiness");
 			Hold(victim);
 			Set(robber, "CurrentAction", Activator.CreateInstance(GameType("Citizens.Actions.RobPersonAction"), robber, victim));
-			yield return Until(() => robber == null || Get<float>(Get<object>(robber, "CurrentAction"), "RobbedMoney") > 10, 60);
-			Assert.IsTrue(robber != null);
-			float stolen = Get<float>(Get<object>(robber, "CurrentAction"), "RobbedMoney");
-			Assert.AreEqual(before - stolen, Get<float>(Stats(victim), "MoneyAmount"), .1f);
+			yield return Until(() => robber == null || Get<int>(Get<object>(victim, "mood"), "Happiness") < before, 60);
+			Assert.Less(Get<int>(Get<object>(victim, "mood"), "Happiness"), before);
 		}
 
 		[UnityTest]
@@ -213,7 +209,6 @@ namespace PocketPlanet.PlayTests
 			yield return Build(Police);
 			var station = made;
 			yield return Build(Shop);
-			Set(made, "moneyAmount", 200f);
 			var robber = RobShop(made);
 			yield return Until(() => Get<bool>(Get<object>(robber, "CurrentAction"), "actionPaused"), 60);
 			Call(station, "Kill");

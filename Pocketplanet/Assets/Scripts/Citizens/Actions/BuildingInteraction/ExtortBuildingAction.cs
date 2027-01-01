@@ -26,8 +26,7 @@ namespace Citizens.Actions
 		}
 
 		internal static bool IsWorthIt(Building_Normal building) => building is not Building_Normal_Service_Restaurant_ItalianRestaurant
-			&& building.IsOperational && !building.IsOnFire
-			&& (building.Wealth.CanFall || building is Building_Normal_Service { moneyAmount: > 0 });
+			&& building.IsOperational && !building.IsOnFire && building.Wealth.CanFall;
 
 		bool CanGoOn => target != null && target.Ready && !target.IsOnFire;
 
@@ -85,18 +84,11 @@ namespace Citizens.Actions
 			timer = 0;
 			if (Random.value < mobster.PayingChance)
 			{
-				TakeWealth();
+				target.Wealth.Lower();
 				Leave();
 			}
 			else
 				target.TakeDamage(mobster.GunDamage * DamageShare);
-		}
-
-		void TakeWealth()
-		{
-			target.Wealth.Lower();
-			if (target is Building_Normal_Service shop)
-				shop.moneyAmount *= 1 - mobster.StealAmount / 100;
 		}
 
 		void Leave()

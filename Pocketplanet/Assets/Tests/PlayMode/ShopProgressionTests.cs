@@ -132,8 +132,6 @@ namespace PocketPlanet.PlayTests
 			StartVisit(person);
 			FinishVisit(person);
 			Assert.IsFalse(Get<bool>(needs, "Hungry"));
-			Assert.AreEqual(96, Get<float>(Get<object>(person, "stats"), "MoneyAmount"));
-			Assert.AreEqual(104, Get<float>(shop, "moneyAmount"));
 
 			var all = Get<IList>(shop, "InteriorRooms");
 			var pantry = all[1];
@@ -149,11 +147,10 @@ namespace PocketPlanet.PlayTests
 			Assert.IsFalse((bool)Call(pantry, "TryUpgrade", game), "That room is gone");
 			Assert.AreEqual(2, Get<int>(all[1], "Level"));
 			Assert.AreEqual(health, Get<float>(shop, "MaxHealth"));
-			Assert.AreEqual(104, Get<float>(shop, "moneyAmount"));
 		}
 
 		[UnityTest]
-		public IEnumerator BiggerFoodShopsAreCheaper()
+		public IEnumerator EveryBiggerFoodShopFeeds()
 		{
 			yield return MoveToPlot("Wide");
 			var home = Object.Instantiate(Resources.Load<GameObject>("Buildings/SmallHouses/Building_Small_001"),
@@ -164,16 +161,13 @@ namespace PocketPlanet.PlayTests
 			Call(Get<object>(person, "CurrentAction"), "StopAction");
 			person.transform.position = shop.transform.position;
 			var needs = Get<object>(person, "Needs");
-			var stats = Get<object>(person, "stats");
-			float money = 100;
-			foreach (var (type, price) in new[] { ("Market", 3), ("Supermarket", 2), ("Car plaza", 3) })
+			foreach (string type in new[] { "Market", "Supermarket", "Car plaza" })
 			{
 				Upgrade(shop, type);
 				Set(needs, "nextMeal", 0f);
 				StartVisit(person);
 				FinishVisit(person);
-				Assert.AreEqual(money -= price, Get<float>(stats, "MoneyAmount"), type);
-				Assert.IsFalse(Get<bool>(needs, "Hungry"));
+				Assert.IsFalse(Get<bool>(needs, "Hungry"), type);
 			}
 		}
 
@@ -383,7 +377,6 @@ namespace PocketPlanet.PlayTests
 			Assert.GreaterOrEqual(guests.Length, 2);
 			var person = guests[0];
 			var needs = Get<object>(person, "Needs");
-			var stats = Get<object>(person, "stats");
 			Call(Get<object>(person, "CurrentAction"), "StopAction");
 			person.transform.position = shop.transform.position;
 			Upgrade(shop, "Dealership");
@@ -391,25 +384,16 @@ namespace PocketPlanet.PlayTests
 			Simulate(4);
 			FinishVisit(person);
 			Assert.IsFalse(Get<bool>(needs, "OwnsCar"));
-			Assert.AreEqual(100, Get<float>(stats, "MoneyAmount"));
 			Upgrade(shop, "Dealership");
-			StartVisit(person);
-			Set(stats, "MoneyAmount", 0f);
-			FinishVisit(person);
-			Assert.IsFalse(Get<bool>(needs, "OwnsCar"));
-			Set(stats, "MoneyAmount", 100f);
 			StartVisit(person);
 			FinishVisit(person);
 			Assert.IsTrue(Get<bool>(needs, "OwnsCar"));
-			Assert.AreEqual(50, Get<float>(stats, "MoneyAmount"));
+			Upgrade(shop, "Car plaza");
 			Set(needs, "nextMeal", 0f);
 			Assert.IsTrue(Get<bool>(needs, "Hungry"));
-			Upgrade(shop, "Car plaza");
 			StartVisit(person);
 			FinishVisit(person);
 			Assert.IsFalse(Get<bool>(needs, "Hungry"));
-			Assert.AreEqual(47, Get<float>(stats, "MoneyAmount"));
-			Assert.AreEqual(153, Get<float>(shop, "moneyAmount"));
 
 			Simulate(4);
 			var stale = Choice(shop, "Car plaza");
@@ -538,7 +522,7 @@ namespace PocketPlanet.PlayTests
 			?? target.GetType().GetField(name, Instance)?.GetValue(target));
 		static void Set(object target, string name, object value) => target.GetType().GetField(name, Instance).SetValue(target, value);
 		static object Call(object target, string name, params object[] args) =>
-			target.GetType().GetMethod(name, Instance).Invoke(target, args);
+			target.GetType().GetMethods(Instance).First(method => method.Name == name && method.GetParameters().Length == args.Length).Invoke(target, args);
 	}
 }
 #endif

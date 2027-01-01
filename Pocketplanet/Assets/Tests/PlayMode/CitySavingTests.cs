@@ -70,7 +70,7 @@ namespace PocketPlanet.PlayTests
 			foreach (var room in Get<IEnumerable>(Home, "InteriorRooms"))
 				Call(room, "RaiseTo", 3);
 			Call(Home, "TakeDamage", 20f);
-			Call(Get<object>(Home, "Wealth"), "Grow", 1f);
+			Call(Get<object>(Home, "Wealth"), "Set", 14f);
 			float health = Get<float>(Home, "Health");
 			float most = Get<float>(Home, "MaxHealth");
 			float wealth = Get<float>(Get<object>(Home, "Wealth"), "Value");
@@ -88,14 +88,42 @@ namespace PocketPlanet.PlayTests
 		{
 			yield return Until(() => People("Citizen_Civilian").Length > 0, 30);
 			var names = People("Citizen_Civilian").Select(person => person.name).OrderBy(name => name).ToArray();
-			Set(Stats(People("Citizen_Civilian")[0]), "MoneyAmount", 4321f);
 			yield return SaveAndOpen();
 			var people = People("Citizen_Civilian");
 			CollectionAssert.AreEqual(names, people.Select(person => person.name).OrderBy(name => name).ToArray());
-			Assert.AreEqual(1, people.Count(person => Mathf.Abs(Get<float>(Stats(person), "MoneyAmount") - 4321f) < 1f));
 			Assert.IsTrue(people.All(person => Get<Component>(person, "HomeBuilding") != null));
 			yield return Until(() => Time.timeSinceLevelLoad > 5f, 30);
 			Assert.AreEqual(names.Length, People("Citizen_Civilian").Length, "Another family moved in");
+		}
+
+		[UnityTest]
+		public IEnumerator WhatThePlayerPickedForARoomIsKept_AndBringsNobodyNew()
+		{
+			yield return Until(() => People("Citizen_Civilian").Length > 0, 30);
+			Set(Game, "gamePoints", 5);
+			var kitchen = Get<IEnumerable>(Get<object>(Home, "Rooms"), "All").Cast<object>().ElementAt(3);
+			Assert.IsTrue(Pick(kitchen, "People"));
+			Call(kitchen, "FinishWork");
+			yield return Until(() => People("Citizen_Civilian").Length == 2, 30, "Nobody moved in");
+			var leaving = People("Citizen_Civilian")[0];
+			Get<IList>(Home, "Inhabitants").Remove(leaving.gameObject);
+			Object.Destroy(leaving.gameObject);
+			yield return null;
+			Assert.IsTrue(Pick(kitchen, "People"));
+			yield return SaveAndOpen();
+			yield return Until(() => Time.timeSinceLevelLoad > 3f, 30);
+			Assert.AreEqual(1, People("Citizen_Civilian").Length, "Somebody moved in because of loading");
+			var home = Reopened(Get<GameObject[]>(Game, "SmallHouses")[0].name);
+			kitchen = Get<IEnumerable>(Get<object>(home, "Rooms"), "All").Cast<object>().ElementAt(3);
+			Call(kitchen, "FinishWork");
+			Assert.AreEqual(2, Get<int>(kitchen, "Places"));
+			Assert.AreEqual(0, Get<int>(kitchen, "Bonus"));
+		}
+
+		bool Pick(object room, string pick)
+		{
+			var type = GameType("Buildings.RoomPick");
+			return (bool)room.GetType().GetMethod("TryUpgrade", new[] { GameType("GameHandler"), type }).Invoke(room, new[] { Game, System.Enum.Parse(type, pick) });
 		}
 
 		[UnityTest]

@@ -1,6 +1,6 @@
 namespace Buildings
 {
-	internal enum EffectKind { Wealth, Happiness, Goods, Cover, Food }
+	internal enum EffectKind { Happiness, Goods, Cover, Food }
 
 	/// <summary>What one building would do to another: an icon for the kind and a short amount.</summary>
 	internal readonly struct BuildingEffect

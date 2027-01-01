@@ -43,7 +43,6 @@ namespace PocketPlanet.PlayTests
 			var mood = Get<object>(person, "mood");
 			((Behaviour)mood).enabled = false;
 			int happiness = Get<int>(mood, "Happiness");
-			float money = Get<float>(Get<object>(person, "stats"), "MoneyAmount");
 			Send(person, resort);
 			yield return null;
 			yield return null;
@@ -62,7 +61,6 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual(peak, highest, 0.1f, "The visitor never reached the peak");
 			Assert.IsFalse(Get<bool>(person, "inBuilding"));
 			Assert.AreEqual(happiness, Get<int>(mood, "Happiness"));
-			Assert.AreEqual(money, Get<float>(Get<object>(person, "stats"), "MoneyAmount"));
 			yield return null;
 			yield return null;
 			Assert.IsNull(resort.transform.Find("Slope/Skier"));

@@ -32,7 +32,7 @@ internal static class CrimeEvents
 
 	static string StartMugging()
 	{
-		var victims = WorldObjects.People.Where(RobPersonAction.HasMoney).ToArray();
+		var victims = WorldObjects.People.OfType<Citizen_Civilian>().ToArray();
 		var homes = Homes().Where(home => victims.Any(victim => Reach.SameLand(home, victim))).ToArray();
 		if (homes.Length == 0)
 			return null;
@@ -44,7 +44,7 @@ internal static class CrimeEvents
 	{
 		foreach (var shop in city.Services)
 		{
-			if (shop == null || !shop.Open || shop.moneyAmount <= 0)
+			if (shop == null || !shop.Open)
 				continue;
 			var home = Homes().FirstOrDefault(house => Reach.Connected(house, shop));
 			if (home == null)

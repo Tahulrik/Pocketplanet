@@ -96,14 +96,13 @@ internal sealed class BankView
 	{
 		Select(false);
 		chart.ShowCity(data);
-		var history = data.Balances;
-		heading.text = "Who holds the money?";
-		Row(0, "Citizens", Coins(data.Wallets), Ink);
-		Row(1, "Shops & restaurants", Coins(data.Businesses), Ink);
-		Row(2, "Banks", Coins(data.Banks), Ink);
+		var history = data.Wealth;
+		heading.text = "How wealthy are the people?";
+		Row(0, "Wealth level 3", $"{data.PeopleAt(3)}", Ink);
+		Row(1, "Wealth level 2", $"{data.PeopleAt(2)}", Ink);
+		Row(2, "Wealth level 1  •  No job", $"{data.PeopleAt(1)}  •  {data.PeopleAt(0)}", Ink);
 		note.text = $"Population  {data.Population}   •   Build points  {points}";
-		decimal change = history[^1] - history[0];
-		forecast.text = $"Balance change   {(change > 0 ? "+" : "")}{Coins(change)}";
+		forecast.text = $"Change in the last minute   {CityScale.Signed((float)(history[^1] - history[0]))}";
 	}
 
 	public void ShowMonth(AccountMonth month, int index, int count, BankEventHandler handler)

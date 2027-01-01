@@ -192,14 +192,6 @@ namespace Citizens
 
 		public virtual void GetNewTask()
 		{
-            if (stats.MoneyAmount <= 5)
-            {
-                if (ShoppingNeeds.Bank(this) is { } bank)
-                    CurrentAction = new BuyFromStore(this, bank);
-                return;
-            }
-
-
 			var rand = Random.Range (1, 3);
 
 			if(rand == 1)

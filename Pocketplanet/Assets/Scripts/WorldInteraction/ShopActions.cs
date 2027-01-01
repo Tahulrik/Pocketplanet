@@ -25,7 +25,7 @@ internal static class ShopActions
 	{
 		int price = shop.PriceOf(type);
 		string missing = shop.Missing(type);
-		string benefit = BenefitOf(type, shop.SalesBonus);
+		string benefit = BenefitOf(type);
 		return new ContextAction(type.Name, menu =>
 		{
 			if (shop != null && shop.TryUpgrade(type, GameHandler.Instance))
@@ -35,18 +35,18 @@ internal static class ShopActions
 		}, detail: missing ?? DetailOf(price, benefit), closesMenu: false,
 			availableWhen: () => shop != null && shop.Offers(type) && GameHandler.Instance.gamePoints >= price,
 			icon: BuildingSign.Art(type.Sign))
-			.AskFirst($"{type.Name}\n{benefit}\n{WorkTimes.Describe(type.WorkSeconds)} of work");
+			.AskFirst($"{type.Name}\n{benefit}\n{(type.Level > shop.Type.Level ? Citizens.Jobs.StaffReport.Promise(shop, type.Level) : "")}{WorkTimes.Describe(type.WorkSeconds)} of work");
 	}
 
-	static string BenefitOf(ShopType type, int bonus) => type.Products switch
+	static string BenefitOf(ShopType type) => type.Products switch
 	{
 		Goods.None => "Goods",
 		Goods.Construction => "Tools",
 		Goods.Haircuts => "Haircuts",
 		Goods.Electronics => "Devices",
-		Goods.Food => $"Food · {type.Price(Goods.Food, bonus):0.##}",
-		Goods.Cars => $"Cars · {type.Price(Goods.Cars, bonus):0.##}",
-		_ => $"Food {type.Price(Goods.Food, bonus):0.##} + cars"
+		Goods.Food => "Food",
+		Goods.Cars => "Cars",
+		_ => "Food + cars"
 	};
 
 	static string DetailOf(int price, string benefit)

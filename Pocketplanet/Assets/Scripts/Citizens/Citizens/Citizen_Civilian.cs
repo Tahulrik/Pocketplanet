@@ -14,10 +14,13 @@ namespace Citizens
 		public GameObject tempTarget;
 
 		public ShoppingNeeds Needs { get; } = new();
+		PersonWealth wealth;
+		internal PersonWealth Wealth => wealth ??= new PersonWealth(this);
 		bool waiting = false;
 		bool hadTimeOff;
 		const float OutingChance = 0.25f;
 		const float AttractionChance = .6f;
+		const float BankChance = .2f;
 		int errands;
 		internal Jobs.Job Job { get; set; }
 		internal Building LastWorkplace { get; set; }
@@ -156,14 +159,7 @@ namespace Citizens
 				CurrentAction = outing;
 				return;
 			}
-			bool isBroke = stats.MoneyAmount <= 5;
-			if (isBroke && ShoppingNeeds.Bank(this) is { } bank)
-			{
-				CurrentAction = new BuyFromStore(this, bank);
-				return;
-			}
-
-            var rand = Random.Range(1, isBroke ? 3 : 4);
+            var rand = Random.Range(1, 4);
 
             if (rand == 1)
             {
@@ -175,7 +171,7 @@ namespace Citizens
             }
             if (rand == 3)
             {
-                var store = ShoppingNeeds.Destination(this, Goods.None);
+                var store = (Random.value < BankChance ? ShoppingNeeds.Bank(this) : null) ?? ShoppingNeeds.Destination(this, Goods.None);
                 if (store == null)
                 {
                     return;

@@ -15,7 +15,6 @@ namespace Citizens
 		internal void Save(SavedValues to)
 		{
 			to.Set("health", stats.Health);
-			to.Set("money", stats.MoneyAmount);
 			to.Set("rest", Mathf.Max(0f, RestedAt - Time.time));
 			to.Set("errands", errands);
 			to.Set("atHome", inBuilding && CurrentAction is HomeVisit);
@@ -27,7 +26,6 @@ namespace Citizens
 		internal void Load(SavedValues from)
 		{
 			AwaitsSavedState = false;
-			stats.MoneyAmount = from.Number("money", stats.MoneyAmount);
 			RestedAt = Time.time + from.Number("rest");
 			errands = from.Whole("errands");
 			mood.Load(from);

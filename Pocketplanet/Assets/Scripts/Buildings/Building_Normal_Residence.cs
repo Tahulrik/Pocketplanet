@@ -7,8 +7,10 @@ using Citizens;
 namespace Buildings{
 	public partial class Building_Normal_Residence : Building_Normal {
 		internal static readonly List<Building_Normal_Residence> All = new();
-		internal int Vacancies => MaxInhabitants - Inhabitants.Count(person => person != null) -
+		internal int Vacancies => Places - Inhabitants.Count(person => person != null) -
 			(Rehousing.Current != null ? Rehousing.Current.PromisedPlaces(this) : 0);
+		/// <summary>How many people can live here, with the places its rooms add.</summary>
+		internal int Places => MaxInhabitants + Rooms.Places;
 		/// <summary>Plants without workers don't keep people out, or nobody would ever come to work there.</summary>
 		internal bool TakesResidents => IsOperational || Ready && Utilities != null && Utilities.LacksOnlyStaff;
 		HomeRooms rooms;
@@ -51,6 +53,33 @@ namespace Buildings{
 
 		bool populated;
 
+		/// <summary>There is a place for somebody new.</summary>
+		internal void Welcome() => populated = false;
+
+		int? wealthLevel;
+
+		/// <summary>The rooms drop when the people here get poorer. Nobody has to leave for it, but nobody new comes either.</summary>
+		internal void FollowResidents()
+		{
+			if (WealthStanding.HomeLimit(this) is not { } limit)
+				return;
+			if (limit < wealthLevel)
+				Rooms.Drop(limit);
+			wealthLevel = limit;
+		}
+
+		/// <summary>The level that keeps the rooms here as they are, or 0 when somebody else who lives here has it too.</summary>
+		internal int LevelNeededFrom(Citizen_Civilian resident)
+		{
+			int needed = Rooms.HighestLevel;
+			if (needed == 1)
+				return 0;
+			foreach (var someone in Inhabitants)
+				if (someone != null && someone != resident.gameObject && someone.TryGetComponent<Citizen_Civilian>(out var other) && other.Wealth.Level >= needed)
+					return 0;
+			return needed;
+		}
+
 		protected override void Update ()
 		{
 			base.Update ();
@@ -66,7 +95,6 @@ namespace Buildings{
 			var robber = person.AddComponent<Citizen_Criminal_Robber>();
 			person.GetComponent<Citizen>().CreateSpecial(Special.SpecialType.Robber);
 			robber.HomeBuilding = this;
-			robber.RobbingSpeed = 3f;
 			person.transform.position = transform.position;
 			WorldObjects.People.Add(robber);
 			return robber;
@@ -123,7 +151,6 @@ namespace Buildings{
 		{
 			citizen.stats.MaxHealth = 25;
 			citizen.stats.Health = citizen.stats.MaxHealth;
-			citizen.stats.MoneyAmount = 50;
 
 			citizen.HomeBuilding = gameObject.GetComponent<Building_Normal_Residence>();
 
@@ -137,7 +164,7 @@ namespace Buildings{
 				Rehousing.Current.Offer(this);
 			for (int i = Vacancies; i > 0; i--)
 			{
-				if(WorldObjects.People.Count - (CityGuests.Current != null ? CityGuests.Current.All.Count : 0) < WorldObjects.maxPeople)
+				if (!WorldObjects.IsCityFull)
 					//All people should start inside buildings
 					//print ("Spawn Citizen from " + gameObject.transform.position);
 				

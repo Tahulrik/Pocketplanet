@@ -80,8 +80,14 @@ public static class CrimeCheck
     {
         var people = Object.FindObjectsByType<Citizen_Civilian>();
         var buildings = Object.FindObjectsByType<Building_Normal>();
-        return $"wallets {people.Sum(person => person.stats.MoneyAmount):0} of {people.Length}, tills {buildings.OfType<Building_Normal_Service>().Sum(shop => shop.moneyAmount):0}, wealth "
+        return $"robbed {people.Count(IsRobbed)} of {people.Length}, wealth "
             + string.Join(" ", buildings.OrderBy(building => building.name).Select(building => $"{WealthOf(building):0.00}"));
+    }
+
+    static bool IsRobbed(Citizen_Civilian person)
+    {
+        var wealth = typeof(Citizen_Civilian).GetProperty("Wealth", Any).GetValue(person);
+        return (bool)wealth.GetType().GetProperty("IsRobbed", Any).GetValue(wealth);
     }
 
     static float WealthOf(Building building)

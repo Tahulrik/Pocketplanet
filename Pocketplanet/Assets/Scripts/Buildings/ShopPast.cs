@@ -32,6 +32,8 @@ namespace Buildings
 			return lost;
 		}
 
+		public void LoseFrom(int level) => types.RemoveAll(type => type.Level >= level);
+
 		public string Write() => string.Join(Separator, types.Select(type => type.Name));
 
 		public void Read(string names)

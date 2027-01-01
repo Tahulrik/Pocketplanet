@@ -1,6 +1,6 @@
 namespace Buildings
 {
-	public enum RoomBenefit { Comfort, Happiness, Sales, Reserves, Durability, Protection, Capacity, Chairs, Guests, Stock, CleanAir, Places, Crew, Water, Firepower }
+	public enum RoomBenefit { Happiness, Visitors, Durability, Protection, Capacity, Chairs, Guests, Stock, CleanAir, Places, Crew, Water, Firepower }
 
 	public partial class InteriorRoom
 	{
@@ -15,7 +15,7 @@ namespace Buildings
 		public RoomBenefit Benefit { get; }
 		public int Level { get; protected set; } = 1;
 		public bool Complete => Level == MaxLevel;
-		public int Bonus => bonuses[Level - 1];
+		public virtual int Bonus => bonuses[Level - 1];
 		protected int Increase => Bonus - bonuses[Level - 2];
 		public int NextBonus => Complete ? Bonus : bonuses[Level];
 		/// <summary>Why this room is not in use yet.</summary>

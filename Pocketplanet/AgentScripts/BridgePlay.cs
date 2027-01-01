@@ -126,7 +126,6 @@ public static class BridgePlay
         if (person != null)
         {
             Stand(person, ArcRange.Wrap(sea.Center - half - .5f, length));
-            person.stats.MoneyAmount = 500f;
             person.CurrentAction = new Citizens.Actions.BuyFromStore(person, (Building_Normal_Service)shop);
         }
         bool van = false, walker = false, arrived = false;
@@ -225,7 +224,6 @@ public static class BridgePlay
         }
         person.CurrentAction?.StopAction();
         person.transform.position = World.Frame.ToWorld(new PlanetCoord(ArcRange.Wrap(sea.Center - half - 2f, length), 0f));
-        person.stats.MoneyAmount = 500f;
         typeof(ShoppingNeeds).GetProperty("OwnsCar").SetValue(person.Needs, true);
         for (int trip = 0; trip < 2; trip++)
         {
@@ -316,7 +314,6 @@ public static class BridgePlay
             yield break;
         }
         Stand(person, ArcRange.Wrap(sea.Center - 1.5f, length));
-        person.stats.MoneyAmount = 500f;
         person.CurrentAction = new Citizens.Actions.BuyFromStore(person, (Building_Normal_Service)shop);
         yield return new WaitForSeconds(1.5f);
         yield return Shoot("people");

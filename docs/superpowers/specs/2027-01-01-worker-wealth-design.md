@@ -1,5 +1,7 @@
 # Wealth from work
 
+Replaced by [wealth levels](2027-01-01-wealth-levels-design.md).
+
 Replaces how homes get wealthier in [building wealth](2026-12-31-building-wealth-design.md). Ulrik on 2027-01-01: "Only the workers in the building get a wealth bonus". That shops stop raising the homes around them, and that the homes of the workers get wealthier instead, is Claude's reading of it. Ulrik has not confirmed it yet.
 
 ## Rule

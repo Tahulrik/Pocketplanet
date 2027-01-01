@@ -67,7 +67,6 @@ namespace PocketPlanet.PlayTests
 			{
 				Set(person, "inBuilding", false);
 				Put(person, Middle(Here));
-				Set(Stats(person), "MoneyAmount", 500f);
 				SetAction(person, "BuyFromStore", person, shop);
 			}
 			int most = 0;

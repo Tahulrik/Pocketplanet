@@ -70,17 +70,14 @@ namespace Buildings
 				case RoomBenefit.Protection:
 					building.DamageReduction = Bonus;
 					break;
-				case RoomBenefit.Sales when building is Building_Normal_Service shop:
-					shop.RoomSales += Increase;
+				case RoomBenefit.Visitors when building is Building_Normal_Service shop:
+					shop.RoomHappiness += Increase;
 					break;
 				case RoomBenefit.Stock when building is Factory factory:
 					factory.ExtraStockBonus = Bonus;
 					break;
 				case RoomBenefit.CleanAir when building is Factory factory:
 					factory.SmokeFiltered = Bonus;
-					break;
-				case RoomBenefit.Reserves when building is Building_Normal_Service_Bank bank:
-					bank.RecoveryBonus = Bonus;
 					break;
 			}
 		}
@@ -91,16 +88,6 @@ namespace Buildings
 		readonly List<WorkplaceRoom> rooms = new();
 		readonly Building building;
 		public IReadOnlyList<WorkplaceRoom> All => rooms;
-		public int UpgradeSteps
-		{
-			get
-			{
-				int steps = 0;
-				foreach (var room in rooms)
-					steps += room.Level - 1;
-				return steps;
-			}
-		}
 
 		public WorkplaceRooms(Building owner)
 		{
@@ -108,7 +95,7 @@ namespace Buildings
 			switch (owner)
 			{
 				case Building_Normal_Service_Bank:
-					Add(WorkplaceArt.Bank, "Teller hall", "Banking", RoomBenefit.Reserves, "Cash sorter", 50, "Express counters", 100);
+					Add(WorkplaceArt.Bank, "Teller hall", "Banking", RoomBenefit.Visitors, "Cash sorter", 1, "Express counters", 2);
 					Protect(WorkplaceArt.Vault, "Vault", "Steel door", "Time lock");
 					break;
 				case Building_Normal_Service_Restaurant:
@@ -130,11 +117,11 @@ namespace Buildings
 					Protect(WorkplaceArt.Control, "Meeting room", "Smoke detectors", "Sprinklers");
 					break;
 				case CleanFactory:
-					Add(WorkplaceArt.Stock, "Assembly line", "Working", RoomBenefit.Stock, "Conveyor belt", 10, "Robot arms", 20);
+					Add(WorkplaceArt.Stock, "Assembly line", "Working", RoomBenefit.Stock, "Conveyor belt", 1, "Robot arms", 2);
 					Reinforce(WorkplaceArt.Control, "Control room");
 					break;
 				case Factory:
-					Add(WorkplaceArt.Stock, "Assembly line", "Working", RoomBenefit.Stock, "Conveyor belt", 10, "Robot arms", 20);
+					Add(WorkplaceArt.Stock, "Assembly line", "Working", RoomBenefit.Stock, "Conveyor belt", 1, "Robot arms", 2);
 					Add(WorkplaceArt.Control, "Filter house", "Working", RoomBenefit.CleanAir, "Dust filters", 40, "Gas scrubbers", 80);
 					break;
 				case RobotHangar:
@@ -264,7 +251,7 @@ namespace Buildings
 		}
 
 		void Sell(WorkplaceArt art, string name, string activity, string first, string second) =>
-			Add(art, name, activity, RoomBenefit.Sales, first, 10, second, 20);
+			Add(art, name, activity, RoomBenefit.Visitors, first, 1, second, 2);
 
 		void Station(WorkplaceArt art, string name, string activity, RoomBenefit benefit,
 			string first, int firstBonus, string second, int secondBonus)

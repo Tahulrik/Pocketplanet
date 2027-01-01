@@ -20,7 +20,7 @@ public static class HouseCheck
 			return "Play Mode required";
 		var game = GameHandler.Instance;
 		var house = Object.Instantiate(game.LargeHouses[0]).GetComponent<Building_Normal_Residence>();
-		Enrich(house);
+		AllowEveryRoom();
 		await Awaitable.WaitForSecondsAsync(.6f);
 		Check(house.IsOperational, "Test house needs water and power");
 		Check(house.PeopleInside.Count == house.Inhabitants.Count && house.PeopleInside.Count > 0, "Residents start at home");
@@ -84,12 +84,12 @@ public static class HouseCheck
 		game.AddGamePoints(3);
 		await Awaitable.NextFrameAsync();
 		await Tap("Room action");
-		await Tap("Room action");
+		await Tap("More happiness");
 		await Capture("construction");
 		room.FinishWork();
 		await Awaitable.NextFrameAsync();
 		await Tap("Room action");
-		await Tap("Room action");
+		await Tap("More happiness");
 		room.FinishWork();
 		Check(room.Level == 3 && !room.TryUpgrade(game) && game.gamePoints == 1, "Two paid upgrades capped at three");
 		await Capture("improved");
@@ -97,7 +97,7 @@ public static class HouseCheck
 		CheckNoPopup();
 		var lounging = house.PeopleInside.Select(p => p.GetComponent<Citizen_Civilian>())
 			.First(p => (p.CurrentAction as HomeVisit)?.Room == room);
-		Check(lounging.mood.Comfort == 6, "Comfort updates during a stay");
+		Check(room.Bonus == 4, "Two picks for happiness add up");
 		var visit = (HomeVisit)resident.CurrentAction;
 		await Tap(resident.name);
 		var pending = Find("Info");
@@ -185,7 +185,7 @@ public static class HouseCheck
 			await Step(true, false, .86f);
 			await Step(true, false, .86f);
 			await Tap("Room action");
-			await Tap("Room action");
+			await Tap("More happiness");
 			await TapOutside();
 			await Step(false, false, .86f);
 			await Step(false, false, .86f);
@@ -295,9 +295,7 @@ public static class HouseCheck
 	static async Task CheckVisit(GameHandler game)
 	{
 		var destination = Object.Instantiate(game.MediumHouses[2]).GetComponent<Building_Normal_Residence>();
-		Enrich(destination);
 		var origin = Object.Instantiate(game.SmallHouses[1]).GetComponent<Building_Normal_Residence>();
-		Enrich(origin);
 		await Awaitable.WaitForSecondsAsync(.4f);
 		var guest = origin.PeopleInside.First().GetComponent<Citizen_Civilian>();
 		guest.CurrentAction.StopAction();
@@ -321,7 +319,7 @@ public static class HouseCheck
 		visit.Room.FinishWork();
 		var before = guest.mood.Happiness;
 		visit.StopAction();
-		Check(!guest.inBuilding && guest.mood.Happiness == before && guest.mood.Comfort == 0, "Interrupt without reward");
+		Check(!guest.inBuilding && guest.mood.Happiness == before, "Interrupt without reward");
 		foreach (var member in destination.PeopleInside.Skip(1).ToArray())
 		{
 			var citizen = member.GetComponent<Citizen_Civilian>();
@@ -364,7 +362,6 @@ public static class HouseCheck
 	static async Task CheckExpansion(GameHandler game)
 	{
 		var small = Object.Instantiate(game.SmallHouses[0]).GetComponent<Building_Normal_Residence>();
-		Enrich(small);
 		await Awaitable.WaitForSecondsAsync(.3f);
 		game.AddGamePoints(1);
 		Check(small.Rooms[RoomKind.Kitchen].TryUpgrade(game), "Furnish small house");
@@ -408,12 +405,12 @@ public static class HouseCheck
 		await Awaitable.WaitForSecondsAsync(.35f);
 	}
 
-	// Rooms only get better in homes of people who can afford it.
-	static void Enrich(Building home)
+	// Without staff everybody counts as wealthy enough for every room.
+	static void AllowEveryRoom()
 	{
-		const System.Reflection.BindingFlags any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
-		var wealth = typeof(Building).GetProperty("Wealth", any).GetValue(home);
-		wealth.GetType().GetMethod("Set", any).Invoke(wealth, new object[] { 100f });
+		var needed = typeof(Building).Assembly.GetType("Citizens.Jobs.LabourMarket").GetProperty("StaffNeeded", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+		needed.SetValue(null, false);
+		Application.quitting += () => needed.SetValue(null, true);
 	}
 
 	static void Check(bool success, string message)

@@ -56,7 +56,6 @@ namespace PocketPlanet.PlayTests
 		public IEnumerator RobberCutOff_Disappears()
 		{
 			yield return Build(Shop, Middle(There));
-			Set(Made, "moneyAmount", 200f);
 			var robber = (Component)Call(Home, "SpawnRobber");
 			SetAction(robber, "RobStoreAction", robber, Made);
 			yield return Until(() => robber == null, 5);

@@ -71,7 +71,8 @@ namespace PocketPlanet.PlayTests
 			Call(wealth, "Lower");
 			Call(growth, "Advance", 1f);
 			Assert.AreEqual(100f, Get<float>(wealth, "Value"));
-			Assert.IsFalse(Get<bool>(wealth, "IsSettling"));
+			growth.GetType().GetProperty("Fixed", Members).SetValue(growth, null);
+			Assert.Less(Get<float>(wealth, "Value"), 100f);
 			yield break;
 		}
 

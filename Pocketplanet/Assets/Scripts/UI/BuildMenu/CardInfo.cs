@@ -60,7 +60,7 @@ public readonly struct CardInfo
 	static CardInfo OfBuilding(Building building) => building switch
 	{
 		Building_Normal_Residence home => OfHome(home, PlotRules.For(home)),
-		Building_Normal_Service_Bank => new CardInfo(CardCategory.Services, "Planet Bank", "Keeps the residents' money"),
+		Building_Normal_Service_Bank => new CardInfo(CardCategory.Services, "Planet Bank", "Keeps your building points"),
 		Building_Normal_Service_Restaurant => new CardInfo(CardCategory.Shops, "Restaurant", "Sells food"),
 		Building_Normal_Service_Store shop => OfShop(PlotRules.SizeOf(shop), PlotRules.For(shop)),
 		Building_PublicService_Hospital => new CardInfo(CardCategory.Services, "Hospital", "Sends medics to the injured"),
@@ -106,7 +106,7 @@ public readonly struct CardInfo
 	static CardInfo OfEvent(EventCategory type, string fallback) => type switch
 	{
 		EventCategory.Mafia => new CardInfo(CardCategory.Special, "Mafia", "Mobsters take wealth from buildings"),
-		EventCategory.Robber => new CardInfo(CardCategory.Special, "Robber", "Takes money from people"),
+		EventCategory.Robber => new CardInfo(CardCategory.Special, "Robber", "Takes wealth from people"),
 		EventCategory.Meteor => new CardInfo(CardCategory.Special, "Meteor", "Hits the spot you drop it on"),
 		EventCategory.MeteorShower => new CardInfo(CardCategory.Special, "Meteor shower", "Many meteors at once"),
 		EventCategory.Blockzilla => new CardInfo(CardCategory.Special, "Blockzilla", "A monster that wrecks buildings"),

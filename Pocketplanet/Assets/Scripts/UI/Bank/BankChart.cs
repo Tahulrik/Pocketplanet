@@ -34,16 +34,18 @@ internal sealed class BankChart
 
 	public void ShowCity(CityFinances data)
 	{
-		var history = data.Balances;
-		caption.text = "Money in circulation";
-		balance.text = Coins(history[^1]);
-		period.text = "Live city balance";
+		var history = data.Wealth;
+		caption.text = "City wealth";
+		balance.text = Points(history[^1]);
+		period.text = "From -100 to 100";
 		previous.gameObject.SetActive(false);
 		next.gameObject.SetActive(false);
 		start.text = history.Count > 1 ? $"{history.Count - 1} sec ago" : "";
 		end.text = "Now";
-		graph.Plot(history, Teal, high, low, Coins);
+		graph.Plot(history, Teal, high, low, Points);
 	}
+
+	static string Points(decimal wealth) => CityScale.Signed((float)wealth);
 
 	public void ShowMonth(AccountMonth month, int index, int count, int first, int last)
 	{

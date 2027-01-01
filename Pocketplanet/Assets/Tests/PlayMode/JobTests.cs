@@ -30,7 +30,6 @@ namespace PocketPlanet.PlayTests
 		static bool SignHangs(Component place) => place.GetComponentsInChildren<Transform>(true)
 			.Any(part => part.name == "Vacancy sign" && part.gameObject.activeSelf);
 		static int Overwork(Component person) => Get<int>(JobOf(person), "Penalty");
-		static float Money(Component person) => Get<float>(Stats(person), "MoneyAmount");
 
 		static IEnumerator Staffed(Component place) => Until(() => WorkerAt(place) != null && Get<bool>(PostOf(place), "IsStaffed"), 90, "Nobody came to work");
 
@@ -45,41 +44,25 @@ namespace PocketPlanet.PlayTests
 			yield return new WaitForSeconds(1);
 			Assert.IsTrue(Trading(Made));
 			Assert.IsFalse(SignHangs(Made));
-			float before = Money(WorkerAt(Made));
-			yield return new WaitForSeconds(10);
-			Assert.Greater(Money(WorkerAt(Made)), before);
 		}
 
 		[UnityTest]
-		public IEnumerator AHomeGetsWealthier_OnlyWhileSomebodyWhoLivesThereHasAJob_HoweverFarAway()
+		public IEnumerator WhoeverHasAJob_IsAsWealthyAsTheirWorkplace_HoweverFarAway()
 		{
 			yield return PlaceHome(Middle(Here) - 1);
-			var homes = new[] { Home, Made };
-			((Behaviour)Game.GetComponent(GameType("Buildings.WealthGrowth"))).enabled = false;
-			Call(UnityEngine.Object.FindAnyObjectByType(GameType("BankEventHandler")), "SimulateDay", 1);
-			yield return Until(() => homes.All(HasResident), 30, "Nobody moved in");
-			Assert.AreEqual(0f, Growth(Home) + Growth(Made), "Nobody has a job");
+			yield return Until(() => People("Citizen_Civilian").Length > 1, 30, "Nobody moved in");
+			Assert.IsTrue(People("Citizen_Civilian").All(person => WealthLevel(person) == 0), "Nobody has a job");
 			yield return Build(Shop, Middle(Here) + 3);
 			yield return Staffed(Made);
 			var worker = WorkerAt(Made);
-			foreach (var home in homes)
-				Assert.AreEqual(home == Get<Component>(worker, "HomeBuilding") ? 4f : 0f, Growth(home), .01f);
-			((Behaviour)Game.GetComponent(GameType("Citizens.Jobs.LabourMarket"))).enabled = false;
+			foreach (var person in People("Citizen_Civilian"))
+				Assert.AreEqual(person == worker ? 1 : 0, WealthLevel(person));
 			UnityEngine.Object.Destroy(Made.gameObject);
 			yield return null;
-			Assert.IsNotNull(JobOf(worker), "The job outlives the shop for a moment");
-			Assert.AreEqual(0f, Growth(Home) + Growth(homes[1]), "The shop is gone");
+			Assert.AreEqual(0, WealthLevel(worker), "The shop is gone");
 		}
 
-		static bool HasResident(Component home) => Get<IList>(home, "Inhabitants").Count > 0;
-
-		float Growth(Component home)
-		{
-			var wealth = Get<object>(home, "Wealth");
-			Call(wealth, "Set", -30f);
-			Call(Game.GetComponent(GameType("Buildings.WealthGrowth")), "Advance", 12f);
-			return Get<float>(wealth, "Value") + 30f;
-		}
+		static int WealthLevel(Component person) => Get<int>(Get<object>(person, "Wealth"), "Level");
 
 		[UnityTest]
 		public IEnumerator SomeoneTakesOverAfterADay()
@@ -128,12 +111,14 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator BetterPaidWorkComesFirst()
+		public IEnumerator WorkOnAHigherLevelComesFirst()
 		{
 			NeedNoStaff();
 			yield return Build(Shop, Middle(Here) + 1);
 			var shop = Made;
-			yield return Build(FireStation, Middle(Here) - 1.5f);
+			yield return Build("Office", Middle(Here) - 1.5f);
+			Call(Made, "Grow");
+			Call(Made, "Grow");
 			NeedStaff();
 			yield return Until(() => WorkerAt(Made) != null || WorkerAt(shop) != null, 10);
 			Assert.IsNotNull(WorkerAt(Made));
@@ -160,7 +145,7 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator OnceAFactoryMakesItsGoods_AShopOutOfRangeCloses_AndItsWorkerEarnsNothing()
+		public IEnumerator OnceAFactoryMakesItsGoods_AShopOutOfRangeCloses()
 		{
 			yield return Build(Shop, Middle(Here) + 2);
 			var shop = Made;
@@ -169,11 +154,6 @@ namespace PocketPlanet.PlayTests
 			yield return Build("Factory", Middle(There));
 			yield return new WaitForSeconds(1);
 			Assert.IsFalse(Trading(shop));
-			var worker = WorkerAt(shop);
-			float before = Money(worker);
-			yield return new WaitForSeconds(10);
-			Assert.AreEqual(before, Money(worker), .01f);
-			Assert.AreEqual(0f, Growth(Get<Component>(worker, "HomeBuilding")));
 		}
 
 		[UnityTest]

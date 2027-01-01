@@ -44,7 +44,7 @@ internal static class StationActions
 			}, GameHandler.Instance.PriceTag(price), closesMenu: false, icon: ActionIcons.Upgrade,
 				availableWhen: () => station != null && station.CanUpgradeCore && GameHandler.Instance.gamePoints >= price)
 			.AskFirst($"Level {next} · Room for {(next < LevelRules.HelipadLevel ? "garages" : "a helipad")}\n"
-				+ $"On foot +{GrowthPercent(station.Level):0}% · Health +{LevelRules.HealthPerLevel}\n"
+				+ $"On foot +{GrowthPercent(station.Level):0}% · Health +{LevelRules.HealthPerLevel}\n{Citizens.Jobs.StaffReport.Promise(station, next)}"
 				+ $"{WorkTimes.Describe(LevelRules.SecondsFor(next))} of work, for good", open =>
 				SelectedRange.Preview(open ? station : null, station.NextReach));
 	}

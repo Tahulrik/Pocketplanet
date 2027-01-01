@@ -55,7 +55,6 @@ public class Building_PublicService_FireDepartment : CallStation {
 		person.GetComponent<Citizen>().CreateWorker(Uniform);
 		fireFighter.waterParticle = person.GetComponentInChildren<ParticleSystem>();
 		fireFighter.stats.MaxHealth = 25;
-		fireFighter.stats.MoneyAmount = 50;
 		return fireFighter;
 	}
 }

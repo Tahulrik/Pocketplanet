@@ -160,24 +160,6 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator HomesMakeAShopWealthier_ButAShopNeverMakesHomesWealthier()
-		{
-			var shop = BuildingOn(Prefab(Shop));
-			var home = BuildingOn(Get<GameObject[]>(Game, "SmallHouses")[0]);
-			float arc = ArcOf(Home);
-			CollectionAssert.IsEmpty(Effects(shop, arc + 1.5f, Home).Where(IsWealth));
-			CollectionAssert.Contains(Effects(shop, arc + 1.5f, null), "Wealth 1/2");
-			yield return Build(Shop, arc + 1.5f);
-			CollectionAssert.IsEmpty(Effects(home, arc, null).Where(IsWealth));
-			CollectionAssert.Contains(Effects(home, arc + 2.5f, Made), "Wealth +");
-			var second = Made;
-			yield return PlaceHome(arc + 3);
-			CollectionAssert.Contains(Effects(Home, arc - 3.5f, second), "Wealth 1/2", "Growth stops, the level stays");
-		}
-
-		static bool IsWealth(string effect) => effect.StartsWith("Wealth");
-
-		[UnityTest]
 		public IEnumerator AFactory_BothersHomes_AndDecidesWhichShopsHaveGoods()
 		{
 			var factory = BuildingOn(Prefab("Factory"));
@@ -186,7 +168,7 @@ namespace PocketPlanet.PlayTests
 			var shop = Made;
 			CollectionAssert.Contains(Effects(factory, arc + 3f, Home), "Happiness −10");
 			CollectionAssert.DoesNotContain(Effects(factory, arc + 4.5f, Home), "Happiness −10");
-			CollectionAssert.AreEqual(new[] { "Goods +20%" }, Effects(factory, arc + 3f, shop).Where(label => !label.StartsWith("Wealth")));
+			CollectionAssert.AreEqual(new[] { "Goods +1" }, Effects(factory, arc + 3f, shop));
 			CollectionAssert.Contains(Effects(factory, arc + Frame.Circumference / 2f, shop), "Goods None");
 			yield return Build("Factory", arc + 3.5f);
 			CollectionAssert.DoesNotContain(Effects(factory, arc + 3f, Home), "Happiness −10", "Only the worst smoke counts");

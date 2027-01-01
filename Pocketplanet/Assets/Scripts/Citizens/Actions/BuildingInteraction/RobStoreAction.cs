@@ -40,17 +40,10 @@ namespace Citizens.Actions
 			if (ReachedTarget(Self.gameObject, targetPosition.position)) {
 				if (!robbedStore) {
 					//Debug.Log ("reached store");
-					if (RobbedMoney <= RobAmount) {
+					if (timer < RobSeconds) {
 						//Debug.Log ("st ill robbing");
-						if (targetScript.moneyAmount > 0) {
-							//Debug.Log ("target still has money");
-							RobTarget ();
-						} else {
-							//Debug.Log ("target has no more money");
-							FinishedRobbing ();
-						}
+						RobTarget ();
 					} else {
-						//Debug.Log ("stole all the neccessary money");
 						FinishedRobbing ();
 					}
 				} else
@@ -70,7 +63,6 @@ namespace Citizens.Actions
 
 		void RobTarget()
 		{
-			var robber = Self as Citizen_Criminal_Robber;
 			if (!startedRobbing) {
 				Self.CurrentSubState = SubState.ExecutingAction;
 				EnterBuilding (targetScript);
@@ -82,19 +74,18 @@ namespace Citizens.Actions
 				targetScript = CurrentActionTarget.GetComponent<Building_Normal_Service> ();
 
 				startedRobbing = true;
+				ScareEverybody();
 			}
 
-			StealMoney (robber.RobbingSpeed);
+			timer += Time.deltaTime;
 		}
 
-		void StealMoney(float speed)
+		void ScareEverybody()
 		{
-			float amount = Mathf.Min(targetScript.moneyAmount, speed * Time.deltaTime);
-			targetScript.moneyAmount -= amount;
-			RobbedMoney += amount;
-
-            //targetScript.TakeDamage ((speed * 0.25f) * Time.deltaTime);
-        }
+			foreach (var person in targetScript.PeopleInside)
+				if (person != null && person.TryGetComponent<Citizen_Civilian>(out var victim))
+					victim.mood.SufferRobbery();
+		}
 
 		void FinishedRobbing()
 		{

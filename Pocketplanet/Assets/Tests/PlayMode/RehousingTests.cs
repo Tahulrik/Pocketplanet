@@ -88,13 +88,11 @@ namespace PocketPlanet.PlayTests
             Object.Destroy(Residents(other)[0]);
             yield return null;
             var resident = Residents(lost)[0];
-            Set(Get(Person(resident), "stats"), "MoneyAmount", 73f);
             Call(lost, "Kill");
             Assert.IsTrue(resident != null && Homeless(resident), "Still on the planet");
             TakeOverCamera();
             yield return Until(() => LookAway(resident) && LivesIn(resident, other), "Moved");
             Assert.AreEqual(1, Residents(other).Count(person => person == resident));
-            Assert.AreEqual(73f, Get(Get(Person(resident), "stats"), "MoneyAmount"));
         }
 
         static object Change(string name, params object[] values) =>

@@ -2,16 +2,16 @@ using Saving;
 
 namespace Buildings
 {
-	// Goods a factory delivered. They raise what a shop earns until they run out.
+	// Goods a factory delivered. They make customers happier until they run out.
 	internal sealed class ShopStock
 	{
 		const float LastsSeconds = 90f;
 		int bonus;
 		float soldOut;
 
-		public void Fill(int salesBonus, float now)
+		public void Fill(int happiness, float now)
 		{
-			bonus = salesBonus;
+			bonus = happiness;
 			soldOut = now + LastsSeconds;
 		}
 
@@ -19,13 +19,13 @@ namespace Buildings
 		{
 			if (now >= soldOut)
 				return;
-			to.Set("stock", bonus);
+			to.Set("goods", bonus);
 			to.Set("stockLeft", soldOut - now);
 		}
 
 		public void Load(SavedValues from, float now)
 		{
-			bonus = from.Whole("stock");
+			bonus = from.Whole("goods");
 			soldOut = now + from.Number("stockLeft");
 		}
 

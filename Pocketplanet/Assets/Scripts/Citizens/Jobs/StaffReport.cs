@@ -10,7 +10,7 @@ namespace Citizens.Jobs
 			if (!LabourMarket.StaffNeeded || building.Staff is not { } staff || staff.Posts.Count == 0)
 				return "";
 			string state = staff.AnyoneAtWork ? $"Staff {staff.Present} / {staff.Posts.Count}" : staff.AnyoneHired ? "Waiting for staff" : "No employees";
-			return $"\n{state} · Pays {JobRules.PayFor(building):0}{RunsOn(building)}";
+			return $"\n{state}\nWorkers reach wealth level {WorkLevel.Of(building)}{RunsOn(building)}";
 		}
 
 		public static string Of(Citizen_Civilian person)
@@ -20,6 +20,11 @@ namespace Citizens.Jobs
 			string overtime = job.Penalty > 0 ? " · Overworked" : "";
 			return $"\n{(job.AtWork ? "At work" : "Works")}: {SelectionNameplate.BuildingName(job.Place)}{overtime}";
 		}
+
+		/// <summary>A line about the next level of a workplace, or nothing where nobody will work then.</summary>
+		public static string Promise(Building workplace, int level) =>
+			workplace.Posts == 0 || workplace is UtilityPlant && float.IsInfinity(LevelRules.At(LevelRules.PlantReserve, level))
+				? "" : $"Workers reach wealth level {level}\n";
 
 		static string RunsOn(Building building) =>
 			building is UtilityPlant { RunsOnFor: > 0f and var seconds } ? $"\nRuns on for {seconds:0} s" : "";

@@ -7,29 +7,25 @@ namespace Buildings
 	internal sealed class ShopType
 	{
 		const int ChangePrice = 1;
-		const int UsualFoodPrice = 4;
-		const int UsualCarPrice = 50;
 
 		public static readonly ShopType General = new("General store", "Store", 1, Goods.None);
 		public static readonly ShopType Doughnuts = new("Doughnuts", "Bakery", 1, Goods.Food);
 		public static readonly ShopType Tools = new("Tool shop", "Hardware", 1, Goods.Construction);
 		public static readonly ShopType Barber = new("Barber", "Barber", 1, Goods.Haircuts);
 		public static readonly ShopType Electronics = new("Electronics", "Electric", 1, Goods.Electronics);
-		public static readonly ShopType Market = new("Market", "Market", 2, Goods.Food) { foodPrice = 3 };
+		public static readonly ShopType Market = new("Market", "Market", 2, Goods.Food);
 		public static readonly ShopType Dealership = new("Dealership", "Dealership", 2, Goods.Cars) { LeastPlot = PlotSize.Medium };
 		public static readonly ShopType Supermarket = new("Supermarket", "Supermarket", 3, Goods.Food, Market)
-			{ LeastPlot = PlotSize.Wide, foodPrice = 2 };
+			{ LeastPlot = PlotSize.Wide };
 		public static readonly ShopType AutoMall = new("Auto mall", "Auto mall", 3, Goods.Cars, Dealership)
-			{ LeastPlot = PlotSize.Wide, carPrice = 30 };
+			{ LeastPlot = PlotSize.Wide };
 		public static readonly ShopType CarPlaza = new("Car plaza", "Car plaza", 3, Goods.Food | Goods.Cars, Market, Dealership)
-			{ LeastPlot = PlotSize.Wide, foodPrice = 3 };
+			{ LeastPlot = PlotSize.Wide };
 
 		public static readonly IReadOnlyList<ShopType> All = new[]
 			{ General, Doughnuts, Tools, Barber, Electronics, Market, Dealership, Supermarket, AutoMall, CarPlaza };
 
 		readonly IReadOnlyList<ShopType> steps;
-		int foodPrice = UsualFoodPrice;
-		int carPrice = UsualCarPrice;
 
 		ShopType(string name, string sign, int level, Goods products, params ShopType[] steps)
 		{
@@ -46,6 +42,7 @@ namespace Buildings
 		public int Level { get; }
 		public Goods Products { get; }
 		public PlotSize LeastPlot { get; private set; }
+		/// <summary>How wealthy somebody has to be to get a car here.</summary>
 		public float WorkSeconds => WorkTimes.ForShopStep(Level - 1);
 
 		public static ShopType Named(string name) => All.FirstOrDefault(type => type.Name == name);
@@ -66,8 +63,5 @@ namespace Buildings
 				return LeastPlot == PlotSize.Wide ? "Wide plot only" : "Medium or wide";
 			return steps.Count == 1 ? $"{steps[0].Name} first" : "Level 2 first";
 		}
-
-		public float Price(Goods product, int salesBonus) =>
-			(product == Goods.Cars ? carPrice : foodPrice) * (1f + salesBonus / 100f);
 	}
 }

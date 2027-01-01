@@ -3,7 +3,7 @@ using Citizens;
 
 namespace Buildings
 {
-	/// <summary>Shops earn more with deliveries from a factory. Once any factory makes their goods, a shop that gets none has to close.</summary>
+	/// <summary>Customers are happier in a shop that gets deliveries from a factory. Once any factory makes their goods, a shop that gets none has to close.</summary>
 	internal sealed class GoodsEffect : IEffectRule
 	{
 		readonly List<Building_Normal_Service> inReach = new();
@@ -18,7 +18,7 @@ namespace Buildings
 				if (!HasOtherSource(inReach[i], factory))
 				{
 					if (i < factory.MostCustomers)
-						found.Add(new BuildingEffect(inReach[i], EffectKind.Goods, $"+{factory.StockBonus}%", true));
+						found.Add(new BuildingEffect(inReach[i], EffectKind.Goods, $"+{factory.StockBonus}", true));
 					else if (!GoodsSupply.Covers(inReach[i]))
 						found.Add(new BuildingEffect(inReach[i], EffectKind.Goods, "+", true));
 				}

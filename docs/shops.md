@@ -5,19 +5,19 @@ A shop can become another kind of shop as often as the player likes. Select it a
 | Type | Level | First time | Needs | Service |
 | --- | --- | --- | --- | --- |
 | General store | 1 | 1 | — | General goods |
-| Doughnuts | 1 | 1 | — | Food for 4 |
+| Doughnuts | 1 | 1 | — | Food |
 | Tool shop | 1 | 1 | — | Construction supplies, with no building bonus yet |
 | Barber | 1 | 1 | — | Haircuts |
 | Electronics | 1 | 1 | — | Electronics |
-| Market | 2 | 25 | — | Food for 3 |
-| Dealership | 2 | 25 | Medium plot | A car for 50 |
-| Supermarket | 3 | 35 | Wide plot, has been a market | Food for 2 |
-| Auto mall | 3 | 35 | Wide plot, has been a dealership | A car for 30 |
-| Car plaza | 3 | 35 | Wide plot, has been a market or dealership | Food for 3 and a car for 50 |
+| Market | 2 | 25 | — | Food |
+| Dealership | 2 | 25 | Medium plot | Cars |
+| Supermarket | 3 | 35 | Wide plot, has been a market | Food |
+| Auto mall | 3 | 35 | Wide plot, has been a dealership | Cars |
+| Car plaza | 3 | 35 | Wide plot, has been a market or dealership | Food and cars |
 
 The table is `ShopType`, and `ShopPast` remembers what a shop has been. See [plots](plots.md) for the sizes.
 
-A change swaps the front, the names and furniture of the rooms, and the goods. The till and the room levels stay. A shop has two, three or four rooms: the sales room, a stockroom, an extra counter on a medium plot and a security desk on a wide one. The Italian restaurant also sells food for 4. Sales upgrades in [workplace rooms](house-interiors.md) raise prices by 10% or 20%. Two sales rooms add up.
+A change swaps the front, the names and furniture of the rooms, and the goods. The room levels stay. A shop has two, three or four rooms: the sales room, a stockroom, an extra counter on a medium plot and a security desk on a wide one. The Italian restaurant also sells food. Upgrades of the sales room in [workplace rooms](house-interiors.md) make every customer 1 or 2 happier. Two sales rooms add up.
 
 Doughnut shops from before this that had become a market or dealership keep their extra food counter until they change again.
 
@@ -35,7 +35,7 @@ Ranges are in `PlotRules`, the numbers for happiness in `ShopAppeal`, and who ma
 
 ## Civilian needs
 
-A civilian gets hungry after 40–60 seconds. Somebody who stays hungry for a minute with no food shop in range loses 10 happiness, once. Each meal lasts 120 seconds. At the next errand, a hungry civilian looks for affordable food first, in the shops whose range covers their home or work. A civilian without a car can also shop for one. The shop must still be open and offer the product when the customer leaves. The payment goes from the wallet to the till.
+A civilian gets hungry after 40–60 seconds. Somebody who stays hungry for a minute with no food shop in range loses 10 happiness, once. Each meal lasts 120 seconds. At the next errand, a hungry civilian looks for food first, in the shops whose range covers their home or work. A civilian without a car can also shop for one. The shop must still be open and offer the product when the customer leaves. Nobody pays.
 
 Select a civilian and choose **Info** to see hunger, car ownership and happiness. Ownership lasts for the civilian’s lifetime. Cars have no driving behaviour yet.
 

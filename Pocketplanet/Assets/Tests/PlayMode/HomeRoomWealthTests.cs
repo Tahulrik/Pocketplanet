@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System;
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
@@ -9,81 +10,142 @@ namespace PocketPlanet.PlayTests
 {
 	public class HomeRoomWealthTests : TownTest
 	{
-		object Room => Get<IEnumerable>(Get<object>(Home, "Rooms"), "All").Cast<object>().First();
-		object Wealth => Get<object>(Home, "Wealth");
+		Component office;
+		Component resident;
+
+		object Rooms => Get<object>(Home, "Rooms");
+		object Room => Get<IEnumerable>(Rooms, "All").Cast<object>().First();
+		object Wealth => Get<object>(resident, "Wealth");
 		int Level => Get<int>(Room, "Level");
 		int Points => Get<int>(Game, "gamePoints");
-		bool Upgrade() => (bool)Call(Room, "TryUpgrade", Game);
+		int Places => Get<int>(Home, "Places");
 
-		void Prepare()
+		[TearDown]
+		public void NeedNoStaff() => StaffingOffDuringTests.Switch(false);
+
+		IEnumerator GiveOfficeWork()
 		{
+			yield return Until(() => People("Citizen_Civilian").Length > 0, 30, "Nobody moved in");
+			resident = People("Citizen_Civilian")[0];
+			yield return Build("Office", ArcOf(Home) + 1.6f);
+			office = Made;
+			StaffingOffDuringTests.Switch(true);
+			((Behaviour)Game.GetComponent(GameType("Citizens.Jobs.LabourMarket"))).enabled = false;
 			((Behaviour)Game.GetComponent(GameType("Buildings.WealthGrowth"))).enabled = false;
 			Set(Game, "gamePoints", 5);
+			Set(resident, "<Job>k__BackingField", null);
+			Set(resident, "<LastWorkplace>k__BackingField", office);
 		}
 
-		void GetPoorer()
+		bool Upgrade(string pick)
 		{
-			Call(Wealth, "Lower");
-			for (int second = 0; second < 31; second++)
-				Call(Game.GetComponent(GameType("Buildings.WealthGrowth")), "Advance", 1f);
+			var type = GameType("Buildings.RoomPick");
+			return (bool)Room.GetType().GetMethod("TryUpgrade", new[] { GameType("GameHandler"), type }).Invoke(Room, new[] { Game, Enum.Parse(type, pick) });
 		}
 
-		[UnityTest]
-		public IEnumerator EachRoomLevelNeedsRicherPeople()
+		void Buy(string pick)
 		{
-			Prepare();
-			Call(Wealth, "Set", 19f);
-			Assert.IsFalse(Upgrade());
-			Assert.AreEqual("Needs Comfortable", Get<string>(Room, "UpgradeLock"));
-			Call(Wealth, "Set", 20f);
-			Assert.IsTrue(Upgrade());
+			Assert.IsTrue(Upgrade(pick));
 			Call(Room, "FinishWork");
-			Assert.IsFalse(Upgrade());
-			Assert.AreEqual("Needs Wealthy", Get<string>(Room, "UpgradeLock"));
-			Call(Wealth, "Set", 60f);
-			Assert.IsTrue(Upgrade());
-			yield break;
+		}
+
+		void LookAround() => Call(Game.GetComponent(GameType("Buildings.WealthGrowth")), "Advance", 1f);
+
+		void LoseTheJob()
+		{
+			Set(resident, "<LastWorkplace>k__BackingField", null);
+			LookAround();
 		}
 
 		[UnityTest]
-		public IEnumerator PeopleWhoGetPoorer_LoseOneRoomLevelAtATime()
+		public IEnumerator EachRoomLevelNeedsAJobOfThatLevel()
 		{
-			Prepare();
-			Call(Room, "RaiseTo", 3);
-			Call(Wealth, "Set", 90f);
-			GetPoorer();
-			Assert.AreEqual(2, Level);
-			GetPoorer();
+			yield return GiveOfficeWork();
+			Assert.IsFalse(Upgrade("Happiness"));
+			Assert.AreEqual("Needs a level 2 job", Get<string>(Room, "UpgradeLock"));
+			Call(office, "Grow");
+			Buy("Happiness");
+			Assert.IsFalse(Upgrade("Happiness"));
+			Assert.AreEqual("Needs a level 3 job", Get<string>(Room, "UpgradeLock"));
+			Call(office, "Grow");
+			Assert.IsTrue(Upgrade("Happiness"));
+		}
+
+		[UnityTest]
+		public IEnumerator EveryPickAddsToTheOneBefore()
+		{
+			yield return GiveOfficeWork();
+			Call(office, "Grow");
+			Call(office, "Grow");
+			int before = Places;
+			Buy("People");
+			Assert.AreEqual(before + 1, Places);
+			Assert.AreEqual(0, Get<int>(Room, "Bonus"));
+			Buy("Happiness");
+			Assert.AreEqual(before + 1, Places);
+			Assert.AreEqual(2, Get<int>(Room, "Bonus"));
+		}
+
+		[UnityTest]
+		public IEnumerator ALostJobTakesTheRoomsAtOnce_AndTheyHaveToBePaidAgain()
+		{
+			yield return GiveOfficeWork();
+			Call(office, "Grow");
+			Call(office, "Grow");
+			int places = Places;
+			Buy("People");
+			Buy("Happiness");
+			LookAround();
+			LoseTheJob();
 			Assert.AreEqual(1, Level);
-			yield break;
-		}
-
-		[UnityTest]
-		public IEnumerator RoomsFromBeforeTheRule_StayUntilWealthFalls()
-		{
-			Prepare();
-			Call(Room, "RaiseTo", 3);
-			Call(Game.GetComponent(GameType("Buildings.WealthGrowth")), "Advance", 5f);
-			Assert.AreEqual(3, Level);
-			GetPoorer();
-			Assert.AreEqual(1, Level);
-			yield break;
-		}
-
-		[UnityTest]
-		public IEnumerator WorkThatIsNoLongerAffordable_IsPaidBack()
-		{
-			Prepare();
-			Set(Game, "gamePoints", 30);
-			Call(Wealth, "Set", 30f);
+			Assert.AreEqual(places, Places);
+			Set(resident, "<LastWorkplace>k__BackingField", office);
+			LookAround();
+			Assert.AreEqual(1, Level, "It doesn't come back by itself");
 			int before = Points;
-			Assert.IsTrue(Upgrade());
+			Buy("Happiness");
 			Assert.AreEqual(before - 1, Points);
-			GetPoorer();
+			Assert.AreEqual(2, Get<int>(Room, "Bonus"));
+			Assert.AreEqual(places, Places);
+		}
+
+		[UnityTest]
+		public IEnumerator TheEndOfAShiftChangesNothing_AndNobodyIsSentToWorkThatCostsTheirRooms()
+		{
+			yield return GiveOfficeWork();
+			Call(office, "Grow");
+			Buy("People");
+			LookAround();
+			Assert.AreEqual(2, Get<int>(Wealth, "Level"), "They have no shift right now");
+			Assert.AreEqual(2, Get<int>(Wealth, "LeastWork"));
+			Call(office, "Grow");
+			Assert.AreEqual(2, Get<int>(Wealth, "LeastWork"), "The room needs no more");
+		}
+
+		[UnityTest]
+		public IEnumerator RoomsFromBeforeThePicks_GetWhatSuitsThem()
+		{
+			yield return Until(() => People("Citizen_Civilian").Length > 0, 30);
+			int places = Places;
+			foreach (var room in Get<IEnumerable>(Rooms, "All"))
+				Call(room, "RaiseTo", 3);
+			Assert.AreEqual(places + 2, Places, "The bedroom has more people");
+			Assert.AreEqual(4, Get<int>(Get<IEnumerable>(Rooms, "All").Cast<object>().ElementAt(2), "Bonus"), "The living room makes happier");
+		}
+
+		[UnityTest]
+		public IEnumerator WorkThatIsNoLongerAllowed_IsPaidBack()
+		{
+			yield return GiveOfficeWork();
+			Call(office, "Grow");
+			int before = Points;
+			Assert.IsTrue(Upgrade("People"));
+			Assert.AreEqual(before - 1, Points);
+			LookAround();
+			LoseTheJob();
 			Assert.IsFalse(Get<bool>(Room, "IsUnderConstruction"));
 			Assert.AreEqual(1, Level);
 			Assert.AreEqual(before, Points);
-			yield break;
 		}
 	}
 }

@@ -62,7 +62,7 @@ public static class GuestPowersCheck
     }
 
     static List<CitizenBehaviour> People() => Object.FindObjectsByType<CitizenBehaviour>(FindObjectsInactive.Include).ToList();
-    static float Money() => People().Where(person => person is Citizen_Civilian).Sum(person => person.stats.MoneyAmount);
+    static int Robbed() => People().Count(person => person is Citizen_Civilian && (bool)Get(Get(person, "Wealth"), "IsRobbed"));
 
     static IEnumerator Live()
     {
@@ -82,16 +82,16 @@ public static class GuestPowersCheck
             Say($"house destroyed {i + 1}: stands {house != null}" + (house != null ? $", health {house.Health}/{house.MaxHealth}, fire {house.IsOnFire}" : ""));
         }
 
-        float before = Money();
+        int before = Robbed();
         var thief = Bring("Tronald Dump", box);
         Time.timeScale = 4f;
         for (int i = 0; i < 12; i++)
         {
             yield return new WaitForSeconds(10f);
             if (i % 4 == 3)
-                Say($"thief has {thief.stats.MoneyAmount:0.0}, does {thief.CurrentAction}");
+                Say($"thief does {thief.CurrentAction}");
         }
-        Say($"citizens had {before:0}, have {Money():0}");
+        Say($"robbed before {before}, now {Robbed()}");
         Time.timeScale = 1f;
 
         var ninja = Bring("Ninja_01", box);

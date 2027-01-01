@@ -32,11 +32,13 @@ Select a building in the city to see **Damaged** or **Wrecked** after its name. 
 
 ![Abysmal, poor, modest, comfortable, wealthy, and a wrecked comfortable home](superpowers/previews/wealth-levels.png)
 
-Buildings are abysmal, poor, modest, comfortable or wealthy, and start modest. Wealth changes the look of the rooms, and decides how far rooms in homes can be upgraded. Choose **Info** on a building to see its level and what it needs to grow.
+Buildings look abysmal, poor, modest, comfortable or wealthy, and start modest. That is only their look. People and workplaces have wealth levels from 0 to 3. Choose **Info** on a building or a person to see theirs.
 
-A home grows slowly while somebody who lives there has a job in a building that does business, and its residents are happy enough. Where the work is doesn't matter, and breaks and the way to work count too. Shops and stations never make the homes around them wealthier ([why](superpowers/specs/2027-01-01-worker-wealth-design.md)). Any other building grows while enough homes stand nearby and their residents are happy enough. Nearby means about four small houses to each side. Without a job or neighbours growth only stops, and nobody gets poorer. Growth pauses in a week over budget. A good budget event raises one building regardless. Bad ones lower a quarter or half of the city.
+- **A person** always has the level of the place where they work, 1 to 3, or 0 without a job (`PersonWealth`). It is no number of its own. Workplaces without levels count as 1. The end of a shift doesn't end the job: somebody keeps it until they start elsewhere, can't get there any more, or the place is gone. Nobody has money, and nobody is paid.
+- **A home** stands for its wealthiest resident, a workplace for its own level. In points that is -10, 10, 55 and 100 for the levels 0 to 3 (`WealthStanding`). Any other building looks like the average of the city.
+- **A building** moves towards its points by 40 in 30 seconds (`BuildingWealth`). The budget, the mafia or a royal present push it up or down by 40 on top. That wears off in 6 minutes, and a loss only within the budget. It changes looks and the city's reading, never somebody's level.
 
-The numbers are in `WealthRules` and the look in `WealthPattern`. See the [design](superpowers/specs/2026-12-31-building-wealth-design.md). Run `WealthCheck.Run` for captures of a home and a shop at every level.
+The look is in `WealthPattern`. See the [design](superpowers/specs/2027-01-01-wealth-levels-design.md). Run `WealthLevelsCheck.Run` to follow the levels of a city and to pick room upgrades in a home.
 
 ## Workplace rooms
 
@@ -46,8 +48,7 @@ Shops, the restaurant, the bank, both utility plants, emergency services and the
 
 | Upgrade effect | Level 2 | Level 3 |
 | --- | --- | --- |
-| Shop and restaurant sale value, paid by the customer | +10% | +20% |
-| Bank reserve recovery rate | +50% | +100% |
+| Shops, restaurant and bank: happiness for each customer, once | +1 | +2 |
 | Damage reduction in protected buildings | 10% | 20% |
 | Reinforcement added to current and maximum health | +25 | +50 total |
 | Missiles in stock | +1 | +2 total |
@@ -58,18 +59,18 @@ The launch bay stays locked and empty until the silo has a missile launcher. See
 
 ## Residence balance
 
-A home has four, six or eight rooms, depending on its [plot](plots.md). The first four are one of each kind. A bigger plot adds a guest room, a den, a hobby room and a dining room with the bonuses of a bedroom, living room, study and kitchen. Each room starts at level 1. Spending one game point buys the next level. The bonus at the new level replaces the previous bonus.
+A home has four, six or eight rooms, depending on its [plot](plots.md). The first four are one of each kind. A bigger plot adds a guest room, a den, a hobby room and a dining room. Each room starts at level 1, and one game point buys the next level.
 
-Level 2 needs a Comfortable home (20 wealth) and level 3 a Wealthy one (60). When the wealth of a home falls below that, its rooms drop to the level it can still afford, and an upgrade that was under way is stopped and paid back. Rooms only drop while wealth is falling, so homes from before this rule keep theirs until then. Other buildings have no such limit.
+Every time the player picks what the new level adds, and it adds to what the room gives already (`HomeRoom`):
 
-| Room | Level 2 | Level 3 | Effect |
-| --- | --- | --- | --- |
-| Bedroom | Cotton quilt +2 | Canopy bed +4 | Comfort while resting |
-| Study | Reading chair +1 | Home library +3 | Happiness after reading |
-| Living room | Plush sofa +3 | Fireside lounge +6 | Comfort while relaxing |
-| Kitchen | Breakfast nook +1 | Family table +3 | Happiness after eating |
+- **More people:** room for 1 more resident. It can't be picked while the city is full.
+- **More happiness:** 2 more for everybody who visits the room, once.
 
-Comfort ends when the citizen leaves. Each happiness room gives its bonus once and they keep it. Happiness goes from -100 to 100 and starts at 10. An interrupted visit earns no happiness. House expansion transfers furniture through the construction site. Demolition removes it. The game keeps room levels in memory for the current session.
+Level 2 needs a resident with a level 2 job, level 3 one with a level 3 job. The same goes for turning a house into flats or a tower. When the best level in a home drops, its rooms drop with it at once. What they lost is gone: the player has to pick and pay again. Nobody has to leave for it, but nobody new moves in either. An upgrade under way is stopped and paid back. The building itself keeps its size. Nobody is sent by themselves to work that would cost their home a room level, only the player can do that.
+
+Rooms in cities from before the picks got more people for bedrooms and guest rooms, and more happiness for the others.
+
+Everybody gets the happiness of a room once and keeps it. Happiness goes from -100 to 100 and starts at 10. An interrupted visit earns no happiness. House expansion transfers furniture through the construction site. Demolition removes it. The game keeps room levels in memory for the current session.
 
 ## Simulation
 

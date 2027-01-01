@@ -10,7 +10,6 @@ namespace Citizens.Actions
 		public static event MafiaCrime ExtortingPerson;
 
 		Citizen_Civilian targetScript;
-		CitizenStats targetStatsScript;
 
 
 		bool startedExtorsion = false;
@@ -106,7 +105,7 @@ namespace Citizens.Actions
 				if (rand == 1) {
                     //Debug.Log("Reached Target");
 
-                    TakeMoney(mafia.StealAmount);
+                    Frighten();
 					FinishedExtorting ();
 				} else if (rand == 2) {
 
@@ -129,11 +128,8 @@ namespace Citizens.Actions
             //targetScript = null;
 		}
 
-		void TakeMoney(float percentage)
+		void Frighten()
 		{
-			var moneyPercent = (targetStatsScript.MoneyAmount / 100) * percentage;
-
-			targetStatsScript.MoneyAmount -= moneyPercent;
 			targetScript.mood.SufferRobbery();
 
 			personExtorted = true;
@@ -165,7 +161,6 @@ namespace Citizens.Actions
 			//Make sure all citizens spawn inside houses, and then moves out
 			Self.SetPersonActive (true);
 
-			targetStatsScript = CurrentActionTarget.GetComponent<CitizenStats> ();
 			targetScript = target as Citizen_Civilian;
 			targetPosition = CurrentActionTarget.transform.GetChild (0).GetChild(0);
 

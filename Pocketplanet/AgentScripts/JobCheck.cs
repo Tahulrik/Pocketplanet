@@ -11,7 +11,7 @@ public static class JobCheck
 	static string Report(object of)=>((string)T("Citizens.Jobs.StaffReport").GetMethods(Any).First(m=>m.Name=="Of"&&m.GetParameters()[0].ParameterType.IsInstanceOfType(of)).Invoke(null,new[]{of})).Trim();
 	static string State(){ var s="";
 		foreach(var b in Object.FindObjectsByType<Building>()) if(Get(b,"Staff.Posts") is IEnumerable posts) foreach(var post in posts) s+=$"\n        {b.name} inside={b.PeopleInside.Count} {Report(b)} trading={Get(b,"Trading")} relief={Get(post,"Relief")!=null} extra={Get(post,"ExtraShifts")}";
-		foreach(var p in WorldObjects.People) if(p is Citizen_Civilian c) s+=$"\n        {c.name}: {Report(c)} money={c.stats.MoneyAmount:0} mood={c.mood.Happiness} in={c.inBuilding} act={c.CurrentAction?.GetType().Name}";
+		foreach(var p in WorldObjects.People) if(p is Citizen_Civilian c) s+=$"\n        {c.name}: {Report(c)} wealth={Get(c,"Wealth.Level")} mood={c.mood.Happiness} in={c.inBuilding} act={c.CurrentAction?.GetType().Name}";
 		return s+$"\n        city mood {Get(GameHandler.Instance,"Mood.Happiness")}, crew {WorldObjects.People.Count(p=>p is Citizen_PublicServant)}";}
 	static Building Put(string path,float arc){ var g=Object.Instantiate(path==null?GameHandler.Instance.SmallHouses[0]:Resources.LoadAll<GameObject>("Buildings").First(p=>p.name==path), PlanetHost.Active.Planet.Frame.ToWorld(new PlanetCoord(arc,0)),Quaternion.identity); return g.GetComponent<Building>(); }
 	static IEnumerator Wait(float s){float end=Time.time+s; while(Time.time<end) yield return null;}
@@ -32,8 +32,8 @@ public static class JobCheck
 		for(int i=0;i<4;i++){yield return Wait(120); Say("later"+State());}
 		var food=Put("Building_Normal_Store_Donut",a+5); for(int i=0;i<3;i++) Put(null,a+6+i*.8f); yield return Wait(60); Say("doughnut shop"+State());
 		var factory=Put("Factory",a+9.5f); yield return Wait(5); Say("factory in range: doughnuts trading="+Get(food,"Trading"));
-		factory.StartFire(); yield return Wait(2); var baker=Get(food,"Staff") is {} staff ? (Citizen_Civilian)Get(((IEnumerable)Get(staff,"Posts")).Cast<object>().First(),"Worker.Person") : null; float money=baker!=null?baker.stats.MoneyAmount:0; yield return Wait(3);
-		Say($"factory on fire={factory.IsOnFire}: doughnuts trading={Get(food,"Trading")} wage earned={(baker!=null?baker.stats.MoneyAmount-money:-1)}"); factory.StopFire(); yield return Wait(1); Say("fire out: doughnuts trading="+Get(food,"Trading"));
+		factory.StartFire(); yield return Wait(2); var baker=Get(food,"Staff") is {} staff ? (Citizen_Civilian)Get(((IEnumerable)Get(staff,"Posts")).Cast<object>().First(),"Worker.Person") : null; yield return Wait(3);
+		Say($"factory on fire={factory.IsOnFire}: doughnuts trading={Get(food,"Trading")} baker wealth={Get(baker,"Wealth.Level")}"); factory.StopFire(); yield return Wait(1); Say("fire out: doughnuts trading="+Get(food,"Trading"));
 		station.Kill(); yield return Wait(8); Say("station demolished"+State()); Time.timeScale=1; Say("DONE");
 	}
 	static IEnumerator Shoot(Component at,string file)

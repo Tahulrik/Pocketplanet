@@ -62,7 +62,6 @@ namespace PocketPlanet.PlayTests
 			var shop = Made;
 			Component person = null;
 			yield return Outside(Shores(Here)[1] - .5f, one => person = one);
-			Set(Stats(person), "MoneyAmount", 500f);
 			SetAction(person, "BuyFromStore", person, shop);
 			bool crossed = false;
 			yield return Until(() =>

@@ -261,10 +261,10 @@ public class BuildingActionProvider : IContextActionProvider
 			string products = shop.Products == Goods.None ? "General goods" : shop.Products.ToString();
 			if (shop.Upcoming is { } next)
 				products += $"\nBecoming {next.Name} · {Mathf.FloorToInt(shop.UpgradeProgress * 100)}%";
-			return $"{status} · {products}{ShopReport.Of(shop)}\n{Condition(shop)}\n{WealthGrowth.Describe(shop)}\nInside {shop.PeopleInside.Count} · Till {shop.moneyAmount:0}{StaffReport.Of(shop)}{Delivery(shop)}";
+			return $"{status} · {products}{ShopReport.Of(shop)}\n{Condition(shop)}\n{WealthGrowth.Describe(shop)}\nInside {shop.PeopleInside.Count}{StaffReport.Of(shop)}{Delivery(shop)}";
 		}
-		string occupancy = building is Building_Normal_Residence
-			? $"Residents {building.Inhabitants.Count(person => person != null)} / {building.MaxInhabitants}"
+		string occupancy = building is Building_Normal_Residence house
+			? $"Residents {building.Inhabitants.Count(person => person != null)} / {house.Places}"
 			: $"Inside {building.PeopleInside.Count(person => person != null)}";
 		if (building is Building_Normal_Residence home)
 			occupancy += ShopReport.Of(home) + Nuisance(home);
@@ -297,7 +297,7 @@ public class BuildingActionProvider : IContextActionProvider
 		CityGuests.Soften(NeighbourNuisance.At(home)) is var nuisance and > 0 ? $"\nFactory or plant nearby: Happiness −{nuisance}" : "";
 
 	static string Delivery(Building_Normal_Service shop) =>
-		shop.Stock.BonusAt(Time.time) is var bonus and > 0 ? $"\nFactory goods +{bonus}%" : "";
+		shop.Stock.BonusAt(Time.time) is var bonus and > 0 ? $"\nFactory goods: Happiness +{bonus} per customer" : "";
 
 	static string WayDown(EntranceRoutes entrances, BunkerEntrance entrance)
 	{

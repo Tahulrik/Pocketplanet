@@ -38,7 +38,7 @@ internal sealed class WorkSlotCard : IJobCard
 
 	public void Draw(JobSheet sheet)
 	{
-		sheet.Heading($"{SelectionNameplate.BuildingName(place)}   ·   Pays {JobRules.PayFor(place):0}");
+		sheet.Heading($"{SelectionNameplate.BuildingName(place)}   ·   Wealth level {WorkLevel.Of(place)}");
 		sheet.Title("Pick a work slot");
 		sheet.Slots(place.Staff.Posts, spot => spot.Post.CanAssign(person, spot.Shift), Choose);
 		sheet.Text("Whoever is there goes back to looking for work");

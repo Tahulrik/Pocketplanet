@@ -54,7 +54,7 @@ public sealed class BankDialog : MonoBehaviour
 		showingAccount = false;
 		var game = GameHandler.Instance;
 		var city = game.Finances;
-		city.Sample(Time.time);
+		city.Sample(Time.time, game.CityWealth);
 		sampled = city.LastSample;
 		view.ShowCity(city, game.gamePoints);
 		view.Layout(safeArea);

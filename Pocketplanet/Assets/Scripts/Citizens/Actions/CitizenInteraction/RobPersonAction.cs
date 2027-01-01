@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Citizens.Actions
 {
-	/// <summary>Holds up somebody outside and takes their money, which is then lost to the city.</summary>
+	/// <summary>Holds up somebody outside, which makes them unhappier.</summary>
 	public class RobPersonAction : RobberAction
 	{
 		enum Stage { Hunting, Robbing, Leaving }
@@ -29,10 +29,7 @@ namespace Citizens.Actions
 				Chase(target);
 		}
 
-		internal static bool HasMoney(CitizenBehaviour person) =>
-			person != null && person is Citizen_Civilian && person.stats.MoneyAmount > 0;
-
-		internal static bool CanRob(CitizenBehaviour person) => HasMoney(person) && !person.inBuilding && !person.Travel.Riding
+		internal static bool CanRob(CitizenBehaviour person) => person != null && person is Citizen_Civilian && !person.inBuilding && !person.Travel.Riding
 			&& person.stats.CurrentStatus is Status.Alive or Status.Injured;
 
 		public override void ExecuteAction()
@@ -124,23 +121,23 @@ namespace Citizens.Actions
 
 		void Rob()
 		{
-			if (!CanRob(victim) || RobbedMoney >= RobAmount)
+			if (!CanRob(victim))
 			{
 				Leave();
 				return;
 			}
 			robber.Hold(victim);
 			if (ReachedTarget(Self.gameObject, targetPosition.position))
-				StealMoney();
+				Threaten();
 			else
 				MoveToTarget(Self.CurrentMoveSpeed);
 		}
 
-		void StealMoney()
+		void Threaten()
 		{
-			float amount = Mathf.Min(victim.stats.MoneyAmount, RobAmount - RobbedMoney, robber.RobbingSpeed * Time.deltaTime);
-			victim.stats.MoneyAmount -= amount;
-			RobbedMoney += amount;
+			timer += Time.deltaTime;
+			if (timer >= RobSeconds)
+				Leave();
 		}
 
 		void Leave()

@@ -22,21 +22,21 @@ namespace PocketPlanet.PlayTests
         static float Value(object wealth) => (float)Read(wealth, "Value");
         static string Level(object wealth) => Read(wealth, "Level").ToString();
 
-        static void Pass(object wealth, string how, int seconds)
+        static void Follow(object wealth, float points, int seconds, bool recovers = false)
         {
             for (int i = 0; i < seconds; i++)
-                Call(wealth, how, 1f);
+                Call(wealth, "Follow", points, 1f, recovers);
         }
 
         [Test]
-        public void GrowthIsGradualAndStopsAtTheTop()
+        public void ItMovesGraduallyToWhatItStandsFor()
         {
             var wealth = NewWealth();
             Assert.AreEqual("Modest", Level(wealth));
-            Pass(wealth, "Grow", 60);
+            Follow(wealth, 100, 15);
             Assert.AreEqual(30, Value(wealth), .01f);
             Assert.AreEqual("Comfortable", Level(wealth));
-            Pass(wealth, "Grow", 500);
+            Follow(wealth, 100, 60);
             Assert.AreEqual(100, Value(wealth));
             Assert.AreEqual("Wealthy", Level(wealth));
             Assert.IsFalse((bool)Read(wealth, "CanRise"));
@@ -49,63 +49,30 @@ namespace PocketPlanet.PlayTests
             Call(wealth, "Lower");
             Call(wealth, "Lower");
             Assert.AreEqual(10, Value(wealth));
-            Pass(wealth, "Settle", 30);
+            Follow(wealth, 10, 30);
             Assert.AreEqual(-30, Value(wealth), .01f);
-            Pass(wealth, "Settle", 31);
-            Assert.AreEqual(-70, Value(wealth));
+            Follow(wealth, 10, 31);
+            Assert.AreEqual(-70, Value(wealth), .01f);
             Call(wealth, "Lower");
             Assert.IsFalse((bool)Read(wealth, "CanFall"));
-            Pass(wealth, "Settle", 31);
-            Assert.AreEqual(-100, Value(wealth));
-            Assert.IsFalse((bool)Read(wealth, "IsSettling"));
+            Follow(wealth, 10, 31);
+            Assert.AreEqual(-100, Value(wealth), .01f);
             Call(wealth, "Raise");
-            Pass(wealth, "Settle", 31);
+            Follow(wealth, 10, 31);
             Assert.AreEqual("Poor", Level(wealth));
         }
 
         [Test]
-        public void ABadDayTakesExactlyOneLevel()
+        public void ABadDayWearsOff_OnlyWithinTheBudget()
         {
             var wealth = NewWealth();
-            Pass(wealth, "Grow", 60);
             Call(wealth, "Lower");
-            Pass(wealth, "Settle", 31);
-            Assert.AreEqual(-10, Value(wealth), .01f);
-            Assert.AreEqual("Modest", Level(wealth));
-        }
-
-        [UnityTest]
-        public IEnumerator ResidentsHappinessAndBudgetDecideGrowthOfAHome()
-        {
-            yield return LoadCity();
-            var bank = Object.FindAnyObjectByType(Game("BankEventHandler"));
-            Assert.IsTrue((bool)Call(bank, "SimulateDay", 1), "Within budget");
-            var growth = Object.FindAnyObjectByType(Game("Buildings.WealthGrowth"));
-            ((Behaviour)growth).enabled = false;
-            ResetWealth();
-            var home = GameObject.Find("Building_Small_001").GetComponent(Game("Buildings.Building"));
-            var residents = (IList)home.GetType().GetField("Inhabitants").GetValue(home);
-            for (float wait = 0; residents.Count == 0 && wait < 3; wait += Time.deltaTime)
-                yield return null;
-            var mood = ((GameObject)residents[0]).GetComponent("PersonMood");
-
-            Moods.Become(mood, 50);
-            float before = Value(Read(home, "Wealth"));
-            Call(growth, "Advance", 12f);
-            Assert.AreEqual(before + 4, Value(Read(home, "Wealth")), .001f, "Happy, and everybody earns money while no staff is needed");
-
-            Moods.Become(mood, -60);
-            before = Value(Read(home, "Wealth"));
-            Call(growth, "Advance", 12f);
-            Assert.AreEqual(before, Value(Read(home, "Wealth")), "Unhappy");
-
-            Moods.Become(mood, 12);
-            Assert.IsTrue((bool)Call(bank, "SimulateDay", 3), "Over budget");
-            before = Value(Read(home, "Wealth"));
-            bool settling = (bool)Read(Read(home, "Wealth"), "IsSettling");
-            Assert.IsFalse(settling);
-            Call(growth, "Advance", 12f);
-            Assert.AreEqual(before, Value(Read(home, "Wealth")), "Over budget");
+            Follow(wealth, 10, 400);
+            Assert.AreEqual(-30, Value(wealth), .01f);
+            Follow(wealth, 10, 180, true);
+            Assert.AreEqual(-10, Value(wealth), .1f);
+            Follow(wealth, 10, 181, true);
+            Assert.AreEqual(10, Value(wealth), .01f);
         }
 
         [UnityTest]
@@ -133,7 +100,9 @@ namespace PocketPlanet.PlayTests
         }
 
         static int Settling() => Object.FindObjectsByType(Game("Buildings.Building"))
-            .Count(building => (bool)Read(Read(building, "Wealth"), "IsSettling"));
+            .Count(building => IsPushed(Read(building, "Wealth")));
+
+        static bool IsPushed(object wealth) => Mathf.Abs((float)wealth.GetType().GetField("push", Any).GetValue(wealth)) > 20f;
 
         [UnityTest]
         public IEnumerator AnUpgradedHomeKeepsItsWealth()
@@ -141,7 +110,7 @@ namespace PocketPlanet.PlayTests
             yield return LoadCity();
             var home = GameObject.Find("Building_Small_001").GetComponent(Game("Buildings.Building"));
             var wealth = Read(home, "Wealth");
-            Pass(wealth, "Grow", 200);
+            Call(wealth, "Set", 90f);
             var game = Game("GameHandler").GetField("Instance", Any).GetValue(null);
             var handler = game.GetType().GetField("ConstructionHandler").GetValue(game);
             var medium = Resources.Load<GameObject>("Buildings/MediumHouses/Building_Medium");
