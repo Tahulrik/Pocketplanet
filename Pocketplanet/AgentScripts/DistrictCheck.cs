@@ -163,8 +163,8 @@ public static class DistrictCheck
             await Tap(portrait.position);
             await Capture("resident");
             await Awaitable.WaitForSecondsAsync(12.7f);
-            Debug.Log($"DISTRICT stress {stay.Stress}, happiness {happy} to {saved.mood.Happiness}, city {cityHappy} to {mood.Happiness}, inside {stay.Inside}");
-            Check(stay.Stress >= 12 && saved.mood.Happiness < happy && mood.Happiness < cityHappy,"Prolonged stay lowers personal and planetary mood");
+            Debug.Log($"DISTRICT out of food {stay.IsOutOfFood}, happiness {happy} to {saved.mood.Happiness}, city {cityHappy} to {mood.Happiness}, inside {stay.Inside}");
+            Check(stay.IsOutOfFood && saved.mood.Happiness < happy && mood.Happiness < cityHappy,"Prolonged stay lowers personal and planetary mood");
             await Press("All clear");
             Check(!saved.inBuilding && city.Emergency.Count==0 && !city.Emergency.Active,"All clear releases residents");
             home.StartFire();

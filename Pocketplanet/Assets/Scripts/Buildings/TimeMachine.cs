@@ -22,7 +22,7 @@ namespace Buildings
 		Citizen_Guest IGuestHome.Guest => Guest;
 		Building IGuestHome.Building => this;
 		InteriorRoom IGuestHome.Room => null;
-		bool IGuestHome.Stands => Ready && !isLeaving;
+		bool IGuestHome.Stands => this != null && Ready && !isLeaving;
 		bool IGuestHome.LetsIn => Ready && !isLeaving;
 
 		void IGuestHome.CheckIn(Citizen_Guest guest) => Guest = guest;

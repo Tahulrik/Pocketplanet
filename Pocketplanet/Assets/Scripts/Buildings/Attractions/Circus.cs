@@ -25,7 +25,7 @@ namespace Buildings
 		Building IGuestHome.Building => this;
 		InteriorRoom IGuestHome.Room => InteriorRooms[1];
 		Citizen_Guest IGuestHome.Guest => artists.Find(artist => artist != null);
-		bool IGuestHome.Stands => Ready && IsOpen;
+		bool IGuestHome.Stands => this != null && Ready && IsOpen;
 		bool IGuestHome.LetsIn => IsOperational && !IsOnFire;
 		float IGuestHome.VisitSeconds => secondsLeft;
 		void IGuestHome.CheckIn(Citizen_Guest artist) => artists.Add(artist);

@@ -152,7 +152,7 @@ namespace PocketPlanet.PlayTests
 		{
 			yield return LookAt(Home);
 			Call(Rig, "Follow", Home.transform);
-			Call(Rig, "OpenOverview", 2.5f, false);
+			Call(Rig, "OpenOverview", 2.5f, false, null);
 			yield return new WaitForSeconds(1);
 			Call(Rig, "CloseOverview");
 			yield return new WaitForSeconds(1);
