@@ -44,12 +44,14 @@ public static class NeedIconsCheck
 	static async Task Steps()
 	{
 		GameHandler.Instance.AddGamePoints(20);
+		for (float end = Time.realtimeSinceStartup + 15f; Time.realtimeSinceStartup < end && Object.FindAnyObjectByType<Building_Normal_Residence>() == null;)
+			await Awaitable.NextFrameAsync();
+		await Awaitable.WaitForSecondsAsync(1f);
 		var buildings = Object.FindObjectsByType<Building>().Where(one => one.isActiveAndEnabled).ToArray();
 		log.Add(string.Join(", ", buildings.Select(one => one.name)));
 		await Show("home", buildings.OfType<Building_Normal_Residence>().First(), true);
 		await Show("shop", buildings.OfType<Building_Normal_Service>().First(), true);
 		await Show("plant", buildings.OfType<UtilityPlant>().First(one => one.Service == UtilityKind.Power), true);
-		bool AtWork(Building place) => place.Staff is { AnyoneAtWork: true };
 		var shops = buildings.OfType<Building_Normal_Service>().ToArray();
 		Time.timeScale = 6f;
 		for (float end = Time.realtimeSinceStartup + 40f; Time.realtimeSinceStartup < end && !(buildings.OfType<UtilityPlant>().All(AtWork) && shops.Any(AtWork));)
@@ -60,6 +62,12 @@ public static class NeedIconsCheck
 		foreach (var plant in buildings.OfType<UtilityPlant>().Where(one => one.Service == UtilityKind.Power))
 			plant.gameObject.SetActive(false);
 		await Show("dark", buildings.OfType<Building_Normal_Service>().First(), true);
+	}
+
+	static bool AtWork(Building place)
+	{
+		var staff = typeof(Building).GetProperty("Staff", Hidden).GetValue(place);
+		return staff != null && (bool)staff.GetType().GetProperty("AnyoneAtWork").GetValue(staff);
 	}
 
 	static async Task Show(string name, Building building, bool info)

@@ -238,9 +238,19 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 			ArchShape.Surface => RoomBelow(screen, info.Size.x * scale * .5f),
 			_ => 0f
 		} > scale * (2f * halfHeight + 64f);
-		info.Place(roomBehind
-			? Vector2.down * (halfHeight + 64f)
-			: Vector2.up * ((arch.SubmenuOpen ? fit.OuterEdge : fit.PrimaryEdge) + halfHeight + 16f));
+		float edge = arch.SubmenuOpen ? fit.OuterEdge : fit.PrimaryEdge;
+		bool roomAhead = canvas.pixelRect.height - screen.y > scale * (edge + 2f * halfHeight + 16f);
+		info.Place(roomBehind ? Vector2.down * (halfHeight + 64f)
+			: roomAhead || shape != ArchShape.Surface ? Vector2.up * (edge + halfHeight + 16f)
+			: BesideMenu(screen, edge, scale));
+	}
+
+	Vector2 BesideMenu(Vector2 screen, float edge, float scale)
+	{
+		const float margin = 16f;
+		float side = screen.x <= canvas.pixelRect.width * .5f ? 1f : -1f;
+		float highest = (canvas.pixelRect.height - screen.y) / scale - info.Size.y * .5f - margin;
+		return new Vector2(side * (edge + info.Size.x * .5f + margin), Mathf.Min(info.Size.y * .5f, highest));
 	}
 
 	void PlaceProgress(Vector2 screen, ActionArchFit fit)

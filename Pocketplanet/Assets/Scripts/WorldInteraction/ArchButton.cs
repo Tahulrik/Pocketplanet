@@ -10,6 +10,7 @@ sealed class ArchButton
 	static readonly Color PaleGold = new Color32(255, 237, 181, 255);
 	static readonly Color Disabled = new Color32(183, 187, 190, 255);
 	const float HangingTextShift = 16f;
+	const float FullSizeAngle = Mathf.PI / 5f;
 	readonly Button button;
 	readonly ArchGraphic graphic;
 	readonly RectTransform content;
@@ -35,6 +36,8 @@ sealed class ArchButton
 		button.onClick.AddListener(() => press(this));
 		content = OverlayFactory.CreateRect(rect, "Content");
 		CreateContent();
+		if (!secondary)
+			content.localScale = Vector3.one * Mathf.Min(1f, (sector.End - sector.Start) * sector.HalfSpan / FullSizeAngle);
 		if (action.Children != null)
 		{
 			var marker = OverlayFactory.CreateImage(rect, "Expand", UiShapes.Arrow, new Vector2(19f, 11f), Ink);
