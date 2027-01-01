@@ -29,6 +29,7 @@ release=
 if [ "$here" = "$main/.superpowers/sdd/release" ] && [ -z "$1" ]; then
   release="$(git -C "$here" rev-parse HEAD)"
   [ -z "$(git -C "$here" status --porcelain)" ] || { echo "The release checkout has changes of its own: the tag would not hold what players get."; exit 1; }
+  "$here/tools/release" written || exit 1
   name="Pocket Planet v$("$here/tools/release" version)"
 fi
 

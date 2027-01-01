@@ -14,3 +14,9 @@ Judge each stage independently by consequences, regardless of file count. Skip b
 ## Tests
 
 Write the tests a rule needs, but don't run them during development. Before committing, only check that everything compiles: `tools/run-tests edit NoTestMatchesThis`. After pushing to `Development`, run `tools/test-status --start` once and go on; it runs the full suite in the background when one is due. Start any other batch-mode Unity through `tools/unity-turn <command>`: Pocket Evolution and Pocket Planet share one queue. Read [verifying and tests](docs/claude/verifying-and-tests.md) before compiling, running or writing tests. This overrides skills that say to run tests while working.
+
+## Builds and versions
+
+Builds and versions go through `tools/build` and `tools/release`, as the [build skill](.claude/skills/build/SKILL.md) describes. Never merge into `master` or change `bundleVersion` by hand.
+
+**Changelog**: whatever merges into `master` gets a section in `CHANGELOG.md`, written from what changed in the code since the last `v…` tag, as the [build skill](.claude/skills/build/SKILL.md) describes. Only then: work pushed to `Development` never touches that file.

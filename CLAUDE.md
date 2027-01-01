@@ -23,6 +23,8 @@ A new game has only a bank. To try something in a city, start a [test level](doc
 
 `tools/build` makes the Android build; `tools/release` numbers a version, merges it into `master` and tags it there. Use the [build skill](.claude/skills/build/SKILL.md). Never merge into `master` or change `bundleVersion` by hand.
 
+**Changelog**: whatever merges into `master` gets a section in `CHANGELOG.md`, written from what changed in the code since the last `v…` tag, as the [build skill](.claude/skills/build/SKILL.md) describes. Only then: work pushed to `Development` never touches that file.
+
 ## Driving the open editor from the command line
 
 The editor runs the Unity Pipeline package (`com.unity.pipeline`), so the open editor can be controlled with the `unity` CLI (`C:\Users\Ulrik\AppData\Local\Unity\bin`, add it to `PATH` in bash). Do not use the Unity window itself. Batch mode can't open the project while the editor has it open.

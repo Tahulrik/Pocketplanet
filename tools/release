@@ -3,11 +3,13 @@
 #
 #   tools/release start major|minor|patch   a checkout of origin/Development with the next version in the game's files
 #                                           (.superpowers/sdd/release). The first version takes no word: it is the number
-#                                           Development already carries
-#   .superpowers/sdd/release/tools/build    builds that checkout
+#                                           Development already carries. It also opens a section in CHANGELOG.md
+#   tools/release changes                   what changed since the last version, to write that section from; commit it there
+#   .superpowers/sdd/release/tools/build    builds that checkout, once the section is written
 #   tools/release finish                    merges the built commit into master, tags the merge v1.2.3, pushes both, and
 #                                           brings the number to Development. Safe to run again if it stopped halfway
 #
+#   tools/release written   whether the changelog tells what changed in the started version
 #   tools/release version   the version of this checkout's last commit
 #   tools/release check     whether the started version is built and ready for master
 #
@@ -20,6 +22,7 @@ here="$(cd "$(dirname "$0")/.." && pwd -W)"
 main="$(dirname "$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)")"
 tree="$main/.superpowers/sdd/release"
 settings="Pocketplanet/ProjectSettings/ProjectSettings.asset"
+changelog=CHANGELOG.md
 builds="$main/Pocketplanet/Builds/Android"
 
 fail() { echo "$1" >&2; exit 1; }
@@ -66,24 +69,66 @@ checkout_development() {
   [ "$(in_tree rev-parse --show-toplevel)" = "$tree" ] && in_tree lfs pull
 }
 
+# The lines under a version's heading in the changelog it reads.
+section() { tr -d '\r' | awk -v start="## v$1 " '/^## / { inside = index($0, start) == 1; next } inside'; }
+
+# Puts the version's section on top, with the text it had in an earlier start.
+open_section() {
+  local file="$tree/$changelog"
+  tr -d '\r' < "$file" | heading="## v$1 ($(date +%F))" text="$2" awk '
+    function open() { print ENVIRON["heading"] "\n"; if (ENVIRON["text"] != "") print ENVIRON["text"] "\n"; done = 1 }
+    /^## / && !done { open() }
+    { print }
+    END { if (!done) { print ""; open() } }' > "$file.new" && mv "$file.new" "$file"
+}
+
 start() {
-  local version
+  local version text
   fetch
   version="$(choose_version "$1")" || exit 1
   [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Development carries the version '$version', not one like 1.2.3."
+  text="$(section "$version" 2>/dev/null < "$tree/$changelog" | sed '/./,$!d')"
   checkout_development || fail "Could not set up $tree."
   write_version "$tree" "$version"
-  in_tree commit -q --allow-empty -m "Release: v$version" -- "$settings" || fail "Could not commit the version."
+  open_section "$version" "$text" || fail "Could not add v$version to $changelog."
+  in_tree commit -q -m "Release: v$version" -- "$settings" "$changelog" || fail "Could not commit the version."
   [ "$(version_at "$tree" HEAD)" = "$version" ] || fail "The version did not land in $settings."
-  echo "v$version is ready to build in $tree"
+  echo "v$version is in $tree"
+  [ -z "$text" ] || echo "Its changelog text from the earlier start is kept: add what changed since."
+  echo "Next, in there: write its section in $changelog (tools/release changes) and commit it, then build."
   "$main/tools/test-status"
 }
 
-started() { [ -e "$tree/.git" ] && [[ "$(in_tree log -1 --format=%s)" = "Release: v"* ]] || fail "No version is started: begin with tools/release start."; }
+started() { [ -e "$tree/.git" ] && [ -n "$(in_tree log -1 --format=%h --grep="^Release: v$(version_at "$tree" HEAD)\$")" ] || fail "No version is started: begin with tools/release start."; }
+
+# The first version is compared with what master held before there were versions.
+last_release() { local last; last="$(latest_tag)"; echo "${last:-origin/master}"; }
+
+changes() {
+  local last
+  started
+  last="$(last_release)"
+  echo "Since $last ($(in_tree log -1 --format=%cs "$last")): $(in_tree diff --shortstat --no-renames "$last" HEAD)"
+  echo; echo "Changed lines of code by folder (git -C $tree diff $last HEAD -- <folder>):"
+  in_tree diff --numstat --no-renames "$last" HEAD -- '*.cs' '*.shader' ':!*/Tests/*' ':!*/AgentScripts/*' ':!*/Lean/*' |
+    awk -F'\t' '{ n = split($3, p, "/"); d = p[1]; for (i = 2; i < n && i <= 5; i++) d = d "/" p[i]; lines[d] += $1 + $2 }
+      END { for (d in lines) printf "%7d  %s\n", lines[d], d }' | sort -rn
+  echo; echo "Commits:"
+  in_tree log --no-merges --format='%h %s' --invert-grep --grep='^Release: v' "$last..HEAD"
+}
+
+written() {
+  local version
+  started
+  version="$(version_at "$tree" HEAD)"
+  in_tree show "HEAD:$changelog" | section "$version" | grep -q '^- ' ||
+    fail "$changelog says nothing about v$version: write what changed (tools/release changes) and commit it in $tree, then build."
+}
 
 check() {
   local version apk
   started
+  written
   version="$(version_at "$tree" HEAD)"
   apk="$builds/Pocket Planet v$version"
   [ -f "$apk.apk" ] && [ "$(cat "$apk.commit" 2>/dev/null)" = "$(in_tree rev-parse HEAD)" ] ||
@@ -133,6 +178,7 @@ bring_to_development() {
     in_tree checkout -q --detach "$release"
   fi
   write_version "$main" "$1"
+  in_tree show "$release:$changelog" > "$main/$changelog"
   tell_open_editor
   echo "Development is at version $1"
 }
@@ -148,6 +194,8 @@ tell_open_editor() {
 case "$1" in
   start) start "$2" ;;
   version) version_at "$here" HEAD ;;
+  changes) changes ;;
+  written) written && echo "The changelog tells what changed in v$(version_at "$tree" HEAD)" ;;
   check) check && echo "v$(version_at "$tree" HEAD) is built and ready for master" ;;
   finish) finish ;;
   *) sed -n '2,/^{/{/^{/!s/^# \{0,1\}//p}' "$0"; exit 2 ;;
