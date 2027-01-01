@@ -74,11 +74,11 @@ sealed class SelectionNameplate
 		if (target.TryGetComponent<WorldActor>(out var actor))
 			return actor.DisplayName;
 		if (target.TryGetComponent<Bunker>(out var bunker))
-			return bunker.Standing ? "Bunker" : "Collapsed bunker";
+			return bunker.HasCollapsed ? "Collapsed bunker" : "Bunker";
 		if (target.TryGetComponent<Vault>(out var vault))
-			return vault.Standing ? "Vault" : "Collapsed vault";
+			return vault.HasCollapsed ? "Collapsed vault" : "Vault";
 		if (target.TryGetComponent<Generator>(out var generator))
-			return generator.Standing ? "Backup generator" : "Collapsed generator";
+			return generator.HasCollapsed ? "Collapsed generator" : "Backup generator";
 		if (target.TryGetComponent<Tunnel>(out var tunnel))
 			return tunnel.Passage.Open ? "Tunnel" : "Sealed tunnel";
 		if (target.TryGetComponent<BlockZillaBehaviour>(out _))
@@ -94,9 +94,7 @@ sealed class SelectionNameplate
 
 	static string Condition(Building building)
 	{
-		if (building is Building_Normal_Service_Store { Upcoming: not null })
-			return " · Upgrading";
-		if (building is Bridge { IsUpgrading: true })
+		if (building.IsUnderWork && !building.IsUnderRepair)
 			return " · Upgrading";
 		var stage = BuildingDamage.StageOf(building);
 		return building.IsUnderRepair ? " · Under repair" : stage == DamageStage.Intact ? "" : " · " + BuildingDamage.NameOf(stage);

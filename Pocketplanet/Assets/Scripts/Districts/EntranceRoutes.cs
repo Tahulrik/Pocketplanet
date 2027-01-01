@@ -75,12 +75,12 @@ internal sealed class EntranceRoutes
         return new EntranceRoute(entrance, arc, leads, network.Joined(leads));
     }
 
-    /// <summary>The standing bunkers an entrance there would lead to, nearest first.</summary>
+    /// <summary>The bunkers an entrance there would lead to, nearest first. One that is being built counts.</summary>
     internal List<Bunker> LeadsFrom(float arc)
     {
         var leads = new List<Bunker>();
         foreach (var bunker in network.Shelters)
-            if (bunker.Standing && network.Distance(arc, bunker.Arc) <= ShelterNetwork.MaxSpan
+            if (!bunker.HasCollapsed && network.Distance(arc, bunker.Arc) <= ShelterNetwork.MaxSpan
                 && Reach.Land.ContinentAt(arc) == Reach.Land.ContinentAt(bunker.Arc) && IsClear(arc, bunker.Arc))
                 leads.Add(bunker);
         leads.Sort((a, b) => network.Distance(arc, a.Arc).CompareTo(network.Distance(arc, b.Arc)));
@@ -102,6 +102,10 @@ internal sealed class EntranceRoutes
 
     internal IReadOnlyList<Bunker> ReachedFrom(BunkerEntrance entrance) =>
         RouteOf(entrance)?.Reached ?? Array.Empty<Bunker>();
+
+    /// <summary>There is a way down, but so far only to bunkers that are still being built.</summary>
+    internal bool AwaitsBunker(BunkerEntrance entrance) =>
+        RouteOf(entrance) is { } route && route.Reached.Count == 0 && route.Leads.Count > 0;
 
     EntranceRoute RouteOf(BunkerEntrance entrance)
     {

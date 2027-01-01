@@ -62,6 +62,7 @@ namespace PocketPlanet.PlayTests
 			Call(spawner, "OnFingerUp", finger);
 			yield return null;
 			Assert.AreEqual(1, Count);
+			Assert.IsTrue(Get<bool>(((IEnumerable)Get<object>(Network, "Shelters")).Cast<object>().Single(), "IsUnderConstruction"));
 			Assert.AreEqual(points - 2, Points);
 			Assert.AreEqual(arc, ArcOf(((IEnumerable)Get<object>(Network, "Shelters")).Cast<Component>().Single()), .02f);
 		}

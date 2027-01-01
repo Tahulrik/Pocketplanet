@@ -7,12 +7,16 @@ internal abstract partial class BuriedBuilding
 	{
 		to.Set("arc", Arc);
 		to.Set("health", Health);
+		if (IsUnderConstruction)
+			to.Set("construction", Progress);
 	}
 
 	internal void Load(SavedValues from)
 	{
 		Health = Mathf.Clamp(from.Number("health", MaxHealth), 0f, MaxHealth);
 		LoadFurnishings(from);
+		if (from.Has("construction"))
+			BeginConstruction(from.Number("construction"));
 		Restored?.Invoke();
 	}
 

@@ -25,6 +25,9 @@ namespace Buildings
 
 		internal const float StationCore = 90f;
 		internal const float StationModule = 45f;
+		internal const float Bunker = 30f;
+		internal const float Generator = 30f;
+		internal const float Vault = 45f;
 		internal const float BridgeLook = 20f;
 		internal const float BridgeWalkway = 45f;
 

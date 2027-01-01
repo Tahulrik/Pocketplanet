@@ -161,6 +161,9 @@ public static class VaultCheck
         await Lift();
         await Awaitable.WaitForSecondsAsync(.3f);
         Check(points - game.gamePoints == 5, $"it cost {points - game.gamePoints}");
+        Check(Cap() == 20, $"an unfinished vault adds nothing: {Cap()}");
+        var vault = ((System.Collections.IEnumerable)Of(vaults, "All")).Cast<Component>().Single();
+        Tell(vault, "BeginConstruction", 1f);
         Check(Cap() == 30, $"with a vault {Cap()}, counter {game.pointsText.text}");
         game.AddGamePoints(27 - game.gamePoints);
         await Awaitable.WaitForSecondsAsync(1.5f);
@@ -177,7 +180,6 @@ public static class VaultCheck
         log.Add($"      picked {Tell(below, "Pick", Frame.ToWorld(new PlanetCoord(arc, -.6f)))}, covers {Tell(below, "Covers", Frame.ToWorld(new PlanetCoord(arc, -.6f)))}, finger {finger}, screen {Screen.width}x{Screen.height}");
         Check((bool)Of(selection, "HasTarget"), "a tap selects the vault");
         await Picture("menu");
-        var vault = ((System.Collections.IEnumerable)Of(vaults, "All")).Cast<Component>().Single();
         Tell(vault, "TakeDamage", 1000f);
         await Awaitable.WaitForSecondsAsync(6f);
         Check(Cap() == 20 && game.gamePoints == 30, $"a collapsed vault leaves {game.pointsText.text}");
@@ -232,6 +234,7 @@ public static class VaultCheck
         await Awaitable.WaitForSecondsAsync(.3f);
         Check(points - game.gamePoints == 2, $"it cost {points - game.gamePoints}");
         var generator = ((System.Collections.IEnumerable)Of(yard, "All")).Cast<Component>().Single();
+        Tell(generator, "BeginConstruction", 1f);
         float Fuel() => (float)Of(generator, "Fuel");
         await Tap(Frame.ToWorld(new PlanetCoord(arc, -.6f)));
         await Awaitable.WaitForSecondsAsync(1f);

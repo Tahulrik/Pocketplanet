@@ -27,7 +27,7 @@ sealed class BunkerActionProvider : IContextActionProvider
 				yield return new ContextAction("Link", links, DistrictArt.Tile(9));
 			yield return Alarm(city, bunker);
 		}
-		yield return BuriedActions.Info(() => Describe(bunker, city));
+		yield return BuriedActions.Info(bunker, () => Describe(bunker, city));
 		yield return BuriedActions.Demolish(() => city.Network.Remove(bunker));
 	}
 

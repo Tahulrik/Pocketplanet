@@ -24,7 +24,7 @@ When every entrance is destroyed, the people inside are trapped. They stay safe,
 
 A stay costs 4 happiness immediately. After the first 12 seconds, the penalty rises by 8 every 12 seconds, up to 70. Food reserves delay that increase. The city status strip shows the average happiness of all civilians, which also sets the planet's mood. The shelter penalty ends on exit.
 
-Surface meteors transfer 42% of their damage to nearby bunkers. Blockzilla's footsteps also shake them. A standing bunker can be repaired for one point. At zero health, the bunker releases its occupants and loses its tunnels. Rebuilding costs 2 points and resets room upgrades. Removal frees the entire footprint.
+Surface meteors transfer 42% of their damage to nearby bunkers. Blockzilla's footsteps also shake them. A standing bunker can be repaired for one point. At zero health, the bunker releases its occupants and loses its tunnels. Rebuilding costs 2 points, takes as long as a new bunker and resets room upgrades. A new bunker takes 30 seconds: the ground is dug out first, then blue tarps hang in the hole. Nobody can shelter in it, and nothing can damage it, until it is finished. Removal frees the entire footprint.
 
 ## Spaceport
 

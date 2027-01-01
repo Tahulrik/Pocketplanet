@@ -126,6 +126,7 @@ public static class DistrictCheck
             Check(game.gamePoints == before - 3 && network.Shelters.Count == 1,
                 $"Paid bunker under house ({before} to {game.gamePoints}, count {network.Shelters.Count})");
             var b = network.Shelters.First();
+            b.BeginConstruction(1);
             Check(network.Distance(b.Arc,arc) < .05f, "Built where the finger let go");
             await Tap(Camera.main.WorldToScreenPoint(At(b.Arc-1.1f,Bunker.Depth)));
             await DragCard("Bunker", Camera.main.WorldToScreenPoint(At(b.Arc+.3f,Bunker.Depth)), "refused");

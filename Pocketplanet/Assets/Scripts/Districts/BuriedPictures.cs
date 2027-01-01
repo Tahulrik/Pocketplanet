@@ -26,11 +26,13 @@ internal sealed class BuriedPictures<TRoom, TPicture> where TRoom : BuriedBuildi
 
     internal TPicture Of(TRoom room)
     {
-        if (pictures.TryGetValue(room, out var picture))
-            return picture;
-        picture = create();
-        Place(picture, room.Arc, BuriedBuilding.Depth);
-        pictures.Add(room, picture);
+        if (!pictures.TryGetValue(room, out var picture))
+        {
+            picture = create();
+            Place(picture, room.Arc, BuriedBuilding.Depth);
+            pictures.Add(room, picture);
+        }
+        picture.Root.gameObject.SetActive(!room.IsUnderConstruction);
         return picture;
     }
 

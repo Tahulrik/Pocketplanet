@@ -17,6 +17,7 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 	RectTransform root;
 	ActionArch arch;
 	SelectionNameplate nameplate;
+	WorkProgressBar progress;
 	InfoPanel info;
 	ContextAction running;
 	ContextAction infoOwner;
@@ -40,6 +41,7 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 		root = OverlayFactory.CreateRect(canvas.transform, "ArcMenu");
 		arch = new ActionArch(root, Run, ShowInfo, HideInfo);
 		nameplate = new SelectionNameplate(root);
+		progress = new WorkProgressBar(root);
 		info = new InfoPanel(root, fontSize);
 		root.gameObject.SetActive(false);
 	}
@@ -167,6 +169,7 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 			target.TryGetComponent<Buildings.Building_ConstructionSite>(out _);
 		(targetRadius, targetHeight) = stand.Measure();
 		nameplate.Show(target);
+		progress.Follow(target);
 		arch.Clear();
 		arch.Show(selector.Actions.For(target), ArchSector.Whole(shape));
 		HideInfo();
@@ -191,6 +194,7 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 		arch.Place(circular ? 0f : radial.magnitude / canvas.scaleFactor, fit);
 		nameplate.Place(fit.NameOffset, shape == ArchShape.Hanging);
 		PlaceInfo(screen, fit);
+		PlaceProgress(screen, fit);
 	}
 
 	void UpdateFrame(Camera camera, Vector2 focus, Vector2 screen, Vector2 radial, ActionArchFit fit, Vector2 size)
@@ -237,6 +241,18 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 		info.Place(roomBehind
 			? Vector2.down * (halfHeight + 64f)
 			: Vector2.up * ((arch.SubmenuOpen ? fit.OuterEdge : fit.PrimaryEdge) + halfHeight + 16f));
+	}
+
+	void PlaceProgress(Vector2 screen, ActionArchFit fit)
+	{
+		float scale = canvas.scaleFactor * fit.Scale;
+		float roomBehind = shape switch
+		{
+			ArchShape.Hanging => RoomAbove(screen),
+			ArchShape.Surface => RoomBelow(screen, WorkProgressBar.Width * scale * .5f),
+			_ => 0f
+		};
+		progress.Place(roomBehind, scale, arch.SubmenuOpen ? fit.OuterEdge : fit.PrimaryEdge, info.IsOpen);
 	}
 
 	float RoomAbove(Vector2 screen) => canvas.pixelRect.height - (hud != null ? hud.HeaderInset : 0f) - screen.y;

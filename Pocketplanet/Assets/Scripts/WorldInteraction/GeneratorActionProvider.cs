@@ -15,7 +15,7 @@ sealed class GeneratorActionProvider : IContextActionProvider
 			yield break;
 		if (generator.Health < generator.MaxHealth)
 			yield return BuriedActions.Repair(generator, Generator.Price);
-		yield return BuriedActions.Info(() => Describe(generator, city));
+		yield return BuriedActions.Info(generator, () => Describe(generator, city));
 		yield return BuriedActions.Demolish(() => city.Generators.Remove(generator));
 	}
 

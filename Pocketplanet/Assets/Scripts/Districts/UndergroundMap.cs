@@ -31,6 +31,7 @@ internal sealed class UndergroundMap
     readonly SubwayMap subway;
     readonly VaultMap vaults;
     readonly GeneratorMap generators;
+    readonly DigSites digs;
     bool changed = true;
 
     internal UndergroundMap(Transform parent, PlanetDistricts city)
@@ -57,6 +58,7 @@ internal sealed class UndergroundMap
         vaults = new VaultMap(OverlayFactory.CreateRect(root, "Vaults"), city);
         generators = new GeneratorMap(OverlayFactory.CreateRect(root, "Generators"), city);
         occupants = OverlayFactory.CreateRect(root, "Shelters");
+        digs = new DigSites(OverlayFactory.CreateRect(root, "Dig sites"), city);
         preview = Panel(root, "Foundation", 0, 0, 930, 560, Color.white, DistrictArt.Tile(0));
         glow = CreateGlow();
         track.Changed += Mark;
@@ -125,6 +127,7 @@ internal sealed class UndergroundMap
             cabins[shelters[i]].Refresh(person, entrances.HasEntrance(shelters[i]));
         vaults.Draw();
         generators.Draw();
+        digs.Draw();
         Preview(held);
         PreviewWays(held);
         Highlight(person == null && selected != null && selected.TryGetComponent<IBuried>(out var target) ? target : null);
@@ -177,6 +180,7 @@ internal sealed class UndergroundMap
     {
         changed = false;
         DrawWays();
+        digs.Find(track);
         foreach (Transform child in structures)
         {
             child.gameObject.SetActive(false);
@@ -216,9 +220,7 @@ internal sealed class UndergroundMap
     }
 
     static bool HasLaunchBay(PlanetOccupant building) =>
-        building.TryGetComponent<Building_PublicService_MissileSilo>(out _) ||
-        building.TryGetComponent<Building_ConstructionSite>(out var site) && site.buildingPrefab != null &&
-        site.buildingPrefab.TryGetComponent<Building_PublicService_MissileSilo>(out _);
+        building.TryGetComponent<Building_PublicService_MissileSilo>(out _);
 
     bool Contains(Bunker bunker)
     {

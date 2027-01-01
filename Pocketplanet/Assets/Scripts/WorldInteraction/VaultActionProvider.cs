@@ -13,7 +13,7 @@ sealed class VaultActionProvider : IContextActionProvider
 			yield break;
 		if (vault.Health < vault.MaxHealth)
 			yield return BuriedActions.Repair(vault, Vault.Price);
-		yield return BuriedActions.Info(() => Describe(vault, city.Gold));
+		yield return BuriedActions.Info(vault, () => Describe(vault, city.Gold));
 		yield return BuriedActions.Demolish(() => city.Vaults.Remove(vault));
 	}
 

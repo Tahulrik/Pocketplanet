@@ -22,5 +22,12 @@ sealed class BuriedSite : IBuildSite
 		return new BuildSpot(Frame.ToWorld(new PlanetCoord(arc, -BuriedBuilding.Depth)), reason, BuriedBuilding.Width);
 	}
 
-	public bool Build(BuildSpot spot) => city.Dig(kind, Frame.ToCoord(spot.Position).Arc) != null;
+	public bool Build(BuildSpot spot)
+	{
+		var room = city.Dig(kind, Frame.ToCoord(spot.Position).Arc);
+		if (room == null)
+			return false;
+		room.BeginConstruction();
+		return true;
+	}
 }

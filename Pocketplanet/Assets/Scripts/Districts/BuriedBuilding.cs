@@ -19,7 +19,7 @@ internal abstract partial class BuriedBuilding : Damageable, IPlanetOccupant, IL
     public OccupantKind Kind => OccupantKind.Building;
     public IReadOnlyCollection<string> Tags => Array.Empty<string>();
     internal float Arc { get; private set; }
-    internal bool Standing => Health > 0;
+    internal bool Standing => !HasCollapsed && !IsUnderConstruction;
     internal event Action<BuriedBuilding> Collapsed;
     internal event Action Restored;
 
@@ -44,7 +44,7 @@ internal abstract partial class BuriedBuilding : Damageable, IPlanetOccupant, IL
     {
         if (Health >= MaxHealth)
             return false;
-        if (!Standing)
+        if (HasCollapsed)
             LoseFurnishings();
         Health = MaxHealth;
         Restored?.Invoke();

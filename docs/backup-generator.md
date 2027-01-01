@@ -2,7 +2,7 @@
 
 A **Backup generator** card (2 points, underground) keeps one neighbourhood working when the city has lost its power plant. A damaged or burning plant still gives power, so only losing it matters.
 
-- It is placed like a bunker or a vault, has the same health and damage, and costs 1 point to repair and 2 to rebuild.
+- It is placed like a bunker or a vault, has the same health and damage, and costs 1 point to repair and 2 to rebuild. Building or rebuilding takes 30 seconds, and it gives power when it is finished.
 - It starts by itself and powers every building within 6 units along the street, on any layer. That is a quarter of the planet.
 - A full tank lasts 90 seconds. It empties only while there is no power plant but still water, because power alone runs nothing. While a plant works it refills at half speed. A new or rebuilt one is full.
 - The panel says "Backup power" while one runs. Its fan spins, the engine shakes and the gauge shows the fuel. The lamp is green when ready, yellow when running and red below a quarter.

@@ -6,6 +6,7 @@ Vaults set how many build points the player can hold. The counter shows both, su
 - A **Vault** card (5 points, underground) adds room for 10. It is placed like a bunker, on the same depth and by the same ground rules, and needs no entrance. Corridors from entrances pass it, new tunnels between bunkers do not.
 - Budget rewards stop at the limit, and the bank says "Vaults full". Points above the limit are never taken away, for example when a vault collapses.
 - A vault has 100 health and is damaged like a bunker. Repair costs 1 point, rebuilding 5.
+- Building or rebuilding a vault takes 45 seconds. It raises the cap when it is finished.
 - Each bar or stack of gold is one point. The gold follows the real number by 2 points a second and fills the bank first, then the vaults in the order they were built.
 
 ## Upgrades

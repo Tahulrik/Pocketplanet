@@ -154,6 +154,20 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator WorkUndergroundContinuesWhereItWas()
+		{
+			var city = Get<object>(GameType("PlanetDistricts"), "Current");
+			var kind = Prefab("Vault").GetComponent(GameType("BuriedBuilding"));
+			Call(Call(city, "Dig", kind, Middle(Here)), "BeginConstruction", .4f);
+			Assert.IsNotNull(Call(city, "Dig", kind, Middle(Here) + 3f));
+			yield return SaveAndOpen();
+			var vaults = Get<IEnumerable>(District("Vaults"), "All").Cast<object>().ToArray();
+			Assert.AreEqual(2, vaults.Length);
+			var unfinished = vaults.Single(vault => Get<bool>(vault, "IsUnderConstruction"));
+			Assert.AreEqual(.4f, Get<float>(unfinished, "Progress"), .15f);
+		}
+
+		[UnityTest]
 		public IEnumerator ABuildingSiteContinuesWhereItStood()
 		{
 			var prefab = Get<GameObject[]>(Game, "SmallHouses")[1];

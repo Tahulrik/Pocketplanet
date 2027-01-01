@@ -183,6 +183,8 @@ public static class ControlsCheck
             await HoldCard(place);
             await Lift();
         }
+        foreach (var bunker in (System.Collections.IEnumerable)Of(network, "Shelters"))
+            Tell(bunker, "BeginConstruction", 1f);
         Check(Bunkers() == 2 && game.gamePoints == points - 4, $"two cards built {Bunkers()} bunkers for {points - game.gamePoints} points");
 
         await PanTo(-.6f);
