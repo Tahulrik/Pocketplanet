@@ -5,9 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
@@ -70,8 +68,7 @@ namespace PocketPlanet.PlayTests
         // A city with one home, so the test decides how much room there is.
         static IEnumerator EmptyCity()
         {
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity",
-                new LoadSceneParameters(LoadSceneMode.Single));
+            yield return TestTown.Load();
             yield return null;
             yield return null;
             foreach (var home in Object.FindObjectsByType(Game("Buildings.Building_Normal_Residence")))

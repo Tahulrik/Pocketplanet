@@ -2,9 +2,7 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace PocketPlanet.PlayTests
@@ -66,7 +64,7 @@ namespace PocketPlanet.PlayTests
 
         static IEnumerator LoadCity()
         {
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return TestTown.Load();
         }
     }
 }

@@ -1,12 +1,10 @@
 #if UNITY_EDITOR
-using System;
 using System.Collections;
 using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using PocketPlanet.Planet;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
@@ -14,41 +12,79 @@ namespace PocketPlanet.PlayTests
 {
 	public class StartingCityTests
 	{
-		const float WidestCity = 5f;
+		const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+		const float BankArc = 11.9f;
 
-		PlanetOccupant[] buildings;
+		static System.Type Game(string name) => System.Type.GetType(name + ", Assembly-CSharp", true);
+		static Component[] Buildings() => Object.FindObjectsByType(Game("Buildings.Building")).Cast<Component>().ToArray();
+		static int PriceOf(string card) => (int)Game("EventCost").GetField("Cost", Any)
+			.GetValue(Resources.Load<GameObject>("Buildings/" + card).GetComponent("EventCost"));
 
-		[UnitySetUp]
-		public IEnumerator StartNewGame()
+		[UnityTest]
+		public IEnumerator ANewGameHasOnlyABank()
 		{
-			yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity",
-				new LoadSceneParameters(LoadSceneMode.Single));
+			yield return TestTown.LoadNewGame();
 			yield return null;
-			yield return null;
-			buildings = Object.FindObjectsByType(Type.GetType("Buildings.Building, Assembly-CSharp", true)).Cast<Component>()
-				.Select(building => building.GetComponent<PlanetOccupant>()).ToArray();
+			Assert.AreEqual("Building_Small_Bank", Buildings().Single().name);
+			Assert.IsEmpty(Object.FindObjectsByType(Game("Citizens.CitizenBehaviour")));
 		}
 
-		[Test]
-		public void TheCityUsesEveryLayer() =>
-			CollectionAssert.AreEquivalent(SurfaceRows.FrontToBack, buildings.Select(building => building.Row).Distinct());
-
-		[Test]
-		public void BuildingsGetTheLayerTheSceneAsksFor()
+		[UnityTest]
+		public IEnumerator ANewPlayerCanAffordPowerWaterAndFourHomes()
 		{
-			foreach (var building in buildings)
-				if (building.TryGetComponent<PlanetFootprint>(out var footprint))
-					Assert.IsTrue(PlacementValidator.Allows(footprint.ToFootprint().Row, building.Row), $"{building.name} stands in {building.Row}");
+			yield return TestTown.LoadNewGame();
+			var game = Object.FindAnyObjectByType(Game("GameHandler"));
+			int points = (int)Game("GameHandler").GetField("gamePoints").GetValue(game);
+			int needed = PriceOf("Utilities/PowerPlant") + PriceOf("Utilities/WaterPlant") + 4 * PriceOf("SmallHouses/Building_Small_001");
+			Assert.GreaterOrEqual(points, needed);
 		}
 
-		[Test]
-		public void TheCityStandsCloseTogether()
+		[UnityTest]
+		public IEnumerator AFreeHomeOfANewCityStandsOnTheBanksLand()
 		{
-			var frame = PlanetHost.Active.Planet.Frame;
-			var ranges = buildings.Select(building => building.Placement.Value.Range).ToArray();
-			float widest = ranges.Max(one => ranges.Max(other =>
-				ArcRange.Distance(one.Center, other.Center, frame.Circumference) + (one.Length + other.Length) / 2f));
-			Assert.Less(widest, WidestCity);
+			yield return TestTown.LoadNewGame();
+			yield return null;
+			var planet = PlanetHost.Active.Planet;
+			var land = new LandMap(planet.Surface.Profile);
+			float ArcOf(Component thing) => planet.Frame.ToCoord(thing.transform.position).Arc;
+			int home = land.LandAt(ArcOf(Buildings().Single()));
+			var handler = Object.FindAnyObjectByType(Game("ConstructionHandler"));
+			var prefab = Resources.Load<GameObject>("Buildings/SmallHouses/Building_Small_001");
+			for (int i = 0; i < 8; i++)
+				Assert.IsTrue((bool)Game("ConstructionHandler").GetMethod("TryBuildAtRandom", Any).Invoke(handler, new object[] { prefab }));
+			foreach (Component site in Object.FindObjectsByType(Game("Buildings.Building_ConstructionSite")))
+				Assert.AreEqual(home, land.LandAt(ArcOf(site)));
+		}
+
+		[UnityTest]
+		public IEnumerator TheStartingTownUsesEveryLayer()
+		{
+			yield return TestTown.Load();
+			yield return null;
+			CollectionAssert.AreEquivalent(SurfaceRows.FrontToBack,
+				Buildings().Select(building => building.GetComponent<PlanetOccupant>().Row).Distinct());
+		}
+
+		[UnityTest]
+		public IEnumerator EveryTestLevelRuns([Values("Starting Town", "Every Building", "Shops", "Emergency Services", "Travel")] string level)
+		{
+			yield return TestTown.Load(level);
+			yield return new WaitForSeconds(2);
+			Assert.Greater(Buildings().Length, 1);
+			var bank = Buildings().Single(building => building.name == "Building_Small_Bank");
+			Assert.AreEqual(BankArc, PlanetHost.Active.Planet.Frame.ToCoord(bank.transform.position).Arc, .2f, "The bank was pushed away");
+		}
+
+		[UnityTest]
+		public IEnumerator ATestLevelIsOnlyUsedOnce()
+		{
+			yield return TestTown.Load();
+			yield return null;
+			Assert.Greater(Buildings().Length, 1);
+			yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity",
+				new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+			yield return null;
+			Assert.AreEqual(1, Buildings().Length);
 		}
 	}
 }

@@ -5,9 +5,7 @@ using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using PocketPlanet.Planet;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
@@ -32,8 +30,7 @@ namespace PocketPlanet.PlayTests
 		[UnitySetUp]
 		public IEnumerator StartTown()
 		{
-			yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity",
-				new LoadSceneParameters(LoadSceneMode.Single));
+			yield return TestTown.Load();
 			yield return null;
 			yield return null;
 			var game = Object.FindAnyObjectByType(GameType("GameHandler"));

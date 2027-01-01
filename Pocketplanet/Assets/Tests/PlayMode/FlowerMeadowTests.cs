@@ -3,9 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using PocketPlanet.Planet;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace PocketPlanet.PlayTests
@@ -22,8 +20,7 @@ namespace PocketPlanet.PlayTests
         [UnityTest]
         public IEnumerator FlowersFollowTheMoodAndGiveWayToWhateverIsBuilt()
         {
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity",
-                new LoadSceneParameters(LoadSceneMode.Single));
+            yield return TestTown.Load();
             yield return new WaitForSeconds(1);
             PlanetHost.Active.GetComponent<WorldMoodController>().enabled = false;
             var meadow = Object.FindAnyObjectByType<FlowerMeadow>();

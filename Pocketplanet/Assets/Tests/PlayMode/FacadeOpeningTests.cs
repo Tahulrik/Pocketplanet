@@ -5,9 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
@@ -64,8 +62,7 @@ namespace PocketPlanet.PlayTests
         [UnityTest]
         public IEnumerator ChangingTradeReplacesTheOpeningsBeforeAbandonment()
         {
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity",
-                new LoadSceneParameters(LoadSceneMode.Single));
+            yield return TestTown.Load();
             var shop = Object.Instantiate(Resources.Load<GameObject>("Buildings/Special/Building_Normal_Store_Hardware"));
             yield return null;
             var store = shop.GetComponent("Building_Normal_Service_Store");
@@ -101,8 +98,7 @@ namespace PocketPlanet.PlayTests
         [UnityTest]
         public IEnumerator HeatCracksThenBreaksTheFirstWindowAndExtinguishingKeepsTheDamage()
         {
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity",
-                new LoadSceneParameters(LoadSceneMode.Single));
+            yield return TestTown.Load();
             var house = Object.Instantiate(Resources.Load<GameObject>("Buildings/SmallHouses/Building_Small_001"));
             yield return null;
             var building = house.GetComponent("Building_Normal_Residence");

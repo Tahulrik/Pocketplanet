@@ -4,9 +4,7 @@ using System.Collections;
 using System.Reflection;
 using NUnit.Framework;
 using PocketPlanet.Planet;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
@@ -72,8 +70,7 @@ namespace PocketPlanet.PlayTests
 
         IEnumerator LoadCity()
         {
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity",
-                new LoadSceneParameters(LoadSceneMode.Single));
+            yield return TestTown.Load();
             yield return null;
             Component person = null;
             for (float wait = 0; person == null && wait < 3; wait += Time.deltaTime)

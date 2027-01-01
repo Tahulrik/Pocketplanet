@@ -2,9 +2,7 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace PocketPlanet.PlayTests
@@ -14,8 +12,7 @@ namespace PocketPlanet.PlayTests
         [UnityTest]
         public IEnumerator BlockmanPunchesOnlyWhenHeCrossesHisOpponent()
         {
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity",
-                new LoadSceneParameters(LoadSceneMode.Single));
+            yield return TestTown.Load();
             yield return null;
             var strike = GameObject.Find("AudioManager").GetComponents<AudioSource>().Single(s => s.clip.name == "Strike");
             var opponent = new GameObject("Opponent").transform;

@@ -3,9 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace PocketPlanet.PlayTests
@@ -144,8 +142,7 @@ namespace PocketPlanet.PlayTests
             return giant != null;
         }
 
-        static IEnumerator LoadCity() => Wait(EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity",
-            new LoadSceneParameters(LoadSceneMode.Single)));
+        static IEnumerator LoadCity() => Wait(TestTown.Load());
 
         static IEnumerator Wait(AsyncOperation load)
         {

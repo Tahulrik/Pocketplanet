@@ -2,9 +2,7 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace PocketPlanet.PlayTests
@@ -14,8 +12,7 @@ namespace PocketPlanet.PlayTests
         [UnityTest]
         public IEnumerator RelightingReusesTheEffectAndKeepsASingleDamageClock()
         {
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity",
-                new LoadSceneParameters(LoadSceneMode.Single));
+            yield return TestTown.Load();
             var house = Object.Instantiate(Resources.Load<GameObject>("Buildings/SmallHouses/Building_Small_001"));
             yield return null;
             var building = house.GetComponent("Building_Normal_Residence");

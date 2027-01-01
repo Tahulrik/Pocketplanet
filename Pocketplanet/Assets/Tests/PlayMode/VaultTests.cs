@@ -114,6 +114,7 @@ namespace PocketPlanet.PlayTests
 		public IEnumerator HigherLevels_NeedExtraVaults()
 		{
 			yield return Build(Bank, Middle(Here) + 1.5f);
+			GivePoints(0);
 			var prices = GameType("UpgradePrice");
 			int second = Get<int>(prices, "SecondLevel"), third = Get<int>(prices, "ThirdLevel");
 			Assert.Greater(second, Capacity);

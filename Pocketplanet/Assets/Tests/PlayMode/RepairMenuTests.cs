@@ -4,9 +4,7 @@ using System.Collections;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
@@ -32,8 +30,7 @@ namespace PocketPlanet.PlayTests
         [UnityTest]
         public IEnumerator AHitKeepsTheOpenPanelAndOffersRepairAfterwards()
         {
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity",
-                new LoadSceneParameters(LoadSceneMode.Single));
+            yield return TestTown.Load();
             yield return null;
             yield return null;
             var game = Game("GameHandler").GetField("Instance", Any).GetValue(null);

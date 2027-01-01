@@ -15,6 +15,10 @@ Judge each stage independently by consequences, regardless of file count. Skip b
 
 Write the tests a rule needs, but don't run them during development. Before committing, only check that everything compiles: `tools/run-tests edit NoTestMatchesThis`. After pushing to `Development`, run `tools/test-status --start` once and go on; it runs the full suite in the background when one is due. Start any other batch-mode Unity through `tools/unity-turn <command>`: Pocket Evolution and Pocket Planet share one queue. Read [verifying and tests](docs/claude/verifying-and-tests.md) before compiling, running or writing tests. This overrides skills that say to run tests while working.
 
+## Test levels
+
+A new game has only a bank. To try something in a city, start a [test level](docs/test-levels.md) instead of building one: `unity command menu --path "Pocket Planet/Test Levels/Every Building"`.
+
 ## Builds and versions
 
 `tools/build` makes the Android build; `tools/release` numbers a version, merges it into `master` and tags it there. Use the [build skill](.claude/skills/build/SKILL.md). Never merge into `master` or change `bundleVersion` by hand.

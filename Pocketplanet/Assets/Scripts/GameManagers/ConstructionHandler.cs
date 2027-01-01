@@ -203,13 +203,15 @@ public class ConstructionHandler : MonoBehaviour {
 		return planet.Placement.FindNearestValid(PlanetFootprint.For(buildingType), arc, MaxPlacementNudge, row);
 	}
 
-	// New residents can't cross the sea on foot, so a home belongs where there is food and a bank already.
+	// New residents can't cross the sea on foot, so a home belongs where there is food and a bank already. A new city has only the bank.
 	PlacementResult? FindServedPlacement(GameObject buildingType)
 	{
 		if (!buildingType.TryGetComponent<Building_Normal_Residence>(out _))
 			return null;
 		var served = LandsWith(shop => (shop.Products & Goods.Food) != 0);
 		served.IntersectWith(LandsWith(service => service is Building_Normal_Service_Bank));
+		if (served.Count == 0 && GameHandler.Instance.Treasury.Bank is { } bank)
+			served.Add(Reach.Land.LandAt(Reach.ArcOf(bank)));
 		return served.Count == 0 ? null : FindRandomPlacement(buildingType, arc => served.Contains(Reach.Land.LandAt(arc)));
 	}
 

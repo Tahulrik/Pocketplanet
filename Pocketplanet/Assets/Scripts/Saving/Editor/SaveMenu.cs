@@ -23,7 +23,7 @@ namespace Saving
 		[MenuItem(Removal)]
 		static void Delete()
 		{
-			if (EditorUtility.DisplayDialog("Delete the saved city", "The next game starts with the starting town. This can't be undone.", "Delete", "Keep"))
+			if (EditorUtility.DisplayDialog("Delete the saved city", "The next game starts with only a bank. This can't be undone.", "Delete", "Keep"))
 				CityFile.Default.Delete();
 		}
 

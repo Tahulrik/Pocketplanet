@@ -19,4 +19,4 @@ There is one save file, `city.json` in `Application.persistentDataPath`. The gam
 
 ## In the editor
 
-The city is saved only when the editor window has the focus as Play starts, so Play Mode started from the command line keeps the starting town. The menu `Pocket Planet` has a switch and an item that deletes the saved city. Tests and scripts that need a save set `SaveLocation.Trial` to a file of their own.
+The city is saved only when the editor window has the focus as Play starts, so Play Mode started from the command line starts a new game. [Test levels](test-levels.md) are never saved. The menu `Pocket Planet` has a switch and an item that deletes the saved city. Tests and scripts that need a save set `SaveLocation.Trial` to a file of their own.
