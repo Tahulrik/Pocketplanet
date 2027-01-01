@@ -5,7 +5,7 @@ using PocketPlanet.Planet;
 namespace Buildings
 {
 	/// <summary>The way down to every bunker in reach. It needs no power or water.</summary>
-	public sealed class BunkerEntrance : Building, ILandmark, IHasRange
+	public sealed class BunkerEntrance : Building, ILandmark, ICoversBuildings
 	{
 		/// <summary>How far away people still run to it when danger comes.</summary>
 		internal const float AlarmRange = 3.5f;
@@ -20,6 +20,8 @@ namespace Buildings
 			plot.IsValid && PlanetDistricts.Current is { } districts && districts.Entrances.LeadsFrom(plot.Range.Center).Count == 0
 				? PlacementReason.NoBunker : plot.Reason;
 
+		string ICoversBuildings.Cover => "Shelter";
+		bool ICoversBuildings.Covers(Building building) => BuildingNeeds.UsesUtilities(building);
 		ArcRange IHasRange.ReachedFrom(float arc) => Reach.Land.Within(arc, AlarmRange);
 
 		void OnEnable() => entrances.Add(this);

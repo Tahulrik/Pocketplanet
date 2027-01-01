@@ -15,6 +15,25 @@ A building that only helps what stands close enough shows its range while its ca
 
 A range on foot ends at the shore, one by road crosses bridges. Crews also take trains, ships and planes to other continents, which the range leaves out.
 
-Power and water plants, the missile silo, shops and homes show none. Plants and silos serve the whole planet.
+Power and water plants and the missile silo show none, as they serve the whole planet. Shops and homes show none either, but they do have effects, see below.
 
-A new building with a range implements `IHasRange`. `SelectedRange`, `RangePreview` and `MoveSpotPicker` show it with a `RangeView`.
+A new building with a range implements `IHasRange`. `SelectedRange` shows it for the selected building, `EffectPreview` while a building looks for a place.
+
+## Effects while placing and moving
+
+The camera zooms out until the widest range of the building fits, lights up every building it would change and labels what happens. Once it is placed, moved or cancelled the camera goes back to the view from before. `CameraController.OpenOverview` and `CloseOverview` do that. A building without a range, or with the whole planet as its range, gets the distance at which neighbours raise each other's wealth.
+
+| Label | Meaning | Rule |
+| --- | --- | --- |
+| Wealth +, ++ | One plus for each level the building could now rise, if its people are happy enough | `WealthEffect`, within 2.5 |
+| Wealth 1/2 | The next level needs more neighbours. In red: growth stops, as a neighbour moves away | `WealthEffect` |
+| Happiness −10 | Smoke of a factory within 4 on foot. Only the worst one counts. On a new home also abandoned plots | `HappinessEffect` |
+| Income +20% | One of the four nearest shops that sell what the factory makes, within 8 by road. Any further ones only get their goods | `GoodsEffect` |
+| No goods | The shop would close, as some factory makes its goods but none supplies it. The factory also tells how many, as they may be far away | `GoodsEffect` |
+| Fire safety, Police, Medical care, Defense, Shelter, Backup power | ++ for a building nobody of the kind covers yet, + where there is one already | `CoverEffect`, the range of the building |
+
+Green is good, red is bad. The label below the street is for the building itself. While moving, what the old neighbours lose shows too. Wealth already reached is never lost this way.
+
+A card held near the side of the screen turns the planet. Only the direction from the planet's centre decides the spot, so the finger can stay in the sky and leave the ground in view.
+
+A new kind of effect is an `IEffectRule` in `EffectSurvey`. A building that looks after others in its range implements `ICoversBuildings`.

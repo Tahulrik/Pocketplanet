@@ -47,7 +47,7 @@ namespace Buildings
 			return needs;
 		}
 
-		static bool UsesUtilities(Building building) =>
+		internal static bool UsesUtilities(Building building) =>
 			building is not (UtilityPlant or Bridge or BunkerEntrance or SubwayStation or Terminal or RobotHangar);
 
 		static BuildingNeed Utility(NeedKind kind, UtilityKind service, Vector2 place)

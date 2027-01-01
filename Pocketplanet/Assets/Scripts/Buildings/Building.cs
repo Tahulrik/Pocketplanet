@@ -82,6 +82,7 @@ namespace Buildings
 		internal virtual IWorkInProgress Work => Move != null ? Move : repair;
 		internal bool IsUnderWork => Work != null;
 		protected virtual bool CanBurn => true;
+		internal bool Burns => CanBurn;
 		internal virtual bool TakesDamage => true;
 		internal virtual bool CanBeDemolished => true;
 		internal virtual IWorkCover RaiseCover(ScaffoldPurpose purpose) => WorkScaffold.Raise(this, purpose);

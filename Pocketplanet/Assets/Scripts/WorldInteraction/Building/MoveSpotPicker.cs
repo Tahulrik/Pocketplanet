@@ -14,7 +14,7 @@ internal sealed class MoveSpotPicker : MonoBehaviour
 	FacadePose pose;
 	HudTooltip refusal;
 	MoveBar bar;
-	RangeView range;
+	EffectPreview effects;
 
 	public static bool IsOpen => active != null;
 
@@ -50,8 +50,7 @@ internal sealed class MoveSpotPicker : MonoBehaviour
 		bar = new MoveBar(transform, SelectionNameplate.BuildingName(chosen), MoveRules.SecondsFor(chosen), Close, Confirm);
 		if (InOneLayer)
 			LayerPicker.Open(gameObject, () => search.Plot.Range.Length > 0f ? search.Plot.Row : null);
-		if (chosen is IHasRange)
-			range = RangeView.Create();
+		effects = EffectPreview.Open(chosen);
 	}
 
 	void LateUpdate()
@@ -65,7 +64,7 @@ internal sealed class MoveSpotPicker : MonoBehaviour
 			return;
 		search.Look(MiddleOfView, BuildRowSelection.ActiveRow, Time.unscaledTime);
 		ShowShadow();
-		ShowRange();
+		effects.Show(search.Plot.Range.Center, search.Objection == PlacementReason.None);
 		bar.Show(search.Objection == PlacementReason.None && GameHandler.Instance.gamePoints >= MoveRules.Price);
 	}
 
@@ -84,14 +83,6 @@ internal sealed class MoveSpotPicker : MonoBehaviour
 				Camera.main.WorldToScreenPoint(shadow.Top));
 	}
 
-	void ShowRange()
-	{
-		if (range == null)
-			return;
-		float arc = search.Plot.Range.Center;
-		range.Show(arc, ((IHasRange)building).ReachedFrom(arc));
-	}
-
 	void Confirm()
 	{
 		if (building != null && building.TryMove(search.Plot, GameHandler.Instance))
@@ -104,7 +95,7 @@ internal sealed class MoveSpotPicker : MonoBehaviour
 			active = null;
 		shadow?.Destroy();
 		refusal?.Destroy();
-		if (range != null)
-			Destroy(range.gameObject);
+		if (effects != null)
+			Destroy(effects.gameObject);
 	}
 }

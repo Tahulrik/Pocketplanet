@@ -6,7 +6,7 @@ using PocketPlanet.Planet;
 using UnityEngine;
 
 // A station that sends its own crew.
-public abstract partial class EmergencyStation : Building_PublicService, IHasRange
+public abstract partial class EmergencyStation : Building_PublicService, ICoversBuildings
 {
 	const float ResponseSpeed = 2f;
 	const float RecheckInterval = 1f;
@@ -39,6 +39,11 @@ public abstract partial class EmergencyStation : Building_PublicService, IHasRan
 
 	internal float ServiceRange => core.Range;
 	private protected virtual float DriveRange => StationFleet.DriveRange;
+
+	string ICoversBuildings.Cover => Cover;
+	bool ICoversBuildings.Covers(Building building) => LooksAfter(building);
+	private protected abstract string Cover { get; }
+	private protected virtual bool LooksAfter(Building building) => BuildingNeeds.UsesUtilities(building);
 
 	ArcRange IHasRange.ReachedFrom(float arc) =>
 		fleet.Has(StationModule.Helipad) ? ArcRange.Centered(arc, Reach.Frame.Circumference, Reach.Frame.Circumference)

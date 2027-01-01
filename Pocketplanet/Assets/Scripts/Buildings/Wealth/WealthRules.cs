@@ -19,6 +19,14 @@ namespace Buildings
 
 		public static WealthNeeds NeedsAfter(WealthLevel level) => ToLeave[(int)level];
 
+		/// <summary>The level a building can rise to from here, if its people are happy enough.</summary>
+		public static WealthLevel HighestWith(int supporters, WealthLevel from)
+		{
+			while (from < WealthLevel.Wealthy && supporters >= NeedsAfter(from).Supporters)
+				from++;
+			return from;
+		}
+
 		public static bool Supports(Building supporter, Building building) => building is Building_Normal_Residence
 			? supporter is Building_Normal_Service || supporter is Building_PublicService and not Building_PublicService_MissileSilo
 			: supporter is Building_Normal_Residence;

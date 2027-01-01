@@ -1,0 +1,208 @@
+#if UNITY_EDITOR
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using PocketPlanet.Planet;
+using UnityEngine;
+using UnityEngine.TestTools;
+using Object = UnityEngine.Object;
+
+namespace PocketPlanet.PlayTests
+{
+	/// <summary>While a building looks for a place the camera zooms out and tells what it would change.</summary>
+	public class EffectPreviewTests : TownTest
+	{
+		Component Rig => Get<Component>(Game, "CameraController");
+		float Zoom => Get<float>(Rig, "CurrentZoomAmount");
+		float Height => Get<float>(Rig, "PannedHeight");
+
+		static Component BuildingOn(GameObject prefab) => prefab.GetComponent(GameType("Buildings.Building"));
+
+		/// <summary>The labels on one building, or on the candidate itself.</summary>
+		static string[] Effects(Component candidate, float arc, Component target)
+		{
+			var survey = Make("Buildings.EffectSurvey", candidate);
+			Call(survey, "Look", arc);
+			return Get<IEnumerable>(survey, target == null ? "Itself" : "Others").Cast<object>()
+				.Where(effect => target == null || Get<Component>(effect, "Target") == target)
+				.Select(effect => Get<string>(effect, "Label")).ToArray();
+		}
+
+		IEnumerator LookAt(Component building)
+		{
+			Time.timeScale = 1;
+			BuildRowSelection.Active.Select(building.GetComponent<RowDepthStyle>().Row);
+			Call(Rig, "FocusOn", building.transform);
+			yield return new WaitForSeconds(2);
+		}
+
+		static void OpenMove(Component building) => Call(GameType("MoveSpotPicker"), "Open", building);
+		static void CloseMove() => Call(GameType("MoveSpotPicker"), "Close");
+
+		[UnityTest]
+		public IEnumerator Moving_ZoomsOut_AndComesBackToTheSameView()
+		{
+			yield return Build("Factory", Middle(Here) + 3);
+			var factory = Made;
+			yield return LookAt(factory);
+			float zoom = Zoom, height = Height;
+			var turn = Rig.transform.rotation;
+			OpenMove(factory);
+			yield return new WaitForSeconds(1);
+			Assert.Less(Zoom, zoom - .05f);
+			Assert.IsTrue(Get<bool>(Rig, "IsZoomedIn"), "The city view was left");
+			float side = Camera.main.orthographicSize * Camera.main.aspect;
+			var range = Object.FindAnyObjectByType<RangeBand>().Current;
+			Assert.Greater(side, Frame.Radius * Mathf.Sin(range.Length / 2f / Frame.Radius), "The range doesn't fit");
+			Rig.transform.Rotate(0, 0, 30);
+			CloseMove();
+			yield return new WaitForSeconds(1);
+			Assert.AreEqual(zoom, Zoom, .001f);
+			Assert.AreEqual(height, Height, .001f);
+			Assert.Less(Quaternion.Angle(turn, Rig.transform.rotation), .1f);
+		}
+
+		[UnityTest]
+		public IEnumerator ClosingAtOnce_StillComesBack()
+		{
+			yield return LookAt(Home);
+			float zoom = Zoom;
+			OpenMove(Home);
+			yield return new WaitForSeconds(.2f);
+			CloseMove();
+			yield return new WaitForSeconds(.2f);
+			OpenMove(Home);
+			yield return new WaitForSeconds(.2f);
+			CloseMove();
+			yield return new WaitForSeconds(1);
+			Assert.AreEqual(zoom, Zoom, .001f);
+		}
+
+		[UnityTest]
+		public IEnumerator AnotherLook_OnTheWayBack_DoesNotKeepTheWideView()
+		{
+			yield return Build("Factory", Middle(Here) + 3);
+			yield return LookAt(Made);
+			float zoom = Zoom;
+			OpenMove(Made);
+			yield return new WaitForSeconds(1);
+			CloseMove();
+			yield return null;
+			yield return null;
+			Call(Rig, "FocusOn", Home.transform);
+			yield return new WaitForSeconds(2);
+			Assert.AreEqual(zoom, Zoom, .001f);
+		}
+
+		[UnityTest]
+		public IEnumerator ASelection_OnTheWayBack_DoesNotKeepTheWideView([Values("PanToSelection", "CancelMotion")] string interruption)
+		{
+			yield return Build("Factory", Middle(Here) + 3);
+			yield return LookAt(Made);
+			float zoom = Zoom;
+			OpenMove(Made);
+			yield return new WaitForSeconds(1);
+			CloseMove();
+			yield return null;
+			yield return null;
+			if (interruption == "CancelMotion")
+				Call(Rig, interruption);
+			else
+				Call(Rig, interruption, (Vector2)Home.transform.position);
+			yield return new WaitForSeconds(1);
+			Assert.AreEqual(zoom, Zoom, .001f);
+			Assert.IsFalse(Get<bool>(Rig, "HasWideFrame"));
+		}
+
+		[UnityTest]
+		public IEnumerator APinch_CantLeaveTheOverview()
+		{
+			yield return LookAt(Home);
+			OpenMove(Home);
+			yield return new WaitForSeconds(1);
+			Call(Rig, "ScaleView", 10f);
+			Call(Rig, "ReleaseZoom");
+			yield return new WaitForSeconds(1);
+			Assert.IsTrue(Get<bool>(Rig, "IsZoomedIn"));
+			CloseMove();
+		}
+
+		[UnityTest]
+		public IEnumerator Following_GoesOnAfterwards()
+		{
+			yield return LookAt(Home);
+			Call(Rig, "Follow", Home.transform);
+			Call(Rig, "OpenOverview", 2.5f, false);
+			yield return new WaitForSeconds(1);
+			Call(Rig, "CloseOverview");
+			yield return new WaitForSeconds(1);
+			Assert.AreEqual(Home.transform, Get<Transform>(Rig, "followTarget"));
+		}
+
+		[UnityTest]
+		public IEnumerator AShop_CountsTowardsTheWealthOfAHome_AndThenRaisesIt()
+		{
+			var shop = BuildingOn(Prefab(Shop));
+			float arc = ArcOf(Home);
+			CollectionAssert.Contains(Effects(shop, arc + 1.5f, Home), "Wealth 1/2");
+			CollectionAssert.IsEmpty(Effects(shop, arc + 3.5f, Home));
+			yield return Build(Shop, arc + 1.5f);
+			CollectionAssert.Contains(Effects(shop, arc - 1.5f, Home), "Wealth +");
+			CollectionAssert.Contains(Effects(BuildingOn(Get<GameObject[]>(Game, "SmallHouses")[0]), arc, null), "Wealth 1/2");
+			yield return Build(Shop, arc - 1.5f);
+			CollectionAssert.Contains(Effects(Made, arc - 3.5f, Home), "Wealth 1/2", "Growth stops, the level stays");
+		}
+
+		[UnityTest]
+		public IEnumerator AFactory_BothersHomes_AndDecidesWhichShopsHaveGoods()
+		{
+			var factory = BuildingOn(Prefab("Factory"));
+			float arc = ArcOf(Home);
+			yield return Build(Shop, arc + 1.5f);
+			var shop = Made;
+			CollectionAssert.Contains(Effects(factory, arc + 3f, Home), "Happiness −10");
+			CollectionAssert.DoesNotContain(Effects(factory, arc + 4.5f, Home), "Happiness −10");
+			CollectionAssert.AreEqual(new[] { "Income +20%" }, Effects(factory, arc + 3f, shop).Where(label => !label.StartsWith("Wealth")));
+			CollectionAssert.Contains(Effects(factory, arc + Frame.Circumference / 2f, shop), "No goods");
+			yield return Build("Factory", arc + 3.5f);
+			CollectionAssert.DoesNotContain(Effects(factory, arc + 3f, Home), "Happiness −10", "Only the worst smoke counts");
+			CollectionAssert.Contains(Effects(BuildingOn(Get<GameObject[]>(Game, "SmallHouses")[0]), arc, null), "Happiness −10");
+			CollectionAssert.Contains(Effects(Made, arc + Frame.Circumference / 2f, Home), "Happiness +10", "Moving it away clears the air");
+		}
+
+		[UnityTest]
+		public IEnumerator AStation_CoversWhatIsInRange_AndASecondOneAddsLess()
+		{
+			var fire = BuildingOn(Prefab(FireStation));
+			float arc = ArcOf(Home);
+			CollectionAssert.Contains(Effects(fire, arc + 2f, Home), "Fire safety ++");
+			CollectionAssert.DoesNotContain(Effects(fire, arc + 3.5f, Home), "Fire safety ++");
+			yield return Build(FireStation, arc + 2f);
+			CollectionAssert.Contains(Effects(fire, arc - 2f, Home), "Fire safety +");
+		}
+
+		[UnityTest]
+		public IEnumerator EffectsGoAway_WithTheBuildingThatCausedThem()
+		{
+			yield return Build(FireStation, ArcOf(Home) + 2f);
+			yield return LookAt(Made);
+			OpenMove(Made);
+			yield return new WaitForSeconds(1);
+			var picker = Object.FindAnyObjectByType(GameType("MoveSpotPicker"));
+			for (int i = 0; i < 180 && Get<object>(Get<object>(picker, "search"), "Objection").ToString() != "None"; i++)
+			{
+				Rig.transform.Rotate(0, 0, 2);
+				yield return null;
+			}
+			yield return null;
+			Assert.IsNotNull(Object.FindAnyObjectByType(GameType("EffectView")));
+			Assert.Greater(Object.FindObjectsByType<Transform>().Count(part => part.name == "Outline"), 0);
+			CloseMove();
+			yield return null;
+			yield return null;
+			Assert.IsNull(Object.FindAnyObjectByType(GameType("EffectView")));
+			Assert.AreEqual(0, Object.FindObjectsByType<Transform>().Count(part => part.name == "Outline"));
+		}
+	}
+}
+#endif

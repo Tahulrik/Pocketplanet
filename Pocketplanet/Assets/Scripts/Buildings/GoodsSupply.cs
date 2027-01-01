@@ -7,6 +7,8 @@ namespace Buildings
 	{
 		Goods Product { get; }
 		bool Supplies(Building_Normal_Service shop, Goods goods);
+		/// <summary>The same for a shop that would stand here.</summary>
+		bool SuppliesAt(float arc, Goods goods);
 	}
 
 	/// <summary>Whether a shop has everything it sells. Goods nobody makes need no factory yet, unless all of them are required.</summary>
@@ -25,6 +27,24 @@ namespace Buildings
 				if (((int)shop.Products & goods) != 0 && NeedsFactory((Goods)goods) && !IsSupplied(shop, (Goods)goods))
 					return false;
 			return true;
+		}
+
+		/// <summary>Whether a shop at this place would get all of these goods.</summary>
+		internal static bool CoversAt(float arc, Goods products)
+		{
+			for (int goods = 1; goods <= (int)products; goods <<= 1)
+				if (((int)products & goods) != 0 && NeedsFactory((Goods)goods) && !SuppliesAt(arc, (Goods)goods))
+					return false;
+			return true;
+		}
+
+		/// <summary>Whether any source but this one brings them there.</summary>
+		internal static bool SuppliesAt(float arc, Goods goods, IGoodsSource except = null)
+		{
+			foreach (var source in sources)
+				if (source != except && source.SuppliesAt(arc, goods))
+					return true;
+			return false;
 		}
 
 		static bool NeedsFactory(Goods goods)

@@ -40,6 +40,8 @@ public class CameraController : MonoBehaviour
     [SerializeField, Range(0.02f, 0.5f), Tooltip("View size change per mouse wheel notch.")]
     float wheelZoomStep = 0.18f;
     [SerializeField] float zoomSnapSeconds = 0.8f;
+    [SerializeField, Tooltip("How long the camera takes to zoom out while a building looks for a place, and back.")]
+    float overviewSeconds = 0.45f;
     [SerializeField, Tooltip("Pause after the last wheel notch before a zoom below the snap threshold settles in or out.")]
     float wheelSettleSeconds = 0.4f;
 
@@ -60,6 +62,10 @@ public class CameraController : MonoBehaviour
     Transform followTarget;
     ZoomScale zoomScale;
     float selectionFloor = 1f;
+    float overviewFloor = 1f;
+    bool inOverview;
+    CameraView? beforeOverview;
+    Transform followedBefore;
     readonly SurfaceStop surfaceStop = new SurfaceStop();
     readonly ViewSpring surfaceGive = new ViewSpring();
     readonly SpinGlide glide = new SpinGlide();
@@ -75,7 +81,7 @@ public class CameraController : MonoBehaviour
 
     bool IsCurrentActionManual => CurrentCameraState != CameraState.EventView && CurrentCameraState != CameraState.MovingTo;
 
-    float CityFloor => Mathf.Min(ZoomLevelSnapThreshold, selectionFloor);
+    float CityFloor => Mathf.Min(ZoomLevelSnapThreshold, Mathf.Min(selectionFloor, overviewFloor));
     public bool HasWideFrame => selectionFloor < ZoomLevelSnapThreshold;
     public bool IsZoomedIn => CurrentZoomAmount >= CityFloor;
     public float WidestCityOrtho => zoomScale.OrthoAt(ZoomLevelSnapThreshold);
@@ -111,6 +117,69 @@ public class CameraController : MonoBehaviour
         PlanetRadius = Planet.Radius;
     }
 
+    float ChosenZoom => !inOverview && beforeOverview is { } view ? view.Zoom : IsZoomedIn ? CurrentZoomAmount : comfortableZoom;
+
+    /// <summary>Zooms out until this much ground to each side is in view. The view from before comes back with <see cref="CloseOverview"/>.</summary>
+    internal void OpenOverview(float reach, bool keepHeight)
+    {
+        if (CityInterior.IsOpen || !IsZoomedIn || !isActiveAndEnabled)
+            return;
+        if (beforeOverview == null)
+        {
+            beforeOverview = new CameraView(transform.rotation, Mathf.Max(CurrentZoomAmount, ZoomLevelSnapThreshold), PannedHeight);
+            followedBefore = followTarget;
+        }
+        inOverview = true;
+        var fit = OverviewFit.Around(reach, PlanetRadius, MainCam.aspect);
+        float level = Mathf.Min(CurrentZoomAmount, zoomScale.LevelAt(Mathf.Min(fit.Ortho, WidestSelectionOrtho)));
+        float height = keepHeight ? PannedHeight : Mathf.Clamp(fit.Height, CameraMinMoveHeight, CameraMaxMoveHeight);
+        overviewFloor = Mathf.Min(level, zoomScale.LevelAt(WidestSelectionOrtho));
+        selectionFloor = 1f;
+        StopForViewChange();
+        StartCoroutine(ChangeView(new CameraView(transform.rotation, level, height)));
+    }
+
+    internal void CloseOverview()
+    {
+        if (!inOverview)
+            return;
+        inOverview = false;
+        if (isActiveAndEnabled && !CityInterior.IsOpen && beforeOverview is { } view)
+        {
+            StopForViewChange();
+            StartCoroutine(ReturnTo(view));
+        }
+        else
+            SetCameraZoomState();
+    }
+
+    void StopForViewChange()
+    {
+        glide.Stop();
+        StopFollowing();
+        StopAllCoroutines();
+    }
+
+    IEnumerator ReturnTo(CameraView view)
+    {
+        yield return ChangeView(view);
+        followTarget = followedBefore;
+    }
+
+    // Whatever needs the camera at once finds it where the player left it.
+    void FinishReturn()
+    {
+        if (!inOverview && beforeOverview is { } view)
+            Apply(view);
+    }
+
+    /// <summary>Turns the planet under the overview, for a place outside the screen.</summary>
+    internal void TurnOverview(float degrees)
+    {
+        if (inOverview && CurrentCameraState == CameraState.CityView)
+            Spin(degrees);
+    }
+
     public void Follow(Transform target)
     {
         if (CityInterior.IsOpen)
@@ -118,8 +187,7 @@ public class CameraController : MonoBehaviour
         followTarget = target;
         glide.Stop();
         StopAllCoroutines();
-        if (!IsZoomedIn)
-            SetZoomLevel(comfortableZoom);
+        SetZoomLevel(ChosenZoom);
         SetCameraZoomState();
     }
 
@@ -139,17 +207,17 @@ public class CameraController : MonoBehaviour
             return;
         StopFollowing();
         StopAllCoroutines();
-        StartCoroutine(MoveCameraTo(point, IsZoomedIn ? CurrentZoomAmount : comfortableZoom, aimHeight: true));
+        StartCoroutine(MoveCameraTo(point, ChosenZoom, aimHeight: true));
     }
 
     public void FrameSelection(Vector2 surfacePoint, float minimumOrtho)
     {
         float level = Mathf.Clamp(zoomScale.LevelAt(minimumOrtho), zoomScale.LevelAt(WidestSelectionOrtho),
-            Mathf.Max(CurrentZoomAmount, ZoomLevelSnapThreshold));
+            Mathf.Max(ChosenZoom, ZoomLevelSnapThreshold));
         MoveToSelection(surfacePoint, level);
     }
 
-    internal void PanToSelection(Vector2 surfacePoint) => MoveToSelection(surfacePoint, CurrentZoomAmount);
+    internal void PanToSelection(Vector2 surfacePoint) => MoveToSelection(surfacePoint, ChosenZoom);
 
     void MoveToSelection(Vector2 surfacePoint, float level)
     {
@@ -179,6 +247,7 @@ public class CameraController : MonoBehaviour
         glide.Stop();
         StopFollowing();
         StopAllCoroutines();
+        FinishReturn();
         SetCameraZoomState();
     }
 
@@ -316,7 +385,7 @@ public class CameraController : MonoBehaviour
 
     void SetZoomLevel(float newZoomLevel)
     {
-        CurrentZoomAmount = zoomScale.ClampLevel(newZoomLevel);
+        CurrentZoomAmount = Mathf.Max(zoomScale.ClampLevel(newZoomLevel), inOverview ? overviewFloor : 0f);
         PlaceHolder();
         VCam.m_Lens.OrthographicSize = zoomScale.OrthoAt(CurrentZoomAmount);
 
@@ -475,12 +544,39 @@ public class CameraController : MonoBehaviour
             SetCameraHeight(HeightToSee(targetPosition));
     }
 
+    IEnumerator ChangeView(CameraView view)
+    {
+        CurrentCameraState = CameraState.MovingTo;
+        var start = new CameraView(transform.rotation, CurrentZoomAmount, PannedHeight);
+        for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / overviewSeconds)
+        {
+            Apply(CameraView.Between(start, view, Mathf.SmoothStep(0f, 1f, t)));
+            yield return null;
+        }
+        Apply(view);
+        SetCameraZoomState();
+    }
+
+    void Apply(CameraView view)
+    {
+        transform.rotation = view.Turn;
+        SetZoomLevel(view.Zoom);
+        if (IsZoomedIn)
+            SetCameraHeight(view.Height);
+        VCam.PreviousStateIsValid = false;
+    }
+
     void SetCameraZoomState()
     {
         if (CurrentZoomAmount <= MinZoomLevel || CurrentZoomAmount >= ZoomLevelSnapThreshold)
             selectionFloor = 1f;
-        else if (IsZoomedIn && CurrentCameraState == CameraState.MovingTo)
+        else if (!inOverview && IsZoomedIn && CurrentCameraState == CameraState.MovingTo)
             selectionFloor = CurrentZoomAmount;
+        if (!inOverview)
+        {
+            overviewFloor = 1f;
+            beforeOverview = null;
+        }
         if (IsZoomedIn)
         {
             CurrentCameraState = CameraState.CityView;

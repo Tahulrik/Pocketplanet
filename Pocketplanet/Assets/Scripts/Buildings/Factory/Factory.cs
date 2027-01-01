@@ -8,7 +8,7 @@ namespace Buildings
 	/// <summary>Makes one kind of goods for the shops around it, and its smoke bothers the homes around it.</summary>
 	public sealed partial class Factory : Building, ILandmark, IGoodsSource, IHasRange
 	{
-		const int MostCustomers = 4;
+		internal const int MostCustomers = 4;
 		const int BasicStockBonus = 20;
 		internal const float Range = 8f;
 		const float SmokeDistance = 4f;
@@ -52,18 +52,32 @@ namespace Buildings
 		bool IGoodsSource.Supplies(Building_Normal_Service shop, Goods goods) =>
 			(Product & goods) != 0 && Running && Reaches(shop);
 
+		bool IGoodsSource.SuppliesAt(float arc, Goods goods) =>
+			(Product & goods) != 0 && Running && WouldReach(arc, Reach.ArcOf(this));
+
+		/// <summary>Whether its vans would drive that far from another place.</summary>
+		internal bool WouldReach(float shopArc, float ownArc) => Reach.Roads.Walk(ownArc, shopArc) <= Range;
+
 		ArcRange IHasRange.ReachedFrom(float arc) => Reach.Roads.Within(arc, Range);
 
 		bool Reaches(Component shop) => Reach.IsWithinDrive(this, shop, Range);
 
-		internal static int SmokeAt(Building home)
+		internal static int SmokeAt(Building home) => Reach.Land == null ? 0 : SmokeAt(Reach.ArcOf(home));
+
+		internal static int SmokeAt(float arc, Factory except = null)
 		{
 			int worst = 0;
 			foreach (var factory in factories)
-				if (factory.Nuisance > worst && factory.Running && Reach.IsWithinWalk(home, factory, SmokeDistance))
+				if (factory != except && factory.Nuisance > worst && factory.Running && Smells(arc, Reach.ArcOf(factory)))
 					worst = factory.Nuisance;
 			return worst;
 		}
+
+		/// <summary>How much worse the air at a home would get with this factory over there.</summary>
+		internal int ExtraSmokeAt(float homeArc, float ownArc) =>
+			Smells(homeArc, ownArc) ? Mathf.Max(0, Nuisance - SmokeAt(homeArc, this)) : 0;
+
+		static bool Smells(float homeArc, float factoryArc) => Reach.Land.Walk(homeArc, factoryArc) <= SmokeDistance;
 
 		/// <summary>The shops in range that sell its goods, the nearest first.</summary>
 		internal IReadOnlyList<Building_Normal_Service> FindCustomers()
