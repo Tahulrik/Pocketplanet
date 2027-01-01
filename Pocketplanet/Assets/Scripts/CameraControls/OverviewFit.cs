@@ -22,7 +22,9 @@ internal readonly struct OverviewFit
         float angle = Mathf.Min(reach / radius, Mathf.PI / 2f);
         float halfWidth = radius * Mathf.Sin(angle) + SideMargin;
         float lowest = -radius * (1f - Mathf.Cos(angle)) - BelowStreet;
-        float halfHeight = (AboveStreet - lowest) / 2f;
-        return new OverviewFit(Mathf.Max(halfWidth / aspect, halfHeight / ShareWithoutMenus), (AboveStreet + lowest) / 2f);
+        // A camera below the street opens the underground.
+        float height = Mathf.Max(0f, (AboveStreet + lowest) / 2f);
+        float halfHeight = Mathf.Max(AboveStreet - height, height - lowest);
+        return new OverviewFit(Mathf.Max(halfWidth / aspect, halfHeight / ShareWithoutMenus), height);
     }
 }

@@ -8,6 +8,7 @@ internal sealed class EffectPreview : MonoBehaviour
 {
 	const float Recheck = .25f;
 	const float RecheckWhileMoving = .08f;
+	const float ReachStep = .5f;
 
 	Component building;
 	EffectSurvey survey;
@@ -18,8 +19,8 @@ internal sealed class EffectPreview : MonoBehaviour
 
 	public static bool HasAny(Component building) => building is Building or IHasRange;
 
-	/// <summary>The building may be a prefab.</summary>
-	public static EffectPreview Open(Component building)
+	/// <summary>The building may be a prefab. The spare ground is for a place that is not in the middle of the screen.</summary>
+	public static EffectPreview Open(Component building, float spareGround = 0f)
 	{
 		var preview = new GameObject("Effect preview").AddComponent<EffectPreview>();
 		preview.building = building;
@@ -32,7 +33,7 @@ internal sealed class EffectPreview : MonoBehaviour
 			preview.range.transform.SetParent(preview.transform, false);
 		}
 		if (CameraRig.Controller != null)
-			CameraRig.Controller.OpenOverview(WidestReach(building), building is BuriedBuilding);
+			CameraRig.Controller.OpenOverview(WidestReach(building) + spareGround, building is BuriedBuilding);
 		return preview;
 	}
 
@@ -43,13 +44,19 @@ internal sealed class EffectPreview : MonoBehaviour
 		if (building is not IHasRange ranged)
 			return widest;
 		float circumference = Reach.Frame.Circumference;
-		for (float arc = 0f; arc < circumference; arc++)
-		{
-			float length = ranged.ReachedFrom(arc).Length;
-			if (length < circumference)
-				widest = Mathf.Max(widest, length / 2f);
-		}
+		for (float arc = 0f; arc < circumference; arc += ReachStep)
+			if (!Reach.Land.IsSea(arc))
+				widest = Mathf.Max(widest, FarthestEnd(ranged.ReachedFrom(arc), arc));
 		return widest;
+	}
+
+	// Near a shore a range is short on one side and as long as ever on the other.
+	static float FarthestEnd(ArcRange range, float arc)
+	{
+		if (range.Length >= range.Circumference || !range.Contains(arc))
+			return 0f;
+		float before = ArcRange.Wrap(arc - range.Start, range.Circumference);
+		return Mathf.Max(before, range.Length - before);
 	}
 
 	/// <summary>It changes nothing where it can't stand.</summary>

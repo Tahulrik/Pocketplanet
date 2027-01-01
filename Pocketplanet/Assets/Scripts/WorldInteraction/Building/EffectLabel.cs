@@ -31,7 +31,9 @@ internal sealed class EffectLabel
 		root.pivot = new Vector2(.5f, 0f);
 	}
 
-	public Vector2 Size => root.sizeDelta;
+	public Vector2 Size => root.sizeDelta * root.localScale.x;
+
+	public float Scale { set => root.localScale = new Vector3(value, value, 1f); }
 
 	public void Write(IReadOnlyList<BuildingEffect> effects, Sprite giver)
 	{

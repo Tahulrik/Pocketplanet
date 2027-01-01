@@ -7,6 +7,7 @@ public sealed class RangePreview : MonoBehaviour
 {
 	const float EdgeOfScreen = .7f;
 	const float DegreesPerSecond = 24f;
+	const float SpareGround = 1.5f;
 
 	ObjectSpawner spawner;
 	Component building;
@@ -31,7 +32,7 @@ public sealed class RangePreview : MonoBehaviour
 			return;
 		}
 		if (preview == null)
-			preview = EffectPreview.Open(building);
+			preview = EffectPreview.Open(building, SpareGround);
 		TurnAtTheEdge();
 		preview.Show(Reach.Frame.ToCoord(spot.Position).Arc, spot.Fits);
 	}

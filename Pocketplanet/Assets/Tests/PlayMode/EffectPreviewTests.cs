@@ -63,6 +63,26 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator NearAShore_TheWholeRangeIsInView()
+		{
+			var land = new LandMap(PlanetHost.Active.Planet.Surface.Profile);
+			float shore = Middle(Here);
+			while (!land.IsSea(shore + 1f))
+				shore += .1f;
+			yield return Build(Shop, shore);
+			yield return LookAt(Made);
+			OpenMove(Made);
+			yield return new WaitForSeconds(1);
+			float side = Camera.main.orthographicSize * Camera.main.aspect;
+			var range = Object.FindAnyObjectByType<RangeBand>().Current;
+			float middle = Frame.ToCoord(Frame.Center + (Vector2)Rig.transform.up * Frame.Radius).Arc;
+			foreach (float end in new[] { range.Start, range.End })
+				Assert.Greater(side, Frame.Radius * Mathf.Sin(Mathf.Min(ArcRange.Distance(middle, end, Frame.Circumference) / Frame.Radius, Mathf.PI / 2f)), "An end of the range is outside the screen");
+			Assert.GreaterOrEqual(Height, 0f, "The view opened the underground");
+			CloseMove();
+		}
+
+		[UnityTest]
 		public IEnumerator ClosingAtOnce_StillComesBack()
 		{
 			yield return LookAt(Home);

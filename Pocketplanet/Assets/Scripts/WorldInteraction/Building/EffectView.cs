@@ -11,6 +11,8 @@ internal sealed class EffectView : MonoBehaviour
 	const int SortingOrder = 56;
 	const float AboveRoof = 8f;
 	const float BelowStreet = 1.1f;
+	const float FullSizeOrtho = 9f;
+	const float SmallestScale = .72f;
 
 	sealed class Mark
 	{
@@ -82,8 +84,12 @@ internal sealed class EffectView : MonoBehaviour
 		if (camera == null)
 			return;
 		RemoveLostBuildings();
+		// From far away the buildings are small, and full labels would pile up high above them.
+		float scale = Mathf.Clamp(FullSizeOrtho / camera.orthographicSize, SmallestScale, 1f);
 		stack.Clear();
-		PlaceOwn(camera);
+		PlaceOwn(camera, scale);
+		foreach (var mark in marks.Values)
+			mark.Label.Scale = scale;
 		SortLabels();
 		foreach (var (building, mark) in lowestFirst)
 		{
@@ -111,8 +117,9 @@ internal sealed class EffectView : MonoBehaviour
 	}
 
 	// Below the street, where neither the finger nor the held picture covers it.
-	void PlaceOwn(Camera camera)
+	void PlaceOwn(Camera camera, float scale)
 	{
+		own.Scale = scale;
 		own.Show(hasOwn);
 		if (!hasOwn)
 			return;

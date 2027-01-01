@@ -20,7 +20,7 @@ A new building with a range implements `IHasRange`. `SelectedRange` shows it for
 
 ## Effects while placing and moving
 
-The camera zooms out until the widest range of the building fits, lights up every building it would change and shows what happens above each. Once it is placed, moved or cancelled the camera goes back to the view from before. `CameraController.OpenOverview` and `CloseOverview` do that. A building without a range, or with the whole planet as its range, gets the distance at which neighbours raise each other's wealth.
+The camera zooms out until the widest range of the building fits, measured to its farthest end as it is lopsided near a shore, with some spare ground while a card is held away from the middle of the screen, lights up every building it would change and shows what happens above each. Once it is placed, moved or cancelled the camera goes back to the view from before. `CameraController.OpenOverview` and `CloseOverview` do that. A building without a range, or with the whole planet as its range, gets the distance at which neighbours raise each other's wealth.
 
 | Icon | Text | Meaning | Rule |
 | --- | --- | --- | --- |
