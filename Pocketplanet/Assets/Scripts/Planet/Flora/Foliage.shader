@@ -27,9 +27,9 @@ Shader "PocketPlanet/Foliage"
             half4 Frag(Varyings input) : SV_Target
             {
                 half4 source = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv);
-                float luck = Hash(floor(input.uv * _MainTex_TexelSize.zw / BlockPixels));
+                float luck = Hash(floor(input.uv * PictureSize() / BlockPixels));
                 // Small sprites only: a mountain keeps its slopes.
-                bool isLeaf = Greenness(source.rgb) > 0.5 && _MainTex_TexelSize.z < 600.0;
+                bool isLeaf = Greenness(source.rgb) > 0.5 && PictureSize().x < 600.0;
                 if (isLeaf && luck < MostLeavesLost * _FoliageCharring) discard;
                 return half4(Withered(source.rgb, luck), source.a) * input.tint;
             }

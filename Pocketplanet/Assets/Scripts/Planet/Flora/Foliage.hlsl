@@ -4,7 +4,6 @@
 // Needs Core2D.hlsl. The globals are set by Foliage.cs.
 TEXTURE2D(_MainTex);
 SAMPLER(sampler_MainTex);
-float4 _MainTex_TexelSize;
 float _FoliageDryness;
 float _FoliageCharring;
 
@@ -22,6 +21,15 @@ Varyings Vert(float3 position : POSITION, float2 uv : TEXCOORD0, half4 color : C
     output.uv = uv;
     output.tint = color * unity_SpriteColor;
     return output;
+}
+
+// Not from _MainTex_TexelSize: with that, Unity takes the shader for one it cannot batch, and then still batches
+// sprites with different pictures together, so a mountain is drawn as a tree.
+float2 PictureSize()
+{
+    float2 size;
+    _MainTex.GetDimensions(size.x, size.y);
+    return size;
 }
 
 float Hash(float2 cell)
