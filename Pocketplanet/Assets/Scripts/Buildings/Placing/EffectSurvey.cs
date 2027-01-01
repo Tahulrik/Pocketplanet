@@ -7,7 +7,7 @@ namespace Buildings
 	/// <summary>Finds what a building would change at a place, and what would change where it stands now.</summary>
 	internal sealed class EffectSurvey
 	{
-		static readonly IEffectRule[] rules = { new WealthEffect(), new HappinessEffect(), new GoodsEffect(), new CoverEffect() };
+		static readonly IEffectRule[] rules = { new WealthEffect(), new HappinessEffect(), new ShopEffect(), new GoodsEffect(), new CoverEffect() };
 
 		readonly Component building;
 		readonly List<Building> city = new();

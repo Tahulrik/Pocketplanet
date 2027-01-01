@@ -161,6 +161,11 @@ namespace PocketPlanet.PlayTests
 		protected static Component[] People(string type) =>
 			Object.FindObjectsByType(GameType("Citizens." + type)).Cast<Component>().ToArray();
 
+		protected static void SellFood(Component shop) => BecomeShop(shop, "Doughnuts");
+
+		protected static void BecomeShop(Component shop, string type) =>
+			Call(shop, "ChangeTo", Call(GameType("Buildings.ShopType"), "Named", type));
+
 		/// <summary>Whatever is being built on it is done in the next frame.</summary>
 		protected static void FinishWork(Component building) => Set(Get<object>(building, "Work"), "worked", 1000f);
 

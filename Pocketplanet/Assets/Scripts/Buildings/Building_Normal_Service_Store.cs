@@ -1,7 +1,8 @@
 using Buildings;
+using PocketPlanet.Planet;
 using UnityEngine;
 
-public partial class Building_Normal_Service_Store : Building_Normal_Service
+public partial class Building_Normal_Service_Store : Building_Normal_Service, IHasRange
 {
 	const Goods Needed = Goods.Food | Goods.Cars;
 
@@ -19,6 +20,8 @@ public partial class Building_Normal_Service_Store : Building_Normal_Service
 	internal override IWorkInProgress Work => conversion != null ? conversion : base.Work;
 	internal override int UpgradeSteps => base.UpgradeSteps + Type.Level - 1;
 	internal override Goods Products => foodCounter ? Type.Products | Goods.Food : Type.Products;
+	internal override bool IsShop => true;
+	ArcRange IHasRange.ReachedFrom(float arc) => GroundServedFrom(arc);
 	internal Goods FutureProducts => Upcoming?.Products ?? Products;
 	internal string DisplayName => Type.Name;
 	internal bool IsBroad => originalTrade is Goods.Food or Goods.Electronics;

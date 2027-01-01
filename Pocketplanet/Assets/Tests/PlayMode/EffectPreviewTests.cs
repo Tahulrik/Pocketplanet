@@ -145,7 +145,7 @@ namespace PocketPlanet.PlayTests
 			var shop = BuildingOn(Prefab(Shop));
 			float arc = ArcOf(Home);
 			CollectionAssert.Contains(Effects(shop, arc + 1.5f, Home), "Wealth 1/2");
-			CollectionAssert.IsEmpty(Effects(shop, arc + 3.5f, Home));
+			CollectionAssert.DoesNotContain(Effects(shop, arc + 3.5f, Home), "Wealth 1/2");
 			yield return Build(Shop, arc + 1.5f);
 			CollectionAssert.Contains(Effects(shop, arc - 1.5f, Home), "Wealth +");
 			CollectionAssert.Contains(Effects(BuildingOn(Get<GameObject[]>(Game, "SmallHouses")[0]), arc, null), "Wealth 1/2");
@@ -166,8 +166,23 @@ namespace PocketPlanet.PlayTests
 			CollectionAssert.Contains(Effects(factory, arc + Frame.Circumference / 2f, shop), "No goods");
 			yield return Build("Factory", arc + 3.5f);
 			CollectionAssert.DoesNotContain(Effects(factory, arc + 3f, Home), "Happiness −10", "Only the worst smoke counts");
-			CollectionAssert.Contains(Effects(BuildingOn(Get<GameObject[]>(Game, "SmallHouses")[0]), arc, null), "Happiness −10");
+			CollectionAssert.Contains(Effects(BuildingOn(Get<GameObject[]>(Game, "SmallHouses")[0]), arc, null), "Happiness −5", "The shop makes up for some of the smoke");
 			CollectionAssert.Contains(Effects(Made, arc + Frame.Circumference / 2f, Home), "Happiness +10", "Moving it away clears the air");
+		}
+
+		[UnityTest]
+		public IEnumerator AShop_MakesHomesInRangeHappier_AndFeedsThem()
+		{
+			var shop = BuildingOn(Prefab(Shop));
+			var home = BuildingOn(Get<GameObject[]>(Game, "SmallHouses")[0]);
+			float arc = ArcOf(Home);
+			CollectionAssert.IsSubsetOf(new[] { "Happiness +5", "Food" }, Effects(shop, arc + 3f, Home));
+			CollectionAssert.Contains(Effects(home, arc, null), "No food shop");
+			yield return Build(Shop, arc + 3f);
+			CollectionAssert.IsEmpty(Effects(shop, arc - 3f, Home).Except(new[] { "Wealth 1/2", "Wealth +" }), "A second one adds nothing");
+			CollectionAssert.Contains(Effects(home, arc, null), "Happiness +5");
+			CollectionAssert.DoesNotContain(Effects(home, arc, null), "No food shop");
+			CollectionAssert.IsSubsetOf(new[] { "Happiness −5", "No food shop" }, Effects(Made, arc + Frame.Circumference / 2f, Home));
 		}
 
 		[UnityTest]

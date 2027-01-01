@@ -15,6 +15,7 @@ namespace Citizens.Jobs
 			this.post = post;
 			Person = person;
 			person.Job = this;
+			person.LastWorkplace = post.Place;
 		}
 
 		public Citizen_Civilian Person { get; }

@@ -26,13 +26,16 @@ namespace Citizens
 
 		internal static Building_Normal_Service Destination(Citizen_Civilian person, Goods product)
 		{
+			if (Reach.Land == null)
+				return null;
 			Building_Normal_Service selected = null;
 			float appeal = 0;
 			var services = GameHandler.Instance.Finances.Services;
+			var places = DailyPlaces.Of(person);
 			for (int i = 0; i < services.Count; i++)
 			{
 				var shop = services[i];
-				if (shop == null || shop is not (Building_Normal_Service_Store or Building_Normal_Service_Restaurant))
+				if (shop == null || !places.AreServedBy(shop))
 					continue;
 				if (person.Job is { AtWork: true } job && job.Place == shop)
 					continue;

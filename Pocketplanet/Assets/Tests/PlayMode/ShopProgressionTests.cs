@@ -119,8 +119,8 @@ namespace PocketPlanet.PlayTests
 		[UnityTest]
 		public IEnumerator ConvertedBakeryFeedsCustomersAndRemembersItsPantry()
 		{
-			var home = Object.Instantiate(Resources.Load<GameObject>("Buildings/SmallHouses/Building_Small_001"))
-				.GetComponent("Building_Normal_Residence");
+			var home = Object.Instantiate(Resources.Load<GameObject>("Buildings/SmallHouses/Building_Small_001"),
+				shop.transform.position, Quaternion.identity).GetComponent("Building_Normal_Residence");
 			yield return null;
 			yield return null;
 			var person = ((GameObject)Get<IList>(home, "Inhabitants")[0]).GetComponent("Citizen_Civilian");
@@ -156,8 +156,8 @@ namespace PocketPlanet.PlayTests
 		public IEnumerator BiggerFoodShopsAreCheaper()
 		{
 			yield return MoveToPlot("Wide");
-			var home = Object.Instantiate(Resources.Load<GameObject>("Buildings/SmallHouses/Building_Small_001"))
-				.GetComponent("Building_Normal_Residence");
+			var home = Object.Instantiate(Resources.Load<GameObject>("Buildings/SmallHouses/Building_Small_001"),
+				shop.transform.position, Quaternion.identity).GetComponent("Building_Normal_Residence");
 			yield return null;
 			yield return null;
 			var person = ((GameObject)Get<IList>(home, "Inhabitants")[0]).GetComponent("Citizen_Civilian");
@@ -423,7 +423,7 @@ namespace PocketPlanet.PlayTests
 			}
 			Assert.AreEqual(2, Get<IList>(shop, "PeopleInside").Count);
 			var mood = Get<object>(person, "mood");
-			int happy = Get<int>(mood, "Happiness");
+			int happy = Get<int>(mood, "Happiness") - (int)GameType("Buildings.ShopAppeal").GetMethod("Bonus").Invoke(null, new object[] { Get<int>(shop, "Kinds") });
 			Assert.IsTrue((bool)Call(shop, "TryAbandon"));
 			Assert.AreEqual(happy - 10, Get<int>(mood, "Happiness"));
 			Assert.IsEmpty(Get<IList>(shop, "PeopleInside"));

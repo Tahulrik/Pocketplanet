@@ -42,7 +42,8 @@ namespace Citizens
 					penalty += Factory.SmokeAt(home);
 				penalty += DamagePenalty(home) + robbery.BonusAt(Time.time)
 					+ (civilian != null ? civilian.Job?.Penalty ?? 0 : 0) + overtime.BonusAt(Time.time);
-				return Mathf.Clamp(happiness + holiday.BonusAt(Time.time) + chat.BonusAt(Time.time) + morale + (PlanetDistricts.Current?.Orbit.Bonus ?? 0) - penalty, 0, 100)
+				int shops = civilian != null && Reach.Land != null ? DailyPlaces.Of(civilian).ShopBonus : 0;
+				return Mathf.Clamp(happiness + shops + holiday.BonusAt(Time.time) + chat.BonusAt(Time.time) + morale + (PlanetDistricts.Current?.Orbit.Bonus ?? 0) - penalty, 0, 100)
 					+ (IsBackFromSpace ? spaceBoost : 0);
 			}
 		}

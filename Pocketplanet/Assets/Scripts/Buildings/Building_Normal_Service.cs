@@ -71,6 +71,7 @@ public partial class Building_Normal_Service : Building_Normal {
     protected override void Update()
 	{
 		base.Update();
+		NoteStaff();
 		if (!IsOperational)
 		{
 			targetScript.SetValidTarget(false);

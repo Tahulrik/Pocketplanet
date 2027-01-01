@@ -82,7 +82,7 @@ public readonly struct CardInfo
 		$"{rules.HomeRooms} rooms\nUpgrades from {rules.Residents(BuildingSize.Small)} to {rules.Residents(BuildingSize.Large)} residents");
 
 	static CardInfo OfShop(PlotSize plot, PlotRules rules) => new CardInfo(CardCategory.Shops, $"{plot} shop",
-		$"{rules.ShopRooms} rooms, opens as a general store\n{FurthestType(plot)}");
+		$"{rules.ShopRooms} rooms, opens as a general store\nMakes people in range happier. {FurthestType(plot)}");
 
 	static string FurthestType(PlotSize plot) => plot switch
 	{

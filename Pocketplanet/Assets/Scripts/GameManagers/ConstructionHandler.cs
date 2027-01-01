@@ -212,7 +212,18 @@ public class ConstructionHandler : MonoBehaviour {
 		served.IntersectWith(LandsWith(service => service is Building_Normal_Service_Bank));
 		if (served.Count == 0 && GameHandler.Instance.Treasury.Bank is { } bank)
 			served.Add(Reach.Land.LandAt(Reach.ArcOf(bank)));
-		return served.Count == 0 ? null : FindRandomPlacement(buildingType, arc => served.Contains(Reach.Land.LandAt(arc)));
+		if (served.Count == 0)
+			return null;
+		bool IsServed(float arc) => served.Contains(Reach.Land.LandAt(arc));
+		return FindRandomPlacement(buildingType, arc => IsServed(arc) && HasFoodShopNear(arc)) ?? FindRandomPlacement(buildingType, IsServed);
+	}
+
+	static bool HasFoodShopNear(float arc)
+	{
+		foreach (var shop in GameHandler.Instance.Finances.Services)
+			if (shop != null && shop.Open && (shop.Products & Goods.Food) != 0 && shop.Serves(arc))
+				return true;
+		return false;
 	}
 
 	static HashSet<int> LandsWith(System.Func<Building_Normal_Service, bool> matches)

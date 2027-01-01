@@ -1,12 +1,15 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using PocketPlanet.Planet;
 using UnityEngine;
 
 namespace Buildings
 {
-	public class Building_Normal_Service_Restaurant : Building_Normal_Service {
+	public class Building_Normal_Service_Restaurant : Building_Normal_Service, IHasRange {
 		
 		internal override Goods Products => Goods.Food;
+		internal override bool IsShop => true;
+		ArcRange IHasRange.ReachedFrom(float arc) => GroundServedFrom(arc);
 
 		// Use this for initialization
 		protected override void Start () {

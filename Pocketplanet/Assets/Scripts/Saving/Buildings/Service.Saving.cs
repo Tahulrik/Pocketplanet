@@ -13,5 +13,7 @@ public partial class Building_Normal_Service
 	{
 		moneyAmount = from.Number("money", moneyAmount);
 		Stock.Load(from, Time.time);
+		// Its worker is still on the way.
+		StayInService();
 	}
 }

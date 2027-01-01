@@ -10,6 +10,7 @@ namespace Saving
 	/// <summary>Everyone who lives in the city. Criminals, crews and monsters come and go, so they are not remembered.</summary>
 	internal sealed class ResidentsPart : ISavedPart
 	{
+		const string LastWorkplace = "lastWork";
 		readonly GameHandler game;
 		readonly SavedLooks looks;
 
@@ -33,6 +34,7 @@ namespace Saving
 				links.Refer(record, "home", person.HomeBuilding);
 				links.Refer(record, "site", Rehousing.Current.AwaitedBy(person));
 				looks.Save(person.GetComponent<Citizen>(), record);
+				links.Refer(record, LastWorkplace, person.LastWorkplace);
 				SavedJobs.SaveKept(person, record, links);
 				SavedJobs.Save(person, record, links);
 				person.Save(record);
@@ -70,6 +72,7 @@ namespace Saving
 			if (person == null)
 				return;
 			person.Load(record);
+			person.LastWorkplace = links.Find<Building>(record, LastWorkplace);
 			SavedJobs.LoadKept(person, record, links);
 			if (person.HomeBuilding == null)
 				Rehousing.Current.LetWait(person, links.Find<Building_ConstructionSite>(record, "site"));

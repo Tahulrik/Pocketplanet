@@ -236,11 +236,13 @@ public class BuildingActionProvider : IContextActionProvider
 			string products = shop.Products == Goods.None ? "General goods" : shop.Products.ToString();
 			if (shop.Upcoming is { } next)
 				products += $"\nBecoming {next.Name} · {Mathf.FloorToInt(shop.UpgradeProgress * 100)}%";
-			return $"{status} · {products}\n{Condition(shop)}\n{WealthGrowth.Describe(shop)}\nInside {shop.PeopleInside.Count} · Till {shop.moneyAmount:0}{StaffReport.Of(shop)}{Delivery(shop)}";
+			return $"{status} · {products}{ShopReport.Of(shop)}\n{Condition(shop)}\n{WealthGrowth.Describe(shop)}\nInside {shop.PeopleInside.Count} · Till {shop.moneyAmount:0}{StaffReport.Of(shop)}{Delivery(shop)}";
 		}
 		string occupancy = building is Building_Normal_Residence
 			? $"Residents {building.Inhabitants.Count(person => person != null)} / {building.MaxInhabitants}"
 			: $"Inside {building.PeopleInside.Count(person => person != null)}";
+		if (building is Building_Normal_Residence home)
+			occupancy += ShopReport.Of(home);
 		if (building is Resort resort)
 			occupancy = $"Guests {resort.PeopleInside.Count} / {resort.GuestPlaces}";
 		if (building is Building_PublicService_MissileSilo silo)

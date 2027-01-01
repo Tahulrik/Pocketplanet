@@ -10,12 +10,13 @@ A building that only helps what stands close enough shows its range while its ca
 | --- | --- |
 | Hospital, police, fire station, military base | 3 on foot, 5 after the upgrade. With a garage 8 by road (tank 12), with a helipad the whole planet |
 | Factory | 8 by road, for its deliveries |
+| Shops and restaurants | 4, 6 or 8 on foot, by plot |
 | Backup generator | 6 each way |
 | Bunker entrance | 3.5, from where people run to it in danger |
 
 A range on foot ends at the shore, one by road crosses bridges. Crews also take trains, ships and planes to other continents, which the range leaves out.
 
-Power and water plants and the missile silo show none, as they serve the whole planet. Shops and homes show none either, but they do have effects, see below.
+Power and water plants and the missile silo show none, as they serve the whole planet. Homes show none either, but they do have effects, see below.
 
 A new building with a range implements `IHasRange`. `SelectedRange` shows it for the selected building, `EffectPreview` while a building looks for a place.
 
@@ -27,7 +28,9 @@ The camera zooms out until the widest range of the building fits, lights up ever
 | --- | --- | --- |
 | Wealth +, ++ | One plus for each level the building could now rise, if its people are happy enough | `WealthEffect`, within 2.5 |
 | Wealth 1/2 | The next level needs more neighbours. In red: growth stops, as a neighbour moves away | `WealthEffect` |
-| Happiness −10 | Smoke of a factory within 4 on foot. Only the worst one counts. On a new home also abandoned plots | `HappinessEffect` |
+| Happiness −10 | Smoke of a factory within 4 on foot. Only the worst one counts | `HappinessEffect` |
+| Happiness +5 | A kind of shop that the home or workplace did not have in range yet. On a new home everything that changes the mood there is one number | `ShopEffect`, `HappinessEffect` |
+| Food, No food shop | A home gets its first food shop in range, or has none and goes hungry | `ShopEffect` |
 | Income +20% | One of the four nearest shops that sell what the factory makes, within 8 by road. Any further ones only get their goods | `GoodsEffect` |
 | No goods | The shop would close, as some factory makes its goods but none supplies it. The factory also tells how many, as they may be far away | `GoodsEffect` |
 | Fire safety, Police, Medical care, Defense, Shelter, Backup power | ++ for a building nobody of the kind covers yet, + where there is one already | `CoverEffect`, the range of the building |

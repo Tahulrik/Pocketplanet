@@ -153,7 +153,7 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator ABuildingForTheWholeCity_ShowsNoRange([Values(Shop, "Special_Building_Missile_Silo")] string prefab)
+		public IEnumerator ABuildingForTheWholeCity_ShowsNoRange([Values("Building_Small_Bank", "Special_Building_Missile_Silo")] string prefab)
 		{
 			yield return Build(prefab, Middle(Here) + 2);
 			Time.timeScale = 1;

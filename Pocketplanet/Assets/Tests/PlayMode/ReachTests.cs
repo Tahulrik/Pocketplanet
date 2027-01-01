@@ -164,7 +164,9 @@ namespace PocketPlanet.PlayTests
 		[UnityTest]
 		public IEnumerator BonusHome_GoesWhereThereIsFoodAndABank()
 		{
-			yield return Build(Shop, Middle(There));
+			yield return Build("Shop_Small", Middle(There) - 2);
+			var shop = Made;
+			SellFood(shop);
 			yield return Build("Building_Small_Bank", Middle(There) + 3);
 			var builder = Get<object>(Game, "ConstructionHandler");
 			for (int i = 0; i < 4; i++)
@@ -173,6 +175,7 @@ namespace PocketPlanet.PlayTests
 			var sites = Object.FindObjectsByType(GameType("Buildings.Building_ConstructionSite")).Cast<Component>().ToArray();
 			Assert.AreEqual(4, sites.Length);
 			Assert.IsTrue(sites.All(site => OnLand(site, There)));
+			Assert.IsTrue(sites.All(site => (bool)Call(shop, "Serves", ArcOf(site))), "A home has no food shop in range");
 		}
 
 		// The two sides of the narrowest sea between two continents, a bit inland.

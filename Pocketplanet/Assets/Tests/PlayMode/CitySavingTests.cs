@@ -115,6 +115,17 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual("Closed", Get<object>(FirstPost(Reopened("Building_Normal_Store_Hardware")), "Rule").ToString());
 		}
 
+		[UnityTest]
+		public IEnumerator TheLastWorkplaceIsKept()
+		{
+			yield return Build(Shop, Middle(Here) + 2);
+			yield return Until(() => People("Citizen_Civilian").Length > 0, 30);
+			var person = People("Citizen_Civilian")[0];
+			person.GetType().GetProperty("LastWorkplace", Members).SetValue(person, Made);
+			yield return SaveAndOpen();
+			Assert.AreSame(Reopened(Shop), Get<Component>(People("Citizen_Civilian")[0], "LastWorkplace"));
+		}
+
 		static object FirstPost(Component place) => Get<IEnumerable>(Get<object>(place, "Staff"), "Posts").Cast<object>().First();
 
 		[UnityTest]

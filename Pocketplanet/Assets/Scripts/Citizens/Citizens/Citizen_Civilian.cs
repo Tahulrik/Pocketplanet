@@ -20,6 +20,7 @@ namespace Citizens
 		const float OutingChance = 0.25f;
 		int errands;
 		internal Jobs.Job Job { get; set; }
+		internal Building LastWorkplace { get; set; }
 		/// <summary>The post the player keeps them in. They take no other work.</summary>
 		internal Jobs.JobPost KeptAt { get; set; }
 		PrivateCar car;
