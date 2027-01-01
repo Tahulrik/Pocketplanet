@@ -43,6 +43,15 @@ internal sealed class Household
 		roster.gameObject.SetActive(false);
 	}
 
+	/// <summary>Draws everybody again, after somebody's looks have changed.</summary>
+	public void Redraw()
+	{
+		foreach (var portrait in portraits.Values)
+			Object.Destroy(portrait.Root.gameObject);
+		portraits.Clear();
+		Refresh(true);
+	}
+
 	public void Toggle()
 	{
 		if (Dismiss())
@@ -69,7 +78,7 @@ internal sealed class Household
 			if (member == null || !member.TryGetComponent<CitizenBehaviour>(out var person))
 				continue;
 			var room = places.GetValueOrDefault(member);
-			var status = room == null ? "Away" : house.Inhabitants.Contains(member) ? room.Name : "Visiting";
+			var status = room == null ? "Away" : house.Inhabitants.Contains(member) ? room.Name : person is Citizen_Guest ? "Guest" : "Visiting";
 			var row = Frame(roster.transform, "Member", 0, -Padding - 41 - index++ * 82, RowWidth, 78, HudFrame.Light, RowPixel);
 			row.enabled = room != null;
 			row.rectTransform.anchorMin = row.rectTransform.anchorMax = new Vector2(.5f, 1);
@@ -113,7 +122,7 @@ internal sealed class Household
 	InteriorRoom ChosenRoomOf(CitizenBehaviour citizen) =>
 		house is Building_Normal_Residence home
 			? (citizen.CurrentAction as HomeVisit)?.Room ?? home.Rooms[RoomKind.LivingRoom]
-			: (citizen.CurrentAction as ResortVisit)?.Room ?? house.Workplace.All[IsStationStaff(citizen) ? 1 : 0];
+			: (citizen.CurrentAction as IRoomVisit)?.Room ?? house.Workplace.All[IsStationStaff(citizen) ? 1 : 0];
 
 	// The first room of a station is for its patients or prisoners.
 	bool IsStationStaff(CitizenBehaviour citizen) => house is EmergencyStation

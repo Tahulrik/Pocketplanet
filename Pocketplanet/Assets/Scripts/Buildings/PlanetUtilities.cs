@@ -10,6 +10,7 @@ namespace Buildings
     public sealed class PlanetUtilities : MonoBehaviour
     {
         readonly HashSet<UtilityPlant> plants = new HashSet<UtilityPlant>();
+        readonly HashSet<CleanPlant> cleanPlants = new HashSet<CleanPlant>();
 
         public static PlanetUtilities For(PlanetHost planet)
         {
@@ -28,25 +29,37 @@ namespace Buildings
 
         public bool Has(UtilityKind service)
         {
+            if (HasClean(service))
+                return true;
             foreach (var plant in plants)
                 if (plant.Service == service && plant.IsOperational)
                     return true;
             return false;
         }
 
+        /// <summary>Whether a plant that needs nobody and bothers nobody supplies the city.</summary>
+        internal bool HasClean(UtilityKind service)
+        {
+            foreach (var plant in cleanPlants)
+                if (plant.Service == service && plant.IsOperational)
+                    return true;
+            return false;
+        }
+
+        /// <summary>The plants that can be staffed, so without the clean ones.</summary>
         internal IEnumerable<UtilityPlant> Plants => plants;
 
         /// <summary>The level of the best plant that works, or 0 without one.</summary>
         internal int BestLevel(UtilityKind service)
         {
-            int best = 0;
+            int best = HasClean(service) ? 1 : 0;
             foreach (var plant in plants)
                 if (plant.Service == service && plant.Growth.Level > best && plant.IsOperational)
                     best = plant.Growth.Level;
             return best;
         }
 
-        /// <summary>Whether the city gets this service without anybody at work.</summary>
+        /// <summary>Whether an ordinary plant gives the city this service without anybody at work.</summary>
         internal bool RunsAlone(UtilityKind service)
         {
             foreach (var plant in plants)
@@ -58,6 +71,8 @@ namespace Buildings
         /// <summary>Whether the city would keep this service without the plant.</summary>
         internal bool HasOtherWorkers(UtilityPlant plant)
         {
+            if (HasClean(plant.Service))
+                return true;
             foreach (var other in plants)
                 if (other != plant && other.Service == plant.Service && other.IsOperational && (other.RunsAlone || other.Staff is { AnyoneHired: true }))
                     return true;
@@ -88,5 +103,7 @@ namespace Buildings
 
         public void Register(UtilityPlant plant) => plants.Add(plant);
         public void Unregister(UtilityPlant plant) => plants.Remove(plant);
+        internal void Register(CleanPlant plant) => cleanPlants.Add(plant);
+        internal void Unregister(CleanPlant plant) => cleanPlants.Remove(plant);
     }
 }

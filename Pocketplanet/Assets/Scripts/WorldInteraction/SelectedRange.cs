@@ -45,7 +45,7 @@ public sealed class SelectedRange : MonoBehaviour
 		band.Show(Reach.Frame, current, (target == growing ? grownReach(arc) : null) ?? current);
 	}
 
-	static bool CanShow => Reach.Land != null && !CityInterior.IsOpen && !MoveSpotPicker.IsOpen && ObjectSpawner.Active == null && CameraRig.IsInCityView();
+	static bool CanShow => Reach.Land != null && !CityInterior.IsOpen && !MoveSpotPicker.IsOpen && !PlacePicker.IsOpen && ObjectSpawner.Active == null && CameraRig.IsInCityView();
 
 	void OnDisable() => Hide();
 

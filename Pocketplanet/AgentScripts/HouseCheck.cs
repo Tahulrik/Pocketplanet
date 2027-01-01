@@ -60,7 +60,7 @@ public static class HouseCheck
 		Check(Find("Member").interactable, "Roster shows residents");
 		await Capture("roster");
 		await Tap("Member");
-		Check(Find("View room").interactable, "Roster opens person details");
+		Check(Find("Info").interactable, "Roster opens person details");
 		await Tap("Close details");
 		CheckNoPopup();
 		var resident = house.PeopleInside.First().GetComponent<Citizen_Civilian>();
@@ -68,9 +68,6 @@ public static class HouseCheck
 		var residentRoom = ((HomeVisit)resident.CurrentAction).Room.Name;
 		CheckPopup(residentRoom, resident.name);
 		await Capture("resident");
-		await Tap("View room");
-		Check(Find("Room action").interactable, "View room opens upgrade dialog");
-		CheckPopup(residentRoom);
 		await Tap("Close details");
 		foreach (var target in house.Rooms.All)
 		{
@@ -103,7 +100,7 @@ public static class HouseCheck
 		Check(lounging.mood.Comfort == 6, "Comfort updates during a stay");
 		var visit = (HomeVisit)resident.CurrentAction;
 		await Tap(resident.name);
-		var pending = Find("View room");
+		var pending = Find("Info");
 		var press = new PointerEventData(EventSystem.current) { position = pending.transform.position };
 		ExecuteEvents.Execute(pending.gameObject, press, ExecuteEvents.pointerDownHandler);
 		visit.StopAction();

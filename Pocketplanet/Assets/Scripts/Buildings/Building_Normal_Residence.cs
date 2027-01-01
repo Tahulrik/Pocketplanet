@@ -137,7 +137,7 @@ namespace Buildings{
 				Rehousing.Current.Offer(this);
 			for (int i = Vacancies; i > 0; i--)
 			{
-				if(WorldObjects.People.Count < WorldObjects.maxPeople)
+				if(WorldObjects.People.Count - (CityGuests.Current != null ? CityGuests.Current.All.Count : 0) < WorldObjects.maxPeople)
 					//All people should start inside buildings
 					//print ("Spawn Citizen from " + gameObject.transform.position);
 				

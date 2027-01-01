@@ -48,6 +48,7 @@ internal static class RoomPlans
 		Add(plans, new[] { Ground(43, 303), Ground(463, 733) }, "Restaurant");
 		Add(plans, new[] { Room(60, 40, 550, 270), Room(560, 40, 760, 270) }, "FactorySmall");
 		Add(plans, new[] { Room(80, 40, 930, 400), Room(940, 40, 1650, 400) }, "Factory", "FactoryLarge");
+		AddArrivals(plans);
 		return plans;
 	}
 
@@ -66,6 +67,22 @@ internal static class RoomPlans
 		Add(plans, new[] { Room(228, 30, 568, 330), Room(38, 30, 218, 330) }, "Hardware");
 		Add(plans, wide, "Bakery");
 		Add(plans, new[] { Ground(50, 390), Ground(550, 890), Upstairs(50, 390), Upstairs(550, 890) }, "Electric");
+	}
+
+	static void AddArrivals(Dictionary<string, Rect[]> plans)
+	{
+		foreach (var (name, house) in new[] { ("SolarFarm", 320), ("WindFarm", 300), ("SpringWaterworks", 720) })
+			Add(plans, new[] { Ground(house + 30, house + 220), Ground(house + 380, house + 570) }, name);
+		Add(plans, new[] { Ground(30, 395), Ground(705, 1070) }, "Casino", "Casino2");
+		Add(plans, new[] { Ground(330, 695), Ground(1005, 1370) }, "Casino3");
+		Add(plans, new[] { Ground(50, 500), Ground(820, 1270) }, "Circus");
+		Add(plans, new[] { Ground(670, 840), Ground(1000, 1170) }, "Zoo");
+		foreach (var (name, side) in new[] { ("ThemePark", 0), ("ThemePark2", 320), ("ThemePark3", 320) })
+			Add(plans, new[] { Ground(side + 830, side + 1000), Ground(side + 1300, side + 1470) }, name);
+		Add(plans, new[] { Ground(40, 500), Ground(800, 1260) }, "GardenPyramid");
+		Add(plans, new[] { Ground(40, 350), Ground(650, 960) }, "StarObservatory");
+		Add(plans, new[] { Ground(30, 310), Ground(610, 890) }, "Office", "OfficeTall", "OfficeTallLarge");
+		Add(plans, new[] { Ground(30, 320), Ground(480, 890) }, "CleanFactory", "CleanFactoryTall", "CleanFactoryTallLarge");
 	}
 
 	static void AddResorts(Dictionary<string, Rect[]> plans)

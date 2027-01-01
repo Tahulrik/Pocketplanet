@@ -16,12 +16,14 @@ internal sealed class RoomInspector
 	readonly Text item;
 	readonly Text effect;
 	readonly Button action;
-	readonly Button viewRoom;
+	readonly PersonButtons personButtons;
+	readonly RectTransform guestTag;
 	readonly Text caption;
 	readonly Text wallet;
 	readonly Button work;
+	readonly Text workCaption;
 	readonly SlotPanel slots;
-	readonly System.Action<Citizen_Civilian, RectTransform> changeJob;
+	readonly InsidePersonScreen screen;
 	CitizenPortrait portrait;
 	CitizenBehaviour Person => portrait?.Person;
 	int points = -1;
@@ -29,14 +31,18 @@ internal sealed class RoomInspector
 	int level;
 	string upgradeLock;
 	bool asking;
-	int SecondsLeft => Room.IsUnderConstruction ? Mathf.CeilToInt(Room.SecondsLeft) : -1;
+	bool askingSuite;
+	GuestSuite Suite => (Room as WorkplaceRoom)?.Suite;
+	int SecondsLeft => Room.IsUnderConstruction ? Mathf.CeilToInt(Room.SecondsLeft)
+		: Suite?.Guest is { } guest ? Mathf.CeilToInt(guest.SecondsLeft) : -1;
+	bool OffersSuite => house is Resort && GuestSuites.Fits(Room);
 
 	InteriorRoom Room { get; set; }
 	RoomTile Tile => tiles[Room.Index];
 
-	public RoomInspector(RectTransform parent, Building house, RoomTile[] tiles, System.Action<Citizen_Civilian, RectTransform> changeJob)
+	public RoomInspector(RectTransform parent, Building house, RoomTile[] tiles, InsidePersonScreen screen)
 	{
-		this.changeJob = changeJob;
+		this.screen = screen;
 		this.house = house;
 		this.tiles = tiles;
 		popup = new HousePopup(parent, () => Dismiss());
@@ -49,17 +55,23 @@ internal sealed class RoomInspector
 		item.resizeTextMaxSize = 48;
 		item.rectTransform.sizeDelta = new Vector2(-32, -310);
 		effect = Label(root, "", 32, Ink, -6);
+		effect.horizontalOverflow = HorizontalWrapMode.Wrap;
+		effect.verticalOverflow = VerticalWrapMode.Truncate;
+		effect.resizeTextForBestFit = true;
+		effect.resizeTextMinSize = 20;
+		effect.resizeTextMaxSize = 32;
+		effect.rectTransform.sizeDelta = new Vector2(-48, 66 - HousePopup.BaseHeight);
 		wallet = Label(root, "", 32, Ink, -103);
 		wallet.rectTransform.anchoredPosition = new Vector2(-196, -103);
 		var button = Frame(root, "Room action", 102, -103, 386, 98, HudFrame.Selected);
 		action = Click(button, Press);
 		caption = Label(button.transform, "", 36, Ink, 5);
-		var view = Frame(root, "View room", 0, -103, 386, 98, HudFrame.Selected);
-		viewRoom = Click(view, () => Select(Room));
-		Label(view.transform, "View room", 36, Ink, 5);
+		personButtons = new PersonButtons(root, -103);
+		guestTag = GuestTag.Create(root, new Vector2(132, 58), 30, 4);
+		guestTag.anchoredPosition = new Vector2(-236, 130);
 		var staff = Frame(root, "Workers", 0, -211, 590, 98, HudFrame.Selected);
-		work = Click(staff, OpenWork);
-		Label(staff.transform, "Change job", 36, Ink, 5);
+		work = Click(staff, ConvertToSuite);
+		workCaption = Label(staff.transform, "", 36, Ink, 5);
 		slots = new SlotPanel(root, house, -HousePopup.BaseHeight / 2 + 6, RefreshSlots);
 	}
 
@@ -73,7 +85,7 @@ internal sealed class RoomInspector
 		portrait?.Highlight(false);
 		Room = null;
 		portrait = null;
-		asking = false;
+		asking = askingSuite = false;
 		return true;
 	}
 
@@ -94,9 +106,20 @@ internal sealed class RoomInspector
 		Room = room;
 		portrait = occupant;
 		portrait?.Highlight(true);
+		ShowActions();
 		popup.Root.gameObject.SetActive(true);
 		Refresh();
 		Layout();
+	}
+
+	void ShowActions()
+	{
+		guestTag.gameObject.SetActive(Person is Citizen_Guest);
+		personButtons.Hide();
+		if (Person == null)
+			return;
+		screen.Choose(portrait);
+		personButtons.Show(CitizenActionProvider.For(Person, screen), screen);
 	}
 
 	public void Update()
@@ -125,6 +148,7 @@ internal sealed class RoomInspector
 		if (asking)
 			Room.TryUpgrade(GameHandler.Instance);
 		asking = !asking;
+		askingSuite = false;
 		Refresh();
 	}
 
@@ -146,13 +170,12 @@ internal sealed class RoomInspector
 		upgradeLock = Room.UpgradeLock;
 		wallet.gameObject.SetActive(person == null);
 		wallet.text = $"{points} pt{(points == 1 ? "" : "s")}";
-		viewRoom.gameObject.SetActive(person != null);
 		action.gameObject.SetActive(person == null);
 		if (person != null)
 		{
 			heading.text = Activity(person);
 			item.text = CharacterNames.Of(person.gameObject);
-			effect.text = person.mood != null
+			effect.text = person is Citizen_Guest visitor ? visitor.Profile.Detail : person.mood != null
 				? $"Comfort  +{person.mood.Comfort}     Happiness  {CityScale.Signed(person.mood.Happiness)}"
 				: Room.Name;
 			return;
@@ -168,6 +191,11 @@ internal sealed class RoomInspector
 			item.text = Room.LockReason;
 			effect.text = "Stores extra missiles";
 			SetButton("Locked", false);
+			return;
+		}
+		if (Suite != null)
+		{
+			DescribeSuite();
 			return;
 		}
 		heading.text = Room.Complete ? $"{Room.Name}   ·   Level {Room.Level}" : $"{Room.Name}   ·   Level {Room.Level} → {Room.Level + 1}";
@@ -227,6 +255,9 @@ internal sealed class RoomInspector
 			BuyFromStore { Product: Goods.Food } => "Customer   ·   Buying food",
 			BuyFromStore { Product: Goods.Cars } => "Customer   ·   Buying a car",
 			BuyFromStore => $"Customer   ·   {Room.Activity}",
+			_ when citizen is Citizen_Guest => Room.Name,
+			AttractionTrip => $"Visitor   ·   {Room.Name}",
+			WorkVisit when house is not EmergencyStation => $"At work   ·   {Room.Name}",
 			ResortVisit => $"Visitor   ·   {Room.Activity}",
 			HomeVisit => $"{(local ? "Resident" : "Visitor")}   ·   {Room.Activity}",
 			_ when citizen.stats.CurrentStatus == Status.Arrested => "Prisoner   ·   Serving time",
@@ -243,16 +274,43 @@ internal sealed class RoomInspector
 		_ => "sun chairs"
 	};
 
+	void DescribeSuite()
+	{
+		heading.text = "Guest suite";
+		item.text = Suite.Describe();
+		effect.text = Suite.Guest != null ? Suite.Guest.Profile.Detail : "For one special guest or a pair";
+		SetButton(SecondsLeft >= 0 ? WorkTimes.Left(SecondsLeft) : "Free", false);
+	}
+
 	// A station's crew waits in its second room. Everywhere else people work in the first.
 	int WorkRoom => house is EmergencyStation ? 1 : 0;
 
 	void ShowWork(CitizenBehaviour person)
 	{
-		bool shown = person != null && JobActions.ResidentBehind(person) != null;
+		bool shown = person == null && OffersSuite;
+		Enable(work, !shown || CanConvert);
 		work.gameObject.SetActive(shown);
 		float row = shown ? WorkRow : 0;
 		slots.Show(person == null && Room.Index == WorkRoom && !Room.IsPlanned, row);
 		popup.Fit(HousePopup.BaseHeight + row + slots.Height);
+		if (shown)
+			workCaption.text = $"{(askingSuite ? "Confirm suite" : "Guest suite")}   ·   {GuestSuite.Price} pt";
+	}
+
+	bool CanConvert => ((Resort)house).Suites.CanConvert(Room, GameHandler.Instance);
+
+	void ConvertToSuite()
+	{
+		if (askingSuite)
+			((Resort)house).Suites.TryConvert(Room, GameHandler.Instance);
+		askingSuite = !askingSuite;
+		asking = false;
+		Refresh();
+		if (!askingSuite)
+			return;
+		heading.text = $"{WorkTimes.Describe(GuestSuite.WorkSeconds)} of work, for good";
+		item.text = "Make it a suite for a special guest?";
+		effect.text = $"{GuestSuite.BedsLost + Room.Bonus} fewer beds for residents";
 	}
 
 	void RefreshSlots()
@@ -272,12 +330,6 @@ internal sealed class RoomInspector
 		wallet.gameObject.SetActive(false);
 		action.gameObject.SetActive(true);
 		SetButton("Close anyway", true);
-	}
-
-	void OpenWork()
-	{
-		if (Person != null && JobActions.ResidentBehind(Person) is { } resident)
-			changeJob(resident, portrait.Root);
 	}
 
 	void DescribePlan()

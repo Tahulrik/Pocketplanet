@@ -15,6 +15,12 @@ namespace Citizens.Jobs
 			foreach (var station in EmergencyStation.All)
 				if (Employs(station))
 					yield return station;
+			foreach (var office in Office.All)
+				if (Employs(office))
+					yield return office;
+			foreach (var attraction in AttractionBuilding.Active)
+				if (Employs(attraction))
+					yield return attraction;
 			foreach (var plant in PlanetUtilities.For(PlanetHost.Active).Plants)
 				if (Employs(plant))
 					yield return plant;

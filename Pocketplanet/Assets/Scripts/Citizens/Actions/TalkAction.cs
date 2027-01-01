@@ -53,7 +53,7 @@ namespace Citizens.Actions{
 		// Somebody far away may have found something else to do, and then somebody else may have time.
 		void SeekOut()
 		{
-			if (!TalkPartner.IsFree(listener) && TalkPartner.Find(Self) is { } other)
+			if (!TalkPartner.IsFree(listener) && FindOther() is { } other)
 				Address(other);
 			MoveToTarget(Self.CurrentMoveSpeed);
 		}
@@ -92,8 +92,17 @@ namespace Citizens.Actions{
 			if (timer <= actionTimer)
 				return;
 			StopAction();
+			Conclude(listener);
+		}
+
+		/// <summary>Somebody else to talk to when the first one got busy, or null.</summary>
+		protected virtual CitizenBehaviour FindOther() => TalkPartner.Find(Self);
+
+		/// <summary>What they get out of it.</summary>
+		protected virtual void Conclude(CitizenBehaviour person)
+		{
 			Self.mood.EnjoyChat();
-			listener.mood.EnjoyChat();
+			person.mood.EnjoyChat();
 		}
 
 		void StartTalking()

@@ -38,7 +38,8 @@ namespace Buildings
 		bool closed;
 		float worked;
 		float firstWork;
-		public float WorkNeeded => IsPlanned ? firstWork : WorkTimes.ForRoomAfter(Level);
+		(float seconds, System.Action finish)? rebuilding;
+		public float WorkNeeded => IsPlanned ? firstWork : rebuilding?.seconds ?? WorkTimes.ForRoomAfter(Level);
 		public bool IsUnderConstruction { get; private set; }
 		public float Progress => IsUnderConstruction ? worked / WorkNeeded : 0;
 		public float SecondsLeft => IsUnderConstruction ? (WorkNeeded - worked) / WorkTimes.Pace(WorkNeeded) : 0;
@@ -77,6 +78,15 @@ namespace Buildings
 
 		internal void PlanWork(float seconds) => firstWork = seconds;
 
+		/// <summary>Work that turns the room into something else and leaves its level alone.</summary>
+		internal void Rebuild(GameHandler game, float seconds, float progress, System.Action finish)
+		{
+			rebuilding = (seconds, finish);
+			IsUnderConstruction = true;
+			worked = progress * seconds;
+			RoomWorks.Begin(game, this);
+		}
+
 		internal void WorkedFor(float seconds)
 		{
 			worked = seconds;
@@ -88,6 +98,12 @@ namespace Buildings
 			if (!IsUnderConstruction)
 				return;
 			IsUnderConstruction = false;
+			if (rebuilding is { } job)
+			{
+				rebuilding = null;
+				job.finish();
+				return;
+			}
 			Level++;
 			ApplyUpgrade();
 		}

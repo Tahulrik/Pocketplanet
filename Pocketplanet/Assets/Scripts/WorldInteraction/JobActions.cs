@@ -17,12 +17,6 @@ internal static class JobActions
 		return null;
 	}
 
-	public static ContextAction For(Citizen_Civilian resident) =>
-		new ContextAction("Job", menu =>
-		{
-			if (CityJobMenu.Open(resident))
-				menu.Close();
-			else
-				menu.ShowInfo("Not possible right now");
-		}, closesMenu: false, icon: ActionIcons.Job);
+	public static ContextAction For(Citizen_Civilian resident, IPersonScreen screen) =>
+		new ContextAction("Job", _ => screen.Pick(new WorkplaceChoice(resident)), icon: ActionIcons.Job);
 }

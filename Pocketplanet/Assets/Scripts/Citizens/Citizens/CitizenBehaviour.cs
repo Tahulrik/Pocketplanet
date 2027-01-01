@@ -214,6 +214,18 @@ namespace Citizens
 
         }
 
+		BuildingVisit visit;
+
+		/// <summary>For those who visit buildings: whoever was called away from a visit leaves the building.</summary>
+		protected void TrackVisit()
+		{
+			if (visit != CurrentAction)
+				visit?.Leave();
+			visit = CurrentAction as BuildingVisit;
+		}
+
+		protected void ForgetVisit() => visit?.ForgetGuest();
+
 		protected virtual void OnDestroy()
 		{
 			if (Application.isPlaying) {

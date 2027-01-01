@@ -11,9 +11,10 @@ namespace Buildings
 		readonly string skiName;
 		readonly string beachName;
 		readonly string countryName;
+		readonly int fullPrice;
 
 		public int Guests { get; }
-		public int Price { get; }
+		public int Price => UpgradePrice.Today(fullPrice);
 		public ResortLevel Next { get; }
 
 		ResortLevel(string skiName, string beachName, string countryName, int guests, int price, ResortLevel next)
@@ -22,7 +23,7 @@ namespace Buildings
 			this.beachName = beachName;
 			this.countryName = countryName;
 			Guests = guests;
-			Price = price;
+			fullPrice = price;
 			Next = next;
 		}
 

@@ -36,7 +36,10 @@ namespace PocketPlanet.Planet
             Refresh();
         }
 
-        public bool IsAwake => eruption > 0f && slopes.IsFree(mountain.Range);
+        /// <summary>Whether something in the city keeps all of them quiet.</summary>
+        public static bool AllRest { get; set; }
+
+        public bool IsAwake => eruption > 0f && !AllRest && slopes.IsFree(mountain.Range);
 
         public void Apply(float mood)
         {
@@ -52,6 +55,8 @@ namespace PocketPlanet.Planet
             bool awake = IsAwake;
             if (!awake && !drawn)
                 return;
+            if (awake != drawn)
+                Refresh();
             if (awake)
                 DrawPlume(eruption);
             plume.Present();

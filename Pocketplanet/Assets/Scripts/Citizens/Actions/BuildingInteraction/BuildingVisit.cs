@@ -19,6 +19,7 @@ namespace Citizens.Actions
 		}
 
 		protected bool Inside => inside;
+		internal float Remaining => actionTimer - timer;
 		protected virtual bool CanEnter => true;
 		protected virtual bool CanStay => destination.IsOperational && !destination.IsOnFire;
 		protected virtual void OnArrival() { }

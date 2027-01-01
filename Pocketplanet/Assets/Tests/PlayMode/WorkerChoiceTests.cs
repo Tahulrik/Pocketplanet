@@ -68,6 +68,78 @@ namespace PocketPlanet.PlayTests
 			yield return Until(() => WorkerAt(shop) == chosen, 400, "The kept worker did not come back");
 		}
 
+		static object ShiftOf(string name) => Enum.Parse(GameType("Citizens.Jobs.Shift"), name);
+		static bool Assign(Component person, Component place, string shift) => (bool)Call(PostOf(place), "TryAssign", person, ShiftOf(shift));
+
+		[UnityTest]
+		public IEnumerator WhoeverIsReplacedNow_IsFreeForAnyOtherJob()
+		{
+			MovePlantsOutOfReach();
+			yield return PlaceHome(town - 1);
+			Component shop = null;
+			yield return ShopAt(town + 2, made => shop = made);
+			yield return Until(() => IsStaffed(shop), 90);
+			var replaced = WorkerAt(shop);
+			Keep(replaced, shop);
+			var chosen = People("Citizen_Civilian").First(person => person != replaced);
+			Assert.IsFalse(Assign(replaced, shop, "Now"), "They are there already");
+			Assert.IsTrue(Assign(chosen, shop, "Now"));
+			Assert.IsNull(PostKept(replaced));
+			Assert.IsNull(Get<object>(replaced, "Job"));
+			yield return Until(() => WorkerAt(shop) == chosen, 5, "The chosen worker did not get the slot");
+		}
+
+		[UnityTest]
+		public IEnumerator SomebodyPutInTheNextShift_WaitsUntilItBegins()
+		{
+			MovePlantsOutOfReach();
+			yield return PlaceHome(town - 1);
+			Component shop = null;
+			yield return ShopAt(town + 2, made => shop = made);
+			yield return Until(() => IsStaffed(shop), 90);
+			var first = WorkerAt(shop);
+			var chosen = People("Citizen_Civilian").First(person => person != first);
+			Assert.IsTrue(Assign(chosen, shop, "Next"));
+			yield return new WaitForSeconds(5);
+			Assert.AreSame(first, WorkerAt(shop));
+			Assert.IsNull(Get<object>(PostOf(shop), "Relief"), "The shift is not over yet");
+			yield return Until(() => WorkerAt(shop) == chosen, 300, "The chosen worker never took over");
+		}
+
+		[UnityTest]
+		public IEnumerator SomebodyPutInTheNextShift_GoesOnWithTheirOwnWork_UntilMovedToNow()
+		{
+			MovePlantsOutOfReach();
+			yield return PlaceHome(town - 1);
+			Component shop = null, other = null;
+			yield return ShopAt(town + 2, made => shop = made);
+			yield return ShopAt(town - 2, made => other = made);
+			yield return Until(() => IsStaffed(shop) && IsStaffed(other), 90);
+			var chosen = WorkerAt(other);
+			Assert.IsTrue(Assign(chosen, shop, "Next"));
+			yield return new WaitForSeconds(2);
+			Assert.AreSame(chosen, WorkerAt(other));
+			Assert.IsFalse(Get<bool>(PostOf(other), "IsWorkerLeaving"));
+			Assert.IsTrue(Assign(chosen, shop, "Now"));
+			yield return Until(() => WorkerAt(shop) == chosen, 5, "Now did not count after Next");
+		}
+
+		[UnityTest]
+		public IEnumerator WhoeverIsNextStaysNext_WhenSomebodyElseIsPutInNow()
+		{
+			MovePlantsOutOfReach();
+			yield return PlaceHome(town - 1);
+			yield return PlaceHome(town - 3);
+			Component shop = null;
+			yield return ShopAt(town + 2, made => shop = made);
+			yield return Until(() => IsStaffed(shop), 90);
+			var others = People("Citizen_Civilian").Where(person => person != WorkerAt(shop)).Take(2).ToArray();
+			Assert.IsTrue(Assign(others[0], shop, "Next"));
+			Assert.IsTrue(Assign(others[1], shop, "Now"));
+			yield return Until(() => WorkerAt(shop) == others[1], 5, "Now did not count");
+			Assert.IsTrue((bool)Call(PostOf(shop), "MustWait", others[0]));
+		}
+
 		[UnityTest]
 		public IEnumerator AClosedSlotStaysEmpty_UntilItOpensAgain()
 		{
@@ -111,14 +183,14 @@ namespace PocketPlanet.PlayTests
 			yield return ShopAt(town + 2, made => shop = made);
 			yield return Until(() => People("Citizen_Civilian").Length == 2 && PostOf(PowerPlant) != null, 30);
 			var people = People("Citizen_Civilian");
-			Assert.IsNotNull(Risk("OfKeeping", people[0], PostOf(shop)));
-			Assert.IsNull(Risk("OfKeeping", people[0], PostOf(PowerPlant)));
+			Assert.IsNotNull(Risk("OfKeeping", people[0], PostOf(shop), null));
+			Assert.IsNull(Risk("OfKeeping", people[0], PostOf(PowerPlant), null));
 			Assert.AreEqual("Power", Risk("OfClosing", PostOf(PowerPlant)).ToString());
 			Assert.IsNull(Risk("OfClosing", PostOf(shop)));
 			yield return Until(() => PostOf(WaterPlant) != null, 5);
 			Keep(people[0], WaterPlant);
 			Keep(people[1], shop);
-			Assert.AreEqual("Water", Risk("OfKeeping", people[0], PostOf(shop)).ToString(), "Power was at risk already");
+			Assert.AreEqual("Water", Risk("OfKeeping", people[0], PostOf(shop), null).ToString(), "Power was at risk already");
 			Assert.AreEqual("Water", Risk("OfClosing", PostOf(WaterPlant)).ToString());
 		}
 

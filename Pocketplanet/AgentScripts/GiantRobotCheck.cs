@@ -51,7 +51,8 @@ public static class GiantRobotCheck
 
     static async Task<Building> Arrive(bool pictured)
     {
-        report.Add("arrived: " + Game.GetType("RobotArrival").GetMethod("TryArrive", Any).Invoke(null, null));
+        report.Add("arrived: " + Game.GetType("BuildingArrival").GetMethod("TryArrive", Any)
+            .Invoke(null, new[] { Field(Game.GetType("ArrivalGroup"), "Robot") }));
         var hangar = Object.FindAnyObjectByType<RobotHangar>();
         var notice = Object.FindAnyObjectByType(Game.GetType("ArrivalNotice"));
         await Awaitable.WaitForSecondsAsync(.5f);

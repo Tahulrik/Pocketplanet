@@ -101,7 +101,7 @@ public static class WorkerChoiceCheck
 		button.onClick.Invoke();
 	}
 
-	static bool CityMenuIsOpen => (bool)T("CityJobMenu").GetProperty("IsOpen", Any).GetValue(null);
+	static bool CityMenuIsOpen => (bool)T("PlacePicker").GetProperty("IsOpen", Any).GetValue(null);
 
 	public static string Run() => Start(Live());
 
@@ -157,8 +157,6 @@ public static class WorkerChoiceCheck
 	static void CheckRule(Building place, int slot, string rule) =>
 		Check(Get(Posts(place)[slot], "Rule").ToString() == rule, $"{place.name} slot {slot + 1} is {rule}");
 
-	static IEnumerable<string> Choices => Object.FindObjectsByType<Button>().Where(one => one.transform.parent.name == "Card" && ((RectTransform)one.transform).rect.height > 150)
-		.OrderBy(one => one.transform.position.x).Select(one => one.name);
 
 	// The menu stays on the screen and off what it is about.
 	static void CheckPlace(string what)
@@ -223,11 +221,12 @@ public static class WorkerChoiceCheck
 		GameHandler.Instance.CameraController.Follow(chosen.transform);
 		yield return Settle(2);
 		Call(Posts(police)[0], "TryKeep", chosen);
-		Check((bool)Call(T("CityJobMenu"), "Open", chosen), "The citizen's jobs open");
+		PickJobFor(chosen);
+		yield return Settle(1.5f);
+		Check(CityMenuIsOpen, "The places to work light up");
 		yield return Shoot("5-city");
-		CheckPlace("City");
 		Tap("Any job");
-		yield return Settle();
+		yield return Settle(1.5f);
 		Check(Get(chosen, "KeptAt") == null && !CityMenuIsOpen, "They choose for themselves again");
 
 		UnityEditor.PlayModeWindow.GetRenderingResolution(out uint width, out uint height);
@@ -270,27 +269,26 @@ public static class WorkerChoiceCheck
 		var power = Object.FindObjectsByType<UtilityPlant>().First(plant => plant.Service == UtilityKind.Power);
 		yield return Until(() => Get(power, "Staff.AnyoneAtWork") is true, 120, "Somebody runs the power plant");
 		var people = Object.FindObjectsByType<Citizen_Civilian>();
-		var bankName = Call(T("CharacterNames"), "Of", bank.gameObject) as string;
-		yield return Choose(people[0], bank, bankName, asked: false, "With everybody well there is no question");
+		yield return Choose(people[0], bank, asked: false, "With everybody well there is no question");
 		Call(Get(people[0], "KeptAt"), "Release", people[0]);
 		foreach (var person in people.Skip(2))
 			person.stats.TakeDamage(person.stats.Health + 1);
-		yield return Choose(people[0], bank, bankName, asked: true, "With two people left the question comes");
+		yield return Choose(people[0], bank, asked: true, "With two people left the question comes");
 		yield return Shoot("10-kept-away");
 		Check(Get(people[0], "KeptAt") == null, "Nobody is kept before the answer");
 	}
 
-	static IEnumerator Choose(Citizen_Civilian person, Building place, string placeName, bool asked, string what)
+	static void PickJobFor(Citizen_Civilian person) =>
+		Call(T("PlacePicker"), "Open", System.Activator.CreateInstance(T("WorkplaceChoice"), person), null);
+
+	static IEnumerator Choose(Citizen_Civilian person, Building place, bool asked, string what)
 	{
-		Call(T("CityJobMenu"), "Open", person);
+		PickJobFor(person);
+		yield return Settle(1.5f);
+		var picker = Object.FindObjectsByType<MonoBehaviour>().First(one => one.GetType().Name == "PlacePicker");
+		Call(picker, "Ask", place);
 		yield return Settle();
-		Say($"{person.name} could go to {string.Join(", ", Choices)}");
-		for (int page = 0; page < 5 && !Choices.Contains(placeName) && !Choices.Contains("Planet Bank"); page++)
-		{
-			Tap(">");
-			yield return Settle();
-		}
-		Tap(Choices.Contains(placeName) ? placeName : "Planet Bank");
+		Tap("Now shift");
 		yield return Settle();
 		Check((GameObject.Find("Do it anyway") != null) == asked, what);
 	}

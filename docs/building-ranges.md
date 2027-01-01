@@ -11,10 +11,11 @@ The view is kept simple, as Ulrik asked on 2027-01-01 after a first version with
 | Shops and restaurants | 4, 6 or 8 on foot, by plot |
 | Backup generator | 6, 8 or 10 each way, by level |
 | Bunker entrance | 3.5, from where people run to it in danger |
+| Power and water plants | 4 on foot, where they lower happiness. Their supply reaches the whole planet |
 
 A range on foot ends at the shore, one by road crosses bridges. Crews also take trains, ships and planes to other continents, which the range leaves out.
 
-Power and water plants and the missile silo show none, as they serve the whole planet. Homes show none either, but they do have effects, see below.
+The missile silo shows none, as it serves the whole planet. Homes show none either, but they do have effects, see below.
 
 A new building with a range implements `IHasRange`. `SelectedRange` shows it for the selected building, `EffectPreview` while a building looks for a place.
 
@@ -26,7 +27,7 @@ The camera zooms out until the widest range of the building fits, measured to it
 | --- | --- | --- | --- |
 | Gold | +, ++ | One plus for each level the building could now rise, if its people are happy enough. Only homes do this, for the other buildings near them, as homes get wealthier from the jobs of their residents | `WealthEffect`, within 2.5 |
 | Gold | 1/2 | The next level needs more homes nearby. In red: growth stops, as a neighbour moves away | `WealthEffect` |
-| Face | −10 | Smoke of a factory within 4 on foot. Only the worst one counts | `HappinessEffect` |
+| Face | −10 | A factory (10), power plant (8) or water plant (5) within 4 on foot. Only the worst one counts | `HappinessEffect` |
 | Face | +5 | A kind of shop that the home or workplace did not have in range yet. On a new home everything that changes the mood there is one number | `ShopEffect`, `HappinessEffect` |
 | Pizza | +, None | A home gets its first food shop in range, or has none and goes hungry | `ShopEffect` |
 | Crate | +20% | More income: one of the four nearest shops that sell what the factory makes, within 8 by road. Any further ones only get their goods, a plain + | `GoodsEffect` |
@@ -38,5 +39,7 @@ A bunker entrance covers nobody where it leads to no bunker. It says "No bunker 
 Green is good, red is bad. The icons below the street are for the building itself, as the finger covers what is above it. Labels that would overlap are lifted, the short ones last. While moving, what the old neighbours lose shows too. Wealth already reached is never lost this way.
 
 A card held near the side of the screen turns the planet. Only the direction from the planet's centre decides the spot, so the finger can stay in the sky and leave the ground in view.
+
+A new building that bothers the homes around it implements `IBadNeighbour` and registers with `NeighbourNuisance`. One that doesn't implement it bothers nobody.
 
 A new kind of effect is an `IEffectRule` in `EffectSurvey` and a picture in `EffectIcons`. A building that looks after others in its range implements `ICoversBuildings`.

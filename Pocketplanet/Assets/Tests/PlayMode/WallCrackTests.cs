@@ -41,7 +41,7 @@ namespace PocketPlanet.PlayTests
         {
             var create = Game("CrackPattern").GetMethod("Create", Any);
             var lookup = Game("FacadeMap").GetMethod("For", Any);
-            foreach (var prefab in Resources.LoadAll<GameObject>("Buildings").Where(one => one.GetComponent(Game("Building")) != null && one.GetComponent("Bridge") == null))
+            foreach (var prefab in Resources.LoadAll<GameObject>("Buildings").Where(one => one.GetComponent(Game("Building")) != null && one.GetComponent("Bridge") == null && one.GetComponent("TimeMachine") == null))
             {
                 var facade = Get<SpriteRenderer>(prefab.GetComponent(Game("Building")), "Facade");
                 var art = facade.sprite.name;

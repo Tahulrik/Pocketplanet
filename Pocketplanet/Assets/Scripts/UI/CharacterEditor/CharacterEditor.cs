@@ -5,6 +5,7 @@ using UnityEngine.UI;
 /// <summary>A screen of its own in which the player changes how a resident looks and what they are called. The city waits meanwhile.</summary>
 public sealed class CharacterEditor : MonoBehaviour
 {
+	const int AboveInterior = 210;
 	static CharacterEditor current;
 
 	Citizen_Civilian resident;
@@ -33,9 +34,9 @@ public sealed class CharacterEditor : MonoBehaviour
 
 	internal static bool Open(Citizen_Civilian resident)
 	{
-		if (CityInterior.IsOpen || Editable(resident) == null)
+		if (CityInterior.IsOpen && !HouseInterior.AcceptsClick || Editable(resident) == null)
 			return false;
-		var canvas = OverlayFactory.CreateOverlay(null, "Character editor", 200);
+		var canvas = OverlayFactory.CreateOverlay(null, "Character editor", AboveInterior);
 		canvas.GetComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
 		current = canvas.gameObject.AddComponent<CharacterEditor>();
 		current.Build(resident);

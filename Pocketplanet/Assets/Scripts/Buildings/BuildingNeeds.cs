@@ -50,11 +50,13 @@ namespace Buildings
 		}
 
 		internal static bool UsesUtilities(Building building) =>
-			building is not (UtilityPlant or Bridge or BunkerEntrance or SubwayStation or Terminal or RobotHangar);
+			building is not (UtilityPlant or Bridge or BunkerEntrance or SubwayStation or Terminal or RobotHangar or CleanPlant or TimeMachine);
 
 		static BuildingNeed Utility(NeedKind kind, UtilityKind service, Vector2 place)
 		{
 			var city = PlanetUtilities.For(PlanetHost.Active);
+			if (city.HasClean(service))
+				return new BuildingNeed(kind, NeedLevel.Supplied, "Supplied by a clean plant");
 			bool unattended = false;
 			foreach (var plant in city.Plants)
 			{
@@ -81,6 +83,8 @@ namespace Buildings
 				return new BuildingNeed(NeedKind.Workers, NeedLevel.Supplied, $"{present} of {building.Posts} at work");
 			if (present > 0)
 				return new BuildingNeed(NeedKind.Workers, NeedLevel.Short, $"{present} of {building.Posts} at work");
+			if (building is UtilityPlant plant && PlanetUtilities.For(PlanetHost.Active).HasClean(plant.Service))
+				return new BuildingNeed(NeedKind.Workers, NeedLevel.Short, "Nobody at work, a clean plant stands in");
 			if (building is UtilityPlant { IsOperational: true })
 				return new BuildingNeed(NeedKind.Workers, NeedLevel.Short, "Nobody at work, stops soon");
 			return new BuildingNeed(NeedKind.Workers, NeedLevel.Missing,

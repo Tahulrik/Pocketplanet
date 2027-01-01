@@ -63,7 +63,7 @@ namespace PocketPlanet.PlayTests
         {
             Type Named(string name) => Type.GetType($"Buildings.{name}, Assembly-CSharp", true);
             var heavy = Enum.Parse(Named("DamageStage"), "Heavy");
-            foreach (var prefab in Resources.LoadAll<GameObject>("Buildings").Where(one => one.GetComponent(BuildingType) != null && one.GetComponent("Bridge") == null))
+            foreach (var prefab in Resources.LoadAll<GameObject>("Buildings").Where(one => one.GetComponent(BuildingType) != null && one.GetComponent("Bridge") == null && one.GetComponent("TimeMachine") == null))
             {
                 var facade = (SpriteRenderer)BuildingType.GetProperty("Facade", Any).GetValue(prefab.GetComponent(BuildingType));
                 var size = (Vector2)facade.localBounds.size;

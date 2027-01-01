@@ -11,19 +11,22 @@ namespace Citizens.Jobs
 		readonly JobPost closing;
 		readonly Citizen_Civilian kept;
 		readonly JobPost keeper;
+		readonly Citizen_Civilian replaced;
 
-		SupplyRisk(JobPost closing, Citizen_Civilian kept, JobPost keeper)
+		SupplyRisk(JobPost closing, Citizen_Civilian kept, JobPost keeper, Citizen_Civilian replaced = null)
 		{
 			this.closing = closing;
 			this.kept = kept;
 			this.keeper = keeper;
+			this.replaced = replaced;
 		}
 
 		public static UtilityKind? OfClosing(JobPost post) =>
 			post.IsClosed || post.Place is not UtilityPlant ? null : LostBy(new SupplyRisk(post, null, null));
 
-		/// <summary>Everyone kept elsewhere is one fewer who could step in at a plant.</summary>
-		public static UtilityKind? OfKeeping(Citizen_Civilian person, JobPost at) => LostBy(new SupplyRisk(null, person, at));
+		/// <summary>Everyone kept elsewhere is one fewer who could step in at a plant. Whoever they replace is one more.</summary>
+		public static UtilityKind? OfKeeping(Citizen_Civilian person, JobPost at, Citizen_Civilian replaced) =>
+			LostBy(new SupplyRisk(null, person, at, replaced));
 
 		static UtilityKind? LostBy(SupplyRisk choice)
 		{
@@ -80,7 +83,7 @@ namespace Citizens.Jobs
 		{
 			if (IsShut(plant))
 				return false;
-			var post = person == kept ? keeper : person.KeptAt == closing ? null : person.KeptAt;
+			var post = person == kept ? keeper : person == replaced || person.KeptAt == closing ? null : person.KeptAt;
 			return (post == null || post.Place == plant) && LabourMarket.ScoreOf(person, plant) > 0f;
 		}
 

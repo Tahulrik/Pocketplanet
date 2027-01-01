@@ -12,6 +12,8 @@ public sealed class HouseInterior : MonoBehaviour
 	Household household;
 	RoomInspector inspector;
 	JobMenu jobs;
+	System.Action afterwards;
+	bool editing;
 	Camera view;
 	HouseCamera focus;
 	HouseCutaway cutaway;
@@ -36,7 +38,8 @@ public sealed class HouseInterior : MonoBehaviour
 	internal static bool Supports(Building building) => building != null && !building.IsAbandoned && building is Building_Normal_Residence or
 		Building_Normal_Service_Store or Building_Normal_Service_Bank or Building_Normal_Service_Restaurant or UtilityPlant or
 		Building_PublicService_Hospital or Building_PublicService_PoliceStation or Building_PublicService_FireDepartment or Building_PublicService_MilitaryBase or
-		Building_PublicService_MissileSilo or Resort or Factory or RobotHangar;
+		Building_PublicService_MissileSilo or Resort or Factory or RobotHangar or
+		CleanPlant or AttractionBuilding or Office;
 
 	internal static bool Available(Building house) =>
 		house != null && Supports(house) && house.isActiveAndEnabled && !house.IsOnFire && !house.fromConstruction &&
@@ -105,8 +108,8 @@ public sealed class HouseInterior : MonoBehaviour
 		people = count.rectTransform;
 		Panel(people, "Show household", 240, 5, 28, 18, Cream, UiShapes.Arrow).transform.localRotation = Quaternion.Euler(0, 0, 180);
 		cutaway = new HouseCutaway(rooms.transform, facade, house, ShowRoom);
-		inspector = new RoomInspector(stage, house, cutaway.Tiles, ChangeJob);
 		jobs = new JobMenu(stage);
+		inspector = new RoomInspector(stage, house, cutaway.Tiles, new InsidePersonScreen(house, jobs, () => DismissPopup(), LeaveFor));
 		household = new Household(house, cutaway.Tiles, Label(people, "", 32, Cream, 5), Inspect);
 		Click(count, () => { inspector.Dismiss(); jobs.Dismiss(); household.Toggle(); });
 		household.Refresh();
@@ -124,10 +127,24 @@ public sealed class HouseInterior : MonoBehaviour
 		inspector.Inspect(person, room);
 	}
 
-	void ChangeJob(Citizens.Citizen_Civilian person, RectTransform portrait)
+	void LeaveFor(System.Action next)
 	{
 		DismissPopup();
-		jobs.Open(new WorkplaceCard(person, jobs), portrait);
+		afterwards = next;
+		closing = true;
+	}
+
+	/// <summary>Whether somebody's looks are being edited on top of this view.</summary>
+	bool WaitForEditor()
+	{
+		if (CharacterEditor.IsOpen)
+			return editing = true;
+		if (!editing)
+			return false;
+		editing = false;
+		DismissPopup();
+		household.Redraw();
+		return false;
 	}
 
 	bool StepBack() => jobs.StepBack() || inspector.CancelQuestion() || DismissPopup();
@@ -155,6 +172,8 @@ public sealed class HouseInterior : MonoBehaviour
 			Destroy(gameObject);
 			return;
 		}
+		if (WaitForEditor())
+			return;
 		UpdateTransition();
 		if (closing && progress == 0f)
 		{
@@ -222,5 +241,7 @@ public sealed class HouseInterior : MonoBehaviour
 		city?.Restore();
 		if (current == this)
 			current = null;
+		if (gameObject.scene.isLoaded && CameraRig.Controller != null)
+			afterwards?.Invoke();
 	}
 }

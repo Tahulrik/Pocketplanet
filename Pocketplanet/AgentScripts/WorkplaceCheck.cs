@@ -103,7 +103,7 @@ public static class WorkplaceCheck
 		if (building is Building_Normal_Service)
 		{
 			await Tap(rooms.GetComponentsInChildren<Button>().First(b => b.name == customer.name));
-			Check(GameObject.Find("View room"), "Customer popup");
+			Check(GameObject.Find("Person actions"), "Customer popup");
 			await Tap(GameObject.Find("Close details").GetComponent<Button>());
 		}
 		int money = GameHandler.Instance.gamePoints;

@@ -17,11 +17,20 @@ namespace Citizens.Jobs
 				{
 					links.Refer(to, "kept", place);
 					to.Set("keptPost", i);
+					if (kept.IsHeir(person))
+						to.Set("keptNext", true);
 				}
 		}
 
-		public static void LoadKept(Citizen_Civilian person, SavedValues from, SavedLinks links) =>
-			PostOf(from, links, "kept", "keptPost")?.TryKeep(person);
+		public static void LoadKept(Citizen_Civilian person, SavedValues from, SavedLinks links)
+		{
+			if (PostOf(from, links, "kept", "keptPost") is not { } post)
+				return;
+			if (from.Flag("keptNext"))
+				post.KeepAsHeir(person);
+			else
+				post.TryKeep(person);
+		}
 
 		static JobPost PostOf(SavedValues from, SavedLinks links, string building, string number)
 		{

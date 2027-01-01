@@ -12,7 +12,7 @@ namespace PocketPlanet.PlayTests
 	public class FactoryTests : TownTest
 	{
 		static int SalesBonus(Component shop) => Get<int>(shop, "SalesBonus");
-		static int Smoke(Component home) => (int)Call(GameType("Buildings.Factory"), "SmokeAt", home);
+		static int Smoke(Component home) => (int)Call(GameType("Buildings.NeighbourNuisance"), "At", home);
 
 		void Upgrade(Component factory, int room)
 		{

@@ -22,6 +22,8 @@ namespace Citizens.Jobs
 
 		public void Hire(Citizen_Civilian person)
 		{
+			if (heir == person)
+				heir = null;
 			if (Worker == null)
 				Worker = new Job(this, person);
 			else
@@ -52,6 +54,9 @@ namespace Citizens.Jobs
 				return;
 			Former = Worker.Person;
 			Worker.End(JobRules.RestSeconds);
+			// After somebody who only filled in, it is the heir's turn as soon as they can come.
+			if (!IsKept(Relief))
+				heir = null;
 			Promote();
 		}
 

@@ -42,7 +42,7 @@ public static class WorldPicker
 	}
 
 	// Measured along the sprite itself, because the upright box around a long tilted sprite is mostly empty.
-	static bool Covers(SpriteRenderer sprite, Vector2 worldPoint, float margin)
+	internal static bool Covers(SpriteRenderer sprite, Vector2 worldPoint, float margin)
 	{
 		var bounds = sprite.localBounds;
 		Vector2 scale = sprite.transform.lossyScale;

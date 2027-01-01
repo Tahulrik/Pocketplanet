@@ -41,11 +41,11 @@ namespace Citizens
 				if (civilian != null && civilian.CurrentAction is SeekShelter visit)
 					penalty += visit.Stress;
 				if (home != null)
-					penalty += Factory.SmokeAt(home);
+					penalty += CityGuests.Soften(NeighbourNuisance.At(home));
 				penalty += DamagePenalty(home) + robbery.BonusAt(Time.time)
 					+ (civilian != null ? civilian.Job?.Penalty ?? 0 : 0) + overtime.BonusAt(Time.time);
 				int shops = civilian != null && Reach.Land != null ? DailyPlaces.Of(civilian).ShopBonus : 0;
-				return Mathf.Clamp(happiness + shops + holiday.BonusAt(Time.time) + chat.BonusAt(Time.time) + morale + (PlanetDistricts.Current?.Orbit.Bonus ?? 0) - penalty, CityScale.Lowest, CityScale.Highest)
+				return Mathf.Clamp(happiness + shops + CityGuests.HappinessNow + holiday.BonusAt(Time.time) + chat.BonusAt(Time.time) + morale + (PlanetDistricts.Current?.Orbit.Bonus ?? 0) - penalty, CityScale.Lowest, CityScale.Highest)
 					+ (IsBackFromSpace ? spaceBoost : 0);
 			}
 		}

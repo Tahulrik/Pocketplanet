@@ -21,7 +21,7 @@ namespace Citizens.Jobs
 
 		/// <summary>Whether the worker only stays until they are back from their call.</summary>
 		public bool IsWorkerLeaving => IsClosed || Relief is { AtWork: true }
-			|| Worker is { Person: { KeptAt: { } elsewhere } } && elsewhere != this;
+			|| Worker is { Person: { KeptAt: { } elsewhere } } leaving && elsewhere != this && !elsewhere.MustWait(leaving.Person);
 
 		public void SetRule(SlotRule rule)
 		{
@@ -57,6 +57,8 @@ namespace Citizens.Jobs
 
 		public void Release(Citizen_Civilian person)
 		{
+			if (heir == person)
+				heir = null;
 			if (team.Remove(person) && person != null)
 				person.KeptAt = null;
 		}

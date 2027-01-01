@@ -23,6 +23,10 @@ namespace PocketPlanet.PlayTests
 		static void GodMode(bool on) => GameType("GodMode").GetProperty("Enabled", Members).SetValue(null, on);
 		static Component[] Hangars => Object.FindObjectsByType(GameType("Buildings.RobotHangar")).Cast<Component>().ToArray();
 
+		static object Robots => GameType("ArrivalGroup").GetField("Robot", Members).GetValue(null);
+		static bool Arrives() => (bool)Call(GameType("BuildingArrival"), "TryArrive", Robots);
+		static bool IsExpected() => (bool)Call(GameType("BuildingArrival"), "IsExpected", Robots);
+
 		[TearDown]
 		public void LeaveGodMode() => GodMode(false);
 
@@ -124,7 +128,7 @@ namespace PocketPlanet.PlayTests
 		[UnityTest]
 		public IEnumerator AnArrival_IsReadyOnceItIsUp_AndIsTheOnlyOne()
 		{
-			Assert.IsTrue((bool)Call(GameType("RobotArrival"), "TryArrive"));
+			Assert.IsTrue(Arrives());
 			var hangar = Hangars.Single();
 			yield return null;
 			Assert.IsFalse(Get<bool>(hangar, "Ready"));
@@ -132,16 +136,16 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual(Vector3.zero, hangar.transform.Find("Graphics").localPosition);
 			for (int i = 0; i < 5; i++)
 				yield return PlaceHome(Middle(Here));
-			Assert.IsFalse(Get<bool>(GameType("RobotArrival"), "IsExpected"));
+			Assert.IsFalse(IsExpected());
 			Object.Destroy(hangar.gameObject);
 			yield return null;
-			Assert.IsTrue(Get<bool>(GameType("RobotArrival"), "IsExpected"));
+			Assert.IsTrue(IsExpected());
 		}
 
 		[UnityTest]
 		public IEnumerator AHangarLostWhileItRises_StopsRising()
 		{
-			Assert.IsTrue((bool)Call(GameType("RobotArrival"), "TryArrive"));
+			Assert.IsTrue(Arrives());
 			var hangar = Hangars.Single();
 			yield return Until(Waits(2), 3);
 			Call(hangar, "Kill");
@@ -154,16 +158,16 @@ namespace PocketPlanet.PlayTests
 		public IEnumerator ASmallCity_GetsNoRobot()
 		{
 			yield return null;
-			Assert.IsFalse(Get<bool>(GameType("RobotArrival"), "IsExpected"));
+			Assert.IsFalse(IsExpected());
 		}
 
 		[UnityTest]
 		public IEnumerator TheDebugMenu_OnlyCallsItInGodMode()
 		{
-			Call(GameType("RobotArrival"), "Summon");
+			Call(GameType("BuildingArrival"), "Summon", Robots);
 			Assert.IsEmpty(Hangars);
 			GodMode(true);
-			Call(GameType("RobotArrival"), "Summon");
+			Call(GameType("BuildingArrival"), "Summon", Robots);
 			Assert.AreEqual(1, Hangars.Length);
 			yield return null;
 		}

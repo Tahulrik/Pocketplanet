@@ -24,9 +24,19 @@ namespace Buildings
 			building.fromConstruction = true;
 			rise.building = building;
 			rise.graphics = building.Facade.transform.parent;
-			rise.depth = building.Facade.sprite.bounds.size.y;
+			rise.depth = HeightOf(building);
 			rise.width = building.Facade.sprite.bounds.size.x;
 			rise.Show();
+		}
+
+		// Blades and wheels can reach above the facade.
+		static float HeightOf(Building building)
+		{
+			float top = 0f;
+			foreach (var part in building.Facade.GetComponentsInChildren<SpriteRenderer>())
+				if (part.sprite != null)
+					top = Mathf.Max(top, building.transform.InverseTransformPoint(part.transform.position).y + part.sprite.bounds.max.y);
+			return top;
 		}
 
 		void Update()

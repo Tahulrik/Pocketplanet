@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Citizens.Actions
 {
 	// A free stay. The hotel's dining hall and spa make guests happier, a plain lodge does not.
-	public sealed class ResortVisit : BuildingVisit
+	public sealed class ResortVisit : BuildingVisit, IRoomVisit
 	{
 		const int MostOutings = 2;
 		readonly Resort resort;

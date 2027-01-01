@@ -27,7 +27,7 @@ internal sealed class CityFinances
 		Population = 0;
 		foreach (var person in WorldObjects.People)
 		{
-			if (person == null || person.stats == null || person.stats.CurrentStatus == Status.Dead)
+			if (person == null || person is Citizen_Guest || person.stats == null || person.stats.CurrentStatus == Status.Dead)
 				continue;
 			Population++;
 			Wallets += (decimal)person.stats.MoneyAmount;

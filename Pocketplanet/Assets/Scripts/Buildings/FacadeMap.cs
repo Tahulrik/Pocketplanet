@@ -87,6 +87,14 @@ namespace Buildings
                 .Row(80, firstX + 10, firstX + 130, firstX + 250, firstX + 710, firstX + 830, firstX + 950)
                 .Floors(firstX, 160, 7, floors);
 
+        static FacadeMap ThemePark(int side) => new FacadeMap(null, side + 1010, 30, 280).Row(80, side + 840, side + 1340);
+
+        static FacadeMap Office(int floors) => new FacadeMap(null, 320, 30, 280).Row(80, 40, 170, 620, 750).Floors(80, 160, 5, floors);
+
+        static FacadeMap CleanFactory(int floors) => new FacadeMap(null, 330, 30).Row(120, 40, 180, 750).Floors(80, 160, 5, floors);
+
+        static FacadeMap CleanPlant(int houseX) => new FacadeMap(null, houseX + 230, 30).Row(120, houseX + 50, houseX + 430);
+
         static FacadeMap SmallStation(int firstX) =>
             new FacadeMap(null, firstX + 230, 30).Row(80, firstX + 40, firstX + 440);
 
@@ -183,6 +191,18 @@ namespace Buildings
 
             var maps = new Dictionary<string, FacadeMap>
             {
+                ["Casino"] = new FacadeMap(null, 410, 30, 280).Row(80, 90, 250, 730, 890).Floors(90, 160, 6, 2),
+                ["Casino2"] = new FacadeMap(null, 410, 30, 280).Row(80, 90, 250, 730, 890).Floors(90, 160, 6, 4),
+                ["Casino3"] = new FacadeMap(null, 710, 30, 280).Row(80, 390, 550, 1030, 1190).Floors(550, 160, 4, 5).Floors(340, 900, 2, 7),
+                ["Circus"] = new FacadeMap(null, 520, 30, 280).Row(80, 100, 300, 900, 1100),
+                ["Zoo"] = new FacadeMap(null, 850, 30).Row(120, 680, 1040),
+                ["ThemePark"] = ThemePark(0), ["ThemePark2"] = ThemePark(320), ["ThemePark3"] = ThemePark(320),
+                ["GardenPyramid"] = new FacadeMap(null, 510, 30, 280).Row(80, 80, 250, 930, 1100)
+                    .Row(280, 220, 390, 790, 960).Row(430, 390, 790).Row(580, 590),
+                ["StarObservatory"] = new FacadeMap(null, 360, 30, 280).Row(80, 60, 220, 660, 820).Row(280, 240, 440, 640),
+                ["Office"] = Office(1), ["OfficeTall"] = Office(3), ["OfficeTallLarge"] = Office(5),
+                ["CleanFactory"] = CleanFactory(0), ["CleanFactoryTall"] = CleanFactory(1), ["CleanFactoryTallLarge"] = CleanFactory(2),
+                ["SolarFarm"] = CleanPlant(320), ["WindFarm"] = CleanPlant(300), ["SpringWaterworks"] = CleanPlant(720),
                 ["Townhouse1"] = townhouse, ["Townhouse2"] = townhouse,
                 ["Townhouse3"] = cottage, ["Townhouse4"] = cottage,
                 ["Bakery"] = new FacadeMap("Bakery", 421, 30)

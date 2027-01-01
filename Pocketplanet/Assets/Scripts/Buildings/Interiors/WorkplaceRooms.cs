@@ -7,13 +7,16 @@ namespace Buildings
 		Barber, Bakery, Electric, Hardware, Bank, Restaurant, Fire, Hospital,
 		Police, Power, Water, Control, Stock, Dispatch, Shaft, Vault,
 		Lounge, GuestRoom, Suite, Spa,
-		BeachBar, BeachRoom, BeachSuite, BeachSpa, BeachClub, CampShed, Armory
+		BeachBar, BeachRoom, BeachSuite, BeachSpa, BeachClub, CampShed,
+		GameRoom, CocktailBar, WaterGarden, ReadingRoom, StarRoom, LectureRoom, CircusRing, DressingWagon, Armory
 	}
 
 	internal sealed class WorkplaceRoom : InteriorRoom
 	{
 		readonly Building building;
 		public WorkplaceArt Art { get; }
+		/// <summary>Only for a hotel room that was turned into one.</summary>
+		internal GuestSuite Suite { get; set; }
 
 		public WorkplaceRoom(Building building, int index, WorkplaceArt art, string name, string activity,
 			RoomBenefit benefit, string first, int firstBonus, string second, int secondBonus)
@@ -27,6 +30,8 @@ namespace Buildings
 			Benefit != RoomBenefit.Capacity || building is not Building_PublicService_MissileSilo { HasLauncher: false } silo ? null
 			: silo.Slots.HasRoom ? "Add missiles from the Upgrade menu"
 			: silo.Slots.CanStillGrow ? "Upgrade the core to make room for missiles" : "Every bay holds a launch pad";
+
+		public override string UpgradeLock => Suite?.Describe() ?? base.UpgradeLock;
 
 		protected override bool IsGone => building == null;
 
@@ -42,9 +47,6 @@ namespace Buildings
 				case RoomBenefit.Chairs when building is Resort resort:
 					resort.ExtraChairs = Bonus;
 					resort.HasCabins = Complete;
-					break;
-				case RoomBenefit.Guests when building is Resort resort:
-					resort.ExtraGuests += Increase;
 					break;
 				case RoomBenefit.Happiness when building is Resort resort:
 					resort.HappinessBonus += Increase;
@@ -123,6 +125,14 @@ namespace Buildings
 						Protect(WorkplaceArt.Water, "Pump room", "Sealed pumps", "Backup valves");
 					Reinforce(WorkplaceArt.Control, "Control room");
 					break;
+				case Office:
+					Reinforce(WorkplaceArt.Dispatch, "Open office");
+					Protect(WorkplaceArt.Control, "Meeting room", "Smoke detectors", "Sprinklers");
+					break;
+				case CleanFactory:
+					Add(WorkplaceArt.Stock, "Assembly line", "Working", RoomBenefit.Stock, "Conveyor belt", 10, "Robot arms", 20);
+					Reinforce(WorkplaceArt.Control, "Control room");
+					break;
 				case Factory:
 					Add(WorkplaceArt.Stock, "Assembly line", "Working", RoomBenefit.Stock, "Conveyor belt", 10, "Robot arms", 20);
 					Add(WorkplaceArt.Control, "Filter house", "Working", RoomBenefit.CleanAir, "Dust filters", 40, "Gas scrubbers", 80);
@@ -130,6 +140,14 @@ namespace Buildings
 				case RobotHangar:
 					Protect(WorkplaceArt.Control, "Control room", "Blast shutters", "Shielded consoles");
 					Reinforce(WorkplaceArt.Stock, "Spare parts");
+					break;
+				case AttractionBuilding attraction:
+					FurnishAttraction(attraction.Key);
+					break;
+				case CleanPlant plant:
+					Protect(plant.Service == UtilityKind.Power ? WorkplaceArt.Power : WorkplaceArt.Water,
+						plant.Service == UtilityKind.Power ? "Battery hall" : "Spring basin", "Storm shutters", "Emergency brakes");
+					Reinforce(WorkplaceArt.Control, "Control room");
 					break;
 				case Resort resort:
 					for (var level = ResortLevel.Lodge; level != resort.Level.Next; level = level.Next)
@@ -199,6 +217,21 @@ namespace Buildings
 				Add(beach ? WorkplaceArt.BeachSuite : WorkplaceArt.Suite, "Suites", "Resting", RoomBenefit.Guests, "Sofa beds", 2, "Family suites", 4);
 				Add(beach ? WorkplaceArt.BeachSpa : WorkplaceArt.Spa, "Spa", "Bathing", RoomBenefit.Happiness, "Bubble bath", 1, "Sauna", 3);
 			}
+		}
+
+		void FurnishAttraction(string key)
+		{
+			var (art, name, second, secondName) = key switch
+			{
+				"Casino" => (WorkplaceArt.GameRoom, "Game room", WorkplaceArt.CocktailBar, "Cocktail bar"),
+				"Zoo" => (WorkplaceArt.CampShed, "Keeper's room", WorkplaceArt.Stock, "Feed store"),
+				"ThemePark" => (WorkplaceArt.Bakery, "Snack stand", WorkplaceArt.Power, "Ride engine"),
+				"GardenPyramid" => (WorkplaceArt.WaterGarden, "Water garden", WorkplaceArt.ReadingRoom, "Reading room"),
+				"Circus" => (WorkplaceArt.CircusRing, "Circus ring", WorkplaceArt.DressingWagon, "Dressing room"),
+				_ => (WorkplaceArt.StarRoom, "Star room", WorkplaceArt.LectureRoom, "Lecture room")
+			};
+			Reinforce(art, name);
+			Protect(second, secondName, "Fire doors", "Sprinklers");
 		}
 
 		void FurnishShop(ShopType type)

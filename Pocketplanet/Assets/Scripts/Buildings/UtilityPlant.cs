@@ -5,9 +5,11 @@ using UnityEngine;
 namespace Buildings
 {
     /// <summary>Supplies the whole city while somebody works there, and for a while after they left. At its highest level it needs nobody.</summary>
-    public sealed partial class UtilityPlant : Building, IGrows
+    public sealed partial class UtilityPlant : Building, IGrows, IBadNeighbour, IHasRange
     {
         const float FirstFrontHeight = 801f;
+        const int PowerNuisance = 8;
+        const int WaterNuisance = 5;
 
         [SerializeField] UtilityKind service;
         float reserve = JobRules.UnattendedSeconds;
@@ -15,6 +17,8 @@ namespace Buildings
 
         public UtilityKind Service => service;
         public override bool IsOperational => Ready && (RunsAlone || IsStaffed || reserve > 0f);
+        public bool Running => IsOperational && !IsOnFire;
+        public int Nuisance => service == UtilityKind.Power ? PowerNuisance : WaterNuisance;
         internal override int Posts => RunsAlone ? 0 : 1;
         internal override bool StaffStaysOnDuty => true;
         internal override bool AdmitsStaff => Ready;
@@ -28,6 +32,9 @@ namespace Buildings
         float IGrows.RoomFrontHeight => FirstFrontHeight;
         Sprite IGrows.FrontAt(int level) => StationFront.Raised($"{service}Plant", level);
         ArcRange? IGrows.NextReach(float arc) => null;
+
+        // Its supply reaches everywhere, so only its bad air has an end.
+        ArcRange IHasRange.ReachedFrom(float arc) => NeighbourNuisance.Around(arc);
 
         void IGrows.Grow()
         {
@@ -46,6 +53,7 @@ namespace Buildings
         {
             base.Start();
             Utilities.Register(this);
+            NeighbourNuisance.Register(this);
         }
 
         protected override void Update()
@@ -53,12 +61,13 @@ namespace Buildings
             base.Update();
             if (IsStaffed)
                 reserve = FullReserve;
-            else if (Ready && !Saving.CitySaver.IsLoading)
+            else if (Ready && !Saving.CitySaver.IsLoading && !Utilities.HasClean(service))
                 reserve -= Time.deltaTime;
         }
 
         void OnDestroy()
         {
+            NeighbourNuisance.Unregister(this);
             if (Utilities != null)
                 Utilities.Unregister(this);
         }

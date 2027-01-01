@@ -17,6 +17,7 @@ namespace Citizens.Jobs
 		const float ShopPay = 20f;
 		const float StationPay = 40f;
 		const float PlantPay = 40f;
+		const float OfficePay = 30f;
 		const float RaisePerUpgrade = .5f;
 		const float FairWalk = 12f;
 
@@ -30,6 +31,7 @@ namespace Citizens.Jobs
 		{
 			EmergencyStation => StationPay,
 			UtilityPlant => PlantPay,
+			Office => OfficePay,
 			_ => ShopPay
 		};
 

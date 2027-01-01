@@ -8,6 +8,7 @@ internal static class RoomAtlas
 
 	static (string Name, WorkplaceArt First, int RowsPerLevel) SheetOf(WorkplaceRoom room) =>
 		room.Art == WorkplaceArt.Armory ? ("MilitaryRooms", WorkplaceArt.Armory, 1)
+		: room.Art >= WorkplaceArt.GameRoom ? ("AttractionRooms", WorkplaceArt.GameRoom, 2)
 		: room.Art >= WorkplaceArt.BeachBar ? ("BeachRooms", WorkplaceArt.BeachBar, 2)
 		: room.Art >= WorkplaceArt.Lounge ? ("ResortRooms", WorkplaceArt.Lounge, 1)
 		: ("WorkRooms", WorkplaceArt.Barber, 4);

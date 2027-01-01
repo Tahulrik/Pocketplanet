@@ -18,7 +18,7 @@ internal static class HomeActions
 
 	static ContextAction Upgrade(Building_Normal_Residence home, Building_Normal_Residence bigger)
 	{
-		int price = bigger.buildingSize == BuildingSize.Large ? UpgradePrice.ThirdLevel : UpgradePrice.SecondLevel;
+		int price = UpgradePrice.Today(bigger.buildingSize == BuildingSize.Large ? UpgradePrice.ThirdLevel : UpgradePrice.SecondLevel);
 		return new ContextAction("Upgrade", menu => Build(menu, home, bigger, price), GameHandler.Instance.PriceTag(price),
 			closesMenu: false, icon: BuildingIcons.BiggerHome, availableWhen: () => CanPay(home, price))
 			.AskFirst($"{bigger.DisplayName}\nRoom for {bigger.MaxInhabitants} residents\n{TimeFor(home, bigger)}");

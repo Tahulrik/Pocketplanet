@@ -43,6 +43,7 @@ namespace PocketPlanet.PlayTests
 			There = bySize[1];
 			PutOutFires();
 			yield return ClearTown();
+			SilencePlants();
 			yield return PlaceHome(Middle(Here));
 			Home = Made;
 			Time.timeScale = 8;
@@ -57,6 +58,13 @@ namespace PocketPlanet.PlayTests
 			foreach (var person in People("CitizenBehaviour"))
 				Object.Destroy(person.gameObject);
 			yield return null;
+		}
+
+		// Where they stand should not matter to the mood in a test about something else.
+		static void SilencePlants()
+		{
+			foreach (Component plant in Object.FindObjectsByType(GameType("Buildings.UtilityPlant")))
+				Call(GameType("Buildings.NeighbourNuisance"), "Unregister", plant);
 		}
 
 		[TearDown]

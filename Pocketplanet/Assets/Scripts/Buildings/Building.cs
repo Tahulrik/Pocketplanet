@@ -134,7 +134,8 @@ namespace Buildings
 				cracks = FacadeCracks.Follow(this);
 				
 			if (Health <= 0) {
-				GiveWay();
+				if (!TurnsBackTime())
+					GiveWay();
 				return;
 			}
 			else if (Health <= (MaxHealth/100)*0.5f) {
@@ -144,6 +145,21 @@ namespace Buildings
 
 		/// <summary>What happens when it has no health left.</summary>
 		private protected virtual void GiveWay() => Kill();
+
+		internal void MendOpenings() => openings?.Mend();
+
+		bool TurnsBackTime()
+		{
+			if (CityGuests.Current == null || !CityGuests.Current.TurnBackTime())
+				return false;
+			StopFire();
+			Health = MaxHealth;
+			MendOpenings();
+			SettleRooms();
+			ConditionChanged?.Invoke(this);
+			ArrivalNotice.Show(this, "Time was turned back", "A destroyed building stands again. Tap to see it");
+			return true;
+		}
 
 		internal DamageStage StageOfRoom(int room)
 		{
@@ -223,24 +239,8 @@ namespace Buildings
 					return;
 				GameHandler.Instance?.AbandonedLots.Remove(this);
 			}
-			destroyed = true;
-			StopFire();
-			PlanetOccupant.ReleaseFrom (gameObject);
-
-			if (OnDestroyed != null) {
-				//print ("destroyed " + name);
-				OnDestroyed (gameObject);
-			}
+			LeaveCity();
 			AudioManager.Active?.At(Cue.Stomp, transform.position, .37f, pitch: .7f);
-
-
-            WorldObjects.ActiveBuildings.Remove (gameObject);
-			WorldObjects.Buildings.Remove (gameObject);
-
-			WorldObjects.Targets.Remove (gameObject);
-
-			FlingOutGuests();
-			RemoveCitizens ();
 
 			if (!IsAbandoned)
 			{
@@ -249,6 +249,29 @@ namespace Buildings
 				GroundImpact.Play(transform, facade.localBounds.size.x * Mathf.Abs(facade.transform.localScale.x));
 			}
 			Destroy (gameObject, IsAbandoned ? 0 : 5);
+		}
+
+		internal bool IsUnseen =>
+			CameraRig.Controller == null || !Sight.Shows(Facade, CameraRig.Controller.MainCam);
+
+		private protected void Vanish()
+		{
+			LeaveCity();
+			Destroy(gameObject);
+		}
+
+		/// <summary>From here on nothing in the city counts on it any more.</summary>
+		private protected void LeaveCity()
+		{
+			destroyed = true;
+			StopFire();
+			PlanetOccupant.ReleaseFrom(gameObject);
+			OnDestroyed?.Invoke(gameObject);
+			WorldObjects.ActiveBuildings.Remove(gameObject);
+			WorldObjects.Buildings.Remove(gameObject);
+			WorldObjects.Targets.Remove(gameObject);
+			FlingOutGuests();
+			RemoveCitizens();
 		}
 
 		void FlingOutGuests()

@@ -119,8 +119,8 @@ public class CameraController : MonoBehaviour
 
     float ChosenZoom => !inOverview && beforeOverview is { } view ? view.Zoom : IsZoomedIn ? CurrentZoomAmount : comfortableZoom;
 
-    /// <summary>Zooms out until this much ground to each side is in view. The view from before comes back with <see cref="CloseOverview"/>.</summary>
-    internal void OpenOverview(float reach, bool keepHeight)
+    /// <summary>Zooms out until this much ground to each side is in view, here or around another place. The view from before comes back with <see cref="CloseOverview"/>.</summary>
+    internal void OpenOverview(float reach, bool keepHeight, float? around = null)
     {
         if (CityInterior.IsOpen || !IsZoomedIn || !isActiveAndEnabled)
             return;
@@ -136,8 +136,12 @@ public class CameraController : MonoBehaviour
         overviewFloor = Mathf.Min(level, zoomScale.LevelAt(WidestSelectionOrtho));
         selectionFloor = 1f;
         StopForViewChange();
-        StartCoroutine(ChangeView(new CameraView(transform.rotation, level, height)));
+        var turn = around is { } arc ? TurnTo(arc) : transform.rotation;
+        StartCoroutine(ChangeView(new CameraView(turn, level, height)));
     }
+
+    Quaternion TurnTo(float arc) =>
+        Quaternion.LookRotation(Vector3.forward, Citizens.Reach.Frame.ToWorld(new PlanetCoord(arc, 0f)) - (Vector2)transform.position);
 
     internal void CloseOverview()
     {
@@ -190,6 +194,9 @@ public class CameraController : MonoBehaviour
         SetZoomLevel(ChosenZoom);
         SetCameraZoomState();
     }
+
+    /// <summary>Also while an overview is open that comes back to them.</summary>
+    internal bool IsFollowing(Transform subject) => followTarget == subject || beforeOverview != null && followedBefore == subject;
 
     public void StopFollowing() => followTarget = null;
 

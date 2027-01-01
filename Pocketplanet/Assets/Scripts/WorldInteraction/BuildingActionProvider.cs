@@ -36,6 +36,8 @@ public class BuildingActionProvider : IContextActionProvider
 			yield return BridgeActions.Upgrade(bridge);
 		if (building is Resort { Level: { Next: not null } } resort)
 			yield return ResortActions.Upgrade(resort);
+		if (building is TimeMachine machine)
+			yield return SendAway(machine);
 		if (building is Factory factory)
 			yield return FactoryActions.ChooseProduct(factory);
 		if (building is IGrows { Growth: { Level: < LevelRules.Highest } } plan and not Building_Normal_Service_Bank { IsSpare: true })
@@ -55,10 +57,14 @@ public class BuildingActionProvider : IContextActionProvider
 				else
 					menu.ShowInfo("Bank unavailable");
 			}, closesMenu: false, icon: ActionIcons.Inside);
-		yield return MoveActions.For(building);
+		if (building is not TimeMachine)
+			yield return MoveActions.For(building);
 		if (building.CanBeDemolished)
 			yield return Demolish(building);
 	}
+
+	static ContextAction SendAway(TimeMachine machine) =>
+		new ContextAction("Send away", _ => machine.SendAway(), icon: ActionIcons.Move, availableWhen: () => machine != null && machine.CanLeave);
 
 	static ContextAction Repair(Building building) =>
 		new ContextAction("Repair", _ => building.TryRepair(GameHandler.Instance),
@@ -248,9 +254,9 @@ public class BuildingActionProvider : IContextActionProvider
 			? $"Residents {building.Inhabitants.Count(person => person != null)} / {building.MaxInhabitants}"
 			: $"Inside {building.PeopleInside.Count(person => person != null)}";
 		if (building is Building_Normal_Residence home)
-			occupancy += ShopReport.Of(home);
+			occupancy += ShopReport.Of(home) + Nuisance(home);
 		if (building is Resort resort)
-			occupancy = $"Guests {resort.PeopleInside.Count} / {resort.GuestPlaces}";
+			occupancy = $"Guests {resort.PeopleInside.Count - resort.Suites.GuestsInside} / {resort.GuestPlaces}" + (resort.Suites.All.Count > 0 ? $" · Suites {resort.Suites.All.Count}" : "");
 		if (building is Building_PublicService_MissileSilo silo)
 			occupancy = string.Join("\n", Contents(silo.Slots), MissileState(silo.Missiles), string.Join(" + ", RocketStates(silo.Rockets))).TrimEnd() + silo.DescribePlanes() + OrbitState();
 		if (building is Building_Normal_Service_Bank { IsSpare: false } bank)
@@ -261,6 +267,8 @@ public class BuildingActionProvider : IContextActionProvider
 			occupancy = SubwayReport.Describe(PlanetDistricts.Current.Subway);
 		if (building is Factory factory)
 			occupancy = FactoryActions.Describe(factory);
+		if (building is AttractionBuilding attraction)
+			occupancy += attraction.IsAttended ? "\nSpecial guests come for it and stay longer" : "\nClosed until somebody works here";
 		if (building is RobotHangar hangar)
 			occupancy = hangar.DescribeRobot();
 		if (building is Bridge bridge)
@@ -271,6 +279,9 @@ public class BuildingActionProvider : IContextActionProvider
 			occupancy = WayDown(PlanetDistricts.Current.Entrances, entrance);
 		return $"{status}\n{Condition(building)}\n{WealthGrowth.Describe(building)}\n{occupancy}{StaffReport.Of(building)}".Replace("\n\n", "\n");
 	}
+
+	static string Nuisance(Building home) =>
+		CityGuests.Soften(NeighbourNuisance.At(home)) is var nuisance and > 0 ? $"\nFactory or plant nearby: Happiness −{nuisance}" : "";
 
 	static string Delivery(Building_Normal_Service shop) =>
 		shop.Stock.BonusAt(Time.time) is var bonus and > 0 ? $"\nFactory goods +{bonus}%" : "";

@@ -39,19 +39,20 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator TheRobotHangar_IsOnlyOfferedInGodMode()
+		public IEnumerator WhatComesByItself_IsOnlyOfferedInGodMode()
 		{
 			yield return null;
-			var hangar = Cards.Single(NeedsGodMode);
-			Assert.IsFalse(IsShown(hangar));
+			var rare = Cards.Where(NeedsGodMode).ToArray();
+			Assert.Greater(rare.Length, 3);
+			Assert.IsFalse(rare.Any(IsShown));
 			GodMode(true);
 			yield return null;
 			yield return null;
-			Assert.IsTrue(IsShown(hangar));
+			Assert.IsTrue(rare.All(IsShown));
 			GodMode(false);
 			yield return null;
 			yield return null;
-			Assert.IsFalse(IsShown(hangar));
+			Assert.IsFalse(rare.Any(IsShown));
 		}
 
 		static void GodMode(bool on) => GameType("GodMode").GetProperty("Enabled", Members).SetValue(null, on);

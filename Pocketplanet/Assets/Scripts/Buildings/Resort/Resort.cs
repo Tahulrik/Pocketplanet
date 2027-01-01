@@ -10,6 +10,7 @@ namespace Buildings
 	{
 		const int BasicChairs = 4;
 		static readonly List<Resort> resorts = new();
+		internal static IReadOnlyList<Resort> ActiveResorts => resorts;
 
 		[SerializeField] SkiSlope slope;
 		[SerializeField] BeachFront beach;
@@ -30,16 +31,17 @@ namespace Buildings
 			_ => slope
 		};
 		internal ResortLevel Level { get; private set; } = ResortLevel.Lodge;
-		internal int ExtraGuests { get; set; }
+		GuestSuites suites;
+		internal GuestSuites Suites => suites ??= new GuestSuites(this);
 		internal int HappinessBonus { get; set; }
 		internal int ExtraChairs { get; set; }
 		internal bool HasCabins { get; set; }
-		internal int GuestPlaces => Level.Guests + ExtraGuests;
+		internal int GuestPlaces => Level.Guests + ExtraBeds - Suites.BedsLost;
 		internal bool CanUpgrade => Level.Next != null && Ready && !IsOnFire && !IsUnderWork;
 		internal override IWorkInProgress Work => rise != null ? rise : base.Work;
 		internal int Chairs => BasicChairs + ExtraChairs;
 		internal bool Open => IsOperational && !IsOnFire && Grounds.IsBuilt;
-		internal bool HasRoom => PeopleInside.Count < GuestPlaces;
+		internal bool HasRoom => PeopleInside.Count - Suites.GuestsInside < GuestPlaces;
 		internal float StaySeconds(int outings) => Grounds.StaySeconds(outings);
 
 		internal override PlacementReason ObjectionTo(PlacementResult plot)
@@ -176,6 +178,18 @@ namespace Buildings
 			ResortFront.Show(this, PictureOf(Level));
 		}
 
+		int ExtraBeds
+		{
+			get
+			{
+				int beds = 0;
+				foreach (var room in InteriorRooms)
+					if (room is WorkplaceRoom { Benefit: RoomBenefit.Guests, Suite: null })
+						beds += room.Bonus;
+				return beds;
+			}
+		}
+
 		// Guests spread out over the rooms that are meant for them.
 		internal InteriorRoom RoomForGuest()
 		{
@@ -183,7 +197,7 @@ namespace Buildings
 			InteriorRoom room;
 			do
 				room = rooms[nextRoom++ % rooms.Count];
-			while (room.Benefit == RoomBenefit.Chairs);
+			while (room.Benefit == RoomBenefit.Chairs || room is WorkplaceRoom { Suite: not null });
 			return room;
 		}
 

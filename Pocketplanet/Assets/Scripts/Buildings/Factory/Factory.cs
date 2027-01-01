@@ -6,10 +6,9 @@ using UnityEngine;
 namespace Buildings
 {
 	/// <summary>Makes one kind of goods for the shops around it, and its smoke bothers the homes around it.</summary>
-	public sealed partial class Factory : GrowingLandmark, IGoodsSource, IHasRange
+	public partial class Factory : GrowingLandmark, IGoodsSource, IHasRange, IBadNeighbour
 	{
 		const int BasicStockBonus = 20;
-		const float SmokeDistance = 4f;
 		const float SmokeNuisance = 10f;
 		static readonly List<Factory> factories = new();
 
@@ -24,19 +23,21 @@ namespace Buildings
 		internal int ExtraStockBonus { get; set; }
 		internal int SmokeFiltered { get; set; }
 		internal int StockBonus => BasicStockBonus + ExtraStockBonus;
-		internal bool Running => IsOperational && !IsOnFire;
-		int Nuisance => Mathf.RoundToInt(SmokeNuisance * (100 - SmokeFiltered) / 100f);
+		public bool Running => IsOperational && !IsOnFire;
+		public virtual int Nuisance => Mathf.RoundToInt(SmokeNuisance * (100 - SmokeFiltered) / 100f);
 
 		void OnEnable()
 		{
 			factories.Add(this);
 			GoodsSupply.Register(this);
+			NeighbourNuisance.Register(this);
 		}
 
 		void OnDisable()
 		{
 			factories.Remove(this);
 			GoodsSupply.Unregister(this);
+			NeighbourNuisance.Unregister(this);
 		}
 
 		protected override void Start()
@@ -78,23 +79,6 @@ namespace Buildings
 		ArcRange IHasRange.ReachedFrom(float arc) => Reach.Roads.Within(arc, Range);
 
 		bool Reaches(Component shop) => Reach.IsWithinDrive(this, shop, Range);
-
-		internal static int SmokeAt(Building home) => Reach.Land == null ? 0 : SmokeAt(Reach.ArcOf(home));
-
-		internal static int SmokeAt(float arc, Factory except = null)
-		{
-			int worst = 0;
-			foreach (var factory in factories)
-				if (factory != except && factory.Nuisance > worst && factory.Running && Smells(arc, Reach.ArcOf(factory)))
-					worst = factory.Nuisance;
-			return worst;
-		}
-
-		/// <summary>How much worse the air at a home would get with this factory over there.</summary>
-		internal int ExtraSmokeAt(float homeArc, float ownArc) =>
-			Smells(homeArc, ownArc) ? Mathf.Max(0, Nuisance - SmokeAt(homeArc, this)) : 0;
-
-		static bool Smells(float homeArc, float factoryArc) => Reach.Land.Walk(homeArc, factoryArc) <= SmokeDistance;
 
 		/// <summary>The shops in range that sell its goods, the nearest first.</summary>
 		internal IReadOnlyList<Building_Normal_Service> FindCustomers()

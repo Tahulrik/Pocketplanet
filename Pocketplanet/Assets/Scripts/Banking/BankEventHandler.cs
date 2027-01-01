@@ -114,9 +114,13 @@ public sealed class BankEventHandler : MonoBehaviour
 		else if (news.TakePoints() is var points && points != 0)
 			NotePoints(BudgetEffects.GivePoints(game, points));
 		else
-			Outcome = BudgetEffects.Join(BudgetEffects.Start(news.TakeEvent(), game), pointsNote);
+			Outcome = BudgetEffects.Join(Play(news.TakeEvent(), game), pointsNote);
 		DayChanged?.Invoke();
 	}
+
+	static string Play(BudgetEvent happening, GameHandler game) =>
+		BankNews.IsAttack(happening) && CityGuests.Current != null && CityGuests.Current.FoilAttack()
+			? "Attack called off" : BudgetEffects.Start(happening, game);
 
 	void GiveAward(GameHandler game)
 	{

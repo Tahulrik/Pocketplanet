@@ -136,6 +136,19 @@ public class Citizen : MonoBehaviour
 
 	}
 
+    /// <summary>One certain special character, who doesn't count as a resident.</summary>
+    internal void CreateGuest(Special character)
+    {
+        specialType = character.type;
+        StartCoroutine(body.AssignBodyType());
+        StartCoroutine(body.AssignEyes());
+        CitizenManager.instance.SetLayer(this);
+        clothes.gameObject.SetActive(false);
+        accesories.gameObject.SetActive(false);
+        name = character.name;
+        character.SetSpecial(body.transform.GetChild(2).GetComponent<SpriteRenderer>());
+    }
+
     void InstantiateCorrectParticlePrefab(Special.SpecialType type)
 	{
 		Transform particleTrans = transform.GetChild(0).GetChild(0).GetChild(1);

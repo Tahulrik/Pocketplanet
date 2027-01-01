@@ -36,7 +36,8 @@ namespace Buildings
 
 		internal static T At<T>(T[] perLevel, int level) => perLevel[level - 1];
 
-		internal static int PriceOf(int level) => level < Highest ? UpgradePrice.SecondLevel : UpgradePrice.ThirdLevel;
+		internal static int PriceOf(int level) =>
+			UpgradePrice.Today(level < Highest ? UpgradePrice.SecondLevel : UpgradePrice.ThirdLevel);
 
 		internal static float SecondsFor(int level) => At(WorkSeconds, level);
 	}

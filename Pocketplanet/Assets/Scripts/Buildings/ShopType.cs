@@ -52,7 +52,7 @@ namespace Buildings
 		public static ShopType Selling(Goods trade) => All.First(type => type.Level == 1 && type.Products == trade);
 
 		public int PriceAfter(IReadOnlyCollection<ShopType> had) => Level == 1 || had.Contains(this) ? ChangePrice
-			: Level == 2 ? UpgradePrice.SecondLevel : UpgradePrice.ThirdLevel;
+			: UpgradePrice.Today(Level == 2 ? UpgradePrice.SecondLevel : UpgradePrice.ThirdLevel);
 
 		public bool IsOpenTo(PlotSize plot, IReadOnlyCollection<ShopType> had) =>
 			had.Contains(this) || plot >= LeastPlot && (steps.Count == 0 || steps.Any(had.Contains));

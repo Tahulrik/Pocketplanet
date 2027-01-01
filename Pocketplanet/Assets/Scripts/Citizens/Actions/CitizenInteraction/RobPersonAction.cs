@@ -32,7 +32,7 @@ namespace Citizens.Actions
 		internal static bool HasMoney(CitizenBehaviour person) =>
 			person != null && person is Citizen_Civilian && person.stats.MoneyAmount > 0;
 
-		static bool CanRob(CitizenBehaviour person) => HasMoney(person) && !person.inBuilding && !person.Travel.Riding
+		internal static bool CanRob(CitizenBehaviour person) => HasMoney(person) && !person.inBuilding && !person.Travel.Riding
 			&& person.stats.CurrentStatus is Status.Alive or Status.Injured;
 
 		public override void ExecuteAction()

@@ -30,6 +30,9 @@ namespace Buildings
 			seekers.Add(new HomeSeeker(person));
 		}
 
+		/// <summary>For somebody who has a home again by other means.</summary>
+		public void Forget(Citizen_Civilian person) => seekers.RemoveAll(seeker => seeker.Person == person);
+
 		/// <summary>The site somebody waits for because their new home is built there.</summary>
 		public Building_ConstructionSite AwaitedBy(Citizen_Civilian person) => seekers.Find(seeker => seeker.Person == person)?.Site;
 
@@ -58,6 +61,9 @@ namespace Buildings
 				else if (seeker.Site == null && !seeker.HasPromise)
 					seeker.Promised = home;
 		}
+
+		public bool IsPromised(Citizen_Civilian person, Building_Normal_Residence home) =>
+			seekers.Exists(seeker => seeker.Person == person && seeker.Promised == home);
 
 		public int PromisedPlaces(Building_Normal_Residence home)
 		{

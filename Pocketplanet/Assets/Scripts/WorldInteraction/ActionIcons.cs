@@ -14,6 +14,7 @@ static class ActionIcons
 	static Sprite move;
 	static Sprite edit;
 	static Sprite job;
+	static Sprite home;
 
 	public static Sprite Inside => inside != null ? inside : inside = UiShapes.Create(Door);
 
@@ -37,6 +38,21 @@ static class ActionIcons
 	public static Sprite Move => move != null ? move : move = UiShapes.Create(Arrows);
 
 	public static Sprite Job => job != null ? job : job = UiShapes.Create(Briefcase);
+
+	public static Sprite Home => home != null ? home : home = UiShapes.Create(House);
+
+	static Color House(Vector2 point)
+	{
+		float x = Mathf.Abs(point.x);
+		float roof = .92f - point.y - x * .9f;
+		if (point.y > 0f)
+			return roof < 0f || x > .95f ? Color.clear : roof < .2f || point.y < .13f ? Ink : Coral;
+		if (x > .7f || point.y < -.85f)
+			return Color.clear;
+		if (x > .56f || point.y < -.71f || x < .24f && point.y < -.1f && (x > .12f || point.y > -.22f))
+			return Ink;
+		return x < .13f && point.y < -.2f ? new Color32(255, 220, 100, 255) : Mint;
+	}
 
 	static Color Briefcase(Vector2 point)
 	{

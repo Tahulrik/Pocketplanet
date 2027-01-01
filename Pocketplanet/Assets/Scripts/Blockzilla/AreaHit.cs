@@ -30,7 +30,8 @@ internal static class AreaHit
 			if (building == null || !struck.Add(building))
 				continue;
 			building.TakeDamage(damage);
-			if (ignites)
+			// Nothing burns when it held out unharmed or time was turned back.
+			if (ignites && building.Health < building.MaxHealth)
 				building.StartFire();
 		}
 	}

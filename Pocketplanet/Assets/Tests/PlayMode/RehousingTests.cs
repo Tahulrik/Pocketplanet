@@ -97,6 +97,62 @@ namespace PocketPlanet.PlayTests
             Assert.AreEqual(73f, Get(Get(Person(resident), "stats"), "MoneyAmount"));
         }
 
+        static object Change(string name, params object[] values) =>
+            Game("Buildings.HomeChange").GetMethod(name, Any).Invoke(null, values);
+
+        [UnityTest]
+        public IEnumerator ThePlayerMovesAResidentToAFreePlace()
+        {
+            yield return EmptyCity();
+            var old = Home(Small);
+            var other = Home(Medium);
+            yield return Until(() => Residents(old).Count == 1 && Residents(other).Count == 3, "Homes fill");
+            var resident = Residents(old)[0];
+            Assert.IsFalse((bool)Change("TryMove", Person(resident), other, null), "It is full");
+            Assert.IsTrue(LivesIn(resident, old));
+            Object.Destroy(Residents(other)[0]);
+            yield return null;
+            Assert.IsTrue((bool)Change("TryMove", Person(resident), other, null));
+            Assert.IsTrue(LivesIn(resident, other));
+            Assert.AreEqual(1, Residents(other).Count(person => person == resident));
+            CollectionAssert.DoesNotContain(Residents(old), resident);
+        }
+
+        [UnityTest]
+        public IEnumerator SomebodyHomelessMayTakeThePlaceKeptForThem()
+        {
+            yield return EmptyCity();
+            var lost = Home(Small);
+            var other = Home(Medium);
+            yield return Until(() => Residents(lost).Count == 1 && Residents(other).Count == 3, "Homes fill");
+            var resident = Residents(lost)[0];
+            Object.Destroy(Residents(other)[0]);
+            yield return null;
+            var rehousing = Game("Buildings.Rehousing").GetProperty("Current", Any).GetValue(null);
+            Call(rehousing, "Displace", Person(resident));
+            Call(rehousing, "Offer", other);
+            Assert.AreEqual(0, Get(other, "Vacancies"), "The place is kept");
+            Assert.IsTrue((bool)Change("TryMove", Person(resident), other, null));
+            Assert.IsTrue(LivesIn(resident, other));
+            Assert.AreEqual(0, Call(rehousing, "PromisedPlaces", other));
+        }
+
+        [UnityTest]
+        public IEnumerator WhoeverMakesRoomLooksForAnotherHome()
+        {
+            yield return EmptyCity();
+            var old = Home(Small);
+            var other = Home(Medium);
+            yield return Until(() => Residents(old).Count == 1 && Residents(other).Count == 3, "Homes fill");
+            var resident = Residents(old)[0];
+            var partner = Residents(other)[0];
+            Assert.IsTrue((bool)Change("TryMove", Person(resident), other, Person(partner)));
+            Assert.IsTrue(LivesIn(resident, other) && Homeless(partner));
+            Assert.AreEqual(3, Residents(other).Count);
+            CollectionAssert.Contains(Residents(other), resident);
+            CollectionAssert.DoesNotContain(Residents(other), partner);
+        }
+
         [UnityTest]
         public IEnumerator HomelessResidentsStayAndGetTheNextNewHome()
         {

@@ -78,5 +78,5 @@ internal sealed class BankNews
 		return chosen;
 	}
 
-	static bool IsAttack(BudgetEvent happening) => happening is BudgetEvent.Robber or BudgetEvent.Meteor;
+	internal static bool IsAttack(BudgetEvent happening) => happening is BudgetEvent.Robber or BudgetEvent.Meteor;
 }

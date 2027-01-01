@@ -105,7 +105,7 @@ internal sealed class Evacuation
         FindWays(refuges);
         for (int i = 0; i < WorldObjects.People.Count && ways.Count > 0; i++)
         {
-            if (WorldObjects.People[i] is not Citizen_Civilian civilian || !MayTakeShelter(civilian) ||
+            if (WorldObjects.People[i] is not (Citizen_Civilian or Citizen_Guest) || WorldObjects.People[i] is not { } civilian || !MayTakeShelter(civilian) ||
                 NearestWay(civilian) is not { } way)
                 continue;
             civilian.CurrentAction?.StopAction();
@@ -116,7 +116,7 @@ internal sealed class Evacuation
         }
     }
 
-    static bool MayTakeShelter(Citizen_Civilian civilian) =>
+    static bool MayTakeShelter(CitizenBehaviour civilian) =>
         civilian != null && civilian.stats != null && civilian.isActiveAndEnabled &&
         civilian.stats.CurrentStatus is (Status.Alive or Status.Injured) &&
         civilian.CurrentAction is not WorkVisit { StaysOnDuty: true } &&
@@ -133,7 +133,7 @@ internal sealed class Evacuation
     }
 
     // Everyone joins a drill. Otherwise people only run to an entrance nearby.
-    (BunkerEntrance entrance, Bunker bed)? NearestWay(Citizen_Civilian civilian)
+    (BunkerEntrance entrance, Bunker bed)? NearestWay(CitizenBehaviour civilian)
     {
         (BunkerEntrance, Bunker)? best = null;
         float arc = frame.ToCoord(civilian.transform.position).Arc;

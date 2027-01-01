@@ -16,8 +16,8 @@ namespace Citizens
 		public ShoppingNeeds Needs { get; } = new();
 		bool waiting = false;
 		bool hadTimeOff;
-		BuildingVisit visit;
 		const float OutingChance = 0.25f;
+		const float AttractionChance = .6f;
 		int errands;
 		internal Jobs.Job Job { get; set; }
 		internal Building LastWorkplace { get; set; }
@@ -33,7 +33,7 @@ namespace Citizens
 		{
 			if (CurrentAction is TalkAction talk && CurrentState == ActionState.Talking)
 				talk.ReleaseListener();
-			visit?.ForgetGuest();
+			ForgetVisit();
 			car?.Retire();
 			base.OnDestroy();
 		}
@@ -59,9 +59,7 @@ namespace Citizens
 
 		protected override void Update ()
 		{
-			if (visit != CurrentAction)
-				visit?.Leave();
-			visit = CurrentAction as BuildingVisit;
+			TrackVisit();
 			base.Update();
 			if (CurrentAction != null || IsInvited)
 				return;
@@ -132,6 +130,8 @@ namespace Citizens
 
 		CitizenAction Outing()
 		{
+			if (Random.value < AttractionChance && AttractionBuilding.Pick(this) is { } attraction)
+				return new AttractionTrip(this, attraction);
 			if (PlanetDistricts.Current?.Orbit.PortFor(this) is { } port)
 				return port.Book(this);
 			return Resort.Pick(this) is { } resort ? new ResortVisit(this, resort) : null;

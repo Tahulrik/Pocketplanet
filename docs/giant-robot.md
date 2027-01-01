@@ -2,7 +2,7 @@
 
 A hangar with a sleeping robot turns up by itself, and the robot wakes up to fight Blockzilla. Design and reasons: [spec](superpowers/specs/2027-01-01-giant-robot-design.md). All numbers to tune are in `Assets/Scripts/Military/GiantRobot/RobotRules.cs`.
 
-- **`RobotArrival`** lets a hangar turn up, one at a time, in a city with at least five buildings. It is switched off during tests. In god mode the hangar is also in the build menu, and a card in the events menu calls one at once.
+- **[`BuildingArrival`](arrivals.md)** lets a hangar turn up, one at a time, in a city with at least five buildings. It is switched off during tests. In god mode the hangar is also in the build menu, and a card in the events menu calls one at once.
 - **`RobotHangar`** mends the robot and sends it out. **`RobotCondition`** is the robot's health, shared with the robot, because the robot can outlive its hangar.
 - **`GiantRobot`** flies to the monster, fights it and goes home. `RobotFlight` moves it, `RobotRig` and `RobotPose` hold its limbs, `RobotBlow` lists its blows, `RobotEffects` draws flames, sword trail and beam.
 - **`IMonsterRival`** is how Blockzilla knows whom he fights: `Intercept` on landing, `Release` on leaving. The robot stands to his left and Blockman to his right.

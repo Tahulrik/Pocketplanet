@@ -39,7 +39,8 @@ namespace TestLevels
 		{
 			NewGame => Enumerable.Empty<LevelBuilding>(),
 			StartingTown => Town,
-			EveryBuilding => Town.Concat(Homes(6, City)).Concat(Missing()),
+			// Not everything fits on the first land, and somebody has to work on the other one.
+			EveryBuilding => Town.Concat(Homes(6, City)).Concat(Homes(6, OtherLand)).Concat(Missing()),
 			Shops => Town.Concat(Homes(6, City)).Concat(Near(City, "Building_Normal_Store_Donut", "Building_Normal_Store_Barber",
 				"Building_Normal_Store_Electric", "Building_Special_ItalianRestaurant")),
 			EmergencyServices => Town.Concat(Homes(8, City)).Concat(Near(City, "Special_Building_Hospital_White", "Special_Building_Politi",
@@ -59,7 +60,7 @@ namespace TestLevels
 		static IEnumerable<LevelBuilding> Missing() => Resources.LoadAll<GameObject>("Buildings")
 			.Where(prefab => prefab.TryGetComponent<Building>(out var building) && building is not Building_Normal_Service_Bank
 				&& Town.All(known => known.Prefab != prefab.name) && !IsAnotherLook(building))
-			.OrderBy(prefab => prefab.name).Select(prefab => new LevelBuilding(prefab.name, City));
+			.OrderByDescending(prefab => prefab.GetComponent<AttractionBuilding>() != null).ThenBy(prefab => prefab.name).Select(prefab => new LevelBuilding(prefab.name, City));
 	}
 }
 #endif

@@ -16,7 +16,7 @@ namespace Citizens.Jobs
 					var person = post.Team[i];
 					if (person == null)
 						post.Release(person);
-					else if (!post.Employs(person) && IsWanted(post) && CanStart(person, post) && TryLeaveOtherWork(person))
+					else if (!post.Employs(person) && IsWanted(post, person) && CanStart(person, post) && TryLeaveOtherWork(person))
 						Start(person, post);
 				}
 			}
@@ -31,9 +31,11 @@ namespace Citizens.Jobs
 				post.Dismiss(worker);
 		}
 
-		static bool IsWanted(JobPost post)
+		static bool IsWanted(JobPost post, Citizen_Civilian person)
 		{
 			if (!post.Place.Ready || post.Relief is { } relief && post.IsKept(relief))
+				return false;
+			if (post.MustWait(person))
 				return false;
 			return post.Worker is not { } worker || !post.IsKept(worker) || post.NeedsRelief || post.Relief != null;
 		}

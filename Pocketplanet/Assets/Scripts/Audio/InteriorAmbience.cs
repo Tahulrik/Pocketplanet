@@ -51,14 +51,14 @@ internal sealed class InteriorAmbience
             WorkplaceArt.Electric => "Electronics",
             WorkplaceArt.Hardware => "Tools",
             WorkplaceArt.Restaurant => "Dining",
-            WorkplaceArt.Lounge or WorkplaceArt.BeachBar => "Dining",
+            WorkplaceArt.Lounge or WorkplaceArt.BeachBar or WorkplaceArt.GameRoom or WorkplaceArt.CocktailBar or WorkplaceArt.ReadingRoom => "Dining",
             WorkplaceArt.Bank => "Bank",
             WorkplaceArt.Hospital => "Hospital",
             WorkplaceArt.Police => "Police",
             WorkplaceArt.Fire or WorkplaceArt.Armory => "FireStation",
             WorkplaceArt.Shaft => "Silo",
             WorkplaceArt.Power => "Power",
-            WorkplaceArt.Water => "Water",
+            WorkplaceArt.Water or WorkplaceArt.WaterGarden => "Water",
             _ => null
         };
     }

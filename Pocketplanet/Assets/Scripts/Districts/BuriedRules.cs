@@ -13,5 +13,5 @@ internal static class BuriedRules
 
     static readonly int[] Prices = { 0, 5, 8 };
 
-    internal static int PriceOf(int level) => Buildings.LevelRules.At(Prices, level);
+    internal static int PriceOf(int level) => UpgradePrice.Today(Buildings.LevelRules.At(Prices, level));
 }

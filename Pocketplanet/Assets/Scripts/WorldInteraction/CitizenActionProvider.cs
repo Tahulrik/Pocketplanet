@@ -6,15 +6,20 @@ public class CitizenActionProvider : IContextActionProvider
 {
 	public bool Handles(GameObject target) => target.GetComponent<CitizenBehaviour>() != null;
 
-	public IEnumerable<ContextAction> ActionsFor(GameObject target)
+	static readonly IPersonScreen city = new CityPersonScreen();
+
+	public IEnumerable<ContextAction> ActionsFor(GameObject target) => For(target.GetComponent<CitizenBehaviour>(), city);
+
+	internal static IEnumerable<ContextAction> For(CitizenBehaviour citizen, IPersonScreen screen)
 	{
-		var citizen = target.GetComponent<CitizenBehaviour>();
-		if (!Buried.TryFind(target, out _))
-			yield return new ContextAction("Follow", _ => GameHandler.Instance.CameraController.Follow(citizen.transform), icon: ActionIcons.Follow);
+		if (!Buried.TryFind(citizen.gameObject, out _))
+			yield return new ContextAction("Follow", _ => screen.Follow(citizen.transform), icon: ActionIcons.Follow);
 		if (CharacterEditor.Editable(citizen) is { } person)
 			yield return new ContextAction("Edit", _ => CharacterEditor.Open(person), closesMenu: false, icon: ActionIcons.Edit);
 		if (JobActions.ResidentBehind(citizen) is { } resident)
-			yield return JobActions.For(resident);
+			yield return JobActions.For(resident, screen);
+		if (CharacterEditor.Editable(citizen) is { } tenant)
+			yield return HomeChangeAction.For(tenant, screen);
 		yield return new ContextAction("Info", menu => menu.ShowInfo(Describe(citizen)), closesMenu: false, icon: ActionIcons.Info);
 	}
 
@@ -31,8 +36,14 @@ public class CitizenActionProvider : IContextActionProvider
 				(citizen.CurrentAction is SeekShelter { Inside: true } stay ? $"\nSheltered · Happiness −{stay.Stress}" : "") +
 				(citizen.mood.IsBackFromSpace ? "\nBack from space" : "");
 		}
+		if (citizen is Citizen_Guest guest)
+			return $"Special guest · {citizen.stats.CurrentStatus}\n{guest.Profile.Detail}\n{(guest.IsStaying ? Buildings.WorkTimes.Left(guest.SecondsLeft) : "About to leave")}{Company(guest)}";
 		return $"{role}\n{citizen.stats.CurrentStatus} · {citizen.stats.MoneyAmount:0} money\n{citizen.CurrentState}";
 	}
+
+	static string Company(Citizen_Guest guest) =>
+		(guest is { IsStaying: true, MeetingsLeft: { } people } ? $" · {people} more people to meet" : "") +
+		(guest.Home.Building is { } home && home != null ? $"\nLives in: {SelectionNameplate.BuildingName(home)}" : "");
 
 	// Class names look like "Citizen_Criminal_Robber"; the last part is the role.
 	static string RoleName(CitizenBehaviour citizen)

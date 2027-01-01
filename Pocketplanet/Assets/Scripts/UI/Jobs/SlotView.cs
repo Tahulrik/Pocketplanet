@@ -30,6 +30,13 @@ internal sealed class SlotView
 
 	public void Choose(bool chosen) => frame.sprite = chosen ? SlotMarks.Chosen : SlotMarks.Hole;
 
+	public void Disable(float opacity)
+	{
+		var group = frame.gameObject.AddComponent<CanvasGroup>();
+		group.alpha = opacity;
+		group.interactable = group.blocksRaycasts = false;
+	}
+
 	public void Refresh()
 	{
 		if (drawn != Signature())

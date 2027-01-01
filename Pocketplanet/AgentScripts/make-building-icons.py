@@ -363,6 +363,22 @@ def look(c):
     c.polygon([(7.5, 11.5), (12.5, 16.5), (9, 20), (2, 22), (4, 15)], RED)
     c.polygon([(7.5, 11.5), (9, 13), (4, 19), (2, 22), (4, 15)], ROSE)
 
+def office(c):
+    c.rect(5, 2, 18, 21, CREAM)
+    c.rect(17, 2, 18, 21, SHADE)
+    for y in (4, 8, 12):
+        for x in (7, 11, 15):
+            c.rect(x, y, x + 1, y + 1, SKY)
+    c.rect(10, 16, 13, 21, BROWN)
+
+def attraction(c):
+    c.polygon([(12, 3), (21, 12), (3, 12)], RED)
+    c.polygon([(12, 3), (14.5, 12), (9.5, 12)], CREAM)
+    c.rect(4, 12, 19, 21, CREAM)
+    c.rect(18, 12, 19, 21, SHADE)
+    c.rect(10, 14, 13, 21, BROWN)
+    c.rect(12, 1, 15, 2, LIME)
+
 def rainbow(c):
     for outer, colour in ((10.4, RED), (8.6, GOLD), (6.8, GREEN), (5, BLUE)):
         c.shape(lambda x, y: y <= 17 and 10 <= (x - 12) ** 2 + (y - 15) ** 2 <= outer ** 2, colour)
@@ -389,7 +405,7 @@ def guest(c):
     c.polygon([(12, 1), (12, 12), (1.5, 8.5), (9, 8)], LEMON)
     c.polygon([(12, 12), (19, 21.5), (12, 17)], AMBER)
 
-ICONS = {"Rainbow": rainbow, "Storm": storm, "Birds": birds, "Guest": guest, "House": house, "Shop": shop, "Restaurant": restaurant, "Bank": bank, "Hospital": hospital, "Fire": fire, "Police": police,
+ICONS = {"Rainbow": rainbow, "Storm": storm, "Birds": birds, "Guest": guest, "Office": office, "Attraction": attraction, "House": house, "Shop": shop, "Restaurant": restaurant, "Bank": bank, "Hospital": hospital, "Fire": fire, "Police": police,
     "Military": military, "Silo": silo, "Robot": robot, "Factory": factory, "Airport": airport, "Harbor": harbor, "Subway": subway,
     "Bridge": bridge, "Entrance": entrance, "Bunker": bunker, "Vault": vault, "Generator": generator, "Resort": resort, "Power": power,
     "Water": water, "BiggerHome": bigger_home, "Look": look}

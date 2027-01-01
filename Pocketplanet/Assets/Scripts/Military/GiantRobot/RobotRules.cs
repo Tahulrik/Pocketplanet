@@ -17,10 +17,5 @@ namespace Military
 		internal const float FlightSpeed = 3.5f;
 		internal const float ClimbSpeed = 1.5f;
 		internal const float Cruise = 2.2f;
-
-		/// <summary>An arrival about every 25 minutes of play.</summary>
-		internal const float ArrivalCheckSeconds = 60f;
-		internal const float ArrivalChance = 1f / 25f;
-		internal const int SmallestCity = 5;
 	}
 }

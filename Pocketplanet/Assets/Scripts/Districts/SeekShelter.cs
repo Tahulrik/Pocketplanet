@@ -21,7 +21,7 @@ internal sealed class SeekShelter : CitizenAction
     internal int Stress => Inside ? Mathf.Min(70, 4 + 8 * Mathf.Max(0,
         Mathf.FloorToInt((Time.time - entered) / 12) - shelter.Stores)) : 0;
 
-    internal SeekShelter(Citizen_Civilian person, EntranceRoutes entrances, PlanetFrame frame, BunkerEntrance entrance, Bunker shelter)
+    internal SeekShelter(CitizenBehaviour person, EntranceRoutes entrances, PlanetFrame frame, BunkerEntrance entrance, Bunker shelter)
     {
         Self = person;
         this.entrances = entrances;

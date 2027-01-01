@@ -10,7 +10,13 @@ internal sealed class GodModeEvent
 		new("Rainbow", "Rainbow", "Shines where you look", () => Of<RainbowSky>().ShowInView()),
 		new("Thunderstorm", "Storm", "Gathers where you look", () => Of<AirAccidents>().SummonStorm()),
 		new("Bird strike", "Birds", "Hits the next plane in the air", () => Of<AirAccidents>().SummonBirds()),
-		new("Giant robot", "Robot", "Turns up somewhere on the planet", RobotArrival.Summon),
+		new("Giant robot", "Robot", "Turns up somewhere on the planet", () => BuildingArrival.Summon(ArrivalGroup.Robot)),
+		new("Clean plant", "Power", "Turns up somewhere on the planet", () => BuildingArrival.Summon(ArrivalGroup.CleanPlants)),
+		new("Clean factory", "Factory", "Turns up somewhere on the planet", () => BuildingArrival.Summon(ArrivalGroup.CleanFactories)),
+		new("Attraction", "Attraction", "Turns up somewhere on the planet", () => BuildingArrival.Summon(ArrivalGroup.Attractions)),
+		new("Traveling circus", "Attraction", "Turns up somewhere on the planet", () => BuildingArrival.Summon(ArrivalGroup.Circus)),
+		new("Time traveler", "Guest", "Turns up somewhere on the planet", () => BuildingArrival.Summon(ArrivalGroup.TimeTraveler)),
+		new("Special guest", "Guest", "Comes to a resort with a free suite", GuestArrival.Summon),
 	};
 
 	readonly Action start;

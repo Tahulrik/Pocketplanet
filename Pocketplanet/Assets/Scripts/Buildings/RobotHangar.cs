@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Buildings
 {
 	/// <summary>A giant robot sleeps in it until a monster shows up. It turns up by itself, and can only be built in god mode.</summary>
-	public sealed partial class RobotHangar : Building, ILandmark
+	public sealed partial class RobotHangar : Building, ILandmark, IComesByItself
 	{
 		const string WithoutRobot = "GiantRobot/RobotHangarEmpty";
 

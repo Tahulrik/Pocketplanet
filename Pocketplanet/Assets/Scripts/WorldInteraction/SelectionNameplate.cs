@@ -7,11 +7,13 @@ sealed class SelectionNameplate
 {
 	const float TitleHeight = 42f;
 	const float NeedsSeconds = .5f;
+	const float TagHeight = 34f;
 	static readonly BuildingNeed[] none = { };
 
 	readonly RectTransform panel;
 	readonly Text label;
 	readonly NeedRow needs;
+	readonly RectTransform guestTag;
 	Building building;
 	float needsAge;
 
@@ -36,12 +38,16 @@ sealed class SelectionNameplate
 		label.rectTransform.offsetMin = new Vector2(10f, -TitleHeight + 3f);
 		label.rectTransform.offsetMax = new Vector2(-10f, -1f);
 		needs = new NeedRow(panel);
+		guestTag = GuestTag.Create(panel, new Vector2(84f, TagHeight), 20, 2.5f);
+		guestTag.anchorMin = guestTag.anchorMax = new Vector2(.5f, 0f);
+		guestTag.anchoredPosition = Vector2.up * (TagHeight * .5f + 7f);
 	}
 
 	public void Show(GameObject target)
 	{
 		label.text = NameOf(target);
 		building = target.GetComponent<Building>();
+		guestTag.gameObject.SetActive(target.TryGetComponent<Citizens.Citizen_Guest>(out _));
 		ShowNeeds();
 	}
 
@@ -58,7 +64,7 @@ sealed class SelectionNameplate
 		needsAge = 0f;
 		needs.Show(building != null ? BuildingNeeds.Of(building) : none);
 		float width = Mathf.Max(Mathf.Clamp(label.preferredWidth + 30f, 96f, 240f), needs.Width + 20f);
-		panel.sizeDelta = new Vector2(width, TitleHeight + (needs.Count > 0 ? NeedRow.Height : 0f));
+		panel.sizeDelta = new Vector2(width, TitleHeight + (needs.Count > 0 ? NeedRow.Height : 0f) + (guestTag.gameObject.activeSelf ? TagHeight + 6f : 0f));
 	}
 
 	public void Place(float offset, bool upsideDown)
@@ -121,8 +127,13 @@ sealed class SelectionNameplate
 		SubwayStation => "Subway station",
 		Harbor => "Harbor",
 		Bridge bridge => BridgeKinds.NameOf(bridge.Kind),
+		Office => "Office",
+		CleanFactory => "Clean factory",
 		Factory => "Factory",
+		TimeMachine => "Time machine",
 		RobotHangar => "Robot hangar",
+		CleanPlant plant => plant.Title,
+		AttractionBuilding attraction => attraction.Title,
 		Airport => "Airport",
 		BunkerEntrance => "Bunker entrance",
 		UtilityPlant plant => plant.Service + " plant",

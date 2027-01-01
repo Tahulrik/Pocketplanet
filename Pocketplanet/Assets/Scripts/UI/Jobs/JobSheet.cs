@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Citizens.Jobs;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -19,6 +20,11 @@ internal sealed class JobSheet
 	const float TileFoot = 20;
 	const float PictureHeight = 112;
 	const float CloseRoom = 84;
+	const float HoleHeight = 112;
+	const float WidestHole = 100;
+	const float HoleGap = 4;
+	const float RowName = 84;
+	const float Unavailable = .4f;
 	readonly HousePopup popup;
 	RectTransform content;
 	float end;
@@ -71,6 +77,27 @@ internal sealed class JobSheet
 		Buttons(("<", false, () => turnTo((page + pages - 1) % pages)), (null, false, null), (">", false, () => turnTo((page + 1) % pages)));
 	}
 
+	/// <summary>Who works now and who comes next, one column for each work slot.</summary>
+	public void Slots(IReadOnlyList<JobPost> posts, Predicate<SlotPlace> available, Action<SlotPlace> choose)
+	{
+		float width = Mathf.Min(WidestHole, (Inner - RowName) / posts.Count - HoleGap);
+		float left = (RowName - posts.Count * (width + HoleGap) + HoleGap) / 2;
+		foreach (var shift in new[] { Shift.Now, Shift.Next })
+		{
+			float middle = -end - HoleHeight / 2;
+			Fit(Label(content, shift.ToString(), 27, Teal), new Rect(left - RowName / 2, middle, RowName - 2 * HoleGap, HoleHeight), 16);
+			for (int i = 0; i < posts.Count; i++)
+			{
+				var place = new SlotPlace(posts[i], shift);
+				var view = new SlotView(content, place, new Rect(left + i * (width + HoleGap), middle - HoleHeight / 2, width, HoleHeight), () => choose(place));
+				if (!available(place))
+					view.Disable(Unavailable);
+			}
+			end += HoleHeight + HoleGap;
+		}
+		end += Gap;
+	}
+
 	static float ColumnOf(int index, float width) => -Inner / 2 + width / 2 + index * (width + Gap);
 
 	void AddTile(JobTile tile, Vector2 at, float width)
@@ -81,8 +108,16 @@ internal sealed class JobSheet
 		float middle = (TileHeight - PictureHeight) / 2 - 8;
 		if (tile.Picture != null)
 			Panel(frame.transform, "Picture", 0, middle, width - 24, PictureHeight - 8, Color.white, tile.Picture).preserveAspect = true;
+		if (tile.Person != null)
+			Stand(new CitizenPortrait(frame.transform, tile.Person, null).Root, middle);
 		Fit(Label(frame.transform, tile.Name, 24, Ink), new Rect(0, TileFoot + DetailHeight + NameHeight / 2 - TileHeight / 2, width - 16, NameHeight), 15);
 		Fit(Label(frame.transform, tile.Detail, 20, HudFrame.Slate), new Rect(0, TileFoot + DetailHeight / 2 - TileHeight / 2, width - 16, DetailHeight), 13);
+	}
+
+	static void Stand(RectTransform portrait, float y)
+	{
+		portrait.anchoredPosition = Vector2.up * y;
+		portrait.localScale = Vector3.one * (PictureHeight / portrait.rect.height);
 	}
 
 	void AddButton(string name, string label, Vector2 at, Vector2 size, bool chosen, UnityAction press)
@@ -106,6 +141,7 @@ internal sealed class JobSheet
 		rect.sizeDelta = area.size;
 		rect.anchoredPosition = area.position;
 		text.horizontalOverflow = HorizontalWrapMode.Wrap;
+		text.verticalOverflow = VerticalWrapMode.Truncate;
 		text.resizeTextForBestFit = true;
 		text.resizeTextMinSize = smallest;
 		text.resizeTextMaxSize = text.fontSize;
@@ -118,5 +154,6 @@ internal sealed class JobTile
 	public string Name;
 	public string Detail;
 	public Sprite Picture;
+	public Citizens.CitizenBehaviour Person;
 	public UnityAction Choose;
 }

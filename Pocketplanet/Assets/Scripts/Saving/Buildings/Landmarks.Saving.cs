@@ -20,10 +20,12 @@ namespace Buildings
 			to.Set("level", StepsRisen);
 			if (rise != null)
 				to.Set("rise", rise.Progress);
+			Suites.Save(to);
 		}
 
 		private protected override void ResumeWork(SavedValues from)
 		{
+			Suites.Load(from, GameHandler.Instance);
 			if (!from.Has("rise") || Level.Next == null)
 				return;
 			BeginRise();
@@ -37,7 +39,7 @@ namespace Buildings
 		}
 	}
 
-	public sealed partial class Factory
+	public partial class Factory
 	{
 		private protected override void SaveUpgrades(SavedValues to)
 		{

@@ -11,7 +11,7 @@ public class Special : MonoBehaviour
 {
 	public enum SpecialType
 	{
-		BonusCitizen = 1, Police = 2, Firefighter = 3, Doctor = 4, Mafia = 5, Robber = 6, Blockman = 7, Soldier = 8
+		BonusCitizen = 1, Police = 2, Firefighter = 3, Doctor = 4, Mafia = 5, Robber = 6, Blockman = 7, Soldier = 8, Guest = 9
 	};
 	
 	Color[] specialColorList = new Color[]

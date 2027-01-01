@@ -9,7 +9,7 @@ namespace Buildings
 		internal static void Save(IReadOnlyList<InteriorRoom> rooms, SavedValues to)
 		{
 			to.Set("rooms", rooms.Select(room => room.Level));
-			to.Set("roomWork", rooms.Select(room => room.IsUnderConstruction ? room.Progress : -1f));
+			to.Set("roomWork", rooms.Select(room => room.IsUnderConstruction && room.rebuilding == null ? room.Progress : -1f));
 		}
 
 		internal static void Load(IReadOnlyList<InteriorRoom> rooms, SavedValues from, GameHandler game)
