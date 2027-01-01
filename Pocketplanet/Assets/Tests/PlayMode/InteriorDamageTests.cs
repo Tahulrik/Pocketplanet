@@ -143,7 +143,7 @@ namespace PocketPlanet.PlayTests
         static void Notice(object mood, float seconds)
         {
             var life = mood.GetType().GetField("life", Any).GetValue(mood);
-            Call(mood, "Feel", -(int)Call(life, "NoticeTroubles", seconds), 100, false);
+            Call(mood, "Suffer", (int)Call(life, "NoticeTroubles", seconds));
         }
 
         static IEnumerator LoadCity()

@@ -96,8 +96,8 @@ namespace Citizens
 		{
 			if (!IsStaying || !Stay.TryMeet(person))
 				return;
-			if (Profile.Happiness != 0)
-				person.mood.Feel(Profile.Happiness, HappinessRules.EverydayLimit);
+			person.mood.Enjoy(BuffKind.Guests, name, Profile.Happiness);
+			person.mood.Suffer(-Profile.Happiness);
 			if (MeetingsLeft == 0)
 				Stay.SecondsLeft = 0f;
 		}

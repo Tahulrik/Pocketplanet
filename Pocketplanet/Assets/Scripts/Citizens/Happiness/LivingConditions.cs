@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Citizens
 {
-	/// <summary>Notices what gets better or worse in the daily life of a resident: shops they never had before, and lasting problems.</summary>
+	/// <summary>Notices what gets better or worse in the daily life of a resident: shops and satellites that are new to them, and lasting problems.</summary>
 	internal sealed partial class LivingConditions
 	{
 		enum Problem { Hunger, Smoke, Ruins, Damage, Fire, Utilities, Shelter, Overtime, Destruction }
@@ -14,8 +14,14 @@ namespace Citizens
 
 		internal LivingConditions(Citizen_Civilian person) => this.person = person;
 
-		/// <summary>The kinds of shop they have had near their home or work, as in ShopAppeal.</summary>
-		internal int KnownShops { get; private set; }
+		/// <summary>The kinds of shop whose buff they have, as in ShopAppeal.</summary>
+		int shops;
+		/// <summary>The kinds whose buff they lost. It comes back when they buy something there.</summary>
+		int lostShops;
+		int satellites;
+
+		/// <summary>The kinds of shop that are nothing new to them.</summary>
+		internal int KnownShops => shops | lostShops;
 
 		/// <summary>How much happiness the problems that began or got worse cost.</summary>
 		internal int NoticeTroubles(float seconds)
@@ -26,15 +32,45 @@ namespace Citizens
 			return lost;
 		}
 
-		/// <summary>How much happiness new kinds of shop give.</summary>
-		internal int NoticeShops()
+		internal void NoticeShops(Buffs buffs)
 		{
-			int before = ShopAppeal.Bonus(KnownShops);
-			if (before >= ShopAppeal.Most)
-				return 0;
-			KnownShops |= DailyPlaces.Of(person).ShopKinds;
-			return ShopAppeal.Bonus(KnownShops) - before;
+			if (ShopAppeal.Bonus(shops) < ShopAppeal.Most)
+				EnjoyShops(DailyPlaces.Of(person).ShopKinds & ~lostShops, buffs);
 		}
+
+		internal void BuyAt(int kinds, Buffs buffs)
+		{
+			EnjoyShops(kinds & lostShops, buffs);
+			lostShops &= ~kinds;
+		}
+
+		void EnjoyShops(int kinds, Buffs buffs)
+		{
+			if ((kinds & ~shops) == 0)
+				return;
+			shops |= kinds;
+			buffs.Set(BuffKind.Shops, "", ShopAppeal.Bonus(shops));
+		}
+
+		/// <summary>For saves that know the shops but have no buffs yet.</summary>
+		internal void KeepShops(Buffs buffs) => buffs.Set(BuffKind.Shops, "", ShopAppeal.Bonus(shops));
+
+		internal void LoseShops()
+		{
+			lostShops |= shops | DailyPlaces.Of(person).ShopKinds;
+			shops = 0;
+		}
+
+		/// <summary>A new satellite lifts everybody, also those who move in later. One that is shot down takes that with it.</summary>
+		internal void NoticeSatellites(int inOrbit, Buffs buffs)
+		{
+			if (inOrbit == satellites)
+				return;
+			buffs.Set(BuffKind.Satellites, "", buffs.Of(BuffKind.Satellites) + (inOrbit - satellites) * HappinessRules.Satellite);
+			satellites = inOrbit;
+		}
+
+		internal void EnjoySatellites(Buffs buffs) => buffs.Set(BuffKind.Satellites, "", satellites * HappinessRules.Satellite);
 
 		internal int SeeDestruction() => troubles[(int)Problem.Destruction].Notice(HappinessRules.NearbyDestruction, 0f);
 

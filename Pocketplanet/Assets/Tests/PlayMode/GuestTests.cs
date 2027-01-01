@@ -17,7 +17,7 @@ namespace PocketPlanet.PlayTests
 		static object Visitors => GameType("CityGuests").GetProperty("Current", Members).GetValue(null);
 		static int Rewinds => Get<int>(Visitors, "Rewinds");
 		static Component[] Artists => People("Citizen_Guest").Where(guest => guest.name.StartsWith("Circus_")).ToArray();
-		static int Felt(Component person) => Get<int>(Get<object>(person, "mood"), "happiness");
+		static int Felt(Component person) => Get<int>(Get<object>(person, "mood"), "Happiness");
 		static Component Traveler => People("Citizen_Guest").FirstOrDefault(guest => Get<bool>(Get<object>(guest, "Profile"), "TurnsBackTime"));
 
 		IEnumerator BringTraveler()
@@ -145,6 +145,7 @@ namespace PocketPlanet.PlayTests
 			yield return BringTraveler();
 			Component person = null;
 			yield return Outside(ArcOf(Home) + 1f, one => person = one);
+			((Behaviour)Get<object>(person, "mood")).enabled = false;
 			var singer = Bring("Guest_Stella");
 			int before = Felt(person);
 			Call(singer, "Meet", person);

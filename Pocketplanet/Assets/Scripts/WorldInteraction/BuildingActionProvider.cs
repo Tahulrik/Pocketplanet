@@ -125,7 +125,7 @@ public class BuildingActionProvider : IContextActionProvider
 			available: () => choices.Any(choice => choice.IsAvailable));
 	}
 
-	static string LoadDetail(StationPart part) => part == StationPart.Core ? "+3 happiness"
+	static string LoadDetail(StationPart part) => part == StationPart.Core ? "To visit later"
 		: PlanetDistricts.Current.Orbit.HasSpaceport ? $"{Spaceport.Seats} visitors" : "No plane yet";
 
 	static bool ShowStation()

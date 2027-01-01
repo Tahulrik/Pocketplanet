@@ -69,7 +69,7 @@ Level 2 needs a Comfortable home (20 wealth) and level 3 a Wealthy one (60). Whe
 | Living room | Plush sofa +3 | Fireside lounge +6 | Comfort while relaxing |
 | Kitchen | Breakfast nook +1 | Family table +3 | Happiness after eating |
 
-Comfort ends when the citizen leaves. Visits lift happiness to 30 at most, on a scale from -100 to 100 that starts at 10. An interrupted visit earns no happiness. House expansion transfers furniture through the construction site. Demolition removes it. The game keeps room levels in memory for the current session.
+Comfort ends when the citizen leaves. Each happiness room gives its bonus once and they keep it. Happiness goes from -100 to 100 and starts at 10. An interrupted visit earns no happiness. House expansion transfers furniture through the construction site. Demolition removes it. The game keeps room levels in memory for the current session.
 
 ## Simulation
 

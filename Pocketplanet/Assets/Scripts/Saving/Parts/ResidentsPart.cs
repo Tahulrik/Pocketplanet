@@ -64,17 +64,17 @@ namespace Saving
 			load.Each(from, record => Load(record, load.Links));
 			foreach (var record in from.Records.OrderBy(SavedJobs.IsRelief))
 				load.Attempt(() => Employ(record, load.Links));
-			load.Attempt(KeepLiveMoods);
+			load.Attempt(KeepOldHappiness);
 		}
 
-		static void KeepLiveMoods()
+		static void KeepOldHappiness()
 		{
 			var bank = Object.FindAnyObjectByType<BankEventHandler>();
-			int budget = bank != null ? bank.LastMorale() : 0;
-			int orbit = PlanetDistricts.Current?.Orbit.Bonus ?? 0;
+			int morale = bank != null ? bank.LastMorale() : 0;
+			var orbit = PlanetDistricts.Current?.Orbit;
 			foreach (var person in WorldObjects.People.OfType<Citizen_Civilian>())
 				if (person != null)
-					person.mood.KeepLiveMoods(budget, orbit);
+					person.mood.KeepOldHappiness(morale, orbit);
 		}
 
 		static void Load(SavedValues record, SavedLinks links)

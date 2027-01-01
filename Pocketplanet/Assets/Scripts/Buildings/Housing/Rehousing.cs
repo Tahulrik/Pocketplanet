@@ -26,7 +26,7 @@ namespace Buildings
 		/// <summary>This person has just lost their home.</summary>
 		public void Displace(Citizen_Civilian person)
 		{
-			person.mood.Feel(HappinessRules.LostHome);
+			person.mood.Suffer(HappinessRules.LostHome);
 			FindHomeFor(person);
 		}
 

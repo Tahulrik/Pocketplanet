@@ -17,8 +17,8 @@ internal sealed partial class OrbitFleet : IRocketLoad
     internal float Altitude { get; }
     internal SpaceStation Station { get; }
     internal int Count => satellites.Count + satellitesClimbing;
-    /// <summary>How much happier its satellites and station made everybody. It costs as much when they are shot down.</summary>
-    internal int Bonus => satellites.Count * 3 + Station.Bonus;
+    /// <summary>Those that have reached orbit.</summary>
+    internal int Satellites => satellites.Count;
     internal const int Limit = 4;
     const float TargetRadius = .38f;
     internal bool Full => Count >= Limit;
@@ -148,9 +148,7 @@ internal sealed partial class OrbitFleet : IRocketLoad
         var flight = climbing[index];
         climbing.RemoveAt(index);
         shells.Add(flight);
-        int before = Bonus;
         flight.Load.Release(flight.Coord);
-        TellCity(Bonus - before);
     }
 
     void IRocketLoad.Release(PlanetCoord place)
@@ -161,22 +159,9 @@ internal sealed partial class OrbitFleet : IRocketLoad
 
     void IRocketLoad.Lose() => satellitesClimbing--;
 
-    static void TellCity(int change)
-    {
-        if (GameHandler.Instance != null)
-            GameHandler.Instance.Mood.Feel(change);
-    }
-
     internal bool Intercept(Vector2 before, Vector2 after, float radius)
     {
-        int happiness = Bonus;
-        bool hit = TryHit(new MeteorPath(before, after, radius));
-        TellCity(Bonus - happiness);
-        return hit;
-    }
-
-    bool TryHit(MeteorPath meteor)
-    {
+        var meteor = new MeteorPath(before, after, radius);
         if (TryDestroy(satellites, meteor, out _))
             LastLoss = "Satellite";
         else if (TryDestroy(climbing, meteor, out var flight))

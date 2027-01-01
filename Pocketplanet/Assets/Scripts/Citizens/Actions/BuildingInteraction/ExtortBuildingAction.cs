@@ -62,6 +62,14 @@ namespace Citizens.Actions
 			Self.CurrentSubState = SubState.ExecutingAction;
 			Self.committedCrime = true;
 			ExtortingBuilding?.Invoke(Self.gameObject);
+			ScareEverybody();
+		}
+
+		void ScareEverybody()
+		{
+			foreach (var person in target.PeopleInside)
+				if (person != null && person.TryGetComponent<Citizen_Civilian>(out var victim))
+					victim.mood.LoseBuffs();
 		}
 
 		void Extort()

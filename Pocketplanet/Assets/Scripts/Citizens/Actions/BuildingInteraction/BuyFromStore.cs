@@ -36,6 +36,7 @@ namespace Citizens.Actions
 				store.BuyItem(Self);
 			else if (Self is Citizen_Civilian customer)
 				ShoppingNeeds.Checkout(customer, store, Product);
+			Self.mood.BuyAt(store.Kinds);
 		}
 	}
 }

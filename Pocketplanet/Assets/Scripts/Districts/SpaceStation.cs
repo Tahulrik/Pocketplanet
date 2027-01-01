@@ -6,7 +6,6 @@ using Object = UnityEngine.Object;
 internal sealed partial class SpaceStation
 {
     const float Altitude = 7.5f;
-    const int CoreHappiness = 3;
     const float UnfoldSeconds = .6f;
     const float FoldedScale = .3f;
     const float BobHeight = .05f;
@@ -24,7 +23,6 @@ internal sealed partial class SpaceStation
     internal SpaceStation(PlanetFrame frame) => this.frame = frame;
 
     internal bool Exists => plan.HasCore;
-    internal int Bonus => plan.HasCore ? CoreHappiness : 0;
     internal int Wings => plan.Count(StationPart.Habitation);
     internal float Arc { get; private set; }
     internal Vector2 Position => frame.ToWorld(new PlanetCoord(Arc, Altitude));

@@ -1,4 +1,3 @@
-using System;
 using Buildings;
 using PocketPlanet.Planet;
 using UnityEngine;
@@ -23,28 +22,19 @@ namespace Citizens
 		void OnEnable() => Building.OnDestroyed += MournFor;
 		void OnDisable() => Building.OnDestroyed -= MournFor;
 
-		/// <summary>Something happened to the whole city. See PersonMood.Feel.</summary>
-		internal void Feel(int change, int limit = CityScale.Highest)
-		{
-			if (change != 0)
-				ForEverybody(mood => mood.Feel(change, limit, shows: false));
-		}
-
 		/// <summary>A bank day on or over budget.</summary>
-		internal void FeelBudget(int change) => ForEverybody(mood => mood.FeelBudget(change));
-
-		static void ForEverybody(Action<PersonMood> feel)
+		internal void FeelBudget(int change)
 		{
 			foreach (var person in WorldObjects.People)
 				if (person is Citizen_Civilian && person != null && person.mood != null)
-					feel(person.mood);
+					person.mood.FeelBudget(change);
 		}
 
 		internal void LoseJobsAt(Building place)
 		{
 			foreach (var person in WorldObjects.People)
 				if (person is Citizen_Civilian { Job: { } job } && person != null && job.Place == place)
-					person.mood.Feel(HappinessRules.LostJob);
+					person.mood.Suffer(HappinessRules.LostJob);
 		}
 
 		void MournFor(GameObject destroyed)

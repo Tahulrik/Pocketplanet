@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using Saving;
 using UnityEngine;
 
@@ -5,62 +7,115 @@ namespace Citizens
 {
 	public partial class PersonMood
 	{
-		const string Saved = "happinessPoints";
-		const string SavedFromZero = "happiness";
+		const string SavedBuffs = "buffs";
+		const string SavedSetbacks = "setbacks";
 		const string FromBudget = "fromBudget";
-		const string SpaceTraveller = "beenToSpace";
 		const string StarLeft = "spaceLeft";
-		const string OldSpaceBoost = "space";
-		const int OldStart = 50;
 
-		bool isFromLiveMoods;
+		OldMood old;
 
 		internal void Save(SavedValues to)
 		{
-			to.Set(Saved, happiness);
-			to.Set(FromBudget, fromBudget);
-			to.Set(SpaceTraveller, hasBeenToSpace);
+			MeetLife();
+			to.Set(SavedBuffs, Buffs.Write());
+			to.Set(SavedSetbacks, Setbacks);
+			to.Set(FromBudget, Budget);
 			if (IsBackFromSpace)
 				to.Set(StarLeft, starUntil - Time.time);
-			MeetLife();
 			life?.Save(to);
 		}
 
 		internal void Load(SavedValues from)
 		{
 			MeetLife();
-			isFromLiveMoods = !LivingConditions.IsIn(from);
 			life?.Load(from);
-			happiness = Mathf.Clamp(SavedHappiness(from), CityScale.Lowest, HappinessRules.SpaceLimit);
-			fromBudget = from.Whole(FromBudget);
-			hasBeenToSpace = from.Flag(SpaceTraveller) || from.Has(OldSpaceBoost);
+			Budget = from.Whole(FromBudget);
+			Setbacks = from.Whole(SavedSetbacks);
+			if (from.Has(SavedBuffs))
+				Buffs.Read(from.Text(SavedBuffs));
+			else
+				old = new OldMood(from);
 			if (!from.Has(StarLeft))
 				return;
 			starUntil = Time.time + from.Number(StarLeft);
 			TravellerStar.Show(GetComponent<CitizenBehaviour>());
 		}
 
-		/// <summary>In older saves most moods were only felt while their cause lasted. Whatever is felt now becomes lasting, so nobody's happiness jumps.</summary>
-		internal void KeepLiveMoods(int budget, int orbit)
+		/// <summary>In older saves happiness was one number. It is split up into buffs and setbacks, so that it stays the same.</summary>
+		internal void KeepOldHappiness(int morale, OrbitFleet orbit)
 		{
-			if (!isFromLiveMoods || life == null)
+			if (old == null || life == null)
 				return;
-			isFromLiveMoods = false;
-			life.NoticeShops();
-			fromBudget = budget;
-			int change = budget + orbit + DailyPlaces.Of(GetComponent<Citizen_Civilian>()).ShopBonus - life.NoticeTroubles(0f);
-			happiness = Mathf.Clamp(happiness + change, CityScale.Lowest, CityScale.Highest);
+			int happiness = old.Happiness;
+			int satellites = orbit?.Satellites ?? 0;
+			life.KeepShops(Buffs);
+			life.NoticeShops(Buffs);
+			life.NoticeSatellites(satellites, Buffs);
+			if (old.IsLive)
+			{
+				Budget = morale;
+				happiness += morale + Buffs.Total + (orbit is { Station: { Exists: true } } ? HappinessRules.Satellite : 0) - life.NoticeTroubles(0f);
+			}
+			int rest = Mathf.Clamp(happiness, CityScale.Lowest, HappinessRules.SpaceLimit) - Sum;
+			if (old.WasInSpace)
+			{
+				int trip = Mathf.Clamp(rest, 0, Spaceport.Boost);
+				Buffs.Set(BuffKind.SpaceStation, "", trip);
+				rest -= trip;
+			}
+			Buffs.Set(BuffKind.Earlier, "", rest);
+			Setbacks = Mathf.Max(0, -rest);
+			old = null;
 		}
+	}
 
-		// Older saves went from 0 to 100.
-		int SavedHappiness(SavedValues from) => !from.Has(Saved) && from.Has(SavedFromZero)
-			? from.Whole(SavedFromZero) - OldStart + CityScale.Start
-			: from.Whole(Saved, happiness) + from.Whole(OldSpaceBoost);
+	/// <summary>Happiness from a save without buffs.</summary>
+	internal sealed class OldMood
+	{
+		const string Points = "happinessPoints";
+		const string PointsFromZero = "happiness";
+		const string SpaceTraveller = "beenToSpace";
+		const string SpaceBoost = "space";
+		const int OldStart = 50;
+
+		internal int Happiness { get; }
+		internal bool WasInSpace { get; }
+		/// <summary>Whether shops, budget and problems were only felt while they lasted, and are not part of the number.</summary>
+		internal bool IsLive { get; }
+
+		internal OldMood(SavedValues from)
+		{
+			IsLive = !LivingConditions.IsIn(from);
+			WasInSpace = from.Flag(SpaceTraveller) || from.Has(SpaceBoost);
+			// The oldest saves went from 0 to 100.
+			Happiness = !from.Has(Points) && from.Has(PointsFromZero)
+				? from.Whole(PointsFromZero) - OldStart + CityScale.Start
+				: from.Whole(Points, CityScale.Start) + from.Whole(SpaceBoost);
+		}
+	}
+
+	internal static class SavedBuffs
+	{
+		const char Between = '|';
+		const char Inside = ':';
+
+		internal static string Write(this Buffs buffs) =>
+			string.Join(Between, buffs.All.Select(buff => $"{buff.kind}{Inside}{buff.source}{Inside}{buff.strength}"));
+
+		internal static void Read(this Buffs buffs, string text)
+		{
+			buffs.Clear();
+			foreach (string one in text.Split(Between))
+				if (one.Split(Inside) is { Length: 3 } parts && Enum.TryParse(parts[0], out BuffKind kind) && int.TryParse(parts[2], out int strength))
+					buffs.Set(kind, parts[1], strength);
+		}
 	}
 
 	internal sealed partial class LivingConditions
 	{
 		const string Shops = "knownShops";
+		const string LostShops = "lostShops";
+		const string Satellites = "knownSatellites";
 		const string Felt = "troubles";
 		const string BetterFor = "troublesBetter";
 
@@ -68,14 +123,18 @@ namespace Citizens
 
 		internal void Save(SavedValues to)
 		{
-			to.Set(Shops, KnownShops);
-			to.Set(Felt, System.Array.ConvertAll(troubles, trouble => trouble.Felt));
-			to.Set(BetterFor, System.Array.ConvertAll(troubles, trouble => trouble.Better));
+			to.Set(Shops, shops);
+			to.Set(LostShops, lostShops);
+			to.Set(Satellites, satellites);
+			to.Set(Felt, Array.ConvertAll(troubles, trouble => trouble.Felt));
+			to.Set(BetterFor, Array.ConvertAll(troubles, trouble => trouble.Better));
 		}
 
 		internal void Load(SavedValues from)
 		{
-			KnownShops = from.Whole(Shops);
+			shops = from.Whole(Shops);
+			lostShops = from.Whole(LostShops);
+			satellites = from.Whole(Satellites);
 			var felt = from.Wholes(Felt);
 			var better = from.Numbers(BetterFor);
 			for (int i = 0; i < Mathf.Min(troubles.Length, felt.Length, better.Length); i++)

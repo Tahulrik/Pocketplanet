@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -130,6 +131,28 @@ namespace PocketPlanet.PlayTests
 			yield return Build(Shop, Middle(Here) + 2);
 			Assert.AreEqual("Mafia arrived", Call(GameType("CrimeEvents"), "StartExtortion"));
 			Assert.AreSame(Home, Get<Component>(People("Citizen_Criminal_Mafia")[0], "HomeBuilding"));
+		}
+
+		[UnityTest]
+		public IEnumerator Extortion_TakesTheBuffsOfEverybodyInside_AndNobodyElses()
+		{
+			Component inside = null, outside = null;
+			yield return Outside(Middle(Here), person => inside = person);
+			yield return PlaceHome(Middle(Here) + 4);
+			yield return Until(() => (outside = People("Citizen_Civilian").FirstOrDefault(one => one != inside)) != null, 60);
+			yield return Build(Shop, Middle(Here) + 2);
+			foreach (var person in new[] { inside, outside })
+			{
+				((Behaviour)Get<object>(person, "mood")).enabled = false;
+				Moods.Become(Get<object>(person, "mood"), 40);
+			}
+			Get<IList>(Made, "PeopleInside").Add(inside.gameObject);
+			var mobster = (Component)Call(GameType("Citizens.Citizen_Criminal_Mafia"), "SpawnAt", Home);
+			SetAction(mobster, "ExtortBuildingAction", mobster, Made);
+			yield return Until(() => Get<bool>(mobster, "committedCrime"), 60);
+			Get<IList>(Made, "PeopleInside").Remove(inside.gameObject);
+			Assert.AreEqual(10, Get<int>(Get<object>(inside, "mood"), "Happiness"));
+			Assert.AreEqual(40, Get<int>(Get<object>(outside, "mood"), "Happiness"));
 		}
 
 		IEnumerator Mug(Action<Component, Component> begun)

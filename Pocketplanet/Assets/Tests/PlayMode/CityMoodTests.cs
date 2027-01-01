@@ -46,8 +46,8 @@ namespace PocketPlanet.PlayTests
             float before = PlanetMood;
             Assert.GreaterOrEqual(before, 0, "A new city starts on the good side");
 
-            Call(mood, "Feel", -75, 100);
-            Assert.AreEqual(happiness - 75, Read(resident, "Happiness"), "Everybody feels it");
+            foreach (var person in Object.FindObjectsByType(Game("Citizens.PersonMood")))
+                Moods.Become(person, happiness - 75);
             Call(mood, "Refresh");
             Assert.AreEqual((Convert.ToSingle(Read(mood, "Average")) + 20) / 80, PlanetMood, .001f, "So does the planet");
             Assert.Less(PlanetMood, -.3f);
@@ -70,7 +70,7 @@ namespace PocketPlanet.PlayTests
             yield return LoadCity();
             Assert.IsTrue((bool)Call(bank, "SimulateDay", 1));
             foreach (var person in Object.FindObjectsByType(Game("Citizens.PersonMood")))
-                person.GetType().GetField("happiness", Any).SetValue(person, -100);
+                Moods.Become(person, -100);
             Call(mood, "Refresh");
             float gloomy = PlanetMood;
             Assert.Less(gloomy, 0);
@@ -101,7 +101,7 @@ namespace PocketPlanet.PlayTests
                 var saved = Activator.CreateInstance(Game("Saving.SavedValues"));
                 saved.GetType().GetMethod("Set", new[] { typeof(string), typeof(int) }).Invoke(saved, new object[] { "happiness", old });
                 Call(resident, "Load", saved);
-                Assert.AreEqual(now, resident.GetType().GetField("happiness", Any).GetValue(resident));
+                Assert.AreEqual(now, Read(resident.GetType().GetField("old", Any).GetValue(resident), "Happiness"));
             }
         }
 

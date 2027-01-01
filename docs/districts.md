@@ -51,13 +51,13 @@ A silo with a free pad shows **Rocket** in its menu. A rocket costs 3 points and
 
 [Under construction](superpowers/previews/rocket-assembly.png) · [One on each pad](superpowers/previews/rocket-both.png) · [Silo menu](superpowers/previews/rocket-menu.png) · [Liftoff](superpowers/previews/rocket-liftoff.png) · [Orbit view](superpowers/previews/rocket-orbit.png)
 
-**Launch** is free. It is in the silo's menu, and asks what the rocket carries: a satellite, or a part of the space station. It needs power and water, no fire, no repair and room for the load. A satellite's rocket climbs for four seconds, releases a satellite and shrinks away. The satellite makes everybody 3 happier at that moment. Four satellites fit in orbit, counting rockets on their way up. A fifth rocket can wait as a spare. A meteor that collides with a satellite or a climbing rocket destroys both. Its surface blast is skipped and the satellite bonus ends.
+**Launch** is free. It is in the silo's menu, and asks what the rocket carries: a satellite, or a part of the space station. It needs power and water, no fire, no repair and room for the load. A satellite's rocket climbs for four seconds, releases a satellite and shrinks away. The satellite makes everybody 3 happier at that moment, and everybody who moves in later. Losing it costs them the same. Four satellites fit in orbit, counting rockets on their way up. A fifth rocket can wait as a spare. A meteor that collides with a satellite or a climbing rocket destroys both. Its surface blast is skipped and the satellite bonus ends.
 
 The silo's **Info** shows how many satellites and station wings are up, and what the last meteor took.
 
 ### Space station
 
-The first station rocket builds the core, which makes everybody 3 happier. Each later one adds a habitation wing, up to four. Each wing has room for the four visitors of one spaceplane. The rocket flies to its dock in four to eight seconds, also from the far side of the planet. Satellites and station parts have separate limits.
+The first station rocket builds the core. It makes nobody happier by itself, only people who visit it. Each later one adds a habitation wing, up to four. Each wing has room for the four visitors of one spaceplane. The rocket flies to its dock in four to eight seconds, also from the far side of the planet. Satellites and station parts have separate limits.
 
 There is one station. It stays above the pad its core was launched from, below the satellites. The camera turns to it when a part is launched. **Find station** under **Launch** turns back to it later. Tap it for **Follow** and **Info**.
 
@@ -71,7 +71,7 @@ A meteor that meets the station takes the newest wing, or the core when there ar
 
 - Trips are free and start by themselves when an idle resident who can walk to the silo feels like an outing. So the silo needs homes on its own continent. Up to four go along. The plane leaves when everyone on the way has boarded, or 40 seconds after the first one did.
 - It stays at the station for 40 seconds and rests for 20 after landing.
-- Back home, a traveller is 30 happier for good after the first trip, even past 100. Later trips lift nobody above 30. A star floats beside their head for two minutes.
+- Back home, a traveller is 30 happier, even past 100, until they faint or are extorted. Later trips add nothing more. A star floats beside their head for two minutes.
 - A plane needs a habitation wing of its own, so a second wing only helps a second plane. It also needs power and water to leave, and waits during a repair.
 - Nobody is lost. When their wing or the silo is destroyed, an escape capsule brings everyone down. The plane goes with its silo.
 

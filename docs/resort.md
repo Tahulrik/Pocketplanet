@@ -31,7 +31,7 @@ Each room upgrade costs 1 point.
 
 ## Visitors
 
-When a resort is open and has a free place, a civilian picks it for about one errand in four. Hunger, car shopping and going home come first. A visit is free. A completed stay gives the happiness of the dining hall and the spa together. They keep it, but it lifts nobody above 30.
+When a resort is open and has a free place, a civilian picks it for about one errand in four. Hunger, car shopping and going home come first. A visit is free. A completed stay gives the happiness of the dining hall and the spa together. They keep it as one buff, and another stay adds nothing unless the rooms got better.
 
 On a snowy mountain, a small copy of each visitor takes the lift up and skis down a smooth run that winds down the face of the mountain. Skiers lean with the slope, crouch and throw up snow. Guests who find no free place on the lift stay inside. The lift stands still when nobody is inside.
 

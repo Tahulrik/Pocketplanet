@@ -203,7 +203,7 @@ internal sealed class RoomInspector
 		var benefit = Room.Benefit switch
 		{
 			RoomBenefit.Comfort => "comfort while here",
-			RoomBenefit.Happiness => house is Resort ? "happiness after a stay" : "happiness per visit",
+			RoomBenefit.Happiness => house is Resort ? "happiness after a stay" : "happiness once",
 			RoomBenefit.Sales => "% sale value",
 			RoomBenefit.Reserves => "% reserve recovery",
 			RoomBenefit.Protection => "% damage reduction",

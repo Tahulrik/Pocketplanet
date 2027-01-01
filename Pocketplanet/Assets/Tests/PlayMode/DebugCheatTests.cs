@@ -51,7 +51,7 @@ namespace PocketPlanet.PlayTests
 			Component person = null;
 			yield return Outside(Middle(Here), found => person = found);
 			var mood = Get<object>(Game, "Mood");
-			Call(mood, "Feel", 10, 100);
+			Moods.Become(Get<object>(person, "mood"), 20);
 			int own = Get<int>(Get<object>(person, "mood"), "Happiness");
 			var level = mood.GetType().GetProperty("Fixed", Members);
 			level.SetValue(mood, 100);

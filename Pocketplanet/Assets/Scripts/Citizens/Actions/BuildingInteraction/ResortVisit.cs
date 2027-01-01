@@ -27,7 +27,7 @@ namespace Citizens.Actions
 		{
 			Room = null;
 			if (completed && mood != null)
-				mood.EnjoyHoliday(resort.HappinessBonus);
+				mood.EnjoyOuting(nameof(Resort), resort.HappinessBonus);
 		}
 	}
 }

@@ -5,19 +5,15 @@ using UnityEngine;
 
 namespace Citizens
 {
-	/// <summary>How happy one person is. What happens to them changes it once, and it stays like that until something else happens.</summary>
+	/// <summary>How happy one person is. Every good thing is a buff that lasts until something bad happens.</summary>
 	public partial class PersonMood : MonoBehaviour
 	{
 		const float CheckSeconds = 1f;
 		const float StarSeconds = 120f;
 
 		HomeRoom currentRoom;
-		int happiness = CityScale.Start;
-		/// <summary>How much of their happiness came from the budget.</summary>
-		int fromBudget;
 		float nextChat;
 		float starUntil;
-		bool hasBeenToSpace;
 		float untilCheck;
 		LivingConditions life;
 
@@ -25,7 +21,15 @@ namespace Citizens
 		public bool IsBackFromSpace => Time.time < starUntil;
 		internal int KnownShops => life?.KnownShops ?? 0;
 
-		public int Happiness => GameHandler.Instance != null && GameHandler.Instance.Mood is { Fixed: { } level } ? level : happiness;
+		public int Happiness => GameHandler.Instance != null && GameHandler.Instance.Mood is { Fixed: { } level } ? level
+			: Mathf.Clamp(Sum, CityScale.Lowest, Buffs.HasBeenToSpace ? HappinessRules.SpaceLimit : CityScale.Highest);
+
+		internal Buffs Buffs { get; } = new();
+		/// <summary>What bad events cost and nothing has made up for yet.</summary>
+		internal int Setbacks { get; private set; }
+		/// <summary>Below zero it is what overspending costs.</summary>
+		internal int Budget { get; private set; }
+		int Sum => CityScale.Start + Buffs.Total + Budget - Setbacks;
 
 		void Awake() => untilCheck = Random.value * CheckSeconds;
 
@@ -44,68 +48,110 @@ namespace Citizens
 				return;
 			float passed = CheckSeconds - untilCheck;
 			untilCheck = CheckSeconds;
-			Feel(-life.NoticeTroubles(passed));
-			Feel(life.NoticeShops());
+			Suffer(life.NoticeTroubles(passed));
+			int before = Happiness;
+			life.NoticeShops(Buffs);
+			ShowChange(before);
+			life.NoticeSatellites(PlanetDistricts.Current?.Orbit.Satellites ?? 0, Buffs);
 		}
 
-		/// <summary>
-		/// Something happened that changes how happy this person is, for good. A gain lifts nobody above its limit.
-		/// Use the everyday limit for whatever can happen again and again.
-		/// </summary>
-		internal void Feel(int change, int limit = CityScale.Highest, bool shows = true)
+		/// <summary>Something good happened. A source that is felt already makes up for bad events instead of adding more.</summary>
+		internal void Enjoy(BuffKind kind, string source, int strength)
 		{
-			if (change == 0 || CitySaver.IsLoading)
+			if (strength <= 0 || CitySaver.IsLoading)
 				return;
-			int before = happiness;
-			happiness = change > 0
-				? Mathf.Max(happiness, Mathf.Min(happiness + change, limit))
-				: Mathf.Max(happiness + change, CityScale.Lowest);
-			if (shows)
-				HappinessSymbol.Show(GetComponent<CitizenBehaviour>(), happiness - before);
+			int before = Happiness;
+			Recover(Buffs.Enjoy(kind, source, strength));
+			ShowChange(before);
 		}
 
-		/// <summary>The budget lifts or lowers nobody by more than its limit, however long they have lived here.</summary>
-		internal void FeelBudget(int change)
+		/// <summary>Something bad happened, which costs this much once. Good things make up for it in time.</summary>
+		internal void Suffer(int amount)
 		{
-			int before = fromBudget;
-			fromBudget = Mathf.Clamp(fromBudget + change, -BankReplay.MoraleLimit, BankReplay.MoraleLimit);
-			Feel(fromBudget - before, shows: false);
+			if (amount <= 0 || CitySaver.IsLoading)
+				return;
+			int cost = Mathf.Clamp(Sum - CityScale.Lowest, 0, amount);
+			Setbacks += cost;
+			ShowSymbol(-cost);
 		}
+
+		/// <summary>Fainting and the mafia take away everything good. Only overspending and bad events stay.</summary>
+		internal void LoseBuffs()
+		{
+			int before = Happiness;
+			Buffs.Clear();
+			Budget = Mathf.Min(Budget, 0);
+			life?.LoseShops();
+			Recover(CityScale.Lowest - Sum);
+			ShowChange(before);
+		}
+
+		/// <summary>A bank day. What overspending costs comes back only on budget.</summary>
+		internal void FeelBudget(int change) =>
+			Budget = Mathf.Clamp(Budget + change, -BankReplay.MoraleLimit, BankReplay.MoraleLimit);
+
+		internal void MoveIntoNewHome()
+		{
+			int before = Happiness;
+			Recover(HappinessRules.NewHome);
+			ShowChange(before);
+		}
+
+		internal void BuyAt(int kinds)
+		{
+			int before = Happiness;
+			life?.BuyAt(kinds, Buffs);
+			ShowChange(before);
+		}
+
+		void Recover(int amount) => Setbacks = Mathf.Max(0, Setbacks - Mathf.Max(0, amount));
+
+		void ShowChange(int before) => ShowSymbol(Happiness - before);
+
+		void ShowSymbol(int change) => HappinessSymbol.Show(GetComponent<CitizenBehaviour>(), change);
 
 		public void BeginVisit(HomeRoom room) => currentRoom = room;
 
 		public void EndVisit(bool completed)
 		{
 			if (completed && currentRoom?.Benefit == RoomBenefit.Happiness)
-				Feel(currentRoom.Bonus, HappinessRules.EverydayLimit);
+				Enjoy(BuffKind.Home, currentRoom.Name, currentRoom.Bonus);
 			currentRoom = null;
+			if (completed)
+				WatchTelevision();
 		}
 
-		public void EnjoyHoliday(int bonus) => Feel(bonus, HappinessRules.EverydayLimit);
+		/// <summary>Whoever lost the buff of the satellites gets it back at home.</summary>
+		void WatchTelevision()
+		{
+			int before = Happiness;
+			life?.EnjoySatellites(Buffs);
+			ShowChange(before);
+		}
+
+		internal void EnjoyOuting(string place, int fun) => Enjoy(BuffKind.Outings, place, fun);
 
 		public void EnjoyChat()
 		{
 			if (Time.time < nextChat)
 				return;
 			nextChat = Time.time + HappinessRules.SecondsBetweenChats;
-			Feel(HappinessRules.Chat, HappinessRules.EverydayLimit);
+			Enjoy(BuffKind.Chats, "", HappinessRules.Chat);
 		}
 
-		public void SufferRobbery() => Feel(HappinessRules.Robbed);
+		public void SufferRobbery() => Suffer(HappinessRules.Robbed);
 
 		internal void SeeDestruction()
 		{
 			if (life != null)
-				Feel(-life.SeeDestruction());
+				Suffer(life.SeeDestruction());
 		}
 
-		/// <summary>The first trip is something for life. Later ones are a pleasure like any other.</summary>
 		public void ReturnFromSpace(int boost)
 		{
 			bool hasStar = IsBackFromSpace;
 			starUntil = Time.time + StarSeconds;
-			Feel(boost, hasBeenToSpace ? HappinessRules.EverydayLimit : HappinessRules.SpaceLimit);
-			hasBeenToSpace = true;
+			Enjoy(BuffKind.SpaceStation, "", boost);
 			if (!hasStar)
 				TravellerStar.Show(GetComponent<CitizenBehaviour>());
 		}

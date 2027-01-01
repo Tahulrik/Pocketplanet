@@ -209,9 +209,9 @@ public static class DistrictCheck
             Check(silo.TryBuildRocket(game) && game.gamePoints==before-3,"Paid rocket");
             await Awaitable.WaitForSecondsAsync(RocketYard.BuildSeconds+.4f);
             await Press("Satellite");
-            Check(city.Orbit.Count==1 && city.Orbit.Bonus==0,"No happiness while climbing");
+            Check(city.Orbit.Count==1 && city.Orbit.Satellites==0,"Not in orbit while climbing");
             await Awaitable.WaitForSecondsAsync(RocketFlight.ClimbSeconds+1);
-            Check(city.Orbit.Count==1 && city.Orbit.Bonus==3,"Orbital happiness");
+            Check(city.Orbit.Count==1 && city.Orbit.Satellites==1,"In orbit");
             await Capture("orbit");
             var satellite=GameObject.Find("Communications satellite");
             Vector2 satellitePoint = satellite.transform.position;
@@ -219,7 +219,7 @@ public static class DistrictCheck
             meteor.transform.localScale = new Vector3(2,2,1);
             meteor.transform.position=satellitePoint+Vector2.right*.95f;
             await Awaitable.WaitForSecondsAsync(.13f);
-            Check(city.Orbit.Count==0 && city.Orbit.Bonus==0 && meteor.GetComponent<MeteorImpact>().isDestroyed,
+            Check(city.Orbit.Count==0 && meteor.GetComponent<MeteorImpact>().isDestroyed,
                 $"Mutual destruction (satellites {city.Orbit.Count}, meteor destroyed {meteor.GetComponent<MeteorImpact>().isDestroyed})");
             await Capture("collision");
             await Drag(-.26f);

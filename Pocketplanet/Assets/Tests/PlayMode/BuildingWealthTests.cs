@@ -88,19 +88,18 @@ namespace PocketPlanet.PlayTests
             for (float wait = 0; residents.Count == 0 && wait < 3; wait += Time.deltaTime)
                 yield return null;
             var mood = ((GameObject)residents[0]).GetComponent("PersonMood");
-            var happiness = mood.GetType().GetField("happiness", Any);
 
-            happiness.SetValue(mood, 50);
+            Moods.Become(mood, 50);
             float before = Value(Read(home, "Wealth"));
             Call(growth, "Advance", 12f);
             Assert.AreEqual(before + 4, Value(Read(home, "Wealth")), .001f, "Happy, and everybody earns money while no staff is needed");
 
-            happiness.SetValue(mood, -60);
+            Moods.Become(mood, -60);
             before = Value(Read(home, "Wealth"));
             Call(growth, "Advance", 12f);
             Assert.AreEqual(before, Value(Read(home, "Wealth")), "Unhappy");
 
-            happiness.SetValue(mood, 12);
+            Moods.Become(mood, 12);
             Assert.IsTrue((bool)Call(bank, "SimulateDay", 3), "Over budget");
             before = Value(Read(home, "Wealth"));
             bool settling = (bool)Read(Read(home, "Wealth"), "IsSettling");

@@ -12,7 +12,6 @@ namespace PocketPlanet.PlayTests
 		const string StationName = "Space station";
 
 		static object Station => Get<object>(Orbit, "Station");
-		static int Happiness => Get<int>(Orbit, "Bonus");
 		static int Satellites => Get<int>(Orbit, "Count");
 		static int Wings => Get<int>(Station, "Wings");
 		static bool Exists => Get<bool>(Station, "Exists");
@@ -49,10 +48,8 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual(0, Satellites);
 			Fly(3.9f);
 			Assert.IsNull(Body);
-			Assert.AreEqual(0, Happiness);
 			Fly(.2f);
 			Assert.IsNotNull(Body);
-			Assert.AreEqual(3, Happiness);
 			var place = frame.ToCoord(Body.transform.position);
 			Assert.AreEqual(pad, place.Arc, .01f);
 			Assert.AreEqual(7.5f, place.Height, .1f);
@@ -72,7 +69,6 @@ namespace PocketPlanet.PlayTests
 			PrepareRocket();
 			Assert.IsFalse(Send(StationPart.Habitation));
 			Assert.IsFalse(Send(StationPart.Core));
-			Assert.AreEqual(3, Happiness);
 			var size = Extent();
 			Assert.LessOrEqual(size.x, 7.01f);
 			Assert.LessOrEqual(size.y, 3f);
@@ -109,7 +105,6 @@ namespace PocketPlanet.PlayTests
 			Assert.IsFalse((bool)Call(Orbit, "Launch", silo));
 			Assert.IsTrue(Send(StationPart.Core));
 			Fly(4.1f);
-			Assert.AreEqual(15, Happiness);
 			Assert.AreEqual(4, Satellites);
 			yield return null;
 		}
@@ -154,7 +149,6 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual("Habitation wing", Get<string>(Orbit, "LastLoss"));
 			Assert.IsTrue(Meteor(centre));
 			Assert.IsFalse(Exists);
-			Assert.AreEqual(0, Happiness);
 			Assert.IsFalse(Meteor(centre));
 			yield return null;
 			Assert.IsNull(Body);

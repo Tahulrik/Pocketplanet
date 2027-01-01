@@ -7,7 +7,7 @@ Special guests visit the city for a while, and the city gets something out of it
 - **A suite** is a hotel room turned into a room for one guest or a pair: 10 points, one minute of work, four beds less for tourists. Tap a guest room inside the resort to convert it. The small resort has none to convert.
 - **A guest** stays 4 minutes. Each attraction they see adds 90 seconds once, and more at a bigger theme park. When their time is up the benefit ends at once, and they vanish when nobody looks at or follows them. Following them doesn't make it last longer.
 - **What guests do all day** (`Citizen_Guest.Plan`): between walks they do their own deed for a person or building they come across, see an attraction, drop in at a home or shop (`CityVisit`), or rest. Whatever isn't possible is skipped.
-- **Happiness is given once** to each person they meet (`Meeting`, `PersonMood.Feel`) and is never taken back when they leave.
+- **Happiness is given once** to each person they meet (`Meeting`, `PersonMood.Enjoy`) as a buff that stays when they leave. What a bad guest costs is a bad event (`PersonMood.Suffer`).
 - **Who brings a building** (`GuestProfile.Home`: the time machine and the circus) lives in it. It is no home for residents, and a guest can't be moved or given a job. When their time is up they go back in and are gone.
 - **Attractions** come [by themselves](arrivals.md): casino, zoo, theme park, garden pyramid and star observatory. The theme park and the casino grow to level 3 (`GrowingAttraction`): the park gets a rollercoaster and then a taller one with a loop, the casino more floors and then golden towers, fountains and a roulette wheel. Whatever stands only at one level has a `LevelPart`. Some guests only come when the attraction they like is there.
 

@@ -25,7 +25,7 @@ Doughnut shops from before this that had become a market or dealership keep thei
 
 A shop or restaurant serves the people in its range: 4 to each side on a small plot, 6 on a medium one, 8 on a wide one, on foot. Selecting, placing or moving it shows the range. The bank has no range, and everybody who can get there uses it.
 
-- **Happiness:** every kind of shop that somebody never had in range of their home or workplace makes them 5 happier, once, up to 20. They keep it when the shop is gone. The kinds are general, food, cars, tools, haircuts and electronics. A second shop of the same kind adds nothing. A car plaza counts as food and cars.
+- **Happiness:** every kind of shop that somebody never had in range of their home or workplace makes them 5 happier, once, up to 20. They keep it when the shop is gone, until they faint or the mafia extorts a building they are in. Then that kind counts again after their next visit to one. The kinds are general, food, cars, tools, haircuts and electronics. A second shop of the same kind adds nothing. A car plaza counts as food and cars.
 - **Only while it functions:** it needs power, water, its goods and a worker, and must not burn. When only the worker is missing, for a meal or the walk to work, it goes on for 90 seconds.
 - **Home or work:** a resident gets what their home gets or what the place where they work or last worked gets, whichever is more. Never both.
 - **Shopping:** residents only use shops whose range covers one of those two places. Someone with neither counts from where they stand.

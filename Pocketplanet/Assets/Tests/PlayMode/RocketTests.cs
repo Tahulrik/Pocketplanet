@@ -16,7 +16,7 @@ namespace PocketPlanet.PlayTests
 
 		RocketYard Yard => Get<RocketYard>(silo, "Rockets");
 		int InSpace => Get<int>(Orbit, "Count");
-		int Happiness => Get<int>(Orbit, "Bonus");
+		int Happiness => 3 * Get<int>(Orbit, "Satellites");
 		bool Order() => (bool)Call(silo, "TryBuildRocket", game);
 		bool Launch() => (bool)Call(Orbit, "Launch", silo);
 		void Construct(float seconds) => Call(Get<object>(silo, "Pads"), "Advance", seconds);

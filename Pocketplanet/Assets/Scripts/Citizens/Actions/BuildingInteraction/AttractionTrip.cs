@@ -29,7 +29,7 @@ namespace Citizens.Actions
 			if (Self is Citizen_Guest guest)
 				guest.Enjoy(attraction);
 			else
-				Self.mood.EnjoyHoliday(attraction.Fun);
+				Self.mood.EnjoyOuting(attraction.Key, attraction.Fun);
 		}
 	}
 }
