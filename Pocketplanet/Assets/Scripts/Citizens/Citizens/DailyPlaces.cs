@@ -28,7 +28,9 @@ namespace Citizens
 
 		public bool AreServedBy(Building_Normal_Service shop) => shop.Serves(home) || shop.Serves(work);
 
-		public bool HaveFood => ShopAppeal.HasFood(ShopAppeal.KindsAt(home) | ShopAppeal.KindsAt(work));
+		public bool HaveFood => ShopAppeal.HasFood(ShopKinds);
+
+		public int ShopKinds => home == work ? ShopAppeal.KindsAt(home) : ShopAppeal.KindsAt(home) | ShopAppeal.KindsAt(work);
 
 		public int ShopBonus => home == work ? BonusAt(home) : Mathf.Max(BonusAt(home), BonusAt(work));
 

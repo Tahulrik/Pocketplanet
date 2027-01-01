@@ -23,6 +23,8 @@ internal sealed class BankReplay
 	public int Points { get; private set; }
 	public BudgetEvent Event { get; private set; }
 	public int Morale { get; private set; }
+	/// <summary>How much better or worse this day makes everybody feel.</summary>
+	public int MoraleChange => Remaining < 0 ? -MoraleStep : MoraleStep;
 	public bool Started { get; private set; }
 	public int DayCount => allowance > 0 && ledger.First <= ledger.Last ? (ledger.Last - ledger.First).Days + 1 : 0;
 	public int DayNumber => Started ? NumberFor(Date) : 0;
@@ -69,7 +71,7 @@ internal sealed class BankReplay
 		Today = ledger.On(Date);
 		Balance += Today.Net;
 		Remaining += Today.Net;
-		Morale = Math.Clamp(Morale + (Remaining < 0 ? -MoraleStep : MoraleStep), -MoraleLimit, MoraleLimit);
+		Morale = Math.Clamp(Morale + MoraleChange, -MoraleLimit, MoraleLimit);
 		Points = DailyPoints();
 		Event = SelectEvent();
 	}

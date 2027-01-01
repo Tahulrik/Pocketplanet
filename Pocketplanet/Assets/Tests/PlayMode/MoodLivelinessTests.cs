@@ -70,7 +70,7 @@ namespace PocketPlanet.PlayTests
         }
 
         static void SetMorale(object mood, int morale) =>
-            mood.GetType().GetProperty("BudgetMorale", Any).SetValue(mood, morale);
+            mood.GetType().GetProperty("Fixed", Any).SetValue(mood, morale);
 
         static IEnumerator Watch(Component[] people, float seconds, Action onHop)
         {

@@ -15,7 +15,7 @@ namespace Citizens.Jobs
 				return "In space";
 			if (!post.Employs(person))
 				return Absence(person, post);
-			string overtime = person.Job.Penalty > 0 ? $" · Overworked −{person.Job.Penalty}" : "";
+			string overtime = person.Job.Penalty > 0 ? " · Overworked" : "";
 			return (person.Job.AtWork ? "On shift" : "On the way") + overtime;
 		}
 

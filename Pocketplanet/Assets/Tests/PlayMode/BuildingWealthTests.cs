@@ -100,7 +100,7 @@ namespace PocketPlanet.PlayTests
             Call(growth, "Advance", 12f);
             Assert.AreEqual(before, Value(Read(home, "Wealth")), "Unhappy");
 
-            happiness.SetValue(mood, 50);
+            happiness.SetValue(mood, 12);
             Assert.IsTrue((bool)Call(bank, "SimulateDay", 3), "Over budget");
             before = Value(Read(home, "Wealth"));
             bool settling = (bool)Read(Read(home, "Wealth"), "IsSettling");

@@ -6,6 +6,7 @@ using UnityEngine;
 
 internal sealed class SeekShelter : CitizenAction
 {
+    const float MealSeconds = 12f;
     readonly EntranceRoutes entrances;
     readonly BunkerEntrance entrance;
     readonly Bunker shelter;
@@ -18,8 +19,7 @@ internal sealed class SeekShelter : CitizenAction
     internal BunkerEntrance Entrance => entrance;
     internal bool Holds => Self != null && Self.CurrentAction == this &&
         Self.stats.CurrentStatus is (Status.Alive or Status.Injured);
-    internal int Stress => Inside ? Mathf.Min(70, 4 + 8 * Mathf.Max(0,
-        Mathf.FloorToInt((Time.time - entered) / 12) - shelter.Stores)) : 0;
+    internal bool IsOutOfFood => Inside && Time.time - entered >= MealSeconds * (1 + shelter.Stores);
 
     internal SeekShelter(CitizenBehaviour person, EntranceRoutes entrances, PlanetFrame frame, BunkerEntrance entrance, Bunker shelter)
     {

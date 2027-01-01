@@ -24,6 +24,7 @@ namespace Buildings
 		{
 			Person.HomeBuilding = Promised;
 			Promised.Inhabitants.Add(Person.gameObject);
+			Person.mood.Feel(HappinessRules.NewHome, HappinessRules.EverydayLimit);
 			Person.CurrentAction = new HomeVisit(Person, Promised);
 			if (walking)
 				return;

@@ -9,6 +9,7 @@ namespace Citizens
 		const float OverseasAppeal = .2f;
 		float nextMeal;
 		public bool Hungry => Time.time >= nextMeal;
+		internal float HungryFor => Time.time - nextMeal;
 		public bool OwnsCar { get; private set; }
 
 		internal void Start() => nextMeal = Time.time + Random.Range(40f, 60f);

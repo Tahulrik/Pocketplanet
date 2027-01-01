@@ -85,7 +85,6 @@ public sealed class BankEventHandler : MonoBehaviour
 		if (Current == null)
 			return;
 		Simulating = false;
-		GameHandler.Instance.Mood.BudgetMorale = replay.Morale;
 		DayChanged?.Invoke();
 	}
 
@@ -93,10 +92,13 @@ public sealed class BankEventHandler : MonoBehaviour
 	void CatchUp(IEnumerable<int> numbers, PlayedDay reached)
 	{
 		var days = new List<(int, BudgetEvent)>();
+		var game = GameHandler.Instance;
 		foreach (int day in numbers)
 			if (replay.Seek(day))
+			{
 				days.Add((replay.Points, replay.Event));
-		var game = GameHandler.Instance;
+				game.Mood.FeelBudget(replay.MoraleChange);
+			}
 		news.Add(days, DailyAward.For(replay.Morale, BuildingWorth.OfStandingCity())
 			+ DailyAward.OfInterest(Interest.On(game.gamePoints, game.Treasury.Bank)));
 		game.Income.BeginDay();
@@ -135,6 +137,9 @@ public sealed class BankEventHandler : MonoBehaviour
 		pointsNote = BudgetEffects.Join(pointsNote, note);
 		Outcome = BudgetEffects.Join(Outcome, note);
 	}
+
+	/// <summary>The morale on the day that was played last.</summary>
+	internal int LastMorale() => replay != null && played.HasStarted && replay.Seek(played.Number) ? replay.Morale : 0;
 
 	internal void Save(Saving.SavedValues to)
 	{

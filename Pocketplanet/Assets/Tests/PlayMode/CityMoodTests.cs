@@ -46,11 +46,22 @@ namespace PocketPlanet.PlayTests
             float before = PlanetMood;
             Assert.GreaterOrEqual(before, 0, "A new city starts on the good side");
 
-            mood.GetType().GetProperty("BudgetMorale").SetValue(mood, -75);
-            Assert.AreEqual(happiness - 80, Read(resident, "Happiness"), "Every resident feels the budget");
+            Call(mood, "Feel", -75, 100);
+            Assert.AreEqual(happiness - 75, Read(resident, "Happiness"), "Everybody feels it");
             Call(mood, "Refresh");
             Assert.AreEqual((Convert.ToSingle(Read(mood, "Average")) + 20) / 80, PlanetMood, .001f, "So does the planet");
             Assert.Less(PlanetMood, -.3f);
+        }
+
+        [UnityTest]
+        public IEnumerator ABankDayIsFeltOnce()
+        {
+            yield return LoadCity();
+            int before = (int)Read(resident, "Happiness");
+            Assert.IsTrue((bool)Call(bank, "SimulateDay", 1));
+            Assert.AreEqual(before + 5, Read(resident, "Happiness"), "On budget");
+            Assert.IsTrue((bool)Call(bank, "SimulateDay", 3));
+            Assert.AreEqual(before, Read(resident, "Happiness"), "Over budget");
         }
 
         [UnityTest]

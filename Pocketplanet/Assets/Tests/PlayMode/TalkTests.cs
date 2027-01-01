@@ -70,6 +70,8 @@ namespace PocketPlanet.PlayTests
 			yield return Until(() => Symbols() == 2, 10);
 			Assert.AreEqual(before[0] + 3, Happiness(people[0]));
 			Assert.AreEqual(before[1] + 3, Happiness(people[1]));
+			Call(Get<Component>(people[1], "mood"), "EnjoyChat");
+			Assert.AreEqual(before[1] + 3, Happiness(people[1]), "The next chat comes too soon");
 			Call(Get<Component>(people[1], "mood"), "SufferRobbery");
 			Assert.AreEqual(before[1] - 7, Happiness(people[1]));
 		}

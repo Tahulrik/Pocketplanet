@@ -17,7 +17,8 @@ namespace Buildings
 					continue;
 				int before = ShopAppeal.KindsAt(arc, shop);
 				int after = before | shop.Kinds;
-				if (ShopAppeal.Bonus(after) - ShopAppeal.Bonus(before) is var gained and > 0)
+				int known = before | KnownBy(building);
+				if (ShopAppeal.Bonus(known | shop.Kinds) - ShopAppeal.Bonus(known) is var gained and > 0)
 					found.Add(HappinessEffect.Change(building, gained));
 				if (building is Building_Normal_Residence && ShopAppeal.HasFood(after) && !ShopAppeal.HasFood(before))
 					found.Add(new BuildingEffect(building, EffectKind.Food, "+", true, BuildingEffect.None));
@@ -28,6 +29,17 @@ namespace Buildings
 		{
 			if (candidate.Building is Building_Normal_Residence && !ShopAppeal.HasFood(ShopAppeal.KindsAt(candidate.Arc)))
 				found.Add(new BuildingEffect(null, EffectKind.Food, BuildingEffect.None, false));
+		}
+
+		// The kinds that everybody who lives there has had before.
+		static int KnownBy(Building building)
+		{
+			int? shared = null;
+			if (building is Building_Normal_Residence)
+				foreach (var person in building.Inhabitants)
+					if (person != null && person.TryGetComponent<PersonMood>(out var mood))
+						shared = (shared ?? ~0) & mood.KnownShops;
+			return shared ?? 0;
 		}
 
 		static bool HasPeople(Building building) => building is Building_Normal_Residence || building.Posts > 0;

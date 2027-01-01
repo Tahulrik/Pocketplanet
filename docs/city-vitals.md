@@ -6,6 +6,48 @@ Happiness and wealth are on the main screen, under the planet panel, above and b
 - **Wealth** is the average of all working buildings (`WealthGrowth.Average`). A level is 40 points: Abysmal below -60, Poor below -20, Modest below 20, Comfortable below 60, then Wealthy. It is not the number of power points.
 - **The arrow** compares with 20 seconds ago (`Trend`): green up, red down, a grey bar for steady. Happiness has to move by 1 point, the wealth average by 0.12, which is less than one building growing in a city of fifty.
 
+## What changes happiness
+
+**The rule:** whatever happens to somebody changes their happiness once, and they keep the change. Nothing fades, drains or comes back by itself, and nothing is taken back because its source is gone. Everything goes through `PersonMood.Feel(change, limit)`, or `CityMood.Feel` for everybody. The numbers are in `HappinessRules`.
+
+| Gain | Amount | At most up to |
+| --- | --- | --- |
+| Chat, counted once in 3 minutes | 3 | 30 |
+| Happiness room at home, resort, attraction, guest | its own number | 30 |
+| New home after losing one | 10 | 30 |
+| Each kind of shop they never had near home or work, four kinds at most | 5 | 100 |
+| A bank day on budget, for everybody | 5 | 50 in total from the budget |
+| A satellite or the core of the station reaches orbit, for everybody | 3 | 100 |
+| First trip to space | 30 and more | 130 |
+| Later trips | the same | 30 |
+
+Joys that can come again and again must use `HappinessRules.EverydayLimit` (30), or everybody would end at 100. The limit never lowers anybody who is happier.
+
+| Loss | Amount |
+| --- | --- |
+| Fainting | 10 |
+| Robbed or extorted | 10 |
+| Losing a home | 15 |
+| Losing a job because the workplace is gone | 5 |
+| A bank day over budget, for everybody | 5, at most 50 below zero in total |
+| A satellite or the core is shot down, for everybody | 3 |
+
+**Lasting problems** cost happiness when they begin and when they get worse, not for going on. They count again only after they were gone for two minutes of play (`Trouble`, `LivingConditions`).
+
+| Problem | Amount |
+| --- | --- |
+| Hungry for a minute with no food shop in range | 10 |
+| Factory or plant near the home | see [ranges](building-ranges.md) |
+| Each abandoned building near the home | 10 |
+| Damaged or wrecked home | 5 or 10 |
+| Home on fire | 10 |
+| Home without power or water | 5 |
+| In a bunker, and when its food runs out | 4, then 15 in all |
+| Extra shifts | 10 each, up to 30 |
+| A building destroyed within 2.5 units of them or their home | 5 |
+
+A save from before this rule turns what people felt at that moment into lasting happiness when it is loaded.
+
 ## The land in a bad mood
 
 Everything here follows `WorldMoodController`, the smoothed happiness. Nothing changes until it falls below -20 (`CityScale.Look`), and the land is at its best from 60. `Hellscape` adds the parts. They are decoration: they never block building, walking or driving, and they leave the streets free.

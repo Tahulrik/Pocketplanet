@@ -41,11 +41,9 @@ namespace Citizens.Jobs
 		{
 			if (Person == null)
 				return;
-			int penalty = Penalty;
 			StepOut();
 			Person.Job = null;
 			Person.RestedAt = Time.time + restSeconds;
-			Person.mood.SufferOvertime(penalty);
 		}
 	}
 }

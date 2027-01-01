@@ -25,7 +25,7 @@ Doughnut shops from before this that had become a market or dealership keep thei
 
 A shop or restaurant serves the people in its range: 4 to each side on a small plot, 6 on a medium one, 8 on a wide one, on foot. Selecting, placing or moving it shows the range. The bank has no range, and everybody who can get there uses it.
 
-- **Happiness:** every kind of shop in range of a home or workplace gives the people there 5 happiness, up to 20. The kinds are general, food, cars, tools, haircuts and electronics. A second shop of the same kind adds nothing. A car plaza counts as food and cars.
+- **Happiness:** every kind of shop that somebody never had in range of their home or workplace makes them 5 happier, once, up to 20. They keep it when the shop is gone. The kinds are general, food, cars, tools, haircuts and electronics. A second shop of the same kind adds nothing. A car plaza counts as food and cars.
 - **Only while it functions:** it needs power, water, its goods and a worker, and must not burn. When only the worker is missing, for a meal or the walk to work, it goes on for 90 seconds.
 - **Home or work:** a resident gets what their home gets or what the place where they work or last worked gets, whichever is more. Never both.
 - **Shopping:** residents only use shops whose range covers one of those two places. Someone with neither counts from where they stand.
@@ -35,7 +35,7 @@ Ranges are in `PlotRules`, the numbers for happiness in `ShopAppeal`, and who ma
 
 ## Civilian needs
 
-A civilian gets hungry after 40–60 seconds. Hunger costs 15 happiness until the civilian buys food. Each meal lasts 120 seconds. At the next errand, a hungry civilian looks for affordable food first, in the shops whose range covers their home or work. A civilian without a car can also shop for one. The shop must still be open and offer the product when the customer leaves. The payment goes from the wallet to the till.
+A civilian gets hungry after 40–60 seconds. Somebody who stays hungry for a minute with no food shop in range loses 10 happiness, once. Each meal lasts 120 seconds. At the next errand, a hungry civilian looks for affordable food first, in the shops whose range covers their home or work. A civilian without a car can also shop for one. The shop must still be open and offer the product when the customer leaves. The payment goes from the wallet to the till.
 
 Select a civilian and choose **Info** to see hunger, car ownership and happiness. Ownership lasts for the civilian’s lifetime. Cars have no driving behaviour yet.
 
@@ -52,6 +52,6 @@ The existing budget replay can grant one free shop upgrade and one decline each 
 
 A city with no upgrades to lose skips demotion. Try upgrading a shop before simulating day 4. As with rooms, the city keeps these changes for the current play session. Jumping to a day applies only that day’s outcome.
 
-A grey building with boarded windows and cracked glass still occupies its plot. It cannot serve customers, house residents, burn, reopen or receive upgrades. Each abandoned building lowers happiness by 10 within 2.5 world units, measured from a civilian’s home or from the person if they have no home. Choose **Demolish → Confirm** to free the plot and remove the penalty.
+A grey building with boarded windows and cracked glass still occupies its plot. It cannot serve customers, house residents, burn, reopen or receive upgrades. Each abandoned building costs the people whose home is within 2.5 world units 10 happiness, once. Choose **Demolish → Confirm** to free the plot.
 
 ![Abandoned shops and homes with boarded windows and cracked panes](superpowers/previews/abandoned-buildings.png)

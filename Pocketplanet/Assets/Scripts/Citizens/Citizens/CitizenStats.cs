@@ -47,6 +47,8 @@ namespace Citizens
 				return;
 			Health = Mathf.Clamp (Health - amount, 0, MaxHealth);
 			CheckHealthStatus();
+			if (CurrentStatus == Status.Incapacitated && TryGetComponent<Citizen_Civilian>(out _))
+				GetComponent<PersonMood>().Feel(HappinessRules.Fainted);
 			if (CurrentStatus != Status.Alive)
 				CallForHelp();
 		}

@@ -425,14 +425,17 @@ namespace PocketPlanet.PlayTests
 			}
 			Assert.AreEqual(2, Get<IList>(shop, "PeopleInside").Count);
 			var mood = Get<object>(person, "mood");
-			int happy = Get<int>(mood, "Happiness") - (int)GameType("Buildings.ShopAppeal").GetMethod("Bonus").Invoke(null, new object[] { Get<int>(shop, "Kinds") });
+			yield return new WaitForSeconds(1.1f);
+			int happy = Get<int>(mood, "Happiness");
 			Assert.IsTrue((bool)Call(shop, "TryAbandon"));
+			yield return new WaitForSeconds(1.1f);
 			Assert.AreEqual(happy - 10, Get<int>(mood, "Happiness"));
 			Assert.IsEmpty(Get<IList>(shop, "PeopleInside"));
 			Assert.IsFalse(guests.Take(2).Any(p => Get<bool>(p, "inBuilding")));
 			CheckClosed(shop, stale);
 			Demolish(shop);
-			Assert.AreEqual(happy, Get<int>(mood, "Happiness"));
+			yield return new WaitForSeconds(1.1f);
+			Assert.AreEqual(happy - 10, Get<int>(mood, "Happiness"), "What is done is done");
 			var room = Get<IEnumerable>(Get<object>(home, "Rooms"), "All").Cast<object>().First();
 			var expansion = Actions(home).Single(a => Label(a) == "Upgrade");
 			Assert.IsTrue((bool)Call(home, "TryAbandon"));

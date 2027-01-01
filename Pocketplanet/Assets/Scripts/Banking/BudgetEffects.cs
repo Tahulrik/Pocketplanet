@@ -8,7 +8,7 @@ internal static class BudgetEffects
 	/// <summary>Everything one day does, at once.</summary>
 	public static string Apply(GameHandler game, BankReplay replay)
 	{
-		game.Mood.BudgetMorale = replay.Morale;
+		game.Mood.FeelBudget(replay.MoraleChange);
 		string points = GivePoints(game, replay.Points);
 		return Join(replay.Event == BudgetEvent.None ? StatusOf(replay) : Start(replay.Event, game), points);
 	}

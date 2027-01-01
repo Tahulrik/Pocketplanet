@@ -41,6 +41,7 @@ namespace PocketPlanet.PlayTests
 
 			var person = Resident();
 			var mood = Get<object>(person, "mood");
+			((Behaviour)mood).enabled = false;
 			int happiness = Get<int>(mood, "Happiness");
 			float money = Get<float>(Get<object>(person, "stats"), "MoneyAmount");
 			Send(person, resort);
@@ -60,8 +61,7 @@ namespace PocketPlanet.PlayTests
 			}
 			Assert.AreEqual(peak, highest, 0.1f, "The visitor never reached the peak");
 			Assert.IsFalse(Get<bool>(person, "inBuilding"));
-			int hunger = Get<bool>(Get<object>(person, "Needs"), "Hungry") ? 15 : 0;
-			Assert.AreEqual(happiness - hunger, Get<int>(mood, "Happiness"));
+			Assert.AreEqual(happiness, Get<int>(mood, "Happiness"));
 			Assert.AreEqual(money, Get<float>(Get<object>(person, "stats"), "MoneyAmount"));
 			yield return null;
 			yield return null;
@@ -232,18 +232,15 @@ namespace PocketPlanet.PlayTests
 
 			var person = Resident();
 			var mood = Get<object>(person, "mood");
+			((Behaviour)mood).enabled = false;
+			int before = Get<int>(mood, "Happiness");
 			Send(person, resort);
 			yield return null;
 			yield return null;
 			Time.timeScale = 6f;
 			for (float end = Time.time + 120f; Time.time < end && Inside(resort).Contains(person.gameObject);)
 				yield return null;
-			var holiday = Get<object>(mood, "holiday");
-			Assert.AreEqual(6, (int)Call(holiday, "BonusAt", Time.time));
-			float later = Time.time + 60f;
-			Call(holiday, "Begin", 0, later);
-			Call(holiday, "Begin", 1, later);
-			Assert.AreEqual(0, (int)Call(holiday, "BonusAt", Time.time + 181f), "A weaker stay prolongs a holiday");
+			Assert.AreEqual(before + 6, Get<int>(mood, "Happiness"));
 		}
 
 		static bool UpgradeAtOnce(object room, object game)

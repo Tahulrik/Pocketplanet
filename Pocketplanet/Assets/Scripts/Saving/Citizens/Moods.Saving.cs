@@ -3,70 +3,91 @@ using UnityEngine;
 
 namespace Citizens
 {
-	internal sealed partial class FadingMood
-	{
-		public void Save(SavedValues to, string name, float now)
-		{
-			if (BonusAt(now) > 0)
-				to.Set(name, new[] { gained, now - start });
-		}
-
-		public void Load(SavedValues from, string name, float now)
-		{
-			var felt = from.Numbers(name);
-			if (felt.Length != 2)
-				return;
-			gained = (int)felt[0];
-			start = now - felt[1];
-		}
-	}
-
 	public partial class PersonMood
 	{
 		const string Saved = "happinessPoints";
 		const string SavedFromZero = "happiness";
+		const string FromBudget = "fromBudget";
+		const string SpaceTraveller = "beenToSpace";
+		const string StarLeft = "spaceLeft";
+		const string OldSpaceBoost = "space";
 		const int OldStart = 50;
+
+		bool isFromLiveMoods;
 
 		internal void Save(SavedValues to)
 		{
-			float now = Time.time;
 			to.Set(Saved, happiness);
-			holiday.Save(to, nameof(holiday), now);
-			chat.Save(to, nameof(chat), now);
-			robbery.Save(to, nameof(robbery), now);
-			overtime.Save(to, nameof(overtime), now);
-			if (!IsBackFromSpace)
-				return;
-			to.Set("space", spaceBoost);
-			to.Set("spaceLeft", spaceUntil - now);
+			to.Set(FromBudget, fromBudget);
+			to.Set(SpaceTraveller, hasBeenToSpace);
+			if (IsBackFromSpace)
+				to.Set(StarLeft, starUntil - Time.time);
+			MeetLife();
+			life?.Save(to);
 		}
 
 		internal void Load(SavedValues from)
 		{
-			float now = Time.time;
-			happiness = Mathf.Clamp(SavedHappiness(from), CityScale.Lowest, HappiestFromVisits);
-			holiday.Load(from, nameof(holiday), now);
-			chat.Load(from, nameof(chat), now);
-			robbery.Load(from, nameof(robbery), now);
-			overtime.Load(from, nameof(overtime), now);
-			if (!from.Has("space"))
+			MeetLife();
+			isFromLiveMoods = !LivingConditions.IsIn(from);
+			life?.Load(from);
+			happiness = Mathf.Clamp(SavedHappiness(from), CityScale.Lowest, HappinessRules.SpaceLimit);
+			fromBudget = from.Whole(FromBudget);
+			hasBeenToSpace = from.Flag(SpaceTraveller) || from.Has(OldSpaceBoost);
+			if (!from.Has(StarLeft))
 				return;
-			spaceBoost = from.Whole("space");
-			spaceUntil = now + from.Number("spaceLeft");
+			starUntil = Time.time + from.Number(StarLeft);
 			TravellerStar.Show(GetComponent<CitizenBehaviour>());
+		}
+
+		/// <summary>In older saves most moods were only felt while their cause lasted. Whatever is felt now becomes lasting, so nobody's happiness jumps.</summary>
+		internal void KeepLiveMoods(int budget, int orbit)
+		{
+			if (!isFromLiveMoods || life == null)
+				return;
+			isFromLiveMoods = false;
+			life.NoticeShops();
+			fromBudget = budget;
+			int change = budget + orbit + DailyPlaces.Of(GetComponent<Citizen_Civilian>()).ShopBonus - life.NoticeTroubles(0f);
+			happiness = Mathf.Clamp(happiness + change, CityScale.Lowest, CityScale.Highest);
 		}
 
 		// Older saves went from 0 to 100.
 		int SavedHappiness(SavedValues from) => !from.Has(Saved) && from.Has(SavedFromZero)
 			? from.Whole(SavedFromZero) - OldStart + CityScale.Start
-			: from.Whole(Saved, happiness);
+			: from.Whole(Saved, happiness) + from.Whole(OldSpaceBoost);
+	}
+
+	internal sealed partial class LivingConditions
+	{
+		const string Shops = "knownShops";
+		const string Felt = "troubles";
+		const string BetterFor = "troublesBetter";
+
+		internal static bool IsIn(SavedValues from) => from.Has(Shops);
+
+		internal void Save(SavedValues to)
+		{
+			to.Set(Shops, KnownShops);
+			to.Set(Felt, System.Array.ConvertAll(troubles, trouble => trouble.Felt));
+			to.Set(BetterFor, System.Array.ConvertAll(troubles, trouble => trouble.Better));
+		}
+
+		internal void Load(SavedValues from)
+		{
+			KnownShops = from.Whole(Shops);
+			var felt = from.Wholes(Felt);
+			var better = from.Numbers(BetterFor);
+			for (int i = 0; i < Mathf.Min(troubles.Length, felt.Length, better.Length); i++)
+				troubles[i] = new Trouble(felt[i], better[i]);
+		}
 	}
 
 	public sealed partial class ShoppingNeeds
 	{
 		internal void Save(SavedValues to)
 		{
-			to.Set("nextMeal", Mathf.Max(0f, nextMeal - Time.time));
+			to.Set("nextMeal", nextMeal - Time.time);
 			to.Set("car", OwnsCar);
 		}
 

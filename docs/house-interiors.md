@@ -24,7 +24,7 @@ Wide fronts have two rooms per floor and narrow ones stack their rooms. `HouseCu
 
 Each hit lands in a random room and spills into the next one when that room has nothing left. A room looks damaged below 70% of its share of the building's health and wrecked below 35%. The outside uses the same limits for the whole building, so one room can be wrecked while the building still looks whole. Repairing the building restores every room.
 
-Select a building in the city to see **Damaged** or **Wrecked** after its name. Residents lose 5 happiness in a damaged home and 10 in a wrecked one. A visitor gets the penalty of the building they are in if it is worse than their home's.
+Select a building in the city to see **Damaged** or **Wrecked** after its name. Residents lose 5 happiness in a damaged home and 10 in a wrecked one. It costs that once, when the damage is done.
 
 `RoomDamage` divides the damage between the rooms and `ScarPattern` draws it over the room pictures. Run `InteriorDamageCheck.Run` for captures and `InteriorDamageCheck.Visitors` for the visitor penalty.
 
@@ -69,7 +69,7 @@ Level 2 needs a Comfortable home (20 wealth) and level 3 a Wealthy one (60). Whe
 | Living room | Plush sofa +3 | Fireside lounge +6 | Comfort while relaxing |
 | Kitchen | Breakfast nook +1 | Family table +3 | Happiness after eating |
 
-Comfort ends when the citizen leaves. Visits lift happiness to 60 at most, on a scale from -100 to 100 that starts at 10. An interrupted visit earns no happiness. House expansion transfers furniture through the construction site. Demolition removes it. The game keeps room levels in memory for the current session.
+Comfort ends when the citizen leaves. Visits lift happiness to 30 at most, on a scale from -100 to 100 that starts at 10. An interrupted visit earns no happiness. House expansion transfers furniture through the construction site. Demolition removes it. The game keeps room levels in memory for the current session.
 
 ## Simulation
 

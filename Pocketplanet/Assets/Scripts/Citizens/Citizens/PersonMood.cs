@@ -1,61 +1,75 @@
-﻿using Buildings;
+using Buildings;
 using Citizens.Actions;
+using Saving;
 using UnityEngine;
 
 namespace Citizens
 {
+	/// <summary>How happy one person is. What happens to them changes it once, and it stays like that until something else happens.</summary>
 	public partial class PersonMood : MonoBehaviour
 	{
+		const float CheckSeconds = 1f;
+		const float StarSeconds = 120f;
+
 		HomeRoom currentRoom;
-		public int Comfort => currentRoom?.Benefit == RoomBenefit.Comfort ? currentRoom.Bonus : 0;
 		int happiness = CityScale.Start;
-		// Without this limit, many evenings at home would make up for any budget.
-		const int HappiestFromVisits = 60;
-		const int ChatBonus = 3;
-		const int RobberyPenalty = 10;
-		readonly FadingMood holiday = new();
-		readonly FadingMood chat = new();
-		readonly FadingMood robbery = new();
-		readonly FadingMood overtime = new();
-		const float SpaceSeconds = 120f;
-		int spaceBoost;
-		float spaceUntil;
-		Citizen_Civilian civilian;
+		/// <summary>How much of their happiness came from the budget.</summary>
+		int fromBudget;
+		float nextChat;
+		float starUntil;
+		bool hasBeenToSpace;
+		float untilCheck;
+		LivingConditions life;
 
-		void Start() => civilian = GetComponent<Citizen_Civilian>();
+		public int Comfort => currentRoom?.Benefit == RoomBenefit.Comfort ? currentRoom.Bonus : 0;
+		public bool IsBackFromSpace => Time.time < starUntil;
+		internal int KnownShops => life?.KnownShops ?? 0;
 
-		public int Happiness
+		public int Happiness => GameHandler.Instance != null && GameHandler.Instance.Mood is { Fixed: { } level } ? level : happiness;
+
+		void Awake() => untilCheck = Random.value * CheckSeconds;
+
+		void Start() => MeetLife();
+
+		void MeetLife()
 		{
-			get
-			{
-				var game = GameHandler.Instance;
-				var city = game != null ? game.Mood : null;
-				if (city != null && city.Fixed is { } level)
-					return level;
-				var home = civilian != null ? civilian.HomeBuilding : null;
-				var position = home != null ? home.transform.position : transform.position;
-				int morale = city != null ? city.BudgetMorale : 0;
-				int penalty = game?.AbandonedLots.Unhappiness(position) ?? 0;
-				if (civilian != null && civilian.Needs.Hungry)
-					penalty += 15;
-				if (civilian != null && civilian.CurrentAction is SeekShelter visit)
-					penalty += visit.Stress;
-				if (home != null)
-					penalty += CityGuests.Soften(NeighbourNuisance.At(home));
-				penalty += DamagePenalty(home) + robbery.BonusAt(Time.time)
-					+ (civilian != null ? civilian.Job?.Penalty ?? 0 : 0) + overtime.BonusAt(Time.time);
-				int shops = civilian != null && Reach.Land != null ? DailyPlaces.Of(civilian).ShopBonus : 0;
-				return Mathf.Clamp(happiness + shops + CityGuests.HappinessNow + holiday.BonusAt(Time.time) + chat.BonusAt(Time.time) + morale + (PlanetDistricts.Current?.Orbit.Bonus ?? 0) - penalty, CityScale.Lowest, CityScale.Highest)
-					+ (IsBackFromSpace ? spaceBoost : 0);
-			}
+			if (life == null && TryGetComponent<Citizen_Civilian>(out var resident))
+				life = new LivingConditions(resident);
 		}
 
-		int DamagePenalty(Building home)
+		void Update()
 		{
-			int atHome = home != null ? BuildingDamage.Unhappiness(home) : 0;
-			return Mathf.Max(atHome, civilian != null && civilian.inBuilding && civilian.CurrentAction is BuildingVisit visit &&
-				visit.CurrentActionTarget != null && visit.CurrentActionTarget.TryGetComponent<Building>(out var place)
-				? BuildingDamage.Unhappiness(place) : 0);
+			untilCheck -= Time.deltaTime;
+			if (untilCheck > 0f || life == null || Reach.Land == null || GameHandler.Instance == null || CitySaver.IsLoading)
+				return;
+			float passed = CheckSeconds - untilCheck;
+			untilCheck = CheckSeconds;
+			Feel(-life.NoticeTroubles(passed));
+			Feel(life.NoticeShops());
+		}
+
+		/// <summary>
+		/// Something happened that changes how happy this person is, for good. A gain lifts nobody above its limit.
+		/// Use the everyday limit for whatever can happen again and again.
+		/// </summary>
+		internal void Feel(int change, int limit = CityScale.Highest, bool shows = true)
+		{
+			if (change == 0 || CitySaver.IsLoading)
+				return;
+			int before = happiness;
+			happiness = change > 0
+				? Mathf.Max(happiness, Mathf.Min(happiness + change, limit))
+				: Mathf.Max(happiness + change, CityScale.Lowest);
+			if (shows)
+				HappinessSymbol.Show(GetComponent<CitizenBehaviour>(), happiness - before);
+		}
+
+		/// <summary>The budget lifts or lowers nobody by more than its limit, however long they have lived here.</summary>
+		internal void FeelBudget(int change)
+		{
+			int before = fromBudget;
+			fromBudget = Mathf.Clamp(fromBudget + change, -BankReplay.MoraleLimit, BankReplay.MoraleLimit);
+			Feel(fromBudget - before, shows: false);
 		}
 
 		public void BeginVisit(HomeRoom room) => currentRoom = room;
@@ -63,45 +77,37 @@ namespace Citizens
 		public void EndVisit(bool completed)
 		{
 			if (completed && currentRoom?.Benefit == RoomBenefit.Happiness)
-				happiness = Mathf.Min(HappiestFromVisits, happiness + currentRoom.Bonus);
+				Feel(currentRoom.Bonus, HappinessRules.EverydayLimit);
 			currentRoom = null;
 		}
 
-		public void EnjoyHoliday(int bonus) => holiday.Begin(bonus, Time.time);
+		public void EnjoyHoliday(int bonus) => Feel(bonus, HappinessRules.EverydayLimit);
 
-		public bool IsBackFromSpace => Time.time < spaceUntil;
+		public void EnjoyChat()
+		{
+			if (Time.time < nextChat)
+				return;
+			nextChat = Time.time + HappinessRules.SecondsBetweenChats;
+			Feel(HappinessRules.Chat, HappinessRules.EverydayLimit);
+		}
 
-		// The only thing that lifts someone past 100. A new trip starts the time again and never adds up.
+		public void SufferRobbery() => Feel(HappinessRules.Robbed);
+
+		internal void SeeDestruction()
+		{
+			if (life != null)
+				Feel(-life.SeeDestruction());
+		}
+
+		/// <summary>The first trip is something for life. Later ones are a pleasure like any other.</summary>
 		public void ReturnFromSpace(int boost)
 		{
 			bool hasStar = IsBackFromSpace;
-			React(() =>
-			{
-				spaceBoost = boost;
-				spaceUntil = Time.time + SpaceSeconds;
-			});
+			starUntil = Time.time + StarSeconds;
+			Feel(boost, hasBeenToSpace ? HappinessRules.EverydayLimit : HappinessRules.SpaceLimit);
+			hasBeenToSpace = true;
 			if (!hasStar)
 				TravellerStar.Show(GetComponent<CitizenBehaviour>());
 		}
-
-		/// <summary>A chat soon after another one renews the good mood instead of adding to it, and still shows.</summary>
-		public void EnjoyChat()
-		{
-			chat.Begin(ChatBonus, Time.time);
-			HappinessSymbol.Show(GetComponent<CitizenBehaviour>(), ChatBonus);
-		}
-
-		public void SufferRobbery() => React(() => robbery.Begin(RobberyPenalty, Time.time));
-
-		public void SufferOvertime(int penalty) => React(() => overtime.Begin(penalty, Time.time));
-
-		/// <summary>Lets something happen to this person and shows over their head whether it made them happier or sadder.</summary>
-		public void React(System.Action experience)
-		{
-			int before = Happiness;
-			experience();
-			HappinessSymbol.Show(GetComponent<CitizenBehaviour>(), Happiness - before);
-		}
 	}
 }
-

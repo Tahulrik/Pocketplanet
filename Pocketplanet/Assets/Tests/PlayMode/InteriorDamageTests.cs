@@ -120,12 +120,30 @@ namespace PocketPlanet.PlayTests
             Assert.IsTrue((bool)Call(Object.FindAnyObjectByType(Game("BankEventHandler")), "SimulateDay", 1));
             int whole = (int)Read(mood, "Happiness");
             health.SetValue(building, 30f);
+            Notice(mood, 1);
             Assert.AreEqual(whole - 5, Read(mood, "Happiness"), "Damaged");
+            Notice(mood, 500);
+            Assert.AreEqual(whole - 5, Read(mood, "Happiness"), "It goes on, and costs nothing more");
             health.SetValue(building, 10f);
+            Notice(mood, 1);
             Assert.AreEqual(whole - 10, Read(mood, "Happiness"), "Wrecked");
             health.SetValue(building, 50f);
-            Assert.AreEqual(whole, Read(mood, "Happiness"), "Repaired");
+            Notice(mood, 1);
+            health.SetValue(building, 30f);
+            Notice(mood, 1);
+            Assert.AreEqual(whole - 10, Read(mood, "Happiness"), "Repaired for a moment only");
+            health.SetValue(building, 50f);
+            Notice(mood, 121);
+            health.SetValue(building, 30f);
+            Notice(mood, 1);
+            Assert.AreEqual(whole - 15, Read(mood, "Happiness"), "Damaged anew");
             Object.Destroy(house);
+        }
+
+        static void Notice(object mood, float seconds)
+        {
+            var life = mood.GetType().GetField("life", Any).GetValue(mood);
+            Call(mood, "Feel", -(int)Call(life, "NoticeTroubles", seconds), 100, false);
         }
 
         static IEnumerator LoadCity()

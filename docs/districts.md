@@ -14,7 +14,7 @@ A bunker shelters nobody until it has a **Bunker entrance**, a small surface bui
 
 Tap a bunker for its menu. **Link** joins it to the nearest bunker on the left or right. Links span up to 3.2 units along the rim and cannot cross occupied ground. Tap a tunnel to seal or reopen it. Sealing a passage stops new arrivals from using it. People already inside leave by any entrance that still reaches them.
 
-**Upgrade** adds two beds, twice, or 12 seconds of food before the stress of an extended stay starts to build. Each costs one point. **Level 2** and **Level 3** (5 and 8 points) dig another floor with four beds below the room and add 100 health. The bunker stays open during the work. See [underground levels](superpowers/specs/2027-01-01-three-levels-design.md). **Info** shows health, beds, food and tunnels. Tap a person inside to see their happiness and the penalty for being sheltered.
+**Upgrade** adds two beds, twice, or 12 seconds of food. Each costs one point. **Level 2** and **Level 3** (5 and 8 points) dig another floor with four beds below the room and add 100 health. The bunker stays open during the work. See [underground levels](superpowers/specs/2027-01-01-three-levels-design.md). **Info** shows health, beds, food and tunnels. Tap a person inside to see their happiness and the penalty for being sheltered.
 
 ## Emergencies
 
@@ -22,7 +22,7 @@ Fire, incoming meteors and Blockzilla trigger evacuation. Nearby civilians run t
 
 When every entrance is destroyed, the people inside are trapped. They stay safe, also after the alarm. As soon as the player can't see the bunker they are home, by the same rule as residents who can't walk to a new home (`Sight`). A new entrance lets them walk out. Someone without a home appears on the street above the bunker instead. A continuing fire can renew the alert.
 
-A stay costs 4 happiness immediately. After the first 12 seconds, the penalty rises by 8 every 12 seconds, up to 70. Food reserves delay that increase. The city status strip shows the average happiness of all civilians, which also sets the planet's mood. The shelter penalty ends on exit.
+A stay costs 4 happiness once, and 11 more when the food runs out. There is food for 12 seconds, and each food reserve adds 12. The city status strip shows the average happiness of all civilians, which also sets the planet's mood.
 
 Surface meteors transfer 42% of their damage to nearby bunkers. Blockzilla's footsteps also shake them. A standing bunker can be repaired for one point. At zero health, the bunker releases its occupants and loses its tunnels. Rebuilding costs 2 points, takes as long as a new bunker and resets room upgrades. The collapse itself takes the bunker back to level 1. A new bunker takes 2 minutes. Nobody can shelter in it, and nothing can damage it, until it is finished. Removal frees the entire footprint.
 
@@ -51,13 +51,13 @@ A silo with a free pad shows **Rocket** in its menu. A rocket costs 3 points and
 
 [Under construction](superpowers/previews/rocket-assembly.png) · [One on each pad](superpowers/previews/rocket-both.png) · [Silo menu](superpowers/previews/rocket-menu.png) · [Liftoff](superpowers/previews/rocket-liftoff.png) · [Orbit view](superpowers/previews/rocket-orbit.png)
 
-**Launch** is free. It is in the silo's menu, and asks what the rocket carries: a satellite, or a part of the space station. It needs power and water, no fire, no repair and room for the load. A satellite's rocket climbs for four seconds, releases a satellite and shrinks away. The satellite adds 3 happiness from that moment. Four satellites fit in orbit, counting rockets on their way up. A fifth rocket can wait as a spare. A meteor that collides with a satellite or a climbing rocket destroys both. Its surface blast is skipped and the satellite bonus ends.
+**Launch** is free. It is in the silo's menu, and asks what the rocket carries: a satellite, or a part of the space station. It needs power and water, no fire, no repair and room for the load. A satellite's rocket climbs for four seconds, releases a satellite and shrinks away. The satellite makes everybody 3 happier at that moment. Four satellites fit in orbit, counting rockets on their way up. A fifth rocket can wait as a spare. A meteor that collides with a satellite or a climbing rocket destroys both. Its surface blast is skipped and the satellite bonus ends.
 
 The silo's **Info** shows how many satellites and station wings are up, and what the last meteor took.
 
 ### Space station
 
-The first station rocket builds the core, which adds 3 happiness. Each later one adds a habitation wing, up to four. Each wing has room for the four visitors of one spaceplane. The rocket flies to its dock in four to eight seconds, also from the far side of the planet. Satellites and station parts have separate limits.
+The first station rocket builds the core, which makes everybody 3 happier. Each later one adds a habitation wing, up to four. Each wing has room for the four visitors of one spaceplane. The rocket flies to its dock in four to eight seconds, also from the far side of the planet. Satellites and station parts have separate limits.
 
 There is one station. It stays above the pad its core was launched from, below the satellites. The camera turns to it when a part is launched. **Find station** under **Launch** turns back to it later. Tap it for **Follow** and **Info**.
 
@@ -70,8 +70,8 @@ A meteor that meets the station takes the newest wing, or the core when there ar
 **Upgrade** turns an empty rocket pad into a spaceplane pad for 6 points, plane included. That pad builds no more rockets, also while the work goes on.
 
 - Trips are free and start by themselves when an idle resident who can walk to the silo feels like an outing. So the silo needs homes on its own continent. Up to four go along. The plane leaves when everyone on the way has boarded, or 40 seconds after the first one did.
-- It stays at the station for 40 seconds and rests for 20 after landing. Every visitor adds 3 happiness to the city, at most 12.
-- Back home, a traveller gets 30 extra happiness for two minutes, even past 100. A star floats beside their head.
+- It stays at the station for 40 seconds and rests for 20 after landing.
+- Back home, a traveller is 30 happier for good after the first trip, even past 100. Later trips lift nobody above 30. A star floats beside their head for two minutes.
 - A plane needs a habitation wing of its own, so a second wing only helps a second plane. It also needs power and water to leave, and waits during a repair.
 - Nobody is lost. When their wing or the silo is destroyed, an escape capsule brings everyone down. The plane goes with its silo.
 

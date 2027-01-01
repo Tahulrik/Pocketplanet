@@ -16,7 +16,6 @@ internal sealed class CityGuests : MonoBehaviour
 
     internal static CityGuests Current { get; private set; }
     internal static float UpgradeShareNow => Current != null ? Current.UpgradeShare : 1f;
-    internal static int HappinessNow => 0;
 
     internal IReadOnlyList<Citizen_Guest> All => guests;
     internal float NuisanceShare { get; private set; } = 1f;

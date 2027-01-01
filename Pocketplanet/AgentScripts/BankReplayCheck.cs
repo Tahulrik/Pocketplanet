@@ -20,7 +20,6 @@ public static class BankReplayCheck
 
 		var game = GameHandler.Instance;
 		var days = game.CPRData.GetComponent<BankEventHandler>();
-		var mood = game.Mood;
 		int saved = PlayerPrefs.GetInt("Planet.MockDay.Index", -1);
 		int meteors = 0;
 		void Fired(GameObject meteor) => meteors++;
@@ -30,15 +29,15 @@ public static class BankReplayCheck
 			Check(days.DayCount == 411 && days.DayNumber > 0, "Automatic day load");
 			Check(!days.SimulateDay(0) && !days.SimulateDay(412), "Invalid day rejected");
 			int points = game.gamePoints;
-			Check(days.SimulateDay(1) && game.gamePoints == points + 3 && mood.BudgetMorale == 5, "In budget");
+			Check(days.SimulateDay(1) && game.gamePoints == points + 3, "In budget");
 			Check(days.SimulateDay(5) && game.gamePoints == points + 3 && meteors == 0, "Quiet day without intervening effects");
 			await CheckBank(days);
 			int sites = Object.FindObjectsByType<Building_ConstructionSite>().Length;
-			Check(days.SimulateDay(17) && mood.BudgetMorale == 15 &&
+			Check(days.SimulateDay(17) &&
 				Object.FindObjectsByType<Building_ConstructionSite>().Length == sites + 1, "Surplus starts a home");
 			await CheckRobbery(days);
 			points = game.gamePoints;
-			Check(days.SimulateDay(3) && game.gamePoints == points - 1 && mood.BudgetMorale == 5 && meteors == 1,
+			Check(days.SimulateDay(3) && game.gamePoints == points - 1 && meteors == 1,
 				"Severe deficit launches one meteor");
 			Check(days.SimulateDay(411) && days.DayNumber == 411 && meteors == 1, "Final day without catch-up");
 			Check(PlayerPrefs.GetInt("Planet.MockDay.Index", -1) == saved, "Saved index unchanged");

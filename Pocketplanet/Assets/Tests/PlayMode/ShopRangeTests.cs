@@ -39,7 +39,13 @@ namespace PocketPlanet.PlayTests
 			yield return Build(SmallShop, ArcOf(Home) + 1f);
 			var first = Made;
 			Assert.AreEqual(5, ShopBonus(person));
+			yield return new WaitForSeconds(1.1f);
 			Assert.AreEqual(alone + 5, Happiness(person), 3f, "A chat may have come between");
+			UnityEngine.Object.Destroy(first.gameObject);
+			yield return Build(SmallShop, ArcOf(Home) + 1f);
+			first = Made;
+			yield return new WaitForSeconds(1.1f);
+			Assert.AreEqual(alone + 5, Happiness(person), 3f, "Neither losing it nor another of its kind changes anything");
 			yield return Build(SmallShop, ArcOf(Home) - 1f);
 			Assert.AreEqual(5, ShopBonus(person), "The same kind counts once");
 			int expected = 5;

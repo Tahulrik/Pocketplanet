@@ -191,7 +191,7 @@ namespace PocketPlanet.PlayTests
 			yield return Build("Factory", arc + 3.5f);
 			CollectionAssert.DoesNotContain(Effects(factory, arc + 3f, Home), "Happiness −10", "Only the worst smoke counts");
 			CollectionAssert.Contains(Effects(BuildingOn(Get<GameObject[]>(Game, "SmallHouses")[0]), arc, null), "Happiness −5", "The shop makes up for some of the smoke");
-			CollectionAssert.Contains(Effects(Made, arc + Frame.Circumference / 2f, Home), "Happiness +10", "Moving it away clears the air");
+			CollectionAssert.DoesNotContain(Effects(Made, arc + Frame.Circumference / 2f, Home), "Happiness +10", "Nobody gets back what they lost");
 		}
 
 		[UnityTest]
@@ -206,7 +206,8 @@ namespace PocketPlanet.PlayTests
 			CollectionAssert.IsEmpty(Effects(shop, arc - 3f, Home), "A second one adds nothing");
 			CollectionAssert.Contains(Effects(home, arc, null), "Happiness +5");
 			CollectionAssert.DoesNotContain(Effects(home, arc, null), "Food None");
-			CollectionAssert.IsSubsetOf(new[] { "Happiness −5", "Food None" }, Effects(Made, arc + Frame.Circumference / 2f, Home));
+			CollectionAssert.Contains(Effects(Made, arc + Frame.Circumference / 2f, Home), "Food None");
+			CollectionAssert.DoesNotContain(Effects(Made, arc + Frame.Circumference / 2f, Home), "Happiness −5", "They keep what they enjoyed");
 		}
 
 		[UnityTest]

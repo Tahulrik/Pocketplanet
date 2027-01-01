@@ -6,7 +6,7 @@ Costs 6 points, takes 2 units of any land and needs power and water. The city ne
 
 - It makes one kind of goods: food, cars, tools, hair care or electronics. Food at first; switch it for free under Product in its menu.
 - It supplies shops that sell those goods within an 8 unit drive, bridges included (10 at level 2, 12 at level 3). Its vans drive to the four nearest of them, one after the other (five at level 2, six at level 3). A stocked shop gets 20% more for what it sells, for 90 seconds.
-- Its smoke costs residents 10 happiness when their home is within 4 units on foot. Power and water plants do the same, with 8 and 5. Only the worst of them all counts. Shops and workplaces don't mind.
+- Its smoke costs residents 10 happiness, once, when their home is within 4 units on foot. Power and water plants do the same, with 8 and 5. Only the worst of them all counts. Shops and workplaces don't mind.
 - Without power or water, or on fire, it neither delivers nor smokes.
 
 | Room | Level 2 | Level 3 |

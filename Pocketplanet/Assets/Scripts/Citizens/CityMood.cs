@@ -1,3 +1,5 @@
+using System;
+using Buildings;
 using PocketPlanet.Planet;
 using UnityEngine;
 
@@ -13,11 +15,54 @@ namespace Citizens
 		float elapsed;
 		float? average;
 
-		public int BudgetMorale { get; set; }
 		public int Happiness => Mathf.RoundToInt(Average);
 		internal int? Fixed { get; set; }
 		internal bool IsKnown => Fixed.HasValue || average.HasValue;
-		internal float Average => Fixed ?? average ?? CityScale.Start + BudgetMorale;
+		internal float Average => Fixed ?? average ?? CityScale.Start;
+
+		void OnEnable() => Building.OnDestroyed += MournFor;
+		void OnDisable() => Building.OnDestroyed -= MournFor;
+
+		/// <summary>Something happened to the whole city. See PersonMood.Feel.</summary>
+		internal void Feel(int change, int limit = CityScale.Highest)
+		{
+			if (change != 0)
+				ForEverybody(mood => mood.Feel(change, limit, shows: false));
+		}
+
+		/// <summary>A bank day on or over budget.</summary>
+		internal void FeelBudget(int change) => ForEverybody(mood => mood.FeelBudget(change));
+
+		static void ForEverybody(Action<PersonMood> feel)
+		{
+			foreach (var person in WorldObjects.People)
+				if (person is Citizen_Civilian && person != null && person.mood != null)
+					feel(person.mood);
+		}
+
+		internal void LoseJobsAt(Building place)
+		{
+			foreach (var person in WorldObjects.People)
+				if (person is Citizen_Civilian { Job: { } job } && person != null && job.Place == place)
+					person.mood.Feel(HappinessRules.LostJob);
+		}
+
+		void MournFor(GameObject destroyed)
+		{
+			if (!destroyed.TryGetComponent<Building>(out var building) || building.IsAbandoned)
+				return;
+			LoseJobsAt(building);
+			bool isDemolition = building.Health > 0;
+			if (isDemolition)
+				return;
+			foreach (var person in WorldObjects.People)
+				if (person is Citizen_Civilian && person != null && person.HomeBuilding != building
+					&& (IsNear(person, building) || person.HomeBuilding != null && IsNear(person.HomeBuilding, building)))
+					person.mood.SeeDestruction();
+		}
+
+		static bool IsNear(Component one, Component other) => ((Vector2)(one.transform.position - other.transform.position)).sqrMagnitude
+			<= HappinessRules.NearbyDistance * HappinessRules.NearbyDistance;
 
 		void Start()
 		{

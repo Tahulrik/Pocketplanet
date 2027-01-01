@@ -23,7 +23,14 @@ namespace Buildings
 				Current = null;
 		}
 
+		/// <summary>This person has just lost their home.</summary>
 		public void Displace(Citizen_Civilian person)
+		{
+			person.mood.Feel(HappinessRules.LostHome);
+			FindHomeFor(person);
+		}
+
+		void FindHomeFor(Citizen_Civilian person)
 		{
 			person.HomeBuilding = null;
 			seekers.RemoveAll(seeker => seeker.Person == person);
@@ -38,7 +45,7 @@ namespace Buildings
 
 		public void LetWait(Citizen_Civilian person, Building_ConstructionSite site)
 		{
-			Displace(person);
+			FindHomeFor(person);
 			seekers[^1].Site = site;
 		}
 

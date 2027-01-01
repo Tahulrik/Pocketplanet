@@ -159,9 +159,7 @@ namespace PocketPlanet.PlayTests
 			yield return Board(4);
 			int before = Happiness(people[0]);
 			ReachStation();
-			Assert.AreEqual(15, Bonus);
 			ReturnHome();
-			Assert.AreEqual(3, Bonus);
 			AssertEveryoneIsBack();
 			Assert.IsTrue(people.All(Boosted));
 			Assert.GreaterOrEqual(Happiness(people[0]), Mathf.Min(100, before) + Boost);
@@ -176,13 +174,12 @@ namespace PocketPlanet.PlayTests
 		{
 			yield return Invite(1);
 			var mood = Get<object>(people[0], "mood");
-			mood.GetType().GetField("happiness", Members).SetValue(mood, 200);
-			Assert.AreEqual(100, Happiness(people[0]));
+			mood.GetType().GetField("happiness", Members).SetValue(mood, 100);
 			Call(mood, "ReturnFromSpace", Boost);
 			Call(mood, "ReturnFromSpace", Boost);
 			Assert.AreEqual(100 + Boost, Happiness(people[0]));
-			mood.GetType().GetField("spaceUntil", Members).SetValue(mood, Time.time);
-			Assert.AreEqual(100, Happiness(people[0]));
+			mood.GetType().GetField("starUntil", Members).SetValue(mood, Time.time);
+			Assert.AreEqual(100 + Boost, Happiness(people[0]), "The star goes, the happiness stays");
 		}
 
 		[UnityTest]
@@ -262,19 +259,6 @@ namespace PocketPlanet.PlayTests
 			Tick(60f);
 			StringAssert.Contains("boarding 1", State);
 			Assert.IsTrue(Hidden(people[0]));
-		}
-
-		[UnityTest]
-		public IEnumerator VisitorsAddAtMostTwelve()
-		{
-			yield return Invite(0);
-			Install(SiloPart.RocketPad);
-			AddPart(StationPart.Core);
-			AddPart(StationPart.Habitation);
-			AddPart(StationPart.Habitation);
-			for (int i = 0; i < 2; i++)
-				((Berth)Call(Station, "Reserve")).Visitors = 4;
-			Assert.AreEqual(15, Bonus);
 		}
 
 		[UnityTest]

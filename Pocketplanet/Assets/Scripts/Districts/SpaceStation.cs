@@ -7,8 +7,6 @@ internal sealed partial class SpaceStation
 {
     const float Altitude = 7.5f;
     const int CoreHappiness = 3;
-    const int VisitorHappiness = 3;
-    const int MostVisitorHappiness = 12;
     const float UnfoldSeconds = .6f;
     const float FoldedScale = .3f;
     const float BobHeight = .05f;
@@ -26,8 +24,7 @@ internal sealed partial class SpaceStation
     internal SpaceStation(PlanetFrame frame) => this.frame = frame;
 
     internal bool Exists => plan.HasCore;
-    internal int Bonus => plan.HasCore
-        ? CoreHappiness + Mathf.Min(MostVisitorHappiness, plan.Visitors * VisitorHappiness) : 0;
+    internal int Bonus => plan.HasCore ? CoreHappiness : 0;
     internal int Wings => plan.Count(StationPart.Habitation);
     internal float Arc { get; private set; }
     internal Vector2 Position => frame.ToWorld(new PlanetCoord(Arc, Altitude));
@@ -92,7 +89,7 @@ internal sealed partial class SpaceStation
     }
 
     internal string Describe() =>
-        $"Wings {Wings} / {StationPlan.Places - 1} · Free docks {plan.FreeDocks}\n+{Bonus} happiness\nVisitors {plan.Visitors} / {Wings * Spaceport.Seats}";
+        $"Wings {Wings} / {StationPlan.Places - 1} · Free docks {plan.FreeDocks}\nVisitors {plan.Visitors} / {Wings * Spaceport.Seats}";
 
     internal void Remove()
     {

@@ -28,8 +28,9 @@ namespace Buildings
 				found.Add(Change(target, change));
 		}
 
+		// People keep what they have felt, so nothing is undone when the building goes away again.
 		internal static BuildingEffect Change(Building target, int change) =>
-			new(target, EffectKind.Happiness, Signed(change), change > 0, Signed(-change));
+			new(target, EffectKind.Happiness, Signed(change), change > 0);
 
 		static string Signed(int change) => $"{(change > 0 ? "+" : "−")}{System.Math.Abs(change)}";
 	}

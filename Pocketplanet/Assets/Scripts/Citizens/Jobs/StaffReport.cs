@@ -17,7 +17,7 @@ namespace Citizens.Jobs
 		{
 			if (person.Job is not { Place: not null } job)
 				return "\nNo job";
-			string overtime = job.Penalty > 0 ? $" · Overworked −{job.Penalty}" : "";
+			string overtime = job.Penalty > 0 ? " · Overworked" : "";
 			return $"\n{(job.AtWork ? "At work" : "Works")}: {SelectionNameplate.BuildingName(job.Place)}{overtime}";
 		}
 

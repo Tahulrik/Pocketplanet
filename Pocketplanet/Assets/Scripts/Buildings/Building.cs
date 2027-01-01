@@ -193,6 +193,7 @@ namespace Buildings
 		{
 			if (!CanAbandon)
 				return false;
+			GameHandler.Instance?.Mood.LoseJobsAt(this);
 			IsAbandoned = true;
 			if (TryGetComponent(out HostileCitizenTarget target))
 				target.SetValidTarget(false);
