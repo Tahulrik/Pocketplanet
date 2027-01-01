@@ -34,7 +34,6 @@ sealed class ArchButton
 		graphic = rect.gameObject.AddComponent<ArchGraphic>();
 		button = rect.gameObject.AddComponent<Button>();
 		button.targetGraphic = graphic;
-		DeclinedSound.Attach(button);
 		var colors = button.colors;
 		colors.disabledColor = Color.white;
 		button.colors = colors;
