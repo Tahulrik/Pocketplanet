@@ -25,6 +25,8 @@ internal sealed class HeroArrival : MonoBehaviour
     bool IsFlourishing => !IsPretending && mood.IsKnown && wealth.Average is { } average
         && HeroRules.AreMet(wealth.Buildings.Count(building => building != null && building.Ready), mood.Average, average);
 
+    bool IsWatching => IsOn && !progress.IsEarned && !Saving.CitySaver.IsLoading && !CityInterior.IsOpen;
+
     void Start()
     {
         mood = GetComponent<CityMood>();
@@ -33,12 +35,25 @@ internal sealed class HeroArrival : MonoBehaviour
 
     void Update()
     {
-        if (!IsOn || progress.IsEarned || Saving.CitySaver.IsLoading || CityInterior.IsOpen)
+        if (!IsWatching)
             return;
         untilCheck -= Time.deltaTime;
         if (untilCheck > 0f)
             return;
         untilCheck += HeroRules.CheckSeconds;
+        Check();
+    }
+
+    /// <summary>A day skipped in the debug menu can count like a real one, at once or at a later check.</summary>
+    internal void BeginDay()
+    {
+        progress.BeginDay();
+        if (IsWatching)
+            Check();
+    }
+
+    void Check()
+    {
         if (IsFlourishing)
             CountDay(DateTime.Today);
     }

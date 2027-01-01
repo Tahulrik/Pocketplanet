@@ -36,6 +36,25 @@ public static class DebugMenuCheck
         return report;
     }
 
+    // Skips days without unlimited funds and tells what each one brought.
+    public static async System.Threading.Tasks.Task<string> Days()
+    {
+        if (!Application.isPlaying)
+            return "skipped: not playing";
+        var bank = Object.FindAnyObjectByType<BankEventHandler>();
+        string report = $"day {bank.DayNumber}, points {GameHandler.Instance.gamePoints}, {bank.Outcome}\n";
+        for (int i = 0; i < 6; i++)
+        {
+            int before = GameHandler.Instance.gamePoints;
+            Press("Next bank day");
+            await Awaitable.WaitForSecondsAsync(1.5f);
+            report += $"day {bank.DayNumber}, points {before} to {GameHandler.Instance.gamePoints}, {bank.Outcome}\n";
+            GameHandler.Instance.SpendGamePoint(Mathf.Min(8, GameHandler.Instance.gamePoints));
+        }
+        await Awaitable.WaitForSecondsAsync(12f);
+        return report + $"later: {bank.Outcome}";
+    }
+
     public static string Attack()
     {
         if (!Application.isPlaying)

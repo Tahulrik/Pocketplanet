@@ -3,6 +3,7 @@ using System.Linq;
 using Buildings;
 using Citizens.Jobs;
 using UnityEngine;
+using UnityEngine.UI;
 
 public sealed class DebugMenu : MonoBehaviour
 {
@@ -19,6 +20,7 @@ public sealed class DebugMenu : MonoBehaviour
 	CityHudLayout hud;
 	RectTransform tab;
 	RectTransform panel;
+	RectTransform list;
 
 	void Start()
 	{
@@ -26,6 +28,7 @@ public sealed class DebugMenu : MonoBehaviour
 		canvas = OverlayFactory.CreateOverlay(transform, "Debug menu", SortingOrder);
 		tab = new DebugButton(canvas.transform, "Debug", TabSize, Toggle).Rect;
 		panel = CreatePanel();
+		list = CreateList();
 		AddRows();
 		StackRows();
 		Show(false);
@@ -38,38 +41,65 @@ public sealed class DebugMenu : MonoBehaviour
 		return frame.rectTransform;
 	}
 
+	RectTransform CreateList()
+	{
+		var window = new GameObject("Window", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
+		window.SetParent(panel, false);
+		window.anchorMin = Vector2.zero;
+		window.anchorMax = Vector2.one;
+		window.offsetMin = Vector2.up * Gap;
+		window.offsetMax = Vector2.down * Gap;
+		var content = new GameObject("Rows", typeof(RectTransform)).GetComponent<RectTransform>();
+		content.SetParent(window, false);
+		content.anchorMin = content.anchorMax = content.pivot = new Vector2(.5f, 1);
+		var scroll = panel.gameObject.AddComponent<ScrollRect>();
+		scroll.viewport = window;
+		scroll.content = content;
+		scroll.horizontal = false;
+		scroll.movementType = ScrollRect.MovementType.Clamped;
+		scroll.scrollSensitivity = 40;
+		return content;
+	}
+
 	void AddRows()
 	{
 		var game = GetComponent<GameHandler>();
 		var wealth = GetComponent<WealthGrowth>();
-		rows.Add(new DebugToggle(panel, "God mode", RowWidth, () => GodMode.Enabled, on => GodMode.Enabled = on));
-		rows.Add(new DebugToggle(panel, "Unlimited funds", RowWidth, () => game.UnlimitedFunds, game.SetUnlimitedFunds));
-		rows.Add(new DebugToggle(panel, "Buildings need staff", RowWidth,
+		rows.Add(new DebugToggle(list, "God mode", RowWidth, () => GodMode.Enabled, on => GodMode.Enabled = on));
+		rows.Add(new DebugToggle(list, "Unlimited funds", RowWidth, () => game.UnlimitedFunds, game.SetUnlimitedFunds));
+		rows.Add(new DebugAction(list, "Next bank day", RowWidth, SkipDay));
+		rows.Add(new DebugToggle(list, "Buildings need staff", RowWidth,
 			() => LabourMarket.StaffNeeded, on => LabourMarket.StaffNeeded = on));
-		rows.Add(new DebugChoice<int>(panel, "Happiness", RowWidth,
+		rows.Add(new DebugChoice<int>(list, "Happiness", RowWidth,
 			Levels.Select(level => (level.ToString(), level)).ToArray(),
 			() => game.Mood.Fixed, level => game.Mood.Fixed = level));
-		rows.Add(new DebugChoice<float>(panel, "Wealth", RowWidth,
+		rows.Add(new DebugChoice<float>(list, "Wealth", RowWidth,
 			Levels.Select(level => (level.ToString(), (float)level)).ToArray(),
 			() => wealth.Fixed, level => wealth.Fixed = level));
-		rows.Add(new DebugAction(panel, "Show a rainbow", RowWidth, GetComponent<RainbowSky>().ShowInView));
-		rows.Add(new DebugAction(panel, "Giant robot appears (god mode)", RowWidth, RobotArrival.Summon));
-		rows.Add(new DebugAction(panel, "Thunderstorm here", RowWidth, GetComponent<AirAccidents>().SummonStorm));
-		rows.Add(new DebugAction(panel, "Birds hit the next plane", RowWidth, GetComponent<AirAccidents>().SummonBirds));
-		rows.Add(new DebugAction(panel, "Send a robber", RowWidth, EventHandler.TriggerRobber));
-		rows.Add(new DebugAction(panel, "Send the mafia", RowWidth, EventHandler.TriggerMafia));
+		rows.Add(new DebugAction(list, "Show a rainbow", RowWidth, GetComponent<RainbowSky>().ShowInView));
+		rows.Add(new DebugAction(list, "Giant robot appears (god mode)", RowWidth, RobotArrival.Summon));
+		rows.Add(new DebugAction(list, "Thunderstorm here", RowWidth, GetComponent<AirAccidents>().SummonStorm));
+		rows.Add(new DebugAction(list, "Birds hit the next plane", RowWidth, GetComponent<AirAccidents>().SummonBirds));
+		rows.Add(new DebugAction(list, "Send a robber", RowWidth, EventHandler.TriggerRobber));
+		rows.Add(new DebugAction(list, "Send the mafia", RowWidth, EventHandler.TriggerMafia));
+	}
+
+	void SkipDay()
+	{
+		if (FindAnyObjectByType<BankEventHandler>() is { } bank && bank.SkipDay())
+			GetComponent<HeroArrival>().BeginDay();
 	}
 
 	void StackRows()
 	{
-		float height = Gap;
+		float height = 0;
 		foreach (var row in rows)
 		{
 			row.Rect.anchorMin = row.Rect.anchorMax = row.Rect.pivot = new Vector2(.5f, 1);
 			row.Rect.anchoredPosition = Vector2.down * height;
 			height += row.Rect.sizeDelta.y + Gap;
 		}
-		panel.sizeDelta = new Vector2(RowWidth + 2 * Gap, height);
+		list.sizeDelta = new Vector2(RowWidth, height - Gap);
 	}
 
 	void Update()
@@ -85,7 +115,10 @@ public sealed class DebugMenu : MonoBehaviour
 		float notch = (Screen.height - Screen.safeArea.yMax) / canvas.scaleFactor;
 		float top = Edge + Mathf.Max(notch, hud != null ? hud.TopLeftInset : 0);
 		DockTopLeft(tab, top);
-		DockTopLeft(panel, top + TabSize.y + Gap);
+		top += TabSize.y + Gap;
+		DockTopLeft(panel, top);
+		float room = ((RectTransform)canvas.transform).rect.height - top - Edge;
+		panel.sizeDelta = new Vector2(RowWidth + 2 * Gap, Mathf.Min(list.sizeDelta.y + 2 * Gap, room));
 	}
 
 	static void DockTopLeft(RectTransform rect, float top)

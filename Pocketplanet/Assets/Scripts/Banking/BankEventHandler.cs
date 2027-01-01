@@ -64,7 +64,24 @@ public sealed class BankEventHandler : MonoBehaviour
 		if (played.HasStarted && played.Covers(date))
 			replay.Seek(played.Number);
 		else
-			CatchUp(date);
+			CatchUp(played.NumbersUntil(date, DayCount), played.Next(date, DayCount));
+		ShowDay();
+	}
+
+	/// <summary>Plays the next bank day right away, like a new real day would. False before the first day has been played.</summary>
+	internal bool SkipDay()
+	{
+		if (Current == null || !played.HasStarted)
+			return false;
+		var next = played.Skip(DayCount);
+		CatchUp(new[] { next.Number }, next);
+		nextNews = Time.time;
+		ShowDay();
+		return true;
+	}
+
+	void ShowDay()
+	{
 		if (Current == null)
 			return;
 		Simulating = false;
@@ -73,17 +90,17 @@ public sealed class BankEventHandler : MonoBehaviour
 	}
 
 	/// <summary>Finds the transactions since the last game. They change the city one after another.</summary>
-	void CatchUp(DateTime date)
+	void CatchUp(IEnumerable<int> numbers, PlayedDay reached)
 	{
 		var days = new List<(int, BudgetEvent)>();
-		foreach (int day in played.NumbersUntil(date, DayCount))
+		foreach (int day in numbers)
 			if (replay.Seek(day))
 				days.Add((replay.Points, replay.Event));
 		var game = GameHandler.Instance;
 		news.Add(days, DailyAward.For(replay.Morale, BuildingWorth.OfStandingCity())
 			+ DailyAward.OfInterest(Interest.On(game.gamePoints, game.Treasury.Bank)));
 		game.Income.BeginDay();
-		played = played.Next(date, DayCount);
+		played = reached;
 		pointsNote = null;
 		Outcome = BudgetEffects.StatusOf(replay);
 	}

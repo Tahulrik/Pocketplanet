@@ -39,6 +39,38 @@ namespace PocketPlanet.PlayTests
 		public void TheSameDayBringsNothingNew() => CollectionAssert.IsEmpty(DaysSince(8, 20270110));
 
 		[Test]
+		public void AfterSkippedDays_TheNextRealDayBringsTheOneAfterThem()
+		{
+			object day = DayPlayed(8, 20270109);
+			for (int skipped = 0; skipped < 3; skipped++)
+				day = Call(day, "Skip", 411);
+			CollectionAssert.AreEqual(new[] { 13 }, ((IEnumerable)Call(day, "NumbersUntil", Today, 411)).Cast<int>());
+			Assert.IsTrue((bool)Call(day, "Covers", Today.AddDays(-1)));
+		}
+
+		[Test]
+		public void AfterTheLastDay_SkippingBeginsAgain() =>
+			Assert.AreEqual(1, Get<int>(Call(DayPlayed(410, 20270110), "Skip", 411), "Number"));
+
+		[UnityTest]
+		public IEnumerator EachSkippedDay_PaysItsAward()
+		{
+			var bank = Object.FindAnyObjectByType(GameType("BankEventHandler"));
+			yield return Until(() => Get<int>(bank, "DayNumber") > 0, 60);
+			var news = Get<object>(bank, "news");
+			yield return Until(() => Get<bool>(news, "IsEmpty"), 60);
+			int day = Get<int>(bank, "DayNumber");
+			for (int skipped = 1; skipped <= 2; skipped++)
+			{
+				Set(Game, "gamePoints", 0);
+				Assert.IsTrue((bool)Call(bank, "SkipDay"));
+				Assert.AreEqual(day + skipped, Get<int>(bank, "DayNumber"));
+				yield return Until(() => !Get<bool>(news, "HasAward"), 10);
+				Assert.Greater(Get<int>(Game, "gamePoints"), 0);
+			}
+		}
+
+		[Test]
 		public void AfterYearsAwayTheLastDayReadIsTheDayReached()
 		{
 			var days = DaysSince(8, 20250101);

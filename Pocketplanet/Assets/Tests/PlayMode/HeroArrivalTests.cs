@@ -70,6 +70,19 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator ASkippedDay_CountsAgainOnTheSameDate()
+		{
+			for (int i = 0; i < DaysNeeded; i++)
+			{
+				Assert.AreEqual(0, Heroes);
+				Call(Arrival, "BeginDay");
+				CountDays(0, 1);
+			}
+			yield return null;
+			Assert.AreEqual(1, Heroes);
+		}
+
+		[UnityTest]
 		public IEnumerator ACityThatEarnedHim_GetsHimBack()
 		{
 			CountDays(0, DaysNeeded);

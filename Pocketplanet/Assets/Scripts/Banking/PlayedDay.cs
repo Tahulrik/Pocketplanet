@@ -40,6 +40,9 @@ internal readonly struct PlayedDay
 		return new PlayedDay(Resolve(index, date, stamp, count), stamp);
 	}
 
+	/// <summary>One bank day further on the same real date, so the next real day brings the one after it.</summary>
+	public PlayedDay Skip(int count) => new((index + 1) % count, date);
+
 	/// <summary>A date further ahead than any time zone comes from a wrong clock, and would keep the next day away.</summary>
 	public PlayedDay Believable(DateTime today) =>
 		date > Stamp(today.AddDays(1)) ? new PlayedDay(index, Stamp(today)) : this;

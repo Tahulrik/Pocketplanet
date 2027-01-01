@@ -18,6 +18,9 @@ internal sealed class HeroProgress
         Days++;
     }
 
+    /// <summary>Lets the same real date count once more.</summary>
+    internal void BeginDay() => lastDay = 0;
+
     internal void Save(SavedValues to)
     {
         to.Set("days", Days);
