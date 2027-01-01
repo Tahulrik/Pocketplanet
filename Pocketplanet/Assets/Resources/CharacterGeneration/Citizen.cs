@@ -104,6 +104,7 @@ public class Citizen : MonoBehaviour
 		StartCoroutine(accesories.AssignGlasses());
 		StartCoroutine(accesories.AssignBodyAccessory());
 		StartCoroutine(accesories.AssignFaceAccessory());
+		CitizenStyle.Of(this).Begin();
 
 
 

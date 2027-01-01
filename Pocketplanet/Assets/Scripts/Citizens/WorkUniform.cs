@@ -42,6 +42,20 @@ namespace Citizens
 			Dress(colleague.current);
 		}
 
+		/// <summary>Shows the clothes underneath until <see cref="PutBackOn"/>.</summary>
+		internal bool LayAside()
+		{
+			bool worn = IsWorn;
+			TakeOff();
+			return worn;
+		}
+
+		internal void PutBackOn()
+		{
+			if (!IsWorn && current != null)
+				Dress(current);
+		}
+
 		void Dress(Special uniform)
 		{
 			current = uniform;

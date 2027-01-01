@@ -3,7 +3,7 @@ using UnityEngine;
 
 internal static class CityInterior
 {
-	public static bool IsOpen => HouseInterior.IsOpen || BankDialog.IsOpen || JobWindow.IsOpen;
+	public static bool IsOpen => HouseInterior.IsOpen || BankDialog.IsOpen || CharacterEditor.IsOpen || JobWindow.IsOpen;
 
 	public static bool HasInside(GameObject target) =>
 		target != null && (target.TryGetComponent<Building>(out var building) && HouseInterior.Supports(building)

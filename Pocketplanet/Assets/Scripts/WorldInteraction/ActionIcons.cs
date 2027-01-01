@@ -12,6 +12,7 @@ static class ActionIcons
 	static Sprite inside;
 	static Sprite repair;
 	static Sprite move;
+	static Sprite edit;
 	static Sprite job;
 
 	public static Sprite Inside => inside != null ? inside : inside = UiShapes.Create(Door);
@@ -59,6 +60,22 @@ static class ActionIcons
 		float bar = x < .5f ? .2f - y : -1f;
 		float inside = Mathf.Max(head, bar);
 		return inside < 0f ? Color.clear : inside < .09f ? Ink : Mint;
+	}
+
+	public static Sprite Edit => edit != null ? edit : edit = UiShapes.Create(Pencil);
+
+	// A pencil that leans to the right, with its tip in the lower left corner.
+	static Color Pencil(Vector2 point)
+	{
+		float along = (point.x + point.y) * .707f;
+		float across = Mathf.Abs(point.x - point.y) * .707f;
+		float width = Mathf.Min(.3f, along + 1.1f);
+		float inside = Mathf.Min(width - across, 1f - along);
+		if (inside < 0f)
+			return Color.clear;
+		if (inside < .11f || along < -.88f || Mathf.Abs(along - .55f) < .055f)
+			return Ink;
+		return along > .55f ? Coral : along < -.72f ? new Color32(255, 220, 170, 255) : Mint;
 	}
 
 	static Color Hammer(Vector2 point)

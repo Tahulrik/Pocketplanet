@@ -31,6 +31,6 @@ Wealth shows on buildings, streets and people, and happiness on the land and the
 
 - **Buildings** show their own wealth, in steps of a twentieth of a level (`WealthFacade`). `WealthFacade.shader` paints dirt, damp and missing plaster on the walls of a poor building and mouldings on a rich one, cream first and gold near the top. `FacadeDetails` adds rubbish, weeds and washing, or flower boxes, hedges, lanterns and a carpet, one by one. It needs the windows and the door of the building in `FacadeMap`. Abandoned buildings show none of it.
 - **Streets** take the average of the buildings within 2.5 units, the nearest counting most (`WealthAlongStreet`, drawn in `PlanetSurface.shader`). Empty stretches stay ordinary.
-- **Residents** dress like their home (`WealthOutfit`): rags, patches, their own clothes, a tie or pearls, evening wear. It lies over their own clothes, which stay as they are. A uniform goes before it, and special characters keep their own look. `AgentScripts/make-wealth-outfits.py` draws the pictures.
+- **Residents** dress like their home (`WealthOutfit`): rags, patches, their own clothes, a tie or pearls, evening wear. It lies over their own clothes, which stay as they are. A uniform and clothes picked in the [character editor](character-editor.md) go before it, and special characters keep their own look. `AgentScripts/make-wealth-outfits.py` draws the pictures.
 
 The **Wealth** row in the debug menu sets one level for the whole city.

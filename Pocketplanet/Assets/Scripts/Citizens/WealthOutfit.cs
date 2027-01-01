@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Citizens
 {
-	/// <summary>Dresses a resident in rags or in evening wear, like the home they live in. A uniform goes before it.</summary>
+	/// <summary>Dresses a resident in rags or in evening wear, like the home they live in. A uniform and clothes the player picked go before it.</summary>
 	[DisallowMultipleComponent]
 	[RequireComponent(typeof(Citizen))]
 	internal sealed class WealthOutfit : MonoBehaviour
@@ -15,6 +15,7 @@ namespace Citizens
 
 		CitizenBehaviour person;
 		WorkUniform uniform;
+		CitizenStyle style;
 		Transform ownHat;
 		SpriteRenderer outfit;
 		SpriteRenderer hat;
@@ -26,6 +27,7 @@ namespace Citizens
 		void Start()
 		{
 			person = GetComponent<CitizenBehaviour>();
+			style = CitizenStyle.Of(this);
 			outfit = CreateLayer("Wealth outfit", OutfitOrder);
 			hat = CreateLayer("Wealth hat", HatOrder);
 			ownHat = transform.Find(WorkUniform.LooksPath + "/Accessories/Hat");
@@ -40,6 +42,20 @@ namespace Citizens
 			if (Time.time < nextCheck)
 				return;
 			nextCheck = Time.time + CheckSeconds;
+			Check();
+		}
+
+		/// <summary>Dresses them again after something about them changed.</summary>
+		public void Refresh()
+		{
+			if (outfit == null)
+				return;
+			worn = null;
+			Check();
+		}
+
+		void Check()
+		{
 			if (uniform == null)
 				TryGetComponent(out uniform);
 			var level = person.HomeBuilding != null ? person.HomeBuilding.Wealth.Level : WealthLevel.Modest;
@@ -64,7 +80,7 @@ namespace Citizens
 		void Show()
 		{
 			wasOnDuty = uniform != null && uniform.IsWorn;
-			bool fits = !wasOnDuty && !IsWellKnown;
+			bool fits = !wasOnDuty && !IsWellKnown && !style.HasChosenClothes;
 			outfit.enabled = fits;
 			hat.enabled = fits && (ownHat == null || !ownHat.gameObject.activeInHierarchy);
 		}

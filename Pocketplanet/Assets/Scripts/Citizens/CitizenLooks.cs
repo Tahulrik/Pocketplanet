@@ -10,8 +10,11 @@ namespace Citizens
 		public static void Copy(CitizenBehaviour from, CitizenBehaviour to)
 		{
 			to.name = from.name;
+			if (to.TryGetComponent<Citizen>(out var body) && from.TryGetComponent<Citizen>(out var original))
+				body.gender = original.gender;
 			foreach (string part in Parts)
 				CopyPart(from.transform.Find($"{WorkUniform.LooksPath}/{part}"), to.transform.Find($"{WorkUniform.LooksPath}/{part}"));
+			CitizenStyle.Of(to).CopyFrom(CitizenStyle.Of(from), from);
 		}
 
 		static void CopyPart(Transform from, Transform to)

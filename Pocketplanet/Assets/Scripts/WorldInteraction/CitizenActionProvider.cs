@@ -11,6 +11,8 @@ public class CitizenActionProvider : IContextActionProvider
 		var citizen = target.GetComponent<CitizenBehaviour>();
 		if (!Buried.TryFind(target, out _))
 			yield return new ContextAction("Follow", _ => GameHandler.Instance.CameraController.Follow(citizen.transform), icon: ActionIcons.Follow);
+		if (CharacterEditor.Editable(citizen) is { } person)
+			yield return new ContextAction("Edit", _ => CharacterEditor.Open(person), closesMenu: false, icon: ActionIcons.Edit);
 		if (JobActions.ResidentBehind(citizen) is { } resident)
 			yield return JobActions.For(resident);
 		yield return new ContextAction("Info", menu => menu.ShowInfo(Describe(citizen)), closesMenu: false, icon: ActionIcons.Info);

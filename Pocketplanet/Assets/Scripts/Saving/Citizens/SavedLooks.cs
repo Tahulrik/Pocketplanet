@@ -25,6 +25,8 @@ namespace Saving
 			to.Set("gender", person.gender.ToString());
 			bool bonus = wardrobe.IsBonus(person.gameObject);
 			to.Set("bonus", bonus);
+			if (!bonus)
+				CitizenStyle.Of(person).Save(to);
 			foreach (var (path, layer) in Layers(person))
 			{
 				to.Set(path + Hidden, !layer.gameObject.activeSelf);
@@ -45,6 +47,7 @@ namespace Saving
 			if (!IsComplete(person, from))
 			{
 				person.CreateCitizen();
+				CitizenStyle.Of(person).Load(from);
 				return;
 			}
 			foreach (var (path, layer) in Layers(person))
@@ -55,6 +58,15 @@ namespace Saving
 			}
 			if (from.Flag("bonus"))
 				DressAsBonus(person);
+			else
+				LoadStyle(person, from);
+		}
+
+		static void LoadStyle(Citizen person, SavedValues from)
+		{
+			var style = CitizenStyle.Of(person);
+			style.Begin();
+			style.Load(from);
 		}
 
 		// A picture can be gone after an update, and somebody who had just appeared may not have been dressed yet.
