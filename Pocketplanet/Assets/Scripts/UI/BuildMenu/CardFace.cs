@@ -9,8 +9,8 @@ internal sealed class CardFace
 	const float NameHeight = -104f;
 	const float NameWidth = 244f;
 	const int NameSize = 30;
-	const float SymbolSize = 104f;
-	const float SymbolOnPlot = 84f;
+	const float SymbolSize = 110f;
+	const float SymbolOnPlot = 88f;
 	const float Side = 62f;
 	const float TileSize = 24f;
 	const float TileHeight = -60f;
@@ -30,7 +30,7 @@ internal sealed class CardFace
 		Place(picture.rectTransform, symbol == null ? PictureAlone : PictureBeside, new Vector2(symbol == null ? 0 : Side, Middle));
 		picture.preserveAspect = true;
 		if (symbol != null)
-			Draw("Symbol", symbol, plot.HasValue ? SymbolOnPlot : SymbolSize, new Vector2(-Side, plot.HasValue ? Middle + 14f : Middle));
+			Draw("Symbol", symbol, plot.HasValue ? SymbolOnPlot : SymbolSize, new Vector2(-Side, plot.HasValue ? Middle + 18f : Middle));
 		if (plot is { } size)
 			ShowWidth((int)size + 1);
 		Write(name);
