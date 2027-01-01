@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using NUnit.Framework;
+using PocketPlanet.Planet;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -79,7 +80,7 @@ namespace PocketPlanet.PlayTests
 		{
 			yield return null;
 			var hour = GameType("TestTime").GetProperty("Hour", Members);
-			var sky = Call(GameType("Buildings.Daylight"), "For", Get<object>(GameType("PocketPlanet.Planet.PlanetHost"), "Active"));
+			var sky = Call(GameType("Buildings.Daylight"), "For", PlanetHost.Active);
 			var place = (Vector2)(((Component)sky).transform.position + Camera.main.transform.up);
 			foreach (float chosen in new[] { 270f, 90f, 180f })
 			{
