@@ -12,8 +12,11 @@ internal abstract partial class BuriedBuilding : Damageable, IPlanetOccupant, IL
     const float ArtWidth = .93f;
     const float ArtHeight = .56f;
 
-    public PlanetCoord Foot => new(Arc, -Depth - ArtHeight / 2);
-    public Vector2 Size => new(ArtWidth, ArtHeight);
+    public PlanetCoord Foot => new(Arc, ArtHeight / 2 - Depth - Size.y);
+    public Vector2 Size => new(ArtWidth, ArtHeight + (Level - 1) * BuriedFloor.Height);
+    /// <summary>What every level above the first digs below the room.</summary>
+    internal static Vector2 FloorSize => new(ArtWidth, BuriedFloor.Height);
+    internal static float DepthOfFloor(int level) => Depth + ArtHeight / 2 + (level - 1.5f) * BuriedFloor.Height;
     public abstract int ActionState { get; }
     public string Id => GetEntityId().ToString();
     public OccupantKind Kind => OccupantKind.Building;
@@ -36,8 +39,10 @@ internal abstract partial class BuriedBuilding : Damageable, IPlanetOccupant, IL
         if (!Standing || amount <= 0 || GodMode.Protects(this))
             return;
         Health = Mathf.Max(0, Health - amount);
-        if (!Standing)
-            Collapsed?.Invoke(this);
+        if (Standing)
+            return;
+        LoseLevels();
+        Collapsed?.Invoke(this);
     }
 
     internal bool Repair()

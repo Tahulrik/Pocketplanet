@@ -9,7 +9,7 @@ internal sealed class EntranceRoutes
 {
     readonly ShelterNetwork network;
     readonly OccupancyTrack ground;
-    readonly List<(BunkerEntrance entrance, bool ready, bool open, float arc)> known = new();
+    readonly List<(BunkerEntrance entrance, bool ready, bool open, float arc, float span)> known = new();
     readonly List<EntranceRoute> routes = new();
     bool stale = true;
 
@@ -68,22 +68,25 @@ internal sealed class EntranceRoutes
         return false;
     }
 
-    static (BunkerEntrance, bool, bool, float) StateOf(BunkerEntrance entrance) =>
-        (entrance, entrance.Ready, entrance.Open, Reach.ArcOf(entrance));
+    static (BunkerEntrance, bool, bool, float, float) StateOf(BunkerEntrance entrance) =>
+        (entrance, entrance.Ready, entrance.Open, Reach.ArcOf(entrance), entrance.CorridorSpan);
 
     EntranceRoute RouteFrom(BunkerEntrance entrance)
     {
         float arc = Reach.ArcOf(entrance);
-        var leads = LeadsFrom(arc);
+        var leads = LeadsWithin(arc, entrance.CorridorSpan);
         return new EntranceRoute(entrance, arc, leads, network.Joined(leads));
     }
 
-    /// <summary>The bunkers an entrance there would lead to, nearest first. One that is being built counts.</summary>
-    internal List<Bunker> LeadsFrom(float arc)
+    /// <summary>The bunkers a new entrance there would lead to, nearest first. One that is being built counts.</summary>
+    internal List<Bunker> LeadsFrom(float arc) => LeadsWithin(arc, ShelterNetwork.MaxSpan);
+
+    /// <summary>The same for one with longer corridors.</summary>
+    internal List<Bunker> LeadsWithin(float arc, float span)
     {
         var leads = new List<Bunker>();
         foreach (var bunker in network.Shelters)
-            if (!bunker.HasCollapsed && network.Distance(arc, bunker.Arc) <= ShelterNetwork.MaxSpan
+            if (!bunker.HasCollapsed && network.Distance(arc, bunker.Arc) <= span
                 && Reach.Land.ContinentAt(arc) == Reach.Land.ContinentAt(bunker.Arc) && IsClear(arc, bunker.Arc))
                 leads.Add(bunker);
         leads.Sort((a, b) => network.Distance(arc, a.Arc).CompareTo(network.Distance(arc, b.Arc)));

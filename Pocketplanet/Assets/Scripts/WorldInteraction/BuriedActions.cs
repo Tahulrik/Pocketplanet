@@ -1,5 +1,6 @@
 using System;
 using Buildings;
+using PocketPlanet.Planet;
 using UnityEngine;
 
 /// <summary>What the menus of all buried buildings have in common.</summary>
@@ -12,6 +13,27 @@ static class BuriedActions
 		bool standing = !room.HasCollapsed;
 		return Buy(standing ? "Repair" : "Rebuild", null, standing ? RepairCost : price, ActionIcons.Repair,
 			() => room != null && room.HasCollapsed != standing && (standing ? room.Repair() : room.Rebuild()));
+	}
+
+	/// <summary>The next level, after a question.</summary>
+	internal static ContextAction Grow(BuriedBuilding room, string label, Func<float, ArcRange?> nextReach = null)
+	{
+		int next = room.Level + 1;
+		int price = BuriedRules.PriceOf(next);
+		return new ContextAction(label, menu =>
+			{
+				if (room != null && CanPay(price) && room.Grow())
+				{
+					GameHandler.Instance.SpendGamePoint(price);
+					menu.Close();
+				}
+				else
+					menu.ShowInfo("Upgrade unavailable");
+			}, GameHandler.Instance.PriceTag(price), closesMenu: false, icon: ActionIcons.Upgrade,
+				availableWhen: () => room != null && room.CanGrow && CanPay(price))
+			.AskFirst($"Level {next}\n{room.NextBenefit}\nHealth +{LevelRules.HealthPerLevel}\n"
+				+ $"{WorkTimes.Describe(LevelRules.SecondsFor(next))} of work, for good", open =>
+				SelectedRange.Preview(open && nextReach != null ? room : null, nextReach));
 	}
 
 	internal static ContextAction Info(BuriedBuilding room, Func<string> describe) =>

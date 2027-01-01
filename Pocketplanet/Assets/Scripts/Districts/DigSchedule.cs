@@ -4,7 +4,7 @@ using UnityEngine;
 /// Then tarps are hung. When the work is done the tarps go first and the beams after them.</summary>
 internal readonly struct DigSchedule
 {
-    internal const int Layers = 4;
+    const int MostLayers = 4;
     const float LayersDoneAt = .72f;
     const float TarpsHungAt = .84f;
     const float DiggingShare = .6f;
@@ -14,13 +14,19 @@ internal readonly struct DigSchedule
     readonly float progress;
     readonly float secondsSince;
 
+    internal int Layers { get; }
+
     internal bool IsFinished => progress >= 1;
     internal bool IsCleared => IsFinished && secondsSince >= SecondsToUncover + SecondsToClear;
 
     /// <param name="progress">Of the work, from 0 to 1.</param>
     /// <param name="secondsSince">How long ago the work was finished.</param>
-    internal DigSchedule(float progress, float secondsSince)
+    internal DigSchedule(float progress, float secondsSince) : this(progress, secondsSince, MostLayers) { }
+
+    /// <param name="layers">A low floor is dug in fewer.</param>
+    internal DigSchedule(float progress, float secondsSince, int layers)
     {
+        Layers = layers;
         this.progress = progress;
         this.secondsSince = secondsSince;
     }

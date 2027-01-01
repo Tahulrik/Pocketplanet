@@ -19,13 +19,14 @@ namespace Buildings
 
 		internal int Level { get; private set; } = 1;
 		internal IWorkInProgress Work => work;
+		internal int NextPrice => plan.PriceOf(Level + 1);
 		internal bool CanGrow => Level < LevelRules.Highest && building.Ready && !building.IsOnFire && !building.IsUnderWork;
 
 		internal bool TryGrow(GameHandler payer)
 		{
-			if (!CanGrow || payer == null || payer.gamePoints < LevelRules.PriceOf(Level + 1))
+			if (!CanGrow || payer == null || payer.gamePoints < NextPrice)
 				return false;
-			payer.SpendGamePoint(LevelRules.PriceOf(Level + 1));
+			payer.SpendGamePoint(NextPrice);
 			Begin();
 			return true;
 		}

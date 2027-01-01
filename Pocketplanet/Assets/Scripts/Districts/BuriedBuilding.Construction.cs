@@ -3,20 +3,18 @@ using UnityEngine;
 
 internal abstract partial class BuriedBuilding : IWorkInProgress
 {
-    float secondsNeeded;
-    float worked;
+    TimedWork construction;
 
     /// <summary>Until it is finished it shelters, stores and powers nothing.</summary>
-    internal bool IsUnderConstruction => worked < secondsNeeded;
+    internal bool IsUnderConstruction => construction is { IsDone: false };
     internal bool HasCollapsed => Health <= 0;
     protected abstract float BuildSeconds { get; }
-    public float Progress => IsUnderConstruction ? worked / secondsNeeded : 1;
-    public float SecondsLeft => Mathf.Max(0, secondsNeeded - worked) / WorkTimes.Pace(secondsNeeded);
+    public float Progress => construction?.Progress ?? 1;
+    public float SecondsLeft => construction?.SecondsLeft ?? 0;
 
     internal void BeginConstruction(float progress = 0)
     {
-        secondsNeeded = BuildSeconds;
-        worked = Mathf.Clamp01(progress) * secondsNeeded;
+        construction = new TimedWork(BuildSeconds, progress);
         Restored?.Invoke();
     }
 
@@ -30,9 +28,12 @@ internal abstract partial class BuriedBuilding : IWorkInProgress
 
     void Update()
     {
-        if (!IsUnderConstruction || Saving.CitySaver.IsLoading)
+        if (Saving.CitySaver.IsLoading)
             return;
-        worked += Time.deltaTime * WorkTimes.Pace(secondsNeeded);
+        WorkOnGrowth();
+        if (!IsUnderConstruction)
+            return;
+        construction.Advance(Time.deltaTime);
         if (IsUnderConstruction)
             return;
         AudioManager.Active?.At(Cue.Build, transform.position, .42f);

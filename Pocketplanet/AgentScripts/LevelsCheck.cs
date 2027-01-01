@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text;
@@ -16,6 +17,7 @@ public static class LevelsCheck
 	public static Task<string> Power() => Life("Utilities/PowerPlant");
 	public static Task<string> Water() => Life("Utilities/WaterPlant");
 	public static Task<string> Bank() => Life("Special/Building_Small_Bank");
+	public static Task<string> Entrance() => Life("Landmarks/BunkerEntrance");
 	public static Task<string> Harbor() => Life("Landmarks/Harbor");
 	public static Task<string> Airport() => Life("Landmarks/Airport");
 	public static Task<string> Factory() => Life("Landmarks/Factory");
@@ -61,6 +63,97 @@ public static class LevelsCheck
 		await Awaitable.WaitForSecondsAsync(1f);
 		await Shoot("Utilities-award");
 		return log.Append("done").ToString();
+	}
+
+	static object City => typeof(Building).Assembly.GetType("PlanetDistricts").GetProperty("Current", Any).GetValue(null);
+
+	static void LookAt(float arc, float height)
+	{
+		var frame = (PlanetFrame)Hidden(Hidden(City, "Planet"), "Frame");
+		Object.FindAnyObjectByType<CameraController>().FocusOn((Vector3)frame.ToWorld(new PlanetCoord(arc, height)));
+	}
+
+	/// <summary>Bunker, vault and generator grow twice. The pictures show each level, and the work halfway.</summary>
+	public static async Task<string> Underground()
+	{
+		Begin();
+		var rooms = Object.FindObjectsByType<Damageable>().Where(one => one.GetType().Name is "Bunker" or "Vault" or "Generator").ToArray();
+		log.AppendLine($"rooms {rooms.Length}");
+		foreach (var bunker in rooms.Where(one => one.GetType().Name == "Bunker"))
+			log.AppendLine("drill " + Call(Hidden(City, "Emergency"), "CallDrill", bunker));
+		foreach (var room in rooms)
+		{
+			string name = room.GetType().Name;
+			LookAt((float)Hidden(room, "Arc"), -.8f);
+			await Awaitable.WaitForSecondsAsync(1.5f);
+			await Shoot($"{name}-1");
+			for (int level = 2; level <= 3; level++)
+			{
+				var upgrade = ((IEnumerable<ContextAction>)Call(System.Activator.CreateInstance(typeof(Building).Assembly.GetType(name + "ActionProvider"), true), "ActionsFor", room.gameObject)).First(one => one.Label == "Upgrade");
+				Describe(upgrade, "  ");
+				log.AppendLine($"grow {Call(room, "Grow")}");
+				var work = Hidden(room, "Growth");
+				Call(work, "Advance", (float)Hidden(work, "SecondsLeft") * .9f);
+				await Awaitable.WaitForSecondsAsync(.3f);
+				await Shoot($"{name}-{level}-dig");
+				Call(work, "Advance", 1000f);
+				await Awaitable.WaitForSecondsAsync(2.3f);
+				await Shoot($"{name}-{level}");
+				log.AppendLine($"{name} level {Hidden(room, "Level")} health {room.Health}/{room.MaxHealth} size {Hidden(room, "Size")} capacity {Hidden(room, "Capacity")} room {Hidden(room, "Room")} tank {Hidden(room, "Tank")} fuel {Hidden(room, "Fuel")} total {Hidden(Hidden(GameHandler.Instance, "Treasury"), "Capacity")}");
+			}
+		}
+		return log.Append("done").ToString();
+	}
+
+	/// <summary>How the underground rooms behave: questions, range, saving, a collapse during the work and entrances that reach further.</summary>
+	public static async Task<string> UndergroundRules()
+	{
+		Begin();
+		var bunker = One("Bunker");
+		var generator = One("Generator");
+		var vault = One("Vault");
+		await Ask(generator, "generator", "Upgrade");
+		await Ask(vault, "vault", "Upgrade");
+		await Ask(bunker, "bunker-choices", "Upgrade");
+		await Ask(bunker, "bunker", "Upgrade", "Level 2");
+		log.AppendLine($"grow {Call(bunker, "Grow")} work {Hidden(Hidden(bunker, "Work"), "SecondsLeft")}");
+		await Awaitable.WaitForSecondsAsync(.5f);
+		await Shoot("bunker-work");
+		foreach (float span in new[] { 3.2f, 4.2f, 5.2f })
+			log.AppendLine($"places within {span}: {Enumerable.Range(0, 480).Count(step => ((System.Collections.ICollection)Call(Hidden(City, "Entrances"), "LeadsWithin", step * .1f, span)).Count > 0)}");
+		Call(vault, "Grow");
+		Call(Hidden(vault, "Growth"), "Advance", 1000f);
+		await Awaitable.WaitForSecondsAsync(.3f);
+		Call(vault, "Grow");
+		await Awaitable.WaitForSecondsAsync(.5f);
+		await Shoot("vault-both");
+		var record = System.Activator.CreateInstance(typeof(Building).Assembly.GetType("Saving.SavedValues"), true);
+		Call(vault, "Save", record);
+		Call(vault, "TakeDamage", 1000f);
+		await Awaitable.WaitForSecondsAsync(.5f);
+		log.AppendLine($"collapsed level {Hidden(vault, "Level")} max {vault.MaxHealth} growth {Hidden(vault, "Growth")} size {Hidden(vault, "Size")}");
+		await Shoot("vault-collapsed");
+		Call(vault, "Load", record);
+		await Awaitable.WaitForSecondsAsync(.5f);
+		log.AppendLine($"loaded level {Hidden(vault, "Level")} health {vault.Health}/{vault.MaxHealth} growth {Hidden(Hidden(vault, "Growth"), "Progress")}");
+		await Shoot("vault-loaded");
+		return log.Append("done").ToString();
+	}
+
+	static Damageable One(string kind) => Object.FindObjectsByType<Damageable>().First(one => one.GetType().Name == kind);
+
+	static async Task Ask(Component room, string name, params string[] buttons)
+	{
+		LookAt((float)Hidden(room, "Arc"), -.8f);
+		await Awaitable.WaitForSecondsAsync(1.5f);
+		Object.FindAnyObjectByType<WorldTapSelector>().Selection.Select(room.gameObject);
+		await Awaitable.WaitForSecondsAsync(.6f);
+		foreach (string button in buttons)
+		{
+			Press(button);
+			await Awaitable.WaitForSecondsAsync(.6f);
+		}
+		await Shoot("ask-" + name);
 	}
 
 	/// <summary>Whether somebody at a power plant is let go once it needs nobody.</summary>

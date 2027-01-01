@@ -8,7 +8,7 @@ internal static class LandmarkActions
 		var growth = plan.Growth;
 		int next = growth.Level + 1;
 		string health = building.TakesDamage ? $"Health +{LevelRules.HealthPerLevel}\n" : "";
-		int price = LevelRules.PriceOf(next);
+		int price = growth.NextPrice;
 		return new ContextAction("Upgrade", menu =>
 			{
 				if (building != null && growth.TryGrow(GameHandler.Instance))

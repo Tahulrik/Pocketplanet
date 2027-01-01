@@ -7,6 +7,7 @@ internal sealed class Treasury
     internal const int Pocket = 10;
     /// <summary>At level 1. LevelRules has the others.</summary>
     internal const int BankRoom = 20;
+    /// <summary>At level 1. BuriedRules has the others.</summary>
     internal const int VaultRoom = 10;
 
     readonly CityFinances city;
@@ -30,7 +31,7 @@ internal sealed class Treasury
 
     internal int Capacity => BaseRoom + ExtraRoom;
 
-    static int ExtraRoom => PlanetDistricts.Current != null ? PlanetDistricts.Current.Vaults.Standing * VaultRoom : 0;
+    static int ExtraRoom => PlanetDistricts.Current != null ? PlanetDistricts.Current.Vaults.Room : 0;
 
     internal int BaseRoom => Bank is { } bank ? bank.PointRoom : Pocket;
 

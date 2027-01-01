@@ -103,6 +103,15 @@ namespace Buildings
             return map;
         }
 
+        static FacadeMap BunkerEntrance(int floors)
+        {
+            var map = new FacadeMap(null, 200, 30, 200, 230).WithLeaves(0);
+            for (int floor = 0; floor < floors; floor++)
+                foreach (int x in floor == 0 ? new[] { 90, 440 } : new[] { 90, 260, 440 })
+                    map.windows.Add(Opening(x, floor == 0 ? 160 : 210 + 150 * floor, 70, 90));
+            return map;
+        }
+
         static void AddShops(Dictionary<string, FacadeMap> maps)
         {
             var medium = new FacadeMap("ShopMedium", 400, 30).Row(80, 130, 250, 570).Floors(90, 160, 4, 1);
@@ -163,10 +172,6 @@ namespace Buildings
                 foreach (int x in new[] { 440, 550, 660 })
                     tallSilo.windows.Add(Opening(x, y, 100, 100));
 
-            var entrance = new FacadeMap(null, 200, 30, 200, 230).WithLeaves(0);
-            foreach (int x in new[] { 90, 440 })
-                entrance.windows.Add(Opening(x, 160, 70, 90));
-
             var lodge = new FacadeMap(null, 320, 30).Row(110, 90, 570).Row(340, 330);
             var hotel = new FacadeMap(null, 320, 30)
                 .Row(110, 90, 570).Row(310, 90, 570).Row(450, 90, 330, 570).Row(610, 330);
@@ -208,7 +213,7 @@ namespace Buildings
                 ["AirportSmall"] = new FacadeMap(null, 110, 60, 180, 200).Row(100, 330, 450, 570),
                 ["HarborSmall"] = new FacadeMap(null, 300, 50, 160, 220).Row(130, 110),
                 ["SubwayStationSmall"] = new FacadeMap(null, 140, 30, 280).WithLeaves(0),
-                ["BunkerEntrance"] = entrance,
+                ["BunkerEntrance"] = BunkerEntrance(1), ["BunkerEntrance2"] = BunkerEntrance(2), ["BunkerEntrance3"] = BunkerEntrance(3),
                 ["Bank"] = Bank(3),
                 ["FireStationSmall"] = SmallStation(44),
                 ["HospitalSmall"] = SmallStation(102),

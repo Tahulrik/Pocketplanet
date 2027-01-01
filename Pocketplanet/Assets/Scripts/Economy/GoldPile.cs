@@ -27,5 +27,5 @@ internal sealed class GoldPile
     }
 
     internal int BarsIn(Vault vault) =>
-        vault.Standing ? Mathf.Clamp(Bars - game.Treasury.BaseRoom - yard.StandingBefore(vault) * Treasury.VaultRoom, 0, Treasury.VaultRoom) : 0;
+        vault.Standing ? Mathf.Clamp(Bars - game.Treasury.BaseRoom - yard.RoomBefore(vault), 0, vault.Room) : 0;
 }

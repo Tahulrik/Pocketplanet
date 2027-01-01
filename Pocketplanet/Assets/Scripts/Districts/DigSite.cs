@@ -1,7 +1,7 @@
 using Buildings;
 using UnityEngine;
 
-/// <summary>Something being built underground.</summary>
+/// <summary>Something being built or extended underground.</summary>
 internal sealed class DigSite
 {
     readonly IWorkInProgress work;
@@ -12,14 +12,16 @@ internal sealed class DigSite
     public bool IsOver => Schedule.IsCleared;
     /// <summary>Work that was given up just leaves the ground as it was.</summary>
     public bool IsFinished => Schedule.IsFinished;
-    DigSchedule Schedule => new(work.Progress, secondsSince);
+    DigSchedule Schedule => new(work.Progress, secondsSince, view.Layers);
+    internal MonoBehaviour Place { get; }
 
-    public DigSite(RectTransform parent, IWorkInProgress work, Vector2 size)
+    public DigSite(RectTransform parent, MonoBehaviour place, IWorkInProgress work, Vector2 size)
     {
+        Place = place;
         this.work = work;
         Root = OverlayFactory.CreateRect(parent, "Dig site");
         Root.sizeDelta = size;
-        view = DigView.Create(Root);
+        view = DigView.Create(Root, work is TimedWork);
     }
 
     public void Draw()

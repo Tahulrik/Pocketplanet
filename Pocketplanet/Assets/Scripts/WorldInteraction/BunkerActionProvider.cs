@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Buildings;
 using PocketPlanet.Planet;
 using UnityEngine;
 
@@ -20,7 +21,7 @@ sealed class BunkerActionProvider : IContextActionProvider
 			yield return BuriedActions.Repair(bunker, Bunker.Price);
 		if (bunker.Standing)
 		{
-			if (bunker.CanImprove(false) || bunker.CanImprove(true))
+			if (CanImprove(bunker) || bunker.Level < LevelRules.Highest)
 				yield return Upgrade(bunker);
 			var links = Links(city.Network, bunker).ToList();
 			if (links.Count > 0)
@@ -31,14 +32,18 @@ sealed class BunkerActionProvider : IContextActionProvider
 		yield return BuriedActions.Demolish(() => city.Network.Remove(bunker));
 	}
 
+	static bool CanImprove(Bunker bunker) => bunker.CanImprove(false) || bunker.CanImprove(true);
+
 	static ContextAction Upgrade(Bunker bunker)
 	{
 		var choices = new List<ContextAction>();
 		if (bunker.CanImprove(false))
-			choices.Add(BuriedActions.Buy("Beds", "+2 beds", ImprovementCost, DistrictArt.Tile(3), () => bunker != null && bunker.Improve(false), () => bunker != null && bunker.CanImprove(false)));
+			choices.Add(BuriedActions.Buy("Beds", $"{ImprovementCost} pt · +2 beds", ImprovementCost, DistrictArt.Tile(3), () => bunker != null && bunker.Improve(false), () => bunker != null && bunker.CanImprove(false)));
 		if (bunker.CanImprove(true))
-			choices.Add(BuriedActions.Buy("Food stores", "+12 s", ImprovementCost, DistrictArt.Tile(1), () => bunker != null && bunker.Improve(true), () => bunker != null && bunker.CanImprove(true)));
-		return new ContextAction("Upgrade", choices, ActionIcons.Upgrade, $"{ImprovementCost} pt", () => BuriedActions.CanPay(ImprovementCost));
+			choices.Add(BuriedActions.Buy("Food stores", $"{ImprovementCost} pt · +12 s", ImprovementCost, DistrictArt.Tile(1), () => bunker != null && bunker.Improve(true), () => bunker != null && bunker.CanImprove(true)));
+		if (bunker.Level < LevelRules.Highest)
+			choices.Add(BuriedActions.Grow(bunker, $"Level {bunker.Level + 1}"));
+		return new ContextAction("Upgrade", choices, ActionIcons.Upgrade, available: () => choices.Any(choice => choice.IsAvailable));
 	}
 
 	// The planet turns upright under the camera, so a rising arc runs to the left.

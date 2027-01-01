@@ -11,6 +11,9 @@ namespace Buildings
 		/// <summary>What the next level brings, for the question that comes first.</summary>
 		string NextBenefit { get; }
 
+		/// <summary>What reaching that level costs.</summary>
+		int PriceOf(int level) => LevelRules.PriceOf(level);
+
 		/// <summary>The height of the front its rooms were measured on.</summary>
 		float RoomFrontHeight { get; }
 

@@ -13,7 +13,8 @@ internal sealed class DigView : MaskableGraphic
     const int Beam = 4;
     const int Plate = 6;
     const int Bays = 2;
-    const int TarpRows = 2;
+    const int LowestLayer = 14;
+    const int MostLayers = 4;
     const int BeamsPerLayer = Bays + 1 + Bays;
 
     static readonly Color32 Hollow = new(25, 26, 42, 255);
@@ -21,7 +22,12 @@ internal sealed class DigView : MaskableGraphic
     static readonly Color32 Ink = new(39, 49, 74, 255);
     static readonly Color32 Steel = new(104, 124, 158, 255);
     static readonly Color32 SteelLight = new(168, 186, 210, 255);
-    static readonly Color32[] Tarp =
+    static readonly Color32[] GreenTarp =
+    {
+        new(18, 60, 44, 255), new(24, 84, 58, 255), new(36, 124, 82, 255), new(60, 158, 104, 255), new(132, 206, 152, 255),
+        new(255, 245, 219, 255)
+    };
+    static readonly Color32[] BlueTarp =
     {
         new(22, 34, 72, 255), new(27, 54, 122, 255), new(39, 84, 178, 255), new(60, 118, 214, 255), new(118, 170, 240, 255),
         new(255, 245, 219, 255)
@@ -30,10 +36,15 @@ internal sealed class DigView : MaskableGraphic
     int columns;
     int rows;
     int across;
+    Color32[] tarp;
+    int TarpRows => Layers > 1 ? 2 : 1;
+
+    internal int Layers { get; private set; }
     int version;
     DigSchedule schedule;
 
-    public static DigView Create(RectTransform parent)
+    /// <param name="extends">Blue is for something new and green for an upgrade, as above the ground.</param>
+    public static DigView Create(RectTransform parent, bool extends)
     {
         var rect = OverlayFactory.CreateRect(parent, "Dig view");
         rect.sizeDelta = parent.sizeDelta;
@@ -41,6 +52,8 @@ internal sealed class DigView : MaskableGraphic
         view.raycastTarget = false;
         view.columns = Mathf.RoundToInt(rect.sizeDelta.x / Pixel);
         view.rows = Mathf.RoundToInt(rect.sizeDelta.y / Pixel);
+        view.Layers = Mathf.Clamp(view.rows / LowestLayer, 1, MostLayers);
+        view.tarp = extends ? GreenTarp : BlueTarp;
         view.across = Mathf.Max(1, view.columns / ClodWidth);
         return view;
     }
@@ -49,7 +62,7 @@ internal sealed class DigView : MaskableGraphic
     {
         schedule = now;
         int seen = HashCode.Combine(now.IsFinished, Hung);
-        for (int layer = 0; layer < DigSchedule.Layers; layer++)
+        for (int layer = 0; layer < Layers; layer++)
             seen = HashCode.Combine(seen, (int)(now.Dug(layer) * across * ClodsDeep), Standing(layer));
         if (seen == version)
             return;
@@ -65,7 +78,7 @@ internal sealed class DigView : MaskableGraphic
         mesh.Clear();
         if (!schedule.IsFinished)
             DrawHole(mesh);
-        for (int layer = 0; layer < DigSchedule.Layers; layer++)
+        for (int layer = 0; layer < Layers; layer++)
             DrawBeams(mesh, layer, Standing(layer));
         for (int sheet = 0; sheet < Hung; sheet++)
             DrawTarp(mesh, sheet);
@@ -73,7 +86,7 @@ internal sealed class DigView : MaskableGraphic
 
     void DrawHole(VertexHelper mesh)
     {
-        for (int down = 0; down < DigSchedule.Layers * ClodsDeep; down++)
+        for (int down = 0; down < Layers * ClodsDeep; down++)
             for (int clod = 0; clod < across; clod++)
                 if (IsDug(clod, down))
                     DrawGap(mesh, clod, down);
@@ -82,7 +95,7 @@ internal sealed class DigView : MaskableGraphic
     void DrawGap(VertexHelper mesh, int clod, int down)
     {
         int left = columns * clod / across, right = columns * (clod + 1) / across;
-        int bottom = RowAt(down + 1, DigSchedule.Layers * ClodsDeep), top = RowAt(down, DigSchedule.Layers * ClodsDeep);
+        int bottom = RowAt(down + 1, Layers * ClodsDeep), top = RowAt(down, Layers * ClodsDeep);
         Fill(mesh, left, bottom, right - left, top - bottom, Hollow);
         if (!IsDug(clod, down + 1))
             Fill(mesh, left, bottom, right - left, 1, Edge);
@@ -94,7 +107,7 @@ internal sealed class DigView : MaskableGraphic
 
     bool IsDug(int clod, int down)
     {
-        if (clod < 0 || clod >= across || down >= DigSchedule.Layers * ClodsDeep)
+        if (clod < 0 || clod >= across || down >= Layers * ClodsDeep)
             return false;
         float turn = (down % ClodsDeep + Mathf.Repeat(clod * .618f + down * .37f, 1)) / ClodsDeep;
         return turn < schedule.Dug(down / ClodsDeep);
@@ -103,7 +116,7 @@ internal sealed class DigView : MaskableGraphic
     // The posts come first, then the girders that close the layer.
     void DrawBeams(VertexHelper mesh, int layer, int standing)
     {
-        int bottom = RowAt(layer + 1, DigSchedule.Layers), top = RowAt(layer, DigSchedule.Layers);
+        int bottom = RowAt(layer + 1, Layers), top = RowAt(layer, Layers);
         for (int post = 0; post < Mathf.Min(standing, Bays + 1); post++)
             Post(mesh, PostAt(post), bottom, top - bottom);
         for (int bay = 0; bay < standing - Bays - 1; bay++)
@@ -144,9 +157,9 @@ internal sealed class DigView : MaskableGraphic
         int bay = sheet % Bays, row = sheet / Bays;
         int left = bay == 0 ? 0 : PostAt(bay), right = PostAt(bay + 1) + Beam;
         int bottom = RowAt(row + 1, TarpRows), top = RowAt(row, TarpRows);
-        Fill(mesh, left, bottom, right - left, top - bottom, Tarp[0]);
+        Fill(mesh, left, bottom, right - left, top - bottom, tarp[0]);
         TarpPattern.Paint(right - left, top - bottom, sheet, (x, y, height, tone) =>
-            Fill(mesh, left + x, bottom + y, 1, height, Tarp[(int)tone]));
+            Fill(mesh, left + x, bottom + y, 1, height, tarp[(int)tone]));
     }
 
     int PostAt(int post) => (columns - Beam) * post / Bays;

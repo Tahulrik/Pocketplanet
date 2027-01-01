@@ -88,3 +88,29 @@ Level 1 stays exactly what it is today: one plant of each kind supplies the whol
 - `PlanetUtilities.BestLevel` gives the level of the best working plant. `Building.OnFire` uses it for water.
 - `Treasury.BaseRoom` follows the bank, `Interest` works out what it pays, `BankEventHandler.CatchUp` adds it to the award.
 - `make-landmark-art.py` draws `StationFronts/PowerPlant2`, `PowerPlant3` and so on, with one and two more storeys. `FacadeMap` and `SmokeStacks` know them.
+
+## Underground
+
+Bunker, vault, backup generator and bunker entrance. A bunker costs 2 points, a vault 5, a generator 2 and an entrance 1, so 25 and 35 would be out of proportion: a second vault would always beat a better one. Their levels cost 5 and 8 (`BuriedRules`), which also fits in the pocket of a city without a bank. Work times are those of the other buildings, 90 and 150 seconds.
+
+| | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| Bunker: beds, with two more for each of its two bed upgrades | 4 | 8 | 12 |
+| Vault: room for points | 10 | 20 | 30 |
+| Generator: fuel | 90 s | 180 s | 300 s |
+| Generator: reach each way | 6 | 8 | 10 |
+| Entrance: how far away people run to it | 3.5 | 5 | 7 |
+| Entrance: how far its corridors go | 3.2 | 4.2 | 5.2 |
+| All: health | as built | 100 more | 100 more |
+
+- **A level digs one more floor** below the room, as wide as the room and a third as high. Two of them end just above the subway, so the ground a room takes stays the same. Beds, gold and fuel tanks stand on it, people sleep there and the gold and fuel show how full it is. The entrance gets one more storey per level, like other buildings above the ground.
+- The dig for it looks like the one for a new room, with green tarps instead of blue. The room above stays in use.
+- **A collapse takes a room back to level 1**, as it already takes the beds and stores of a bunker. Other buildings lose their levels too when they are lost. Work that was going on is lost with it.
+- Rooms underground count for no worth, so their levels don't either.
+
+### Building it
+
+- `BuriedBuilding.Levels` holds the level and its `TimedWork`, which construction uses too. Saved as `level` and `growth`; a room without them is level 1.
+- `BuriedFloors` draws the floors for all three kinds. `DigSites` keeps a site for each piece of work, not for each room, so the next level can start while the last tarps come down.
+- The entrance is a `Building` and uses `BuildingGrowth`. `IGrows.PriceOf` lets it ask the lower price.
+- `make-underground-art.py` draws the floors and both taller entrances.

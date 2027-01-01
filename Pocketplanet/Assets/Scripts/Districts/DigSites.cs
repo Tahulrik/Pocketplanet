@@ -10,8 +10,8 @@ internal sealed class DigSites
 
     readonly RectTransform root;
     readonly PlanetDistricts city;
-    readonly Dictionary<MonoBehaviour, DigSite> sites = new();
-    readonly List<MonoBehaviour> over = new();
+    readonly Dictionary<IWorkInProgress, DigSite> sites = new();
+    readonly List<IWorkInProgress> over = new();
 
     internal DigSites(RectTransform root, PlanetDistricts city)
     {
@@ -35,13 +35,13 @@ internal sealed class DigSites
         AddNew(city.Network.Shelters);
         AddNew(city.Vaults.All);
         AddNew(city.Generators.All);
-        foreach (var (place, site) in sites)
-            if (site.IsOver || place == null && !site.IsFinished)
-                over.Add(place);
+        foreach (var (work, site) in sites)
+            if (site.IsOver || !site.IsFinished && IsGivenUp(work, site.Place))
+                over.Add(work);
             else
                 site.Draw();
-        foreach (var place in over)
-            Remove(place);
+        foreach (var work in over)
+            Remove(work);
         over.Clear();
     }
 
@@ -50,22 +50,27 @@ internal sealed class DigSites
         for (int i = 0; i < rooms.Count; i++)
             if (rooms[i].IsUnderConstruction)
                 Add(rooms[i], rooms[i], rooms[i].Arc, BuriedBuilding.Depth, rooms[i].Size);
+            else if (rooms[i].Growth is { } growth)
+                Add(rooms[i], growth, rooms[i].Arc, BuriedBuilding.DepthOfFloor(rooms[i].Level + 1), BuriedBuilding.FloorSize);
     }
+
+    static bool IsGivenUp(IWorkInProgress work, MonoBehaviour place) =>
+        place == null || work is TimedWork && place is BuriedBuilding room && room.Growth != work;
 
     void Add(MonoBehaviour place, IWorkInProgress work, float arc, float depth, Vector2 size)
     {
-        if (sites.ContainsKey(place))
+        if (sites.ContainsKey(work))
             return;
-        var site = new DigSite(root, work, size * Units);
+        var site = new DigSite(root, place, work, size * Units);
         var frame = city.Planet.Frame;
         site.Root.anchoredPosition = frame.Outward(arc) * ((frame.Radius - depth) * Units);
         site.Root.localRotation = frame.UprightRotation(arc);
-        sites.Add(place, site);
+        sites.Add(work, site);
     }
 
-    void Remove(MonoBehaviour place)
+    void Remove(IWorkInProgress work)
     {
-        Object.Destroy(sites[place].Root.gameObject);
-        sites.Remove(place);
+        Object.Destroy(sites[work].Root.gameObject);
+        sites.Remove(work);
     }
 }

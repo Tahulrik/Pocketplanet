@@ -4,10 +4,15 @@ using UnityEngine.UI;
 
 internal sealed class ShelterCabin
 {
+    const float FeetInRoom = -135;
+    const int BedsPerFloor = 4;
+
     readonly Bunker bunker;
     readonly Image image;
     readonly Image warning;
+    readonly BuriedFloors floors;
     readonly List<(SeekShelter stay, CitizenPortrait portrait)> occupants = new();
+    static Sprite floorArt;
     int version = -1;
     internal RectTransform Root => image.rectTransform;
 
@@ -15,10 +20,18 @@ internal sealed class ShelterCabin
     {
         bunker = shelter;
         image = HouseWidgets.Panel(parent, bunker.name, 0, 0, 930, 560, Color.white);
+        floors = new BuriedFloors(Root, FloorArt);
         warning = HouseWidgets.Frame(Root, "Warning", 0, 0, 780, 200, HudFrame.Dark, 12);
         var text = OverlayFactory.CreateText(warning.transform, "No entrance", 120);
         text.color = HouseWidgets.Gold;
         text.rectTransform.anchoredPosition = Vector2.up * 10;
+    }
+
+    static Sprite FloorArt()
+    {
+        if (floorArt == null)
+            floorArt = Resources.Load<Sprite>("Bunkers/Floor");
+        return floorArt;
     }
 
     internal SeekShelter Hit(Vector2 screen, Camera view)
@@ -39,6 +52,7 @@ internal sealed class ShelterCabin
             image.sprite = DistrictArt.Tile(art);
             version = art;
         }
+        floors.Show(bunker.Level);
         for (int i = occupants.Count - 1; i >= 0; i--)
             if (!occupants[i].stay.Inside || occupants[i].stay.Self == null)
             {
@@ -54,10 +68,23 @@ internal sealed class ShelterCabin
         for (int i = 0; i < occupants.Count; i++)
         {
             var item = occupants[i];
-            float x = 85 + (i / 2) * 101;
-            item.portrait.Root.anchoredPosition = new Vector2(i % 2 == 0 ? -x : x, -135);
+            item.portrait.Root.anchoredPosition = PlaceOf(i);
             item.portrait.Highlight(item.stay == selected);
         }
+    }
+
+    // The room fills up before the floors below it.
+    Vector2 PlaceOf(int index)
+    {
+        int below = index - bunker.RoomBeds;
+        return below < 0 ? InRow(index) + Vector2.up * FeetInRoom
+            : floors[Mathf.Min(below / BedsPerFloor, bunker.Level - 2)].Root.anchoredPosition + InRow(below % BedsPerFloor);
+    }
+
+    static Vector2 InRow(int index)
+    {
+        float x = 85 + (index / 2) * 101;
+        return new Vector2(index % 2 == 0 ? -x : x, 0);
     }
 
     bool HasPortrait(SeekShelter visit)

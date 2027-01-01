@@ -2,14 +2,15 @@ internal sealed class VaultYard : BuriedYard<Vault>
 {
     internal VaultYard(BuriedGround ground) : base(ground, "Vault") { }
 
-    internal int Standing => StandingBefore(null);
+    /// <summary>How many points all of them hold.</summary>
+    internal int Room => RoomBefore(null);
 
-    internal int StandingBefore(Vault last)
+    internal int RoomBefore(Vault last)
     {
-        int count = 0;
+        int room = 0;
         for (int i = 0; i < All.Count && All[i] != last; i++)
             if (All[i].Standing)
-                count++;
-        return count;
+                room += All[i].Room;
+        return room;
     }
 }

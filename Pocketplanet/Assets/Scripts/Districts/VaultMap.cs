@@ -22,7 +22,7 @@ internal sealed class VaultMap
         DrawCellar();
         var vaults = city.Vaults.All;
         for (int i = 0; i < vaults.Count; i++)
-            pictures.Of(vaults[i]).Show(city.Gold.BarsIn(vaults[i]), !vaults[i].HasCollapsed);
+            pictures.Of(vaults[i]).Show(city.Gold.BarsIn(vaults[i]), !vaults[i].HasCollapsed, vaults[i].Level);
         pictures.KeepOnly(vaults);
     }
 

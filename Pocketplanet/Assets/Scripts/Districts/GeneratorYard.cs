@@ -41,7 +41,7 @@ internal sealed class GeneratorYard : BuriedYard<Generator>, IBackupPower
     }
 
     internal bool Reaches(Generator generator, float arc) =>
-        Generator.Around(generator.Arc, frame.Circumference).Contains(arc);
+        generator.Around(generator.Arc, frame.Circumference).Contains(arc);
 
     /// <summary>Power alone runs nothing, so fuel is saved while the water is gone too.</summary>
     internal void Tick(float seconds)

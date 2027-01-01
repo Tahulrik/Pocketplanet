@@ -15,6 +15,8 @@ sealed class GeneratorActionProvider : IContextActionProvider
 			yield break;
 		if (generator.Health < generator.MaxHealth)
 			yield return BuriedActions.Repair(generator, Generator.Price);
+		if (generator.Standing && generator.Level < LevelRules.Highest)
+			yield return BuriedActions.Grow(generator, "Upgrade", generator.NextReach);
 		yield return BuriedActions.Info(generator, () => Describe(generator, city));
 		yield return BuriedActions.Demolish(() => city.Generators.Remove(generator));
 	}
@@ -25,7 +27,7 @@ sealed class GeneratorActionProvider : IContextActionProvider
 			return "Collapsed\nRebuild it for backup power";
 		int buildings = BuildingsAround(generator, city);
 		return $"Health {Mathf.CeilToInt(generator.Health)} / {generator.MaxHealth:0}\n" +
-			$"Fuel {Mathf.CeilToInt(generator.Fuel)} / {Generator.FullTank:0} s\nBuildings in reach {buildings}";
+			$"Fuel {Mathf.CeilToInt(generator.Fuel)} / {generator.Tank:0} s\nBuildings in reach {buildings}";
 	}
 
 	static int BuildingsAround(Generator generator, PlanetDistricts city)

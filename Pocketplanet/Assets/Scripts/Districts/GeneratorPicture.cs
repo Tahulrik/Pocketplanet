@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,11 +11,14 @@ internal sealed class GeneratorPicture : IRoomPicture
     const float FanSpeed = 540;
     const float LowFuel = .25f;
     static readonly Vector2 EnginePlace = new(-29, -13);
+    static readonly Vector2 TankWindow = new(0, 0);
     static readonly Color Ready = new Color32(96, 214, 140, 255);
     static readonly Color Running = new Color32(255, 189, 74, 255);
     static readonly Color Low = new Color32(240, 92, 72, 255);
 
     readonly Image image, engine, fan, fuel, lamp;
+    readonly BuriedFloors floors;
+    readonly List<Image> tanks = new();
     bool? intact;
 
     public RectTransform Root => image.rectTransform;
@@ -28,6 +32,7 @@ internal sealed class GeneratorPicture : IRoomPicture
         fuel.type = Image.Type.Filled;
         fuel.fillMethod = Image.FillMethod.Vertical;
         lamp = Part(Root, GeneratorArt.Lamp, new Vector2(-6, 26));
+        floors = new BuriedFloors(Root, () => GeneratorArt.Floor, floor => tanks.Add(floor.Fill(GeneratorArt.FloorFuel, TankWindow)));
     }
 
     static Image Part(Transform parent, Sprite art, Vector2 centre) => HouseWidgets.Panel(parent, art.texture.name,
@@ -36,10 +41,13 @@ internal sealed class GeneratorPicture : IRoomPicture
     internal void Show(Generator generator, bool running)
     {
         Stand(!generator.HasCollapsed);
+        floors.Show(generator.Level);
         if (generator.HasCollapsed)
             return;
-        float level = generator.Fuel / Generator.FullTank;
+        float level = generator.Fuel / generator.Tank;
         fuel.fillAmount = level;
+        foreach (var tank in tanks)
+            tank.fillAmount = level;
         lamp.color = level <= LowFuel ? Low : running ? Running : Ready;
         float shake = running ? Mathf.Sign(Mathf.Sin(Time.time * ShakesPerSecond * Mathf.PI * 2)) * .5f : 0;
         engine.rectTransform.anchoredPosition = (EnginePlace + Vector2.up * shake) * Scale;

@@ -7,16 +7,23 @@ internal abstract partial class BuriedBuilding
 	{
 		to.Set("arc", Arc);
 		to.Set("health", Health);
+		SavedLevel.Write(to, Level);
+		if (growth != null)
+			to.Set("growth", growth.Progress);
 		if (IsUnderConstruction)
 			to.Set("construction", Progress);
 	}
 
 	internal void Load(SavedValues from)
 	{
+		if (SavedLevel.TryRead(from, out int level))
+			SetLevel(level);
 		Health = Mathf.Clamp(from.Number("health", MaxHealth), 0f, MaxHealth);
 		LoadFurnishings(from);
 		if (from.Has("construction"))
 			BeginConstruction(from.Number("construction"));
+		else if (from.Has("growth") && CanGrow)
+			BeginGrowth(from.Number("growth"));
 		Restored?.Invoke();
 	}
 
@@ -48,5 +55,5 @@ internal sealed partial class Generator
 	}
 
 	private protected override void LoadFurnishings(SavedValues from) =>
-		Fuel = Mathf.Clamp(from.Number("fuel", FullTank), 0f, FullTank);
+		Fuel = Mathf.Clamp(from.Number("fuel", Tank), 0f, Tank);
 }

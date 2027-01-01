@@ -7,15 +7,21 @@ using UnityEngine;
 internal sealed partial class Generator : BuriedBuilding, ICoversBuildings
 {
     internal const int Price = 2;
-    internal const float Reach = 6;
-    internal const float FullTank = 90;
 
     protected override float BuildSeconds => WorkTimes.Generator;
-    public override int ActionState => HashCode.Combine(Standing, Health < MaxHealth);
-    internal float Fuel { get; private set; } = FullTank;
+    public override int ActionState => HashCode.Combine(Standing, Health < MaxHealth, Level, CanGrow);
+    internal float Fuel { get; private set; } = LevelRules.At(BuriedRules.Fuel, 1);
+    /// <summary>How many seconds its full tanks last.</summary>
+    internal float Tank => LevelRules.At(BuriedRules.Fuel, Level);
     internal bool CanSupply => Standing && Fuel > 0;
 
-    internal static ArcRange Around(float arc, float circumference) => ArcRange.Centered(arc, Reach * 2, circumference);
+    internal override string NextBenefit => $"Fuel for {LevelRules.At(BuriedRules.Fuel, Level + 1):0} seconds\nReaches further";
+
+    internal ArcRange Around(float arc, float circumference) => Around(Level, arc, circumference);
+    internal ArcRange? NextReach(float arc) => Around(Level + 1, arc, Citizens.Reach.Frame.Circumference);
+
+    static ArcRange Around(int level, float arc, float circumference) =>
+        ArcRange.Centered(arc, LevelRules.At(BuriedRules.GeneratorReach, level) * 2, circumference);
 
     string ICoversBuildings.Cover => "Backup power";
     bool ICoversBuildings.Covers(Building building) => BuildingNeeds.UsesUtilities(building);
@@ -24,8 +30,8 @@ internal sealed partial class Generator : BuriedBuilding, ICoversBuildings
     internal void AddFuel(float seconds)
     {
         if (Standing)
-            Fuel = Mathf.Clamp(Fuel + seconds, 0, FullTank);
+            Fuel = Mathf.Clamp(Fuel + seconds, 0, Tank);
     }
 
-    protected override void LoseFurnishings() => Fuel = FullTank;
+    protected override void LoseFurnishings() => Fuel = Tank;
 }

@@ -19,7 +19,7 @@ internal sealed class WorkProgressBar
 	IWorkInProgress other;
 	int shownSeconds = -1;
 
-	IWorkInProgress Work => building != null ? building.Work : other is { Progress: < 1 } ? other : null;
+	IWorkInProgress Work => building != null ? building.Work : other is BuriedBuilding room ? room.Work : other is { Progress: < 1 } ? other : null;
 	bool IsPaused => building != null && building.IsOnFire;
 
 	public WorkProgressBar(Transform parent)

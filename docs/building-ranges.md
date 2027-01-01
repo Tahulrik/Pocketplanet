@@ -11,7 +11,7 @@ A building that only helps what stands close enough shows its range while its ca
 | Hospital, police, fire station, military base | 3 on foot, 5 at level 2 and 7 at level 3. With a garage 8 by road (tank 12), with a helipad the whole planet |
 | Factory | 8, 10 or 12 by road, by level, for its deliveries |
 | Shops and restaurants | 4, 6 or 8 on foot, by plot |
-| Backup generator | 6 each way |
+| Backup generator | 6, 8 or 10 each way, by level |
 | Bunker entrance | 3.5, from where people run to it in danger |
 
 A range on foot ends at the shore, one by road crosses bridges. Crews also take trains, ships and planes to other continents, which the range leaves out.

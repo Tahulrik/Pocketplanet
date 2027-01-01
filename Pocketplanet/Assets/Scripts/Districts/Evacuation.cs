@@ -137,11 +137,11 @@ internal sealed class Evacuation
     {
         (BunkerEntrance, Bunker)? best = null;
         float arc = frame.ToCoord(civilian.transform.position).Arc;
-        float nearest = Drilling ? network.Circumference : BunkerEntrance.AlarmRange;
+        float nearest = float.MaxValue;
         foreach (var (entrance, place, bed) in ways)
         {
             float distance = network.Distance(arc, place);
-            if (distance > nearest || !Reach.SameLand(civilian, entrance))
+            if (distance > nearest || !Drilling && distance > entrance.AlarmRange || !Reach.SameLand(civilian, entrance))
                 continue;
             nearest = distance;
             best = (entrance, bed);
