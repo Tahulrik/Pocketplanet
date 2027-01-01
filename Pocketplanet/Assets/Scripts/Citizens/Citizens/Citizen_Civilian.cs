@@ -22,6 +22,9 @@ namespace Citizens
 		PrivateCar car;
 		internal PrivateCar Car => Needs.OwnsCar && Reach.Land != null ? car ??= new PrivateCar(this) : null;
 		internal float RestedAt { get; set; }
+		/// <summary>The last chat somebody came over for.</summary>
+		internal TalkAction Invitation { get; set; }
+		internal bool IsInvited => Invitation is { IsOngoing: true };
 		protected override void OnDestroy()
 		{
 			if (CurrentAction is TalkAction talk && CurrentState == ActionState.Talking)
@@ -55,11 +58,22 @@ namespace Citizens
 				visit?.Leave();
 			visit = CurrentAction as BuildingVisit;
 			base.Update();
-			if (CurrentState == ActionState.Idle && !waiting && CurrentAction == null)
+			if (CurrentAction != null || IsInvited)
+				return;
+			if (CurrentState == ActionState.Talking)
+				StopListening();
+			if (CurrentState == ActionState.Idle && !waiting)
 			{
 				StartCoroutine(WaitFor(Random.Range(5f, 10f)));
 				waiting = true;
 			}
+		}
+
+		// Whoever spoke to them fainted, was called away or is gone.
+		void StopListening()
+		{
+			CurrentState = ActionState.Idle;
+			TalkAction.SetTalking(this, false);
 		}
 
         IEnumerator WaitFor(float time)
@@ -68,7 +82,7 @@ namespace Citizens
 			CurrentSubState = SubState.Waiting;
 			CurrentState = ActionState.Idle;
             yield return new WaitForSeconds(time);
-			if (CurrentState == ActionState.Idle && CurrentAction == null)
+			if (CurrentState == ActionState.Idle && CurrentAction == null && !IsInvited)
 				GetNewTask();
 			waiting = false;
         }
@@ -135,9 +149,9 @@ namespace Citizens
 
             if (rand == 1)
             {
-				CurrentAction = new TalkAction (this, WorldObjects.GetPersonTarget (this), Random.Range (5f, 15f));
+				CurrentAction = TalkPartner.Find(this) is { } partner ? new TalkAction(this, partner, Random.Range(5f, 15f)) : null;
             }
-            if (rand == 2)
+            if (rand == 2 || rand == 1 && CurrentAction == null)
             {
                 CurrentAction = new IdleMovement(this, Random.Range(5f, 15f));
             }

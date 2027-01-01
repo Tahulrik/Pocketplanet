@@ -27,35 +27,16 @@ public static class WorldObjects {
 
 	public static CitizenBehaviour GetPersonTarget(CitizenBehaviour invoker)
 	{
-		try{
-			var personTargets = new List<GameObject> (0);
-			
-			for (int i = 0; i < ValidTargets.Count; i++) {
-				if (ValidTargets [i].GetComponent<CitizenBehaviour> () && Reach.SameLand(invoker, ValidTargets [i].transform)) {
-					personTargets.Add (ValidTargets [i]);
-				}
-			}
-			
-			if (personTargets.Count == 0) {
-				return null;
-			}
-			
-			if(personTargets.Contains(invoker.gameObject))
-			{
-				personTargets.Remove (invoker.gameObject);
-			}
-			
-			var rand = Random.Range (0, personTargets.Count);
-			
-			return personTargets [rand].GetComponent<CitizenBehaviour>();
+		CitizenBehaviour chosen = null;
+		int count = 0;
+		foreach (var target in ValidTargets)
+		{
+			if (target == null || target == invoker.gameObject || !target.TryGetComponent<CitizenBehaviour>(out var person) || !Reach.SameLand(invoker, person))
+				continue;
+			if (Random.Range(0, ++count) == 0)
+				chosen = person;
 		}
-		catch(System.Exception ex) {
-			if (ex is MissingReferenceException || ex is System.ArgumentOutOfRangeException) {
-				return null;
-
-			}
-		}
-		return null;
+		return chosen;
 	}
 
 	public static Building GetBuildingTarget(CitizenBehaviour invoker)
@@ -67,7 +48,7 @@ public static class WorldObjects {
 			var buildingTargets = new List<GameObject> (0);
 
 			for (int i = 0; i < ValidTargets.Count; i++) {
-				if (ValidTargets [i].GetComponent<Building> () && Reach.CanReach(invoker, ValidTargets [i].transform)) {
+				if (ValidTargets [i] != null && ValidTargets [i].GetComponent<Building> () && Reach.CanReach(invoker, ValidTargets [i].transform)) {
 					buildingTargets.Add (ValidTargets [i]);
 				}
 			}

@@ -24,7 +24,6 @@ namespace Citizens.Actions
 		}
 
 		internal WalkDirection SpeakerFacing => (WalkDirection)(-side);
-		internal WalkDirection ListenerFacing => (WalkDirection)side;
 		internal WalkDirection WayThere => Offset > 0f ? WalkDirection.Left : WalkDirection.Right;
 		internal bool Reached => Mathf.Abs(Offset) <= Precision;
 

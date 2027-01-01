@@ -12,6 +12,8 @@ public class HostileCitizenTarget : MonoBehaviour {
 	public bool actionInProgress = false;
 	bool isValidTarget;
 
+	void OnDestroy() => SetValidTarget(false);
+
 	public void StartTargeting(bool value)
 	{
 		isTargeted = value;

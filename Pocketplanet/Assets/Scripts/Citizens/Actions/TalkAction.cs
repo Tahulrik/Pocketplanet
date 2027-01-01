@@ -1,14 +1,18 @@
-﻿using UnityEngine;
+﻿using PocketPlanet.Planet;
+using UnityEngine;
 
 namespace Citizens.Actions{
 
 	public class TalkAction : CitizenAction {
 
-		const float HaltDistance = 4f;
+		internal const float HaltDistance = 4f;
 
-		readonly CitizenBehaviour listener;
+		CitizenBehaviour listener;
 
 		internal TalkingSpot Spot { get; private set; }
+
+		/// <summary>Whether the speaker is still talking or coming over.</summary>
+		internal bool IsOngoing => Self != null && Self.CurrentAction == this && CitizenVoices.CanSpeak(Self);
 
 		public override void ExecuteAction ()
 		{
@@ -28,12 +32,15 @@ namespace Citizens.Actions{
 
 			if (GetDistanceToTarget(Self.gameObject, listener.transform.position) >= HaltDistance) {
 				Spot = null;
-				MoveToTarget(Self.CurrentMoveSpeed);
+				SeekOut();
 				return;
 			}
 
 			ForceTargetToHalt(listener);
 			StandStill(listener);
+			if (listener is Citizen_Civilian civilian)
+				civilian.Invitation = this;
+			FaceSpeaker();
 			Spot ??= TalkingSpot.Find(Self, listener);
 			if (Spot == null)
 				StopAction();
@@ -43,7 +50,25 @@ namespace Citizens.Actions{
 				WalkToSpot();
 		}
 
-		bool CanListen() => listener != null && !listener.inBuilding &&
+		// Somebody far away may have found something else to do, and then somebody else may have time.
+		void SeekOut()
+		{
+			if (!TalkPartner.IsFree(listener) && TalkPartner.Find(Self) is { } other)
+				Address(other);
+			MoveToTarget(Self.CurrentMoveSpeed);
+		}
+
+		void Address(CitizenBehaviour person)
+		{
+			listener = person;
+			CurrentActionTarget = person.gameObject;
+			targetPosition = person.transform;
+		}
+
+		void FaceSpeaker() => Turn(listener, ArcRange.SignedDelta(Reach.ArcOf(listener), Reach.ArcOf(Self), Reach.Frame.Circumference) > 0f
+			? WalkDirection.Left : WalkDirection.Right);
+
+		bool CanListen() => listener != null && !listener.inBuilding && !listener.Travel.Riding &&
 			listener.CurrentAction is not (HomeVisit or WorkVisit or SeekShelter or { actionPaused: true });
 
 		void WalkToSpot()
@@ -60,7 +85,6 @@ namespace Citizens.Actions{
 				StartTalking();
 			listener.CurrentState = ActionState.Talking;
 			Turn(Self, Spot.SpeakerFacing);
-			Turn(listener, Spot.ListenerFacing);
 			SetTalking(Self, true);
 			SetTalking(listener, true);
 
@@ -88,7 +112,7 @@ namespace Citizens.Actions{
 				person.anim.SetInteger("Movement", 0);
 		}
 
-		static void SetTalking(CitizenBehaviour person, bool value)
+		internal static void SetTalking(CitizenBehaviour person, bool value)
 		{
 			if (person.anim != null && person.anim.isInitialized)
 				person.anim.SetBool("IsTalking", value);
@@ -126,11 +150,8 @@ namespace Citizens.Actions{
 			Self = self;
 			animator = self.anim;
 			actionTimer = time;
-			listener = target;
-			if (target == null)
-				return;
-			CurrentActionTarget = target.gameObject;
-			targetPosition = target.transform;
+			if (target != null)
+				Address(target);
 		}
 	}
 }

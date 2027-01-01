@@ -74,6 +74,39 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual(before[1] - 7, Happiness(people[1]));
 		}
 
+		[UnityTest]
+		public IEnumerator FreeCitizen_FindsSomeoneToTalkTo_AfterAShopIsGone()
+		{
+			Component[] people = null;
+			yield return Outside(2, found => people = found);
+			yield return Build(Shop, Middle(Here) + 3);
+			UnityEngine.Object.Destroy(Made.gameObject);
+			yield return null;
+			Assert.IsFalse(Get<System.Collections.Generic.List<GameObject>>(GameType("WorldObjects"), "ValidTargets").Any(target => target == null));
+			Assert.IsNotNull(Call(GameType("WorldObjects"), "GetPersonTarget", people[0]));
+			LetGo(people[1]);
+			Assert.IsNotNull(Partner(people[0]));
+			Hold(people[1]);
+			Assert.AreNotEqual(people[1], Partner(people[0]), "Somebody busy was asked for a chat");
+		}
+
+		[UnityTest]
+		public IEnumerator ListenerWaitsForWhoeverComesOver()
+		{
+			Component[] people = null;
+			yield return Outside(2, found => people = found);
+			Put(people[0], Middle(Here) + 3);
+			LetGo(people[1]);
+			SetAction(people[0], "TalkAction", people[0], people[1], 9999f);
+			yield return Until(() => Get<bool>(people[1], "IsInvited"), 1);
+			yield return Until(() => StateOf(people[1]) == "Talking", 15);
+			AssertFaceToFace(people[0], people[1]);
+			Hold(people[0]);
+			yield return Until(() => StateOf(people[1]) != "Talking", 1, "The listener was forgotten");
+		}
+
+		static Component Partner(Component speaker) => (Component)Call(GameType("Citizens.Actions.TalkPartner"), "Find", speaker);
+
 		static int Happiness(Component person) => Get<int>(Get<Component>(person, "mood"), "Happiness");
 
 		static int Symbols() => UnityEngine.Object.FindObjectsByType(GameType("Citizens.HappinessSymbol")).Length;

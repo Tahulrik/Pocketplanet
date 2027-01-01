@@ -173,12 +173,41 @@ public static class TalkCheck
         return Report();
     }
 
+    // Waits for a citizen to walk up to someone on their own, and pictures the walk, the chat and the symbols.
+    public static string Natural()
+    {
+        string town = Town();
+        if (town == "built")
+            _ = FilmNatural();
+        return town;
+    }
+
+    static async Task FilmNatural()
+    {
+        TalkAction chat = null;
+        while (chat == null)
+        {
+            await Awaitable.NextFrameAsync();
+            chat = WorldObjects.People.Select(one => one.CurrentAction as TalkAction).FirstOrDefault(talk => talk?.CurrentActionTarget != null &&
+                Vector2.Distance(talk.Self.transform.position, talk.CurrentActionTarget.transform.position) is > .5f and < 2f);
+        }
+        Time.timeScale = 1;
+        var listener = chat.CurrentActionTarget.transform;
+        await Film(listener, "walk", 2, .6f);
+        while (chat.Self.CurrentState != ActionState.Talking && !chat.ActionCompleted)
+            await Awaitable.NextFrameAsync();
+        await Film(listener, "chat", 1, .1f);
+        while (!chat.ActionCompleted)
+            await Awaitable.NextFrameAsync();
+        await Film(listener, "plus", 3, .5f);
+    }
+
     static async Task Film(Transform subject, string name, int frames, float interval)
     {
         const int size = 400;
         var camera = new GameObject("Close-up").AddComponent<Camera>();
         camera.CopyFrom(Camera.main);
-        camera.orthographicSize = .35f;
+        camera.orthographicSize = .45f;
         var picture = new RenderTexture(size, size, 24);
         var strip = new Texture2D(size * frames, size, TextureFormat.RGB24, false);
         camera.targetTexture = picture;

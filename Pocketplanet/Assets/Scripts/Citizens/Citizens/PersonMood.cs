@@ -81,7 +81,12 @@ namespace Citizens
 				TravellerStar.Show(GetComponent<CitizenBehaviour>());
 		}
 
-		public void EnjoyChat() => React(() => chat.Begin(ChatBonus, Time.time));
+		/// <summary>A chat soon after another one renews the good mood instead of adding to it, and still shows.</summary>
+		public void EnjoyChat()
+		{
+			chat.Begin(ChatBonus, Time.time);
+			HappinessSymbol.Show(GetComponent<CitizenBehaviour>(), ChatBonus);
+		}
 
 		public void SufferRobbery() => React(() => robbery.Begin(RobberyPenalty, Time.time));
 
