@@ -20,7 +20,7 @@ public class Blockzilla_AnimationCaller : MonoBehaviour {
 		{
 			var damageable = hit.transform.root.GetComponent<Damageable>();
 
-			if (damageable == null)
+			if (damageable == null || damageable is Buildings.Building)
 			{
 				continue;
 			}
@@ -41,10 +41,11 @@ public class Blockzilla_AnimationCaller : MonoBehaviour {
 
 			damageable.TakeDamage(StompAttackDamage);
 		}
+		AreaHit.OnBuildings(transform.position, StompAttackRange, BlockzillaRules.StepOnBuilding);
 
 		GroundImpact.Play(transform.root, StompAttackRange);
 		AudioManager.Active?.At(Cue.Stomp, transform.position, .29f);
-		PlanetDistricts.Current?.Impact(transform.position, StompAttackRange, StompAttackDamage);
+		PlanetDistricts.Current?.Impact(transform.position, StompAttackRange, BlockzillaRules.StepOnBuilding);
 	}
 
 	public void ChargeBreath() => BlockzillaBreath.Charge(mouth);
@@ -52,20 +53,23 @@ public class Blockzilla_AnimationCaller : MonoBehaviour {
 	public void AttackParticle ()
 	{
 		BlockzillaBreath.Fire(mouth);
-		KnockDownAhead(BlockzillaBreath.Reach);
+		StrikeAhead(BlockzillaBreath.Reach);
 		AudioManager.Active?.At(Cue.Swipe, transform.position, .5f, pitch: .7f);
 	}
 
-	void KnockDownAhead(float reach)
+	void StrikeAhead(float reach)
 	{
 		var body = transform.root;
-		KnockDown.Within(body.position + body.right * (Facing * reach * .5f), reach * .5f, body.position);
+		var middle = body.position + body.right * (Facing * reach * .5f);
+		KnockDown.Within(middle, reach * .5f, body.position);
+		AreaHit.OnBuildings(middle, reach * .5f, BlockzillaRules.Lightning, ignites: true);
 	}
 
 	public void SlamImpact()
 	{
 		GroundImpact.Play(transform.root, SlamReach);
 		KnockDown.Around(transform.root.position, SlamReach);
+		AreaHit.OnBuildings(transform.root.position, SlamReach, BlockzillaRules.Slam);
 		AudioManager.Active?.At(Cue.Stomp, transform.position, .5f, pitch: .8f);
 	}
 
@@ -73,6 +77,7 @@ public class Blockzilla_AnimationCaller : MonoBehaviour {
 	{
 		TailSweep.Play(transform.parent);
 		KnockDown.Around(transform.root.position, TailSweep.Reach);
+		AreaHit.OnBuildings(transform.root.position, TailSweep.Reach, BlockzillaRules.TailSweep);
 		AudioManager.Active?.At(Cue.Swipe, transform.position, .37f);
 	}
 

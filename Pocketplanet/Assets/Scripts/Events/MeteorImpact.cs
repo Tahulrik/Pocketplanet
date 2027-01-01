@@ -72,22 +72,19 @@ public class MeteorImpact : MonoBehaviour {
 		AudioManager.Active?.MeteorLanded(hitPos, HitRadius);
 		PlanetDistricts.Current?.Impact(hitPos, HitRadius, BaseDamage * .42f);
 
+		AreaHit.DownToTheGround (hitPos, HitRadius, BaseDamage, ignites: true);
 		var hits = Physics2D.OverlapCircleAll (hitPos, HitRadius);
 		for (int i = 0; i < hits.Length; i++) {
             //print(hits[i].name);
-			var damageable = hits [i].transform.root.GetComponentInChildren<Damageable> ();
+			var damageable = hits [i].transform.root.GetComponent<Damageable> ();
 
-			if (damageable != null && !GodMode.Protects(damageable)) {
+			if (damageable != null && damageable is not Buildings.Building && !GodMode.Protects(damageable)) {
 				damageable.TakeDamage(BaseDamage);
 				//Dont do this with a string comparison?
-				if (damageable.tag == "Person") {
+				if (damageable.tag == "Person" && damageable.GetComponent<CitizenBehaviour>() is var person && person is not Citizen_Blockman) {
 
-					CitizenBehaviour person = damageable.GetComponent<CitizenBehaviour>();
 					person.CurrentAction = new StunAction (person, person.gameObject, Random.Range (5f, 10f), hitPos, person.CurrentAction);
 				}
-
-				if (damageable is Buildings.Building building)
-					building.StartFire();
 			}
 		}
 	}

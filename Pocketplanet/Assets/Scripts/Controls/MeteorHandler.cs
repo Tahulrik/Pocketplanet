@@ -11,6 +11,9 @@ public class MeteorHandler : MonoBehaviour {
 	[Tooltip("The meteor object to be spawned")]
 	public GameObject meteor;
 
+	const float SmallestSize = .8f;
+	const float LargestSize = 2.5f;
+
 	float randomSize;
 
 	void OnEnable()
@@ -34,7 +37,7 @@ public class MeteorHandler : MonoBehaviour {
 
 	void LaunchMeteor(Vector2 position)
 	{
-		randomSize = Random.Range (0.3f, 2.5f);
+		randomSize = Random.Range (SmallestSize, LargestSize);
 
 		var hitPos = new Vector3(position.x, position.y, 0);
         //hitPos.Normalize ();
@@ -70,7 +73,7 @@ public class MeteorHandler : MonoBehaviour {
 	{
 		int meteorAmount = Random.Range (2, 11);
 
-		float showerArea = Random.Range (5f, 10f);
+		float showerArea = Random.Range (2f, 4f);
 
 		Vector3 hitPos = new Vector3(position.x, position.y, 0);
 		for (int i = 0; i < meteorAmount; i++) {

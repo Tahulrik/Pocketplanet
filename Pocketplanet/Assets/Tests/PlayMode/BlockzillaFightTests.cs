@@ -109,10 +109,10 @@ namespace PocketPlanet.PlayTests
 
         static IEnumerator Engage(Component monster)
         {
-            var engaged = monster.GetType().GetField("blockmanTarget");
-            for (float end = Time.time + 40f; Time.time < end && !(Object)engaged.GetValue(monster);)
+            var engaged = monster.GetType().GetProperty("IsIntercepted", BindingFlags.NonPublic | BindingFlags.Instance);
+            for (float end = Time.time + 40f; Time.time < end && !(bool)engaged.GetValue(monster);)
                 yield return null;
-            Assert.IsTrue((bool)(Object)engaged.GetValue(monster));
+            Assert.IsTrue((bool)engaged.GetValue(monster));
         }
 
         static Component Summon(string trigger, string category, string behaviour, Vector2 place)

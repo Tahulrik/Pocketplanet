@@ -1,8 +1,5 @@
 ﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using Citizens.Actions;
-using Citizens;
 using Buildings;
 
 public class BlockZillaBehaviour : Damageable {
@@ -12,34 +9,30 @@ public class BlockZillaBehaviour : Damageable {
     public static event BlockZilla BlockZillaDeath;
 	public static event BlockZilla BlockZillaDespawn;
 
+	const float WalkingSpeed = 2.5f;
 
-    WalkDirection walkDirection = WalkDirection.Stationary;
-
-    GameObject target;
-
-
-	public float BreathAttackRange = 2f;
-	public float BreathAttackDamage = 10;
 	public float AttackCooldown = 2f;
 
     bool isDead = false;
 
-	bool fighting = false;
 	[HideInInspector]
 	public bool isSpawning = true;
 	[HideInInspector]
 	public bool isDespawning = false;
 	internal bool IsThreat => !isDespawning && (Health > 0 || isSpawning);
 
-
-	public Citizen_Blockman blockmanTarget;
-
 	[HideInInspector]
 	public GameObject SpawnPoint;
 
 	Animator anim;
 	BlockzillaAttacks attacks;
-	Vector2 colliderSize;
+	BlockzillaHunt hunt;
+	readonly MonsterRivals rivals = new();
+	float nextStrike;
+	float strikeEnds;
+
+	internal bool IsIntercepted => rivals.Nearest(transform.position) != null;
+
 	// Use this for initialization
 	protected void Start()
 	{
@@ -50,16 +43,13 @@ public class BlockZillaBehaviour : Damageable {
 
 		Spawn ();
 
-		colliderSize = gameObject.GetComponentInChildren<Collider2D> ().bounds.extents;
 		anim = GetComponentInChildren<Animator> ();
 		attacks = new BlockzillaAttacks(anim);
+		hunt = new BlockzillaHunt(transform);
 		var ZillaSprites = Resources.LoadAll<Sprite>("Graphics/BlockZilla");
 		var ZillaSprite = GetComponentInChildren<SpriteRenderer>();
 
 		ZillaSprite.sprite = ZillaSprites[Random.Range(0, ZillaSprites.Length)];
-
-
-		GetNewDirection();
 	}
 
     // Update is called once per frame
@@ -76,19 +66,15 @@ public class BlockZillaBehaviour : Damageable {
 			}	
 		}
 
-        if(!isDead)
-        {
-			if (fighting && blockmanTarget == null)
-			{
-				StopFighting();
-			}
+        if (isDead || Time.time < strikeEnds)
+			return;
 
-			if (fighting) 
-			{
-				return;
-			}
-            MoveToTarget(2.5f);
-        }
+		if (rivals.Nearest(transform.position) is { } rival)
+			FightOff(rival);
+		else if (hunt.Target is { } house)
+			Hunt(house);
+		else
+			ReturnToSea();
 	}
 
 	void Spawn()
@@ -145,154 +131,72 @@ public class BlockZillaBehaviour : Damageable {
         Health -= amount / 5;
     }
 
-   /* private void TakeDamageOverTime()
-    {
-        Health -= Time.deltaTime * 0.8f;
-    }*/
+	/// <summary>He stops, faces it and fights it until it leaves or is knocked out.</summary>
+	internal void Intercept(IMonsterRival rival) => rivals.Add(rival);
 
+	internal void Release(IMonsterRival rival) => rivals.Remove(rival);
 
-
-    public GameObject FindClosestTarget(List<GameObject> targets)
-    {
-        Vector3 currentPos = gameObject.transform.position;
-
-        GameObject tMin = null;
-        float minDist = Mathf.Infinity;
-
-        foreach (var target in targets)
-        {
-            float dist = Vector3.Distance(target.transform.position, currentPos);
-            if (dist < minDist)
-            {
-                tMin = target;
-                minDist = dist;
-            }
-        }
-
-        return tMin;
-    }
-
-
-
-    protected void FindDirectionToTarget(Vector2 targetPosition)
-    {
-        float dot = Vector2.Dot(targetPosition, gameObject.transform.right);
-        var rotation = gameObject.transform.GetChild(0).localRotation;
-
-        if (dot > 0)
-        {
-            rotation.eulerAngles = new Vector2(0, 180);
-            walkDirection = WalkDirection.Left;
-        }
-        else
-        {
-            rotation.eulerAngles = new Vector2(0, 0);
-
-            walkDirection = WalkDirection.Right;
-        }
-
-        //no need to get child every frame?
-        gameObject.transform.GetChild(0).localRotation = rotation;
-    }
-
-    protected void MoveToTarget(float speedModifier)
-    {
-        //FindDirectionToTarget(target.transform.position);
-		anim.SetInteger ("Movement", (int)walkDirection);
-        gameObject.transform.RotateAround(Planet.PlanetObject.transform.position, Vector3.forward, (int)walkDirection * Time.deltaTime * speedModifier);
-		Planet.RotateObjectToSurface (gameObject);
-    }
-
-    protected void GetNewDirection()
-    {
-		var dot = Vector2.Dot(SpawnPoint.transform.position, transform.right);
-
-		var rotation = gameObject.transform.GetChild(0).localRotation;
-		if (dot >= 0)
-        {
-			rotation.eulerAngles = new Vector2(0, 0);
-
-            walkDirection = WalkDirection.Left;
-        }
-        else
-        {
-			rotation.eulerAngles = new Vector2(0, 180f);
-
-            walkDirection = WalkDirection.Right;
-        }
-
-		gameObject.transform.GetChild(0).localRotation = rotation;
-
-    }
-
-	public void StartFighting()
+	void FightOff(IMonsterRival rival)
 	{
-		anim.SetInteger ("Movement", 0);
-		fighting = true;
-		StartCoroutine (Fight ());
-
+		StandStill();
+		Face(hunt.WayTo(rival.Place));
+		if (TryStrike(AttackCooldown))
+			StartCoroutine(Hit(rival));
 	}
 
-	public void StopFighting()
+	IEnumerator Hit(IMonsterRival rival)
 	{
-		fighting = false;
-
+		yield return new WaitForSeconds(BlockzillaRules.SecondsUntilHit);
+		if (!isDead && rivals.Includes(rival))
+			rival.TakeHit(Random.Range(BlockzillaRules.WeakestHit, BlockzillaRules.HardestHit));
 	}
 
-	IEnumerator Fight()
+	void Hunt(Building house)
 	{
-		while (fighting && !isDead) {
-
-			DealDamage ();
-			//play animation
-			if (blockmanTarget && blockmanTarget.stats.Health <= 0)
-				StopFighting ();
-
-
-			yield return new WaitForSeconds (AttackCooldown);
+		float way = hunt.WayTo(house.transform.position);
+		if (Mathf.Abs(way) > BlockzillaRules.StandOff)
+		{
+			Walk(way);
+			return;
 		}
+		StandStill();
+		Face(way);
+		if (TryStrike(BlockzillaRules.HouseAttackSeconds))
+			hunt.CountAttack();
 	}
 
-	void DealDamage()
+	void ReturnToSea()
 	{
+		float way = SpawnPoint != null ? hunt.WayTo(SpawnPoint.transform.position) : 0f;
+		if (Mathf.Abs(way) > BlockzillaRules.StandOff)
+			Walk(way);
+		else
+			Despawn();
+	}
+
+	bool TryStrike(float pause)
+	{
+		if (Time.time < nextStrike)
+			return false;
+		nextStrike = Time.time + pause;
+		strikeEnds = Time.time + BlockzillaRules.StrikeSeconds;
 		attacks.Strike();
-		var attackPos = new Vector2(transform.position.x, transform.position.y + colliderSize.y);
-
-		var hits = Physics2D.OverlapCircleAll (attackPos, BreathAttackRange);
-		foreach (var hit in hits) {
-			if (!hit.transform.root.GetComponentInChildren<Damageable> ()) {
-				continue;
-			}
-			var damageable = hit.transform.root.GetComponent<Damageable> ();
-
-			if (damageable.GetComponent<BlockZillaBehaviour>()) {
-
-				continue;
-			}
-			var dot = Vector2.Dot (gameObject.transform.right, hit.gameObject.transform.position);
-
-
-			var tempDamage = BreathAttackDamage;
-			if (damageable.GetComponent<CitizenStats> ()) {
-				var citizen = damageable.GetComponent<CitizenBehaviour> ();
-				if (citizen.GetType () == typeof(Citizen_Blockman)) {
-
-					tempDamage = tempDamage / 2;
-					damageable.TakeDamage (tempDamage);
-				}
-			} else {
-				if (dot < 0) {
-					continue;
-				}
-				damageable.TakeDamage (tempDamage);
-			}
-			//print (damageable.GetType ().Name);
-		}
+		return true;
 	}
 
-	public void SetBlockmanTarget(Citizen_Blockman blockman)
+	void StandStill() => anim.SetInteger("Movement", 0);
+
+	void Walk(float way)
 	{
-		blockmanTarget = blockman;
-		FindDirectionToTarget (blockmanTarget.transform.position);
+		Face(way);
+		anim.SetInteger("Movement", 1);
+		transform.RotateAround(Planet.PlanetObject.transform.position, Vector3.forward, Mathf.Sign(way) * Time.deltaTime * WalkingSpeed);
+		Planet.RotateObjectToSurface(gameObject);
+	}
+
+	void Face(float way)
+	{
+		if (way != 0f)
+			transform.GetChild(0).localRotation = Quaternion.Euler(0f, way > 0f ? 0f : 180f, 0f);
 	}
 }

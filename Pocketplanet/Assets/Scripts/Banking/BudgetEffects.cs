@@ -68,12 +68,15 @@ internal static class BudgetEffects
 			case BudgetEvent.Meteor:
 				if (planet == null || game.MeteorHandler == null || game.MeteorHandler.meteor == null)
 					return "Meteor unavailable";
-				var frame = planet.Planet.Frame;
-				var point = frame.ToWorld(new PlanetCoord(Random.value * frame.Circumference, 0));
-				game.MeteorHandler.SpawnMeteor(point);
+				game.MeteorHandler.SpawnMeteor(PlaceToHit(planet.Planet.Frame));
 				return "Meteor incoming";
 			default:
 				return null;
 		}
 	}
+
+	/// <summary>A building, or anywhere in a city that has none.</summary>
+	static Vector2 PlaceToHit(PlanetFrame frame) => Prey.PickAnother(null) is { } building
+		? building.transform.position
+		: frame.ToWorld(new PlanetCoord(Random.value * frame.Circumference, 0));
 }
