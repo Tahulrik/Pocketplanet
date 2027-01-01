@@ -154,7 +154,7 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator Dragging_StopsAtAnyDepth_AndAtTheStreetOnTheWayUp()
+		public IEnumerator Dragging_TakesAFirmPullThroughTheStreet_AndStopsAtAnyDepth()
 		{
 			yield return TwoStations();
 			Time.timeScale = 1;
@@ -163,11 +163,13 @@ namespace PocketPlanet.PlayTests
 			yield return new WaitForSeconds(2.2f);
 			TakeOverTouch();
 			yield return Drag(.1f);
+			Assert.AreEqual(0, Height, .03f, "A short pull went through the street");
+			yield return Drag(.15f);
 			float shallow = Height;
-			Assert.Less(shallow, -.1f);
+			Assert.Less(shallow, -.5f);
 			yield return new WaitForSeconds(.5f);
 			Assert.AreEqual(shallow, Height, .03f, "It drifted after letting go");
-			yield return Drag(.12f);
+			yield return Drag(.05f);
 			Assert.Less(Height, shallow - .1f);
 			yield return Drag(-.5f);
 			Assert.AreEqual(0, Height, .05f, "One drag crossed the street");
@@ -203,6 +205,7 @@ namespace PocketPlanet.PlayTests
 			instances.Add(fingers);
 		}
 
+		// Every step counts for two frames, so the view moves by twice this share of the screen.
 		static IEnumerator Drag(float share)
 		{
 			var touch = Touch;
