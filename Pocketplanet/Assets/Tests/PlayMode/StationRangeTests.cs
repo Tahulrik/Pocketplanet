@@ -82,14 +82,66 @@ namespace PocketPlanet.PlayTests
 			Assert.Greater(band.Grown.Length, band.Current.Length);
 			Press("secondary", "Cancel");
 			yield return null;
-			Assert.IsNull(Object.FindAnyObjectByType<RangeBand>());
+			yield return null;
+			Assert.AreEqual(band.Current.Length, band.Grown.Length);
 			Assert.IsFalse(Get<bool>(hospital, "IsUpgraded"));
 			Press("primary", "Upgrade");
 			Press("secondary", "Confirm");
 			yield return null;
-			Assert.IsNull(Object.FindAnyObjectByType<RangeBand>());
+			yield return null;
+			Assert.AreEqual(band.Current.Length, band.Grown.Length);
 			Assert.IsNotNull(Get<object>(hospital, "WorkProgress"));
 		}
+
+		[UnityTest]
+		public IEnumerator ASelectedBuilding_ShowsItsRange_UntilItIsLetGo([Values(Hospital, Police, FireStation, "Special_Building_MilitaryBase", "Factory")] string prefab)
+		{
+			yield return Build(prefab, Middle(Here) + 2);
+			var building = Made;
+			Time.timeScale = 1;
+			yield return Focus(building);
+			var bands = Object.FindObjectsByType<RangeBand>();
+			Assert.AreEqual(1, bands.Length);
+			Assert.IsTrue(bands[0].Current.Contains(ArcOf(building)));
+			Assert.Greater(bands[0].Current.Length, 0f);
+			Assert.Less(bands[0].Current.Length, Frame.Circumference);
+			Call(Get<object>(Object.FindAnyObjectByType(GameType("WorldTapSelector")), "Selection"), "Clear");
+			yield return null;
+			yield return null;
+			Assert.IsNull(Object.FindAnyObjectByType<RangeBand>());
+		}
+
+		[UnityTest]
+		public IEnumerator ABuildingForTheWholeCity_ShowsNoRange([Values(Shop, "Special_Building_Missile_Silo")] string prefab)
+		{
+			yield return Build(prefab, Middle(Here) + 2);
+			Time.timeScale = 1;
+			yield return Focus(Made);
+			Assert.IsNull(Object.FindAnyObjectByType<RangeBand>());
+		}
+
+		[UnityTest]
+		public IEnumerator AVehicle_WidensTheRange()
+		{
+			yield return Build(Hospital, Middle(Here) + 2);
+			var hospital = Made;
+			float arc = ArcOf(hospital);
+			float onFoot = RangeOf(hospital, arc).Length;
+			Call(hospital, "EnlargeCore");
+			float enlarged = RangeOf(hospital, arc).Length;
+			Assert.Greater(enlarged, onFoot);
+			AddModule(hospital, "Garage");
+			float byCar = RangeOf(hospital, arc).Length;
+			Assert.Greater(byCar, enlarged);
+			AddModule(hospital, "Helipad");
+			Assert.AreEqual(Frame.Circumference, RangeOf(hospital, arc).Length, .001f);
+		}
+
+		static ArcRange RangeOf(Component building, float arc) =>
+			(ArcRange)GameType("Buildings.IHasRange").GetMethod("ReachedFrom").Invoke(building, new object[] { arc });
+
+		static void AddModule(Component station, string module) =>
+			Call(station, "EndModule", System.Enum.Parse(GameType("Buildings.StationModule"), module), true);
 
 		static object Arch => Get<object>(Object.FindAnyObjectByType(GameType("ArcMenuView")), "arch");
 

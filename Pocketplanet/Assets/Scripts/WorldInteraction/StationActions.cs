@@ -1,5 +1,4 @@
 using Buildings;
-using Citizens;
 using UnityEngine;
 
 internal static class StationActions
@@ -29,10 +28,7 @@ internal static class StationActions
 			.AskFirst($"{offer.Name}\n{offer.Benefit}\n{WorkTimes.Describe(WorkTimes.StationModule)} of work, for good");
 	}
 
-	static ContextAction CoreUpgrade(EmergencyStation station)
-	{
-		RangeView view = null;
-		return new ContextAction("Upgrade", menu =>
+	static ContextAction CoreUpgrade(EmergencyStation station) => new ContextAction("Upgrade", menu =>
 		{
 			if (station != null && station.TryUpgradeCore(GameHandler.Instance))
 				menu.Close();
@@ -44,11 +40,10 @@ internal static class StationActions
 				WorkTimes.Describe(WorkTimes.StationCore)), open =>
 			{
 				if (open)
-					view = ShowGrowth(station);
-				else if (view != null)
-					Object.Destroy(view.gameObject);
+					SelectedRange.ShowGrowth(station, StationCore.UpgradedRange);
+				else
+					SelectedRange.HideGrowth();
 			});
-	}
 
 	public static string Describe(EmergencyStation station)
 	{
@@ -59,13 +54,4 @@ internal static class StationActions
 	}
 
 	static float GrowthPercent => (StationCore.UpgradedRange / StationCore.StartingRange - 1f) * 100f;
-
-	static RangeView ShowGrowth(EmergencyStation station)
-	{
-		if (Reach.Land == null)
-			return null;
-		var view = RangeView.Create();
-		view.Show(Reach.ArcOf(station), station.ServiceRange, StationCore.UpgradedRange);
-		return view;
-	}
 }

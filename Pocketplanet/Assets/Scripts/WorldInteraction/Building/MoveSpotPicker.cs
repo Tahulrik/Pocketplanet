@@ -15,7 +15,6 @@ internal sealed class MoveSpotPicker : MonoBehaviour
 	HudTooltip refusal;
 	MoveBar bar;
 	RangeView range;
-	float shownRangeAt = float.NaN;
 
 	public static bool IsOpen => active != null;
 
@@ -51,7 +50,7 @@ internal sealed class MoveSpotPicker : MonoBehaviour
 		bar = new MoveBar(transform, SelectionNameplate.BuildingName(chosen), MoveRules.SecondsFor(chosen), Close, Confirm);
 		if (InOneLayer)
 			LayerPicker.Open(gameObject, () => search.Plot.Range.Length > 0f ? search.Plot.Row : null);
-		if (chosen is EmergencyStation)
+		if (chosen is IHasRange)
 			range = RangeView.Create();
 	}
 
@@ -87,12 +86,10 @@ internal sealed class MoveSpotPicker : MonoBehaviour
 
 	void ShowRange()
 	{
-		float arc = search.Plot.Range.Center;
-		if (range == null || arc == shownRangeAt)
+		if (range == null)
 			return;
-		shownRangeAt = arc;
-		float reach = ((EmergencyStation)building).ServiceRange;
-		range.Show(arc, reach, reach);
+		float arc = search.Plot.Range.Center;
+		range.Show(arc, ((IHasRange)building).ReachedFrom(arc));
 	}
 
 	void Confirm()

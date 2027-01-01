@@ -7,7 +7,6 @@ using UnityEngine;
 
 internal sealed class Evacuation
 {
-    const float AlarmRange = 3.5f;
     readonly ShelterNetwork network;
     readonly EntranceRoutes entrances;
     readonly ShelterExit exit;
@@ -138,7 +137,7 @@ internal sealed class Evacuation
     {
         (BunkerEntrance, Bunker)? best = null;
         float arc = frame.ToCoord(civilian.transform.position).Arc;
-        float nearest = Drilling ? network.Circumference : AlarmRange;
+        float nearest = Drilling ? network.Circumference : BunkerEntrance.AlarmRange;
         foreach (var (entrance, place, bed) in ways)
         {
             float distance = network.Distance(arc, place);

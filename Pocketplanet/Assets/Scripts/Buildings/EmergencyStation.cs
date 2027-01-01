@@ -2,10 +2,11 @@ using System.Collections.Generic;
 using Buildings;
 using Citizens;
 using Citizens.Jobs;
+using PocketPlanet.Planet;
 using UnityEngine;
 
 // A station that sends its own crew.
-public abstract partial class EmergencyStation : Building_PublicService
+public abstract partial class EmergencyStation : Building_PublicService, IHasRange
 {
 	const float ResponseSpeed = 2f;
 	const float RecheckInterval = 1f;
@@ -35,6 +36,13 @@ public abstract partial class EmergencyStation : Building_PublicService
 	CrewRoster Roster => roster ??= new CrewRoster(this);
 
 	internal float ServiceRange => core.Range;
+	private protected virtual float DriveRange => StationFleet.DriveRange;
+
+	ArcRange IHasRange.ReachedFrom(float arc) =>
+		fleet.Has(StationModule.Helipad) ? ArcRange.Centered(arc, Reach.Frame.Circumference, Reach.Frame.Circumference)
+		: fleet.Has(StationModule.Garage) ? Reach.Roads.Within(arc, DriveRange)
+		: Reach.Land.Within(arc, ServiceRange);
+
 	internal bool IsUpgraded => core.IsUpgraded;
 	internal override IWorkInProgress Work => work != null ? work : base.Work;
 	internal float? WorkProgress => work != null ? work.Progress : null;

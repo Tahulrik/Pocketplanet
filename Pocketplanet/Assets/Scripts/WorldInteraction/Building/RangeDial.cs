@@ -2,7 +2,7 @@ using PocketPlanet.Planet;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>The whole planet as a small ring with the station on top, because its range is wider than the screen.</summary>
+/// <summary>The whole planet as a small ring with the building on top, because a range is wider than the screen.</summary>
 [RequireComponent(typeof(CanvasRenderer))]
 public sealed class RangeDial : MaskableGraphic
 {
@@ -16,6 +16,7 @@ public sealed class RangeDial : MaskableGraphic
 	const float Outer = 74f;
 	const float CoveredOuter = 86f;
 	const float Pin = 11f;
+	const int TitleSize = 28;
 	static readonly Color32 Land = new Color32(96, 128, 112, 255);
 	static readonly Color32 Sea = new Color32(44, 72, 120, 255);
 	static readonly Color32 PinColor = new Color32(255, 249, 232, 255);
@@ -38,6 +39,7 @@ public sealed class RangeDial : MaskableGraphic
 		place.anchoredPosition = new Vector2(Left, -header);
 		var dial = OverlayFactory.CreateRect(place, "Planet").gameObject.AddComponent<RangeDial>();
 		dial.raycastTarget = false;
+		OverlayFactory.CreateText(place, "Range", TitleSize).color = HudFrame.Cream;
 		return dial;
 	}
 

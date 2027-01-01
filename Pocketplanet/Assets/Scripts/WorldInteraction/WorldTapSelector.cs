@@ -20,6 +20,7 @@ public class WorldTapSelector : MonoBehaviour
 	{
 		active = this;
 		Selection = new Selection(WorldPicker.IsPickable);
+		gameObject.AddComponent<SelectedRange>();
 	}
 
 	void OnEnable() => LeanTouch.OnFingerTap += OnTap;

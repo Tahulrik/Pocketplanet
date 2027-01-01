@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using Citizens;
+using PocketPlanet.Planet;
 using UnityEngine;
 
 namespace Buildings
 {
 	/// <summary>Makes one kind of goods for the shops around it, and its smoke bothers the homes around it.</summary>
-	public sealed partial class Factory : Building, ILandmark, IGoodsSource
+	public sealed partial class Factory : Building, ILandmark, IGoodsSource, IHasRange
 	{
 		const int MostCustomers = 4;
 		const int BasicStockBonus = 20;
@@ -50,6 +51,8 @@ namespace Buildings
 
 		bool IGoodsSource.Supplies(Building_Normal_Service shop, Goods goods) =>
 			(Product & goods) != 0 && Running && Reaches(shop);
+
+		ArcRange IHasRange.ReachedFrom(float arc) => Reach.Roads.Within(arc, Range);
 
 		bool Reaches(Component shop) => Reach.IsWithinDrive(this, shop, Range);
 
