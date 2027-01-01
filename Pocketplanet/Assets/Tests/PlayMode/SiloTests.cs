@@ -55,7 +55,6 @@ namespace PocketPlanet.PlayTests
 			Assert.IsFalse((bool)Call(silo, "TryUpgradeCore", game));
 			Call(silo, "StopFire");
 			Assert.IsTrue(Finished("TryUpgradeCore", silo, game));
-			Assert.IsFalse((bool)Call(silo, "TryUpgradeCore", game));
 			Assert.AreEqual(points - PartCost - CoreUpgradeCost, Points);
 			Assert.AreEqual("Bay", bay.sprite.name);
 			Assert.IsTrue(Install(SiloPart.Missiles));
@@ -80,7 +79,7 @@ namespace PocketPlanet.PlayTests
 			Call(silo, "LoadUpgrades", saved);
 			var facade = silo.transform.Find("Graphics/Building");
 			Assert.AreEqual("SiloLarge", facade.GetComponent<SpriteRenderer>().sprite.name);
-			Assert.Greater(facade.Find("Bay 3").position.y, facade.Find("Bay 2").position.y);
+			Assert.Greater(facade.Find("Bay 3").localPosition.y, facade.Find("Bay 2").localPosition.y);
 			Assert.IsNotNull(facade.Find("Missiles 3"));
 			Assert.AreEqual("Missiles + Rocket pad + Missiles", Contents());
 		}
@@ -173,7 +172,8 @@ namespace PocketPlanet.PlayTests
 		public IEnumerator AnUpgradeTakesTimeBehindAScaffold_AndTheSiloKeepsFiring()
 		{
 			Install(SiloPart.Missiles);
-			FireAt(SpawnMeteor(announce: false), 1);
+			var meteor = SpawnMeteor(announce: false);
+			FireAt(meteor, 1);
 			int comingDown = Scaffolds;
 			Assert.IsTrue((bool)Call(silo, "TryInstall", SiloPart.Missiles, game));
 			Assert.IsTrue(Get<bool>(silo, "IsUnderWork"));
@@ -181,7 +181,7 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual(3, Stock.Count, "The stock changed");
 			Assert.AreEqual(4, Stock.Capacity, "The launcher is there already");
 			Assert.IsFalse((bool)Call(silo, "TryInstall", SiloPart.RocketPad, game));
-			FireAt(SpawnMeteor(announce: false), 1);
+			FireAt(meteor, 1);
 			Assert.AreEqual(2, Stock.Count);
 			Set(Get<object>(silo, "Work"), "worked", 1000f);
 			yield return null;
@@ -335,8 +335,10 @@ namespace PocketPlanet.PlayTests
 			yield return Build(made => other = made);
 			float here = PlanetHost.Active.Planet.Frame.ToCoord(silo.transform.position).Arc;
 			Assert.AreEqual(silo, Call(Orbit, "Nearest", here));
-			Install(SiloPart.Missiles);
-			Install(SiloPart.Missiles);
+			Call(game, "AddGamePoints", 50);
+			Assert.IsTrue(Finished("TryUpgradeCore", silo, game));
+			for (int bay = 0; bay < SiloSlots.Capacity; bay++)
+				Assert.IsTrue(Install(SiloPart.Missiles));
 			Assert.AreEqual(other, Call(Orbit, "Nearest", here));
 			Component third = null;
 			yield return Build(made => third = made);

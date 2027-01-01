@@ -130,6 +130,85 @@ public static class SiloCheck
 
     public static string Upgrades() => Begin(WatchUpgrades);
 
+    /// <summary>Every upgrade runs out its own time, one of them across saving and opening the city.</summary>
+    public static string Reload() => Begin(WatchReload);
+
+    static async Task WatchReload()
+    {
+        var silo = await FindSilo();
+        GameHandler.Instance.AddGamePoints(150);
+        report.Add($"launcher started {Call(silo, "TryInstall", SiloPart.Missiles, GameHandler.Instance)}");
+        await FinishAlone(silo, "launcher");
+        report.Add($"second bay started {Call(silo, "TryUpgradeCore", GameHandler.Instance)}");
+        await Awaitable.WaitForSecondsAsync(30f);
+        report.Add($"saved at {Progress(silo):0.00}");
+        string folder = System.IO.Path.Combine(Application.temporaryCachePath, "silo-check");
+        SaveLocation.PlayersFileAllowed = false;
+        try
+        {
+            await SaveAndOpen(folder);
+            silo = await FindSilo();
+            report.Add($"opened at {Progress(silo):0.00}, missiles {((MissileStock)Get(silo, "Missiles")).Count}");
+            await FinishAlone(silo, "second bay");
+            GameHandler.Instance.AddGamePoints(100);
+            report.Add($"third bay started {Call(silo, "TryUpgradeCore", GameHandler.Instance)}");
+            await FinishAlone(silo, "third bay");
+            report.Add($"bays {((SiloSlots)Get(silo, "Slots")).Bays}");
+            await Face(silo);
+            await Shoot("three-bays");
+        }
+        finally
+        {
+            Game("Saving.CitySaver").GetMethod("Stop", Any).Invoke(null, new object[] { "the check is over" });
+            SaveLocation.Trial = null;
+            SaveLocation.PlayersFileAllowed = true;
+            if (System.IO.Directory.Exists(folder))
+                System.IO.Directory.Delete(folder, true);
+        }
+    }
+
+    static Type Game(string name) => typeof(CitizenStats).Assembly.GetType(name);
+
+    static async Task SaveAndOpen(string folder)
+    {
+        System.IO.Directory.CreateDirectory(folder);
+        var archive = Activator.CreateInstance(Game("Saving.CityArchive"), Any, null, new object[] { GameHandler.Instance }, null);
+        var file = (CityFile)Activator.CreateInstance(typeof(CityFile), Any, null, new object[] { System.IO.Path.Combine(folder, "city.json") }, null);
+        Call(file, "Write", Call(archive, "Collect"));
+        SaveLocation.Trial = file;
+        await UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity",
+            new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+        var loading = Game("Saving.CitySaver").GetProperty("IsLoading", Any);
+        for (float end = Time.realtimeSinceStartup + 30f; (bool)loading.GetValue(null) && Time.realtimeSinceStartup < end;)
+            await Awaitable.NextFrameAsync();
+    }
+
+    static async Task<Building_PublicService_MissileSilo> FindSilo()
+    {
+        Building_PublicService_MissileSilo silo = null;
+        for (float end = Time.realtimeSinceStartup + 20f; silo == null && Time.realtimeSinceStartup < end;)
+        {
+            await Awaitable.NextFrameAsync();
+            silo = Object.FindAnyObjectByType<Building_PublicService_MissileSilo>();
+        }
+        return silo;
+    }
+
+    static float Progress(Building silo) => (float)Get(Get(silo, "Work"), "Progress");
+
+    static async Task FinishAlone(Building silo, string what)
+    {
+        float start = Time.time, burning = 0f;
+        Time.timeScale = 8f;
+        while (Get(silo, "Work") != null && Time.time < start + 250f)
+        {
+            await Awaitable.NextFrameAsync();
+            burning += silo.IsOnFire ? Time.deltaTime : 0f;
+        }
+        Time.timeScale = 1f;
+        report.Add($"{what} finished {Get(silo, "Work") == null} after {Time.time - start:0.0} s, {burning:0.0} s of it on fire");
+    }
+
     static async Task WatchUpgrades()
     {
         var game = GameHandler.Instance;
