@@ -134,7 +134,6 @@ namespace PocketPlanet.PlayTests
 		[UnityTest]
 		public IEnumerator TheFireService_PutsOutWhatHeLit()
 		{
-			NeedStaff(false);
 			yield return Build(FireStation, Middle(Here) + 3f);
 			var monster = Summon(Middle(Here) - 1f);
 			yield return null;
@@ -157,11 +156,6 @@ namespace PocketPlanet.PlayTests
 			Assert.IsTrue(Burns(Home));
 			Assert.Less(Health(Home), Get<float>(Home, "MaxHealth"));
 		}
-
-		static void NeedStaff(bool needed) => GameType("Citizens.Jobs.LabourMarket").GetProperty("StaffNeeded", Members).SetValue(null, needed);
-
-		[TearDown]
-		public void NeedStaffAgain() => NeedStaff(true);
 	}
 }
 #endif

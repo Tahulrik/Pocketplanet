@@ -18,11 +18,6 @@ namespace PocketPlanet.PlayTests
 		static bool IsInTheAir(Component aircraft) => Get<Vector2?>(aircraft, "InTheAir") != null;
 		static bool IsSeen(Component vehicle) => vehicle.GetComponent<SpriteRenderer>().enabled;
 
-		[TearDown]
-		public void NeedStaffAgain() => NeedStaff(true);
-
-		static void NeedStaff(bool needed) => GameType("Citizens.Jobs.LabourMarket").GetProperty("StaffNeeded", Members).SetValue(null, needed);
-
 		static void Equip(Component station, string module)
 		{
 			if (!Get<bool>(station, "IsUpgraded"))
@@ -146,7 +141,6 @@ namespace PocketPlanet.PlayTests
 		[UnityTest]
 		public IEnumerator AShotDownPilot_WalksHome()
 		{
-			NeedStaff(false);
 			yield return Build(MilitaryBase, Middle(Here));
 			Equip(Made, "Helipad");
 			var jet = All("Military.FighterJet").Single();

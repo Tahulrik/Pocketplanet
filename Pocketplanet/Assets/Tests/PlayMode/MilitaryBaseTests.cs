@@ -35,7 +35,6 @@ namespace PocketPlanet.PlayTests
 
 		IEnumerator BuildBase(float arc, params string[] modules)
 		{
-			NeedStaff(false);
 			yield return Build(MilitaryBase, arc);
 			if (modules.Length == 0)
 				yield break;
@@ -44,10 +43,8 @@ namespace PocketPlanet.PlayTests
 				Call(Made, "EndModule", Enum.Parse(GameType("Buildings.StationModule"), module), true);
 		}
 
-		static void NeedStaff(bool staffNeeded) => GameType("Citizens.Jobs.LabourMarket").GetProperty("StaffNeeded", Members).SetValue(null, staffNeeded);
-
 		[TearDown]
-		public void NeedStaffAgain() => NeedStaff(true);
+		public void NeedNoStaff() => StaffingOffDuringTests.Switch(false);
 
 		// So that residents look for work at the base. The plants keep running without staff.
 		void SendPlantsOverseas()
@@ -175,7 +172,7 @@ namespace PocketPlanet.PlayTests
 		public IEnumerator ATankTrip_GivesThePostBackToTheResident()
 		{
 			yield return BuildBase(Middle(Here) + 1, "Garage");
-			NeedStaff(true);
+			StaffingOffDuringTests.Switch(true);
 			SendPlantsOverseas();
 			yield return Until(() => Get<bool>(Made, "HasFreeCrew"), 240, "Nobody came to work");
 			var tank = Machine("Tank");
