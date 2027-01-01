@@ -82,6 +82,8 @@ namespace Buildings
 		internal virtual IWorkInProgress Work => Move != null ? Move : repair;
 		internal bool IsUnderWork => Work != null;
 		protected virtual bool CanBurn => true;
+		internal virtual bool TakesDamage => true;
+		internal virtual bool CanBeDemolished => true;
 		internal virtual IWorkCover RaiseCover(ScaffoldPurpose purpose) => WorkScaffold.Raise(this, purpose);
 		internal bool NeedsRepair => Ready && !IsUnderWork && Health < MaxHealth;
 		internal static event System.Action<Building> ActionsChanged;
@@ -115,7 +117,7 @@ namespace Buildings
 
 		public override void TakeDamage(float amount)
 		{
-			if (destroyed || IsAbandoned || GodMode.Protects(this))
+			if (destroyed || IsAbandoned || !TakesDamage || GodMode.Protects(this))
 				return;
 			bool wasWhole = Health >= MaxHealth;
 			var stage = BuildingDamage.StageOf(this);
@@ -207,7 +209,7 @@ namespace Buildings
 		}
 
 		public void Kill(){
-			if (destroyed)
+			if (destroyed || !CanBeDemolished)
 				return;
 			if (IsAbandoned)
 			{

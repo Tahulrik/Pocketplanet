@@ -7,10 +7,12 @@ namespace Saving
 	internal sealed class CityArchive
 	{
 		readonly List<ISavedPart> parts;
+		readonly MissingBank missingBank;
 
 		public CityArchive(GameHandler game)
 		{
 			var catalog = new BuildingCatalog();
+			missingBank = new MissingBank(catalog);
 			parts = new List<ISavedPart>
 			{
 				new PointsPart(game),
@@ -41,6 +43,7 @@ namespace Saving
 				if (city.Find(part.Name) is { } section)
 					load.Attempt(() => part.Place(section, load));
 			load.Attempt(() => load.Plots.SettleDisplaced(load));
+			load.Attempt(missingBank.Replace);
 			yield return null;
 			foreach (var part in parts)
 				if (city.Find(part.Name) is { } section)

@@ -26,9 +26,11 @@ public readonly struct CardInfo
 
 	public static CardInfo Of(GameObject prefab) => new CardInfo(Describe(prefab), prefab.TryGetComponent<IBuried>(out _));
 
-	/// <summary>Shops and homes are offered once for each plot. What they become is chosen later.</summary>
+	/// <summary>Shops and homes are offered once for each plot. What they become is chosen later. Every city has its bank from the start.</summary>
 	public static bool IsOffered(GameObject prefab)
 	{
+		if (prefab.TryGetComponent<Building_Normal_Service_Bank>(out _))
+			return false;
 		if (prefab.TryGetComponent<Building_Normal_Residence>(out var home))
 			return home.buildingSize == BuildingSize.Small && HomeCatalog.Looks(home)[0] == home;
 		return !prefab.TryGetComponent<Building_Normal_Service_Store>(out _) || prefab.TryGetComponent<BuildingPlot>(out _);

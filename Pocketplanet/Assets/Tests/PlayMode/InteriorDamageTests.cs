@@ -72,6 +72,11 @@ namespace PocketPlanet.PlayTests
                 var building = placed.GetComponent(Game("Buildings.Building"));
                 int rooms = ((IEnumerable)Read(building, "InteriorRooms")).Cast<object>().Count();
                 Assert.Greater(rooms, 0, prefab.name);
+                if (!(bool)Read(building, "TakesDamage"))
+                {
+                    Object.Destroy(placed);
+                    continue;
+                }
                 float health = (float)building.GetType().GetField("MaxHealth").GetValue(building);
                 Call(building, "TakeDamage", health * .9f);
                 Assert.IsTrue(Enumerable.Range(0, rooms).Any(room =>

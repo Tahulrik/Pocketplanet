@@ -170,7 +170,7 @@ namespace PocketPlanet.PlayTests
 			Component person = null;
 			yield return Shopper(one => person = one);
 			var shop = Made;
-			yield return Build("Building_Small_Bank", Middle(Here) + 3);
+			yield return Build(Hospital, Middle(Here) + 3);
 			Set(Made, "MaxHealth", 5000f);
 			Set(Made, "Health", 5000f);
 			Call(Made, "StartFire");

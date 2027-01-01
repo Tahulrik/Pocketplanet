@@ -45,7 +45,7 @@ public class ConstructionHandler : MonoBehaviour {
 	{
 		Type = EventCategory.Building;
 		Buildings = System.Array.FindAll(Resources.LoadAll<GameObject>("Buildings"),
-			prefab => !prefab.TryGetComponent<ILandmark>(out _));
+			prefab => !prefab.TryGetComponent<ILandmark>(out _) && !prefab.TryGetComponent<Building_Normal_Service_Bank>(out _));
 		ConstructionSite = Resources.LoadAll<GameObject> ("ConstructionSites");
 	}
 	// Use this for initialization

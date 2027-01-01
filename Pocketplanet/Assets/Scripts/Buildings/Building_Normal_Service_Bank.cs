@@ -8,6 +8,10 @@ namespace Buildings
 
         float MaxMoney = 1000f;
         internal int RecoveryBonus { get; set; }
+        internal override bool TakesDamage => false;
+        protected override bool CanBurn => false;
+        // Cities from before the bank was for good can have a spare one.
+        internal override bool CanBeDemolished => GameHandler.Instance.Treasury.Bank is { } main && main != this;
 
         protected override void Update()
         {

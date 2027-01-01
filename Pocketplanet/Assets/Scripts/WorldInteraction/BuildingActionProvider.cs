@@ -54,7 +54,8 @@ public class BuildingActionProvider : IContextActionProvider
 					menu.ShowInfo("Bank unavailable");
 			}, closesMenu: false, icon: ActionIcons.Inside);
 		yield return MoveActions.For(building);
-		yield return Demolish(building);
+		if (building.CanBeDemolished)
+			yield return Demolish(building);
 	}
 
 	static ContextAction Repair(Building building) =>
@@ -254,6 +255,6 @@ public class BuildingActionProvider : IContextActionProvider
 			: $"Bunkers {reached.Count} · Beds {reached.Sum(bunker => bunker.Beds.Count)} / {reached.Sum(bunker => bunker.Capacity)}";
 	}
 
-	static string Condition(Building building) =>
+	static string Condition(Building building) => !building.TakesDamage ? "Indestructible" :
 		$"Health {building.Health:0} / {building.MaxHealth:0} · {BuildingDamage.NameOf(BuildingDamage.StageOf(building))}";
 }

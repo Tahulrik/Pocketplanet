@@ -12,7 +12,7 @@ internal sealed class Treasury
 
     internal Treasury(CityFinances city) => this.city = city;
 
-    /// <summary>The bank with the vault below it. A second bank adds nothing, but takes over when the first is lost.</summary>
+    /// <summary>The bank with the vault below it. It is the only one, except in old cities, where a second one adds nothing.</summary>
     internal Building_Normal_Service_Bank Bank
     {
         get

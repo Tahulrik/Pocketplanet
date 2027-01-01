@@ -54,6 +54,7 @@ namespace PocketPlanet.PlayTests
 		[UnityTest]
 		public IEnumerator TheSavedTownReplacesTheStartingTown()
 		{
+			yield return Build("Building_Small_Bank", Middle(Here) + 1.5f);
 			int buildings = Object.FindObjectsByType(GameType("Buildings.Building")).Length;
 			float arc = ArcOf(Home);
 			yield return SaveAndOpen();
@@ -309,6 +310,7 @@ namespace PocketPlanet.PlayTests
 		[UnityTest]
 		public IEnumerator TwoBuildingsOnOnePlotBothFindLand()
 		{
+			yield return Build("Building_Small_Bank", Middle(Here) + 1.5f);
 			int buildings = Object.FindObjectsByType(GameType("Buildings.Building")).Length;
 			yield return SaveAndOpen(city =>
 			{

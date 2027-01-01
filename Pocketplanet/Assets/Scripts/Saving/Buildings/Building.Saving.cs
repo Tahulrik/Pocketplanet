@@ -60,7 +60,7 @@ namespace Buildings
 		{
 			Wealth.Load(from);
 			MaxHealth = plainMaxHealth + from.Number("extraHealth");
-			Health = Mathf.Clamp(from.Number("health", MaxHealth), 1f, MaxHealth);
+			Health = TakesDamage ? Mathf.Clamp(from.Number("health", MaxHealth), 1f, MaxHealth) : MaxHealth;
 			SettleRooms();
 			roomDamage.Resume(from.Numbers("losses"), MaxHealth);
 			SettleRooms();
