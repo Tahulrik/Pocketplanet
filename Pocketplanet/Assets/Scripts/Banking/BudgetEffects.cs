@@ -1,7 +1,5 @@
 using System.Linq;
 using Buildings;
-using Citizens;
-using Citizens.Actions;
 using PocketPlanet.Planet;
 using UnityEngine;
 
@@ -66,7 +64,7 @@ internal static class BudgetEffects
 				var prefab = game.SmallHouses[Random.Range(0, game.SmallHouses.Length)];
 				return game.ConstructionHandler.TryBuildAtRandom(prefab) ? "New home started" : "No room for a home";
 			case BudgetEvent.Robber:
-				return StartRobbery(game.Finances);
+				return CrimeEvents.Start(game.Finances);
 			case BudgetEvent.Meteor:
 				if (planet == null || game.MeteorHandler == null || game.MeteorHandler.meteor == null)
 					return "Meteor unavailable";
@@ -77,29 +75,5 @@ internal static class BudgetEffects
 			default:
 				return null;
 		}
-	}
-
-	static string StartRobbery(CityFinances city)
-	{
-		if (WorldObjects.People.Count >= WorldObjects.maxPeople)
-			return "Population limit";
-
-		string refusal = "No shops with cash";
-		foreach (var shop in city.Services)
-		{
-			if (shop == null || !shop.IsOperational || shop.IsOnFire || shop.moneyAmount <= 0)
-				continue;
-			foreach (var home in Object.FindObjectsByType<Building_Normal_Residence>())
-			{
-				if (!home.IsOperational || home.IsOnFire || !Reach.Connected(home, shop))
-					continue;
-				var robber = home.SpawnRobber();
-				robber.CurrentState = ActionState.RobStore;
-				robber.CurrentAction = new RobStoreAction(robber, shop);
-				return "Robber arrived";
-			}
-			refusal = "No active homes";
-		}
-		return refusal;
 	}
 }

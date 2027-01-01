@@ -1,38 +1,47 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+using Buildings;
 using UnityEngine;
-using Citizens;
 
-public class Citizen_Criminal : CitizenBehaviour {
-
-	// Use this for initialization
-	protected override void Start () {
-		base.Start ();
-	}
-	
-	// Update is called once per frame
-	protected override void Update () {
-		base.Update ();
-	}
-
-	void OnEnable()
+namespace Citizens
+{
+	/// <summary>Somebody who comes to take what belongs to others. Nobody keeps the loot, it is lost to the city.</summary>
+	public abstract class Citizen_Criminal : CitizenBehaviour
 	{
-		HostileCitizenTarget.BecameTargeted += LostTarget;
-	}
+		readonly HeldVictim victim = new();
 
-	void OnDisable()
-	{
-		HostileCitizenTarget.BecameTargeted -= LostTarget;
-	}
+		internal abstract void PlanCrime();
 
-	void LostTarget(GameObject GO)
-	{
-		if (CurrentAction == null) {
-			return;
+		/// <summary>Makes somebody stand still for this frame.</summary>
+		internal void Hold(CitizenBehaviour person) => victim.Hold(person);
+
+		protected override void Start()
+		{
+			base.Start();
+			stats.MoneyAmount = 0;
+			if (CurrentAction == null)
+				PlanCrime();
 		}
 
-		if (GO == CurrentAction.CurrentActionTarget) {
-			Destroy (gameObject);
+		protected override void Update()
+		{
+			if (HomeBuilding == null || HomeBuilding.IsAbandoned)
+			{
+				Destroy(gameObject);
+				return;
+			}
+			base.Update();
+			victim.ReleaseUnlessRenewed();
+		}
+
+		// What they are doing notices by itself that its building is gone.
+		protected override void TargetDestroyed(GameObject building) { }
+
+		protected override void OnDestroy()
+		{
+			victim.Release();
+			var target = Errand?.CurrentActionTarget;
+			if (inBuilding && target != null && target.TryGetComponent<Building>(out var place))
+				place.PeopleInside.Remove(gameObject);
+			base.OnDestroy();
 		}
 	}
 }

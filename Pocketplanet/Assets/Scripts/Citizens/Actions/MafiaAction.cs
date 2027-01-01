@@ -12,9 +12,6 @@ namespace Citizens.Actions
 
 		protected override void OnUnreachable() => MonoBehaviour.Destroy(Self.gameObject);
 
-		protected float ExtortionWaitTime = 5f;
-		protected float RobbedMoney = 0f;
-
 		protected ParticleSystem Gunparticle;
 
 

@@ -120,10 +120,10 @@ namespace Citizens.Actions
 				MoveToTarget(Self.CurrentMoveSpeed);
 				return;
 			}
-			var hideout = suspect.CurrentAction?.CurrentActionTarget;
+			var hideout = suspect.Errand?.CurrentActionTarget;
 			if (suspect.inBuilding && hideout != null && hideout.TryGetComponent(out searchedBuilding))
 				EnterBuilding(searchedBuilding);
-			suspect.CurrentAction?.PauseAction(true);
+			suspect.Errand?.PauseAction(true);
 			Enter(Stage.Arresting);
 		}
 
@@ -157,7 +157,7 @@ namespace Citizens.Actions
 			if (suspect == null || suspect.anim == null)
 				return;
 			if (stage == Stage.Arresting)
-				suspect.CurrentAction?.PauseAction(false);
+				suspect.Errand?.PauseAction(false);
 			else if (stage == Stage.Escorting)
 				CellBlock.Release(suspect);
 		}

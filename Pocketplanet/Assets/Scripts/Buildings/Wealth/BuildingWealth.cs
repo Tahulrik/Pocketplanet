@@ -19,6 +19,7 @@ namespace Buildings
 		public bool IsSettling => goal.HasValue;
 		public bool CanRise => Aim < Top;
 		public bool CanFall => Aim >= 1;
+		public bool HasAny => Aim > 0;
 		float Aim => goal ?? Value;
 
 		public void Raise() => goal = Mathf.Min(Aim + 1, Top);

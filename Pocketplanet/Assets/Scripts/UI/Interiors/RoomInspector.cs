@@ -182,7 +182,7 @@ internal sealed class RoomInspector
 		return citizen.CurrentAction switch
 		{
 			RobStoreAction => "Robbery in progress",
-			ExtortStoreAction => "Extortion in progress",
+			ExtortBuildingAction => "Extortion in progress",
 			CatchCriminal => local ? "Officer   ·   At station" : "Officer   ·   Responding",
 			HealPerson => "Paramedic   ·   On duty",
 			BuyFromStore { Product: Goods.Food } => "Customer   ·   Buying food",

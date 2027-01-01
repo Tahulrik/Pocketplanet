@@ -87,8 +87,8 @@ public readonly struct CardInfo
 
 	static CardInfo OfEvent(EventCategory type, string fallback) => type switch
 	{
-		EventCategory.Mafia => new CardInfo(CardCategory.Special, "Mafia", "Mobsters extort shops and people"),
-		EventCategory.Robber => new CardInfo(CardCategory.Special, "Robber", "Robs shops and people"),
+		EventCategory.Mafia => new CardInfo(CardCategory.Special, "Mafia", "Mobsters take wealth from buildings"),
+		EventCategory.Robber => new CardInfo(CardCategory.Special, "Robber", "Takes money from people"),
 		EventCategory.Meteor => new CardInfo(CardCategory.Special, "Meteor", "Hits the spot you drop it on"),
 		EventCategory.MeteorShower => new CardInfo(CardCategory.Special, "Meteor shower", "Many meteors at once"),
 		EventCategory.Blockzilla => new CardInfo(CardCategory.Special, "Blockzilla", "A monster that wrecks buildings"),

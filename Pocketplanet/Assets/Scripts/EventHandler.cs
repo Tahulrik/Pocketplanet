@@ -18,9 +18,7 @@ public class EventHandler : MonoBehaviour {
 
     public delegate void SendEvent(GameObject spawnBuilding);
 
-    public static event SendEvent CreateRobber;
     public static event SendEvent CreateCivilian;
-    public static event SendEvent CreateMafia;
 
 
 
@@ -29,6 +27,7 @@ public class EventHandler : MonoBehaviour {
     {
         ObjectSpawner.Released += TriggerBlockZilla;
 		ObjectSpawner.Released += TriggerBlockman;
+		ObjectSpawner.Released += TriggerCrime;
 		BlockZillaBehaviour.BlockZillaDeath += BlockzillaDiedEvent;
 		BlockZillaBehaviour.BlockZillaDespawn += BlockzillaDiedEvent;
 		BlockZillaBehaviour.BlockZillaSpawned += BlockZillaSpawn;
@@ -39,6 +38,7 @@ public class EventHandler : MonoBehaviour {
     {
         ObjectSpawner.Released -= TriggerBlockZilla;
 		ObjectSpawner.Released -= TriggerBlockman;
+		ObjectSpawner.Released -= TriggerCrime;
 		BlockZillaBehaviour.BlockZillaDeath -= BlockzillaDiedEvent;
 		BlockZillaBehaviour.BlockZillaDespawn -= BlockzillaDiedEvent;
 		BlockZillaBehaviour.BlockZillaSpawned -= BlockZillaSpawn;
@@ -74,35 +74,25 @@ public class EventHandler : MonoBehaviour {
     }
 #endif
 
-    public static void TriggerMafia()
-    {
-        if (CreateMafia != null)
-        {
-            var availableBuildings = FindObjectsOfType<Building_Normal_Service_Restaurant_ItalianRestaurant>();
-            var spawnBuilding = availableBuildings[Random.Range(0, availableBuildings.Length)].gameObject;
+    public static void TriggerMafia() => CrimeEvents.StartExtortion();
 
-            CreateMafia(spawnBuilding);
-        }
-    }
+    public static void TriggerRobber() => CrimeEvents.StartRobbery(GameHandler.Instance.Finances);
 
-    public static void TriggerRobber()
-    {
-        //print("attempting spawn");
-        if (CreateRobber != null)
-        {
-            var availableBuildings = FindObjectsOfType<Building_Normal_Residence>();
-            var spawnBuilding = availableBuildings[Random.Range(0, availableBuildings.Length)].gameObject;
-            //print("spawner available");
-
-            CreateRobber(spawnBuilding);
-        }
-    }
+	static void TriggerCrime(EventCategory type, Vector2 position, GameObject prefab, bool fromPlayer)
+	{
+		if (type == EventCategory.Robber)
+			TriggerRobber();
+		else if (type == EventCategory.Mafia)
+			TriggerMafia();
+	}
 
     public static void TriggerCivilian()
     {
         if (CreateCivilian != null)
         {
             var availableBuildings = FindObjectsOfType<Building_Normal_Residence>();
+            if (availableBuildings.Length == 0)
+                return;
             var spawnBuilding = availableBuildings[Random.Range(0, availableBuildings.Length)].gameObject;
 
             CreateCivilian(spawnBuilding);

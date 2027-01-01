@@ -15,24 +15,6 @@ namespace Citizens.Actions
 
 		protected override void OnUnreachable() => MonoBehaviour.Destroy(Self.gameObject);
 
-		void OnEnable()
-		{
-			Building.OnDestroyed += CheckIfTargetWasDestroyed;
-		}
-
-		void Disable()
-		{
-			Building.OnDestroyed -= CheckIfTargetWasDestroyed;
-
-		}
-
-		void CheckIfTargetWasDestroyed(GameObject GO)
-		{
-			if (GO == Self.HomeBuilding) {
-				MonoBehaviour.Destroy (Self.gameObject);
-			}
-		}
-
 
 	}
 

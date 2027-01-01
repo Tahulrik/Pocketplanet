@@ -1,3 +1,4 @@
+using Citizens;
 using UnityEngine;
 
 /// <summary>While enabled, the city and its people take no damage. Monsters and criminals still do.</summary>

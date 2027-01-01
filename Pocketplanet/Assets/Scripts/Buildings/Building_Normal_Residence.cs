@@ -25,29 +25,16 @@ namespace Buildings{
 
 		public delegate void DispatchedUnit (bool value);
 
-		bool createdRobber = false;
-
-
-		public int MaxRobbers = 1;
-		public int currentRobbers = 0;
-
 		void OnEnable()
 		{
 			All.Add(this);
-            //Listen to crime events
-
-            ObjectSpawner.Released += Spawn;
 			EventHandler.CreateCivilian += EventCitizen;
-			EventHandler.CreateRobber += EventRobber;
 		}
 
 		void OnDisable()
 		{
 			All.Remove(this);
-            ObjectSpawner.Released -= Spawn;
-
             EventHandler.CreateCivilian -= EventCitizen;
-			EventHandler.CreateRobber -= EventRobber;
 		}
 
 		bool populated;
@@ -60,8 +47,6 @@ namespace Buildings{
 			populated = true;
 			SpawnCitizens();
 		}
-
-		protected void CreateRobber() => Inhabitants.Add(SpawnRobber().gameObject);
 
 		internal Citizen_Criminal_Robber SpawnRobber()
 		{
@@ -122,20 +107,6 @@ namespace Buildings{
             }
 		}
 
-		void EventRobber(GameObject building)
-		{
-            if(building == gameObject && IsOperational)
-			    CreateRobber ();
-		}
-
-		void Spawn(EventCategory type, Vector2 position, GameObject prefab, bool fromPlayer)
-        {
-            if(type == EventCategory.Robber && IsOperational)
-            {
-                CreateRobber();
-            }
-        }
-			
 		void InitializeCitizenStats(CitizenBehaviour citizen)
 		{
 			citizen.stats.MaxHealth = 25;

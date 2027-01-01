@@ -73,13 +73,6 @@ namespace Citizens.Actions
 			}
 		}
 
-		public override void PauseAction(bool value)
-		{
-			base.PauseAction(value);
-			if (value && startedExtorsion && targetScript != null)
-				targetScript.CurrentAction?.PauseAction(false);
-		}
-
 		void ExtortTarget()
 		{
 			//this is no good....
@@ -98,22 +91,14 @@ namespace Citizens.Actions
                 extorsionTimer = mafia.ExtortionSpeed / 2;
                 Self.CurrentState = ActionState.ExtortPerson;
                 startedExtorsion = true;
-
-                if (targetScript.CurrentAction != null)
-                {
-                    targetScript.CurrentAction.PauseAction(true);
-                }
 			}
+			mafia.Hold(targetScript);
 
 			extorsionTimer += Time.deltaTime;
 
             //make sure target is alive
 
 			if (extorsionTimer >= mafia.ExtortionSpeed) {
-                if (targetScript.CurrentAction != null)
-                {
-                    targetScript.CurrentAction.PauseAction(true);
-                }
                //Debug.Log("Rolling extorsion result");
 
                 //Change this such that it is dependant on a persons mood
@@ -136,12 +121,6 @@ namespace Citizens.Actions
 			startedExtorsion = false;
             personExtorted = true;
 
-            if (targetScript != null && !targetScript.inBuilding && targetScript.CurrentAction != null)
-            {
-                targetScript.CurrentAction.PauseAction(false);
-
-            }
-
 			CurrentActionTarget = Self.HomeBuilding.gameObject;
             targetPosition = CurrentActionTarget.transform;
 
@@ -155,7 +134,6 @@ namespace Citizens.Actions
 			var moneyPercent = (targetStatsScript.MoneyAmount / 100) * percentage;
 
 			targetStatsScript.MoneyAmount -= moneyPercent;
-			RobbedMoney += moneyPercent;
 			targetScript.mood.SufferRobbery();
 
 			personExtorted = true;
@@ -171,34 +149,6 @@ namespace Citizens.Actions
 			
 
 			extorsionTimer = 0f;
-		}
-
-
-		public override bool GetNewTarget(List<GameObject> targets)
-		{
-			if (targets == null) {
-				targets = new List<GameObject> ();
-			}
-			if (targets.Count == 0)
-			{
-				return false;
-			}
-
-			List<GameObject> personTargets = new List<GameObject>();
-
-			for (int i = 0; i < targets.Count; i++) {
-				if (targets [i].GetComponent<Citizen_Civilian> ()) {
-					personTargets.Add(targets [i]);
-				}
-
-			}
-           // Debug.Log("Getting new target");
-			CurrentActionTarget = personTargets [Random.Range (0, personTargets.Count)];
-
-            targetPosition = CurrentActionTarget.transform.GetChild(0).GetChild(0); ;
-			targetScript = CurrentActionTarget.GetComponent<Citizen_Civilian> ();
-
-			return true;
 		}
 
 

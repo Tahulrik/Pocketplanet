@@ -25,7 +25,7 @@ public class Building_PublicService_PoliceStation : CallStation {
 	{
 		base.OnEnable ();
 		ExtortPersonAction.ExtortingPerson += Answer;
-		ExtortStoreAction.ExtortingStore += Answer;
+		ExtortBuildingAction.ExtortingBuilding += Answer;
 		RobPersonAction.RobbingPerson += Answer;
 		RobStoreAction.RobbingStore += Answer;
 	}
@@ -34,7 +34,7 @@ public class Building_PublicService_PoliceStation : CallStation {
 	{
 		base.OnDisable ();
 		ExtortPersonAction.ExtortingPerson -= Answer;
-		ExtortStoreAction.ExtortingStore -= Answer;
+		ExtortBuildingAction.ExtortingBuilding -= Answer;
 		RobPersonAction.RobbingPerson -= Answer;
 		RobStoreAction.RobbingStore -= Answer;
 	}

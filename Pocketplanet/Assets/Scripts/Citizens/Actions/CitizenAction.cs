@@ -115,6 +115,13 @@ namespace Citizens.Actions{
 		/// <summary>How far from the target a vehicle should stop.</summary>
 		internal virtual float StandOff => 0f;
 
+		protected void WaitOutside()
+		{
+			Self.CurrentSubState = SubState.Waiting;
+			if (Self.anim != null && Self.anim.isInitialized)
+				Self.anim.SetInteger("Movement", 0);
+		}
+
 		public void StartRunning()
 		{
 			if (!Self.isRunning) {
@@ -187,7 +194,10 @@ namespace Citizens.Actions{
 			
 		public virtual void PauseAction(bool value)
 		{
-            animator.SetBool("ActionPaused", value);
+			if (animator == null)
+				animator = Self.anim;
+			if (animator != null && animator.isInitialized)
+				animator.SetBool("ActionPaused", value);
             actionPaused = value;
 		}
 

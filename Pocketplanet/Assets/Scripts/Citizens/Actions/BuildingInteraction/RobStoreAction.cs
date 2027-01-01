@@ -91,7 +91,6 @@ namespace Citizens.Actions
 		{
 			float amount = Mathf.Min(targetScript.moneyAmount, speed * Time.deltaTime);
 			targetScript.moneyAmount -= amount;
-			Self.stats.MoneyAmount += amount;
 			RobbedMoney += amount;
 
             //targetScript.TakeDamage ((speed * 0.25f) * Time.deltaTime);

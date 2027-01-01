@@ -142,10 +142,11 @@ namespace PocketPlanet.PlayTests
 		[UnityTest]
 		public IEnumerator MobsterWithNoTarget_LeavesWithoutAnError()
 		{
-			var person = (Component)Call(Home, "SpawnRobber");
-			Assert.DoesNotThrow(() => Make("Citizens.Actions.ExtortStoreAction", person, null));
+			foreach (var resident in People("Citizen_Civilian"))
+				Object.Destroy(resident.gameObject);
 			yield return null;
-			Assert.IsTrue(person == null);
+			var mobster = (Component)Call(GameType("Citizens.Citizen_Criminal_Mafia"), "SpawnAt", Home);
+			yield return Until(() => mobster == null, 10);
 		}
 
 		[UnityTest]
@@ -154,9 +155,9 @@ namespace PocketPlanet.PlayTests
 			yield return Build(Shop, Middle(There));
 			var shop = Made;
 			Set(shop, "moneyAmount", 200f);
-			Assert.AreNotEqual("Robber arrived", Call(GameType("BudgetEffects"), "StartRobbery", Get<object>(Game, "Finances")));
+			Assert.AreNotEqual("Robber arrived", Call(GameType("CrimeEvents"), "StartShopRobbery", Get<object>(Game, "Finances")));
 			yield return PlaceHome(Middle(There) + 3);
-			Assert.AreEqual("Robber arrived", Call(GameType("BudgetEffects"), "StartRobbery", Get<object>(Game, "Finances")));
+			Assert.AreEqual("Robber arrived", Call(GameType("CrimeEvents"), "StartShopRobbery", Get<object>(Game, "Finances")));
 			Assert.AreSame(Made, Get<Component>(People("Citizen_Criminal_Robber")[0], "HomeBuilding"));
 		}
 

@@ -59,8 +59,12 @@ public static class BankReplayCheck
 		await Awaitable.NextFrameAsync();
 		await Awaitable.NextFrameAsync();
 		Check(station.IsOperational, "Police station ready");
-		var previous = Object.FindObjectsByType<Citizen_Criminal_Robber>();
+		int criminals = Object.FindObjectsByType<Citizen_Criminal>().Length;
 		Check(days.SimulateDay(63), "Moderate deficit");
+		Check(Object.FindObjectsByType<Citizen_Criminal>().Length == criminals + 1, "A robber or a mobster came");
+		var previous = Object.FindObjectsByType<Citizen_Criminal_Robber>();
+		typeof(Building).Assembly.GetType("CrimeEvents").GetMethod("StartShopRobbery", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)
+			.Invoke(null, new[] { typeof(GameHandler).GetProperty("Finances", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(GameHandler.Instance) });
 		var robber = Object.FindObjectsByType<Citizen_Criminal_Robber>().Except(previous).Single();
 		var home = robber.HomeBuilding;
 		Check(!home.Inhabitants.Contains(robber.gameObject), "Robber does not occupy a home");

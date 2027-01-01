@@ -20,8 +20,8 @@ namespace Buildings
 			prisoner.CurrentAction = null;
 			if (prisoner.anim != null && prisoner.anim.isInitialized)
 				prisoner.anim.SetBool("ActionPaused", false);
-			if (prisoner is Citizen_Criminal_Robber robber)
-				robber.PlanCrime();
+			if (prisoner is Citizen_Criminal criminal)
+				criminal.PlanCrime();
 		}
 
 		protected override void Finish(CitizenBehaviour prisoner) => served(prisoner);
