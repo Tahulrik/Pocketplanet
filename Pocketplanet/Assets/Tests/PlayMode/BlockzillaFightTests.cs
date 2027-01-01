@@ -7,6 +7,7 @@ using NUnit.Framework;
 using PocketPlanet.Planet;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
@@ -43,19 +44,28 @@ namespace PocketPlanet.PlayTests
             var body = hero.GetComponentInChildren<Animator>().transform;
             yield return Engage(monster);
 
+            var picture = monster.GetComponentInChildren<SpriteRenderer>();
             float side = 1f;
             for (int round = 0; round < 4; round++)
             {
                 int crossings = 0;
+                bool inFront = false, behind = false;
                 for (float end = Time.time + SecondsPerRound; Time.time < end;)
                 {
                     yield return null;
+                    int layer = hero.GetComponentInChildren<SortingGroup>().sortingOrder;
+                    inFront |= layer > picture.sortingOrder;
+                    behind |= layer < picture.sortingOrder;
                     float now = Vector3.Dot(body.position - monster.transform.position, monster.transform.right);
                     if (now * side < 0f)
+                    {
                         crossings++;
+                        Assert.NotNull(GameObject.Find("Comic punch"));
+                    }
                     side = now;
                 }
                 Assert.GreaterOrEqual(crossings, 2, $"round {round}");
+                Assert.IsTrue(inFront && behind, $"round {round}");
             }
         }
 
@@ -79,6 +89,24 @@ namespace PocketPlanet.PlayTests
             var place = hero.transform.position;
             yield return new WaitForSeconds(2f);
             Assert.Greater(Vector3.Distance(place, hero.transform.position), 1f);
+        }
+
+        [UnityTest]
+        public IEnumerator BlockzillaUsesAllHisAttacks()
+        {
+            yield return LoadCity();
+            var monster = Summon("BlockZilla", "Blockzilla", "BlockZillaBehaviour", Vector2.up);
+            yield return new WaitForSeconds(RisingSeconds + .2f);
+            var body = monster.GetComponentInChildren<Animator>();
+            var attacks = Activator.CreateInstance(Type.GetType("BlockzillaAttacks, Assembly-CSharp"), new object[] { body });
+            var unseen = new[] { "Blockzilla_Attack", "Blockzilla_Slam", "Blockzilla_TailSweep", "Blockzilla_Fireballs" }.ToList();
+            for (int i = 0; i < 4; i++)
+            {
+                attacks.GetType().GetMethod("Strike").Invoke(attacks, null);
+                yield return new WaitForSeconds(.5f);
+                Assert.AreEqual(1, unseen.RemoveAll(name => body.GetCurrentAnimatorStateInfo(0).IsName(name)));
+                yield return new WaitForSeconds(1f);
+            }
         }
 
         static IEnumerator Engage(Component monster)

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 internal sealed class BlockmanPunches : MonoBehaviour
@@ -8,6 +9,8 @@ internal sealed class BlockmanPunches : MonoBehaviour
     Transform body;
     Transform opponent;
     float side;
+
+    public event Action<Vector3> Landed;
 
     public void Follow(Transform animatedBody) => body = animatedBody;
 
@@ -26,7 +29,10 @@ internal sealed class BlockmanPunches : MonoBehaviour
 
         float current = Side();
         if (current * side < 0)
+        {
             AudioManager.Active?.At(Cue.Strike, body.position, Gain, Cooldown, skip: WindUp);
+            Landed?.Invoke(body.position);
+        }
         if (current != 0)
             side = current;
     }

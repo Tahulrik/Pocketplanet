@@ -23,6 +23,7 @@ public class Citizen_Blockman : CitizenBehaviour {
 
 	public BlockZillaBehaviour currentTarget;
 	BlockmanPunches punches;
+	BlockmanDepth depth;
 
 	WalkDirection walkDirection = WalkDirection.Stationary;
 
@@ -58,9 +59,12 @@ public class Citizen_Blockman : CitizenBehaviour {
 
 		currentOrbitDistance = Vector3.Distance (gameObject.transform.position, Planet.PlanetObject.transform.position);
 
-		gameObject.AddComponent<BlockmanTrail>().Follow(anim.transform);
+		depth = gameObject.AddComponent<BlockmanDepth>();
+		depth.Follow(transform.GetChild(0), anim.transform);
+		gameObject.AddComponent<BlockmanTrail>().Follow(anim.transform, depth);
 		punches = gameObject.AddComponent<BlockmanPunches>();
 		punches.Follow(anim.transform);
+		punches.Landed += OnPunchLanded;
 		AudioManager.Active?.HeroArrived();
 
 		CheckForBlockzilla ();
@@ -219,13 +223,21 @@ public class Citizen_Blockman : CitizenBehaviour {
 		endingfight = false;
 		fighting = false;
 		punches.End();
+		depth.End();
 		CheckForBlockzilla ();
 	}
+	void OnPunchLanded(Vector3 place)
+	{
+		depth.Strike();
+		ComicPunch.Show(place, transform.up);
+	}
+
 	void StartFight()
 	{
 		if (!fighting) {
 			fighting = true;
 			punches.Begin(currentTarget.transform);
+			depth.Begin(currentTarget.transform);
 			StartCoroutine (Fight());
 			currentTarget.StartFighting ();
 			currentTarget.SetBlockmanTarget (this);

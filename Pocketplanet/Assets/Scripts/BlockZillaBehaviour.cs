@@ -38,6 +38,7 @@ public class BlockZillaBehaviour : Damageable {
 	public GameObject SpawnPoint;
 
 	Animator anim;
+	BlockzillaAttacks attacks;
 	Vector2 colliderSize;
 	// Use this for initialization
 	protected void Start()
@@ -51,6 +52,7 @@ public class BlockZillaBehaviour : Damageable {
 
 		colliderSize = gameObject.GetComponentInChildren<Collider2D> ().bounds.extents;
 		anim = GetComponentInChildren<Animator> ();
+		attacks = new BlockzillaAttacks(anim);
 		var ZillaSprites = Resources.LoadAll<Sprite>("Graphics/BlockZilla");
 		var ZillaSprite = GetComponentInChildren<SpriteRenderer>();
 
@@ -239,7 +241,7 @@ public class BlockZillaBehaviour : Damageable {
 
 	IEnumerator Fight()
 	{
-		while (fighting) {
+		while (fighting && !isDead) {
 
 			DealDamage ();
 			//play animation
@@ -253,7 +255,7 @@ public class BlockZillaBehaviour : Damageable {
 
 	void DealDamage()
 	{
-		anim.SetTrigger("Fighting");
+		attacks.Strike();
 		var attackPos = new Vector2(transform.position.x, transform.position.y + colliderSize.y);
 
 		var hits = Physics2D.OverlapCircleAll (attackPos, BreathAttackRange);
