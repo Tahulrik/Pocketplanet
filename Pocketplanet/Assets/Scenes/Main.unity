@@ -754,11 +754,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4317545795037690, guid: 13201f864f5b7429b919f192a57145c4, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.978309
+      value: 1.293735
       objectReference: {fileID: 0}
     - target: {fileID: 4317545795037690, guid: 13201f864f5b7429b919f192a57145c4, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 7.5569377
+      value: 7.529093
       objectReference: {fileID: 0}
     - target: {fileID: 4317545795037690, guid: 13201f864f5b7429b919f192a57145c4, type: 3}
       propertyPath: m_LocalPosition.z
@@ -766,7 +766,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4317545795037690, guid: 13201f864f5b7429b919f192a57145c4, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.9979289
+      value: 0.9963825
       objectReference: {fileID: 0}
     - target: {fileID: 4317545795037690, guid: 13201f864f5b7429b919f192a57145c4, type: 3}
       propertyPath: m_LocalRotation.x
@@ -778,7 +778,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4317545795037690, guid: 13201f864f5b7429b919f192a57145c4, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.06432673
+      value: -0.08498218
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1193,11 +1193,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4317545795037690, guid: 13201f864f5b7429b919f192a57145c4, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 2.0630813
+      value: 0.7985386
       objectReference: {fileID: 0}
     - target: {fileID: 4317545795037690, guid: 13201f864f5b7429b919f192a57145c4, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 7.3354
+      value: 7.597587
       objectReference: {fileID: 0}
     - target: {fileID: 4317545795037690, guid: 13201f864f5b7429b919f192a57145c4, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1205,7 +1205,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4317545795037690, guid: 13201f864f5b7429b919f192a57145c4, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.99061877
+      value: 0.9986295
       objectReference: {fileID: 0}
     - target: {fileID: 4317545795037690, guid: 13201f864f5b7429b919f192a57145c4, type: 3}
       propertyPath: m_LocalRotation.x
@@ -1217,13 +1217,38 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4317545795037690, guid: 13201f864f5b7429b919f192a57145c4, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.13665478
+      value: -0.05233596
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1879258119921252, guid: 13201f864f5b7429b919f192a57145c4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2126000011}
   m_SourcePrefab: {fileID: 100100000, guid: 13201f864f5b7429b919f192a57145c4, type: 3}
+--- !u!1 &2126000010 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1879258119921252, guid: 13201f864f5b7429b919f192a57145c4, type: 3}
+  m_PrefabInstance: {fileID: 776558247}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2126000011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2126000010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53e1d55e6a464314dbef345d0ead498d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PocketPlanet.Planet::PocketPlanet.Planet.PlanetFootprint
+  width: 0
+  row: 3
+  rule: 0
+  requiredBiomeTags: []
+  forbiddenBiomeTags: []
 --- !u!1 &782025152
 GameObject:
   m_ObjectHideFlags: 0
@@ -1890,11 +1915,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4773493553429534, guid: dcee4223aaac245789a63a985001eecf, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2.73773
+      value: -0.5694713
       objectReference: {fileID: 0}
     - target: {fileID: 4773493553429534, guid: dcee4223aaac245789a63a985001eecf, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 7.132029
+      value: 7.618182
       objectReference: {fileID: 0}
     - target: {fileID: 4773493553429534, guid: dcee4223aaac245789a63a985001eecf, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1902,7 +1927,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4773493553429534, guid: dcee4223aaac245789a63a985001eecf, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.9832549
+      value: 0.9993042
       objectReference: {fileID: 0}
     - target: {fileID: 4773493553429534, guid: dcee4223aaac245789a63a985001eecf, type: 3}
       propertyPath: m_LocalRotation.x
@@ -1914,7 +1939,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4773493553429534, guid: dcee4223aaac245789a63a985001eecf, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.18223552
+      value: 0.03729776
       objectReference: {fileID: 0}
     - target: {fileID: 4773493553429534, guid: dcee4223aaac245789a63a985001eecf, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -1931,8 +1956,33 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1872182101067564, guid: dcee4223aaac245789a63a985001eecf, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2126000009}
   m_SourcePrefab: {fileID: 100100000, guid: dcee4223aaac245789a63a985001eecf, type: 3}
+--- !u!1 &2126000008 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1872182101067564, guid: dcee4223aaac245789a63a985001eecf, type: 3}
+  m_PrefabInstance: {fileID: 992600322}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2126000009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2126000008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53e1d55e6a464314dbef345d0ead498d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PocketPlanet.Planet::PocketPlanet.Planet.PlanetFootprint
+  width: 0
+  row: 3
+  rule: 0
+  requiredBiomeTags: []
+  forbiddenBiomeTags: []
 --- !u!1 &1048027803
 GameObject:
   m_ObjectHideFlags: 0
@@ -2467,11 +2517,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4513046545355144, guid: 12f913ffdc5304103b24493d1d83f579, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.09070786
+      value: -1.046697
       objectReference: {fileID: 0}
     - target: {fileID: 4513046545355144, guid: 12f913ffdc5304103b24493d1d83f579, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 7.61946
+      value: 7.567392
       objectReference: {fileID: 0}
     - target: {fileID: 4513046545355144, guid: 12f913ffdc5304103b24493d1d83f579, type: 3}
       propertyPath: m_LocalPosition.z
@@ -2479,7 +2529,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4513046545355144, guid: 12f913ffdc5304103b24493d1d83f579, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.9999823
+      value: 0.9976395
       objectReference: {fileID: 0}
     - target: {fileID: 4513046545355144, guid: 12f913ffdc5304103b24493d1d83f579, type: 3}
       propertyPath: m_LocalRotation.x
@@ -2491,7 +2541,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4513046545355144, guid: 12f913ffdc5304103b24493d1d83f579, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.0059520653
+      value: 0.06866826
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2512,11 +2562,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4272814262409458, guid: ff2baec627ed94e4da5736f82f80b65a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 3.645224
+      value: -1.637201
       objectReference: {fileID: 0}
     - target: {fileID: 4272814262409458, guid: ff2baec627ed94e4da5736f82f80b65a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 6.713668
+      value: 7.461941
       objectReference: {fileID: 0}
     - target: {fileID: 4272814262409458, guid: ff2baec627ed94e4da5736f82f80b65a, type: 3}
       propertyPath: m_LocalPosition.z
@@ -2524,7 +2574,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4272814262409458, guid: ff2baec627ed94e4da5736f82f80b65a, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.96923095
+      value: 0.9941745
       objectReference: {fileID: 0}
     - target: {fileID: 4272814262409458, guid: ff2baec627ed94e4da5736f82f80b65a, type: 3}
       propertyPath: m_LocalRotation.x
@@ -2536,7 +2586,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4272814262409458, guid: ff2baec627ed94e4da5736f82f80b65a, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.24615324
+      value: 0.1077825
       objectReference: {fileID: 0}
     - target: {fileID: 4272814262409458, guid: ff2baec627ed94e4da5736f82f80b65a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -2553,8 +2603,33 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1697099900529498, guid: ff2baec627ed94e4da5736f82f80b65a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2126000007}
   m_SourcePrefab: {fileID: 100100000, guid: ff2baec627ed94e4da5736f82f80b65a, type: 3}
+--- !u!1 &2126000006 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1697099900529498, guid: ff2baec627ed94e4da5736f82f80b65a, type: 3}
+  m_PrefabInstance: {fileID: 1327953422}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2126000007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2126000006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53e1d55e6a464314dbef345d0ead498d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PocketPlanet.Planet::PocketPlanet.Planet.PlanetFootprint
+  width: 0
+  row: 3
+  rule: 0
+  requiredBiomeTags: []
+  forbiddenBiomeTags: []
 --- !u!1 &1344241559
 GameObject:
   m_ObjectHideFlags: 0
@@ -3221,11 +3296,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4104771425200164, guid: d4eef0592db41461d8df2eb2f1b62942, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.86972266
+      value: 0.09999714
       objectReference: {fileID: 0}
     - target: {fileID: 4104771425200164, guid: d4eef0592db41461d8df2eb2f1b62942, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 7.570204
+      value: 7.638783
       objectReference: {fileID: 0}
     - target: {fileID: 4104771425200164, guid: d4eef0592db41461d8df2eb2f1b62942, type: 3}
       propertyPath: m_LocalPosition.z
@@ -3233,7 +3308,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4104771425200164, guid: d4eef0592db41461d8df2eb2f1b62942, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.9983649
+      value: 0.9999786
       objectReference: {fileID: 0}
     - target: {fileID: 4104771425200164, guid: d4eef0592db41461d8df2eb2f1b62942, type: 3}
       propertyPath: m_LocalRotation.x
@@ -3245,7 +3320,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4104771425200164, guid: d4eef0592db41461d8df2eb2f1b62942, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.05716188
+      value: -0.006544938
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -3509,25 +3584,50 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4513046545355144, guid: d4878a502a2778205ba65192808bd7af, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1.8
+      value: 1.880473
       objectReference: {fileID: 0}
     - target: {fileID: 4513046545355144, guid: d4878a502a2778205ba65192808bd7af, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 7.424351943300274
+      value: 7.404378
       objectReference: {fileID: 0}
     - target: {fileID: 4513046545355144, guid: d4878a502a2778205ba65192808bd7af, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.9929364019867332
+      value: 0.9922779
       objectReference: {fileID: 0}
     - target: {fileID: 4513046545355144, guid: d4878a502a2778205ba65192808bd7af, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.11864780490864846
+      value: -0.1240345
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1368885391086694, guid: d4878a502a2778205ba65192808bd7af, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2126000013}
   m_SourcePrefab: {fileID: 100100000, guid: d4878a502a2778205ba65192808bd7af, type: 3}
+--- !u!1 &2126000012 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1368885391086694, guid: d4878a502a2778205ba65192808bd7af, type: 3}
+  m_PrefabInstance: {fileID: 2115000740}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2126000013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2126000012}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53e1d55e6a464314dbef345d0ead498d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PocketPlanet.Planet::PocketPlanet.Planet.PlanetFootprint
+  width: 0
+  row: 0
+  rule: 0
+  requiredBiomeTags: []
+  forbiddenBiomeTags: []
 --- !u!1001 &2115000741
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3538,25 +3638,50 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4513046545355144, guid: 08ab5f57c77e33d47e2b7fef59e7f287, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 2.86
+      value: -2.169717
       objectReference: {fileID: 0}
     - target: {fileID: 4513046545355144, guid: 08ab5f57c77e33d47e2b7fef59e7f287, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 7.083883241414031
+      value: 7.324843
       objectReference: {fileID: 0}
     - target: {fileID: 4513046545355144, guid: 08ab5f57c77e33d47e2b7fef59e7f287, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.9816511977075727
+      value: 0.9896514
       objectReference: {fileID: 0}
     - target: {fileID: 4513046545355144, guid: 08ab5f57c77e33d47e2b7fef59e7f287, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.19068541118629947
+      value: 0.1434926
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1368885391086694, guid: 08ab5f57c77e33d47e2b7fef59e7f287, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2126000015}
   m_SourcePrefab: {fileID: 100100000, guid: 08ab5f57c77e33d47e2b7fef59e7f287, type: 3}
+--- !u!1 &2126000014 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1368885391086694, guid: 08ab5f57c77e33d47e2b7fef59e7f287, type: 3}
+  m_PrefabInstance: {fileID: 2115000741}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2126000015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2126000014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53e1d55e6a464314dbef345d0ead498d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PocketPlanet.Planet::PocketPlanet.Planet.PlanetFootprint
+  width: 0
+  row: 0
+  rule: 0
+  requiredBiomeTags: []
+  forbiddenBiomeTags: []
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
