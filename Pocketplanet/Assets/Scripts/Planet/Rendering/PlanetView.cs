@@ -11,6 +11,8 @@ namespace PocketPlanet.Planet
         static readonly int MoodId = Shader.PropertyToID("_Mood");
         static readonly int RoadMapId = Shader.PropertyToID("_RoadMap");
         static readonly int SnowMapId = Shader.PropertyToID("_SnowMap");
+        static readonly int CracksId = Shader.PropertyToID("_Cracks");
+        static readonly int DoomId = Shader.PropertyToID("_Doom");
         static readonly int RadiusId = Shader.PropertyToID("_PlanetRadius");
 
         [SerializeField] Material material;
@@ -22,8 +24,6 @@ namespace PocketPlanet.Planet
         Texture2D snowTexture;
         RoadMap roads;
         Mesh quad;
-
-        internal Texture RoadTexture => roadTexture;
 
         MeshRenderer Renderer => GetComponent<MeshRenderer>();
 
@@ -82,7 +82,14 @@ namespace PocketPlanet.Planet
 
         public void SetMood(float mood)
         {
-            Properties.SetFloat(MoodId, Mathf.Clamp(mood, -1f, 1f));
+            Properties.SetFloat(MoodId, mood < 0f ? -Withering.Dryness(mood) : Mathf.Min(mood, 1f));
+            Properties.SetFloat(DoomId, Mathf.Clamp01(-mood));
+            Apply();
+        }
+
+        public void ShowCracks(Texture2D cracks)
+        {
+            Properties.SetTexture(CracksId, cracks);
             Apply();
         }
 

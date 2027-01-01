@@ -10,9 +10,9 @@ Happiness and wealth are on the main screen, under the planet panel, above and b
 
 Everything here follows `WorldMoodController`, the smoothed happiness, where 50 is the middle. `Hellscape` adds the parts. They are decoration: they never block building, walking or driving, and they leave the streets free.
 
-1. **Withering** comes first and is complete at 30 happiness (`Withering.Dryness`). The land turns to its brown doom color, and everything drawn with the `Foliage` material (trees and mountains) turns brown where it was green. Below that the plants drop leaves and char (`Withering.Charring`).
-2. **Lava** breaks through from about 35 happiness and grows until 0 (`PlanetCrust`). `CrustPattern` makes one picture of 640 by 640 on a worker thread at the start. It says for every texel how early the rock scorches there and how early lava shows, along the seams between plates and in pools. `PlanetCrust.shader` draws it over the planet's face, and a change of mood only sets one number. The sea becomes lava with dark floes.
-3. **Vents** are small volcanoes with smoke and embers on free ground along the rim (`VentRange`). They give way to anything that is built. `PoolPlumes` adds embers above the pools.
+1. **Withering** comes first and is complete at 30 happiness (`Withering.Dryness`). The land turns to its brown doom color and the sea turns gray and lifeless; it never becomes lava. Everything drawn with the `Foliage` material (trees and mountains) turns brown where it was green. Further down the plants drop leaves and char (`Withering.Charring`).
+2. **Lava cracks** break through the land from about 37 happiness and grow until 0. They are the cracks of the underground, in the same places, so the two layers belong together. `SurfaceCracks` traces them once on a worker thread with `SurfaceCrackMap`, and `PlanetSurface.shader` draws them under the streets.
+3. **Volcanoes** are the mountains outside the snow zones (`Volcano`). They erupt only below 10 happiness: the crater opens, lava runs further down the slopes towards 0, and smoke and embers rise. A mountain with something built on it stays asleep, and snowy mountains never erupt.
 
 `MoodGrading` only tints the picture a little, because a strong filter turned the lava pink.
 

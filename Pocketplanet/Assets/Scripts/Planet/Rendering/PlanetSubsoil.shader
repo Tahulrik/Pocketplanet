@@ -68,17 +68,6 @@ Shader "PocketPlanet/PlanetSubsoil"
                 return frac(sin(dot(cell, float2(12.9898, 78.233))) * 43758.5453);
             }
 
-            // Opens from the middle of a crack to its sides as the mood drops: a warm glow, a dark split, then lava.
-            half3 Lava(half3 ground, float earliness, float depth)
-            {
-                float doom = -_Mood;
-                float heat = doom + earliness - 1.0;
-                float pulse = 0.07 * sin(_Time.y * 1.6 + depth * 60.0 + earliness * 9.0);
-                ground += half3(0.16, 0.03, 0.0) * saturate((heat + 0.35) * 3.0) * saturate(doom * 3.0);
-                ground *= heat > -0.10 && doom > 0.04 ? 0.45 : 1.0;
-                return heat > 0.0 ? LavaColor(0.1 + (heat + pulse) * 1.7) : ground;
-            }
-
             half3 Growth(half3 ground, float earliness, float kind, float2 cell)
             {
                 float grown = _Mood + earliness - 1.0;
@@ -101,7 +90,7 @@ Shader "PocketPlanet/PlanetSubsoil"
 
                 float2 cell = floor(input.uv * _Pattern_TexelSize.zw);
                 if (texel.r > 0.0 && _Mood < 0.0)
-                    ground = Lava(ground, texel.r, length(input.uv - 0.5));
+                    ground = CrackedGround(ground, texel.r, -_Mood, length(input.uv - 0.5));
                 if (texel.b > 0.0 && _Mood > 0.0)
                     ground = Growth(ground, texel.b, kind, cell);
                 return half4(ground, 1.0) * input.color;

@@ -45,6 +45,8 @@ namespace PocketPlanet.Planet
             renderer.sharedMaterial = Foliage.Material;
 
             RowDepthStyle.Apply(root, mountain.Row, RowDepthKind.Building);
+            if (!mountain.IsSnowy)
+                root.AddComponent<Volcano>().Awaken(mountain, renderer);
         }
     }
 }

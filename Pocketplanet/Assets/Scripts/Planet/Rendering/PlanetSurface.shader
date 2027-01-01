@@ -6,9 +6,11 @@ Shader "PocketPlanet/PlanetSurface"
         [NoScaleOffset] _Palette ("Palette", 2D) = "white" {}
         [NoScaleOffset] _RoadMap ("Road frontage", 2D) = "black" {}
         [NoScaleOffset] _SnowMap ("Snow on the road", 2D) = "black" {}
+        [NoScaleOffset] _Cracks ("Cracks from below", 2D) = "black" {}
         _PlanetRadius ("Planet radius", Float) = 1
         _BiomeCount ("Biome Count", Float) = 1
         _Mood ("Mood", Range(-1, 1)) = 0
+        _Doom ("How bad the mood is, for the cracks", Range(0, 1)) = 0
     }
 
     SubShader
@@ -26,6 +28,7 @@ Shader "PocketPlanet/PlanetSurface"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Lava.hlsl"
 
             struct Attributes
             {
@@ -46,11 +49,13 @@ Shader "PocketPlanet/PlanetSurface"
             TEXTURE2D(_Palette);
             TEXTURE2D(_RoadMap);
             TEXTURE2D(_SnowMap);
+            TEXTURE2D(_Cracks);
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BiomeMap_TexelSize;
                 float _BiomeCount;
                 float _Mood;
+                float _Doom;
                 float _PlanetRadius;
             CBUFFER_END
 
@@ -151,6 +156,10 @@ Shader "PocketPlanet/PlanetSurface"
                 half4 hallowed = PaletteColor(u, 2);
                 half4 color = _Mood < 0 ? lerp(normal, doom, -_Mood) : lerp(normal, hallowed, _Mood);
                 half3 ground = ShadePlanet(color.rgb, input.uv, input.gridScale);
+                ground *= lerp(half3(1.0, 1.0, 1.0), half3(0.66, 0.60, 0.62), smoothstep(0.5, 1.0, _Doom));
+                float crack = SAMPLE_TEXTURE2D_LOD(_Cracks, sampler_PointClamp, input.disc * 0.5 + 0.5, 0).r;
+                if (crack > 0.0 && _Doom > 0.0)
+                    ground = CrackedGround(ground, crack, _Doom, distanceFromCenter * 0.5);
                 return half4(SurfaceDetail(ground, input.disc, distanceFromCenter, edge), alpha);
             }
             ENDHLSL

@@ -5,6 +5,8 @@ namespace PocketPlanet.Planet
     /// <summary>The ground below the street as a disc of texels: layers of earth with cracks and crystals hidden in them.</summary>
     public sealed class SubsoilPattern
     {
+        public const int PlanetSize = 768;
+        const int PlanetSeed = 32;
         static readonly int[] BandDepths = { 5, 12, 29, 55, 89, 125, 170 };
 
         readonly SubsoilTexel[] texels;
@@ -19,6 +21,9 @@ namespace PocketPlanet.Planet
 
         public int Size { get; }
         public float Radius => Size / 2f;
+
+        /// <summary>The ground of the planet in the game, the same every time.</summary>
+        public static SubsoilPattern OfPlanet() => Generate(PlanetSize, PlanetSeed);
 
         public static SubsoilPattern Generate(int size, int seed)
         {

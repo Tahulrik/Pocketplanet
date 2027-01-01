@@ -11,8 +11,8 @@ namespace PocketPlanet.Planet
             Land("Forest", "#007A24", "#634A24", "#00D63F", new Vector2(0.25f, 0.65f), new Vector2(0.55f, 1f), "Fertile"),
             Land("Desert", "#E8C766", "#5A4A3A", "#FFE27A", new Vector2(0.65f, 1f), new Vector2(0f, 0.35f), "Arid"),
             Land("Snow", "#F2F6F8", "#6B6B6B", "#FFFFFF", new Vector2(0f, 0.12f), new Vector2(0f, 1f), "Cold"),
-            Water(BiomeTable.ShallowWaterId, "#8ECDF7", "#6B5A3C", "#A8EEFF"),
-            Water(BiomeTable.DeepWaterId, "#63B3F2", "#4A3E2C", "#6FD3FF")
+            Water(BiomeTable.ShallowWaterId, "#8ECDF7", "#8C9093", "#A8EEFF"),
+            Water(BiomeTable.DeepWaterId, "#63B3F2", "#6C7074", "#6FD3FF")
         };
 
         static BiomeDefinition Land(string id, string normal, string doom, string hallowed,
