@@ -58,6 +58,7 @@ public class GameHandler : MonoBehaviour{
 		Treasury = new Treasury(Finances);
 		Mood = gameObject.AddComponent<Citizens.CityMood>();
 		gameObject.AddComponent<Citizens.SkyGloom>();
+		gameObject.AddComponent<PocketPlanet.Planet.Hellscape>();
 		gameObject.AddComponent<PlanetDistricts>();
 		gameObject.AddComponent<Buildings.WealthGrowth>();
 		gameObject.AddComponent<Buildings.Rehousing>();

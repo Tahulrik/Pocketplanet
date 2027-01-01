@@ -5,7 +5,7 @@ namespace PocketPlanet.Planet
     /// <summary>Plants crystals in the earth and roots under the grass.</summary>
     internal sealed class SubsoilCrystals
     {
-        const int ClusterCount = 440;
+        const int ClusterCount = 560;
         const int RootCount = 190;
         const float ShallowestCluster = 8f;
         const float DeepestCluster = .62f;

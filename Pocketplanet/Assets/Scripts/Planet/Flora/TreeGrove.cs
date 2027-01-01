@@ -6,7 +6,7 @@ namespace PocketPlanet.Planet
 {
     // Decorative trees: spread evenly at start, removed by anything built over them,
     // and slowly regrown on free land of a fitting biome until the planet has its starting number again.
-    public class TreeGrove : MonoBehaviour, IWorldMoodEffect
+    public class TreeGrove : MonoBehaviour
     {
         [Serializable]
         public class BiomeFlora
@@ -28,8 +28,6 @@ namespace PocketPlanet.Planet
             public float PlantedAt;
         }
 
-        static readonly Color Withered = new Color(0.62f, 0.36f, 0.4f);
-
         [SerializeField] int seed = 1;
         [SerializeField] Vector2 scaleRange = new Vector2(1.1f, 1.7f);
         [SerializeField, Range(0f, 0.9f), Tooltip("How much tree spacing varies around the even step.")]
@@ -47,8 +45,6 @@ namespace PocketPlanet.Planet
         readonly Dictionary<SurfaceRow, Action<IPlanetOccupant, ArcRange>> clearHandlers =
             new Dictionary<SurfaceRow, Action<IPlanetOccupant, ArcRange>>();
         IPlanet planet;
-        WorldMoodController mood;
-        Color leafTint = Color.white;
         FloraRule[] rules;
         FloraLayoutSettings settings;
         System.Random regrowthRng;
@@ -83,31 +79,10 @@ namespace PocketPlanet.Planet
 
             foreach (var row in SurfaceRows.FrontToBack)
                 planet.Surface.Row(row).OccupantAdded += ClearHandlerFor(row);
-            mood = PlanetHost.Active.GetComponent<WorldMoodController>();
-            if (mood != null)
-                mood.Register(this);
-        }
-
-        public void Apply(float worldMood)
-        {
-            var tint = Color.Lerp(Color.white, Withered, -worldMood);
-            if (tint == leafTint)
-                return;
-            leafTint = tint;
-            foreach (var tree in trees)
-                TintLeaves(tree);
-        }
-
-        void TintLeaves(PlantedTree tree)
-        {
-            if (tree.Tree != null)
-                tree.Tree.GetComponent<RowDepthStyle>().SetBaseColor(tree.Body, leafTint);
         }
 
         void OnDestroy()
         {
-            if (mood != null)
-                mood.Unregister(this);
             if (planet == null)
                 return;
             foreach (var row in SurfaceRows.FrontToBack)
@@ -167,7 +142,6 @@ namespace PocketPlanet.Planet
                 PlantedAt = fullyGrown ? float.NegativeInfinity : Time.time
             };
             trees.Add(planted);
-            TintLeaves(planted);
             SetGrowth(planted);
         }
 

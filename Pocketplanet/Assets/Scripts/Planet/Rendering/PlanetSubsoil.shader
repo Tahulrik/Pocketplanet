@@ -6,9 +6,6 @@ Shader "PocketPlanet/PlanetSubsoil"
         [NoScaleOffset] _Pattern ("Pattern", 2D) = "black" {}
         [NoScaleOffset] _Palette ("Palette", 2D) = "white" {}
         _Mood ("Mood", Range(-1, 1)) = 0
-        _LavaEdge ("Lava edge", Color) = (0.48, 0.06, 0.02, 1)
-        _Lava ("Lava", Color) = (0.90, 0.20, 0.0, 1)
-        _LavaCore ("Lava core", Color) = (1.0, 0.50, 0.0, 1)
     }
 
     SubShader
@@ -27,6 +24,7 @@ Shader "PocketPlanet/PlanetSubsoil"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Lava.hlsl"
 
             struct Attributes
             {
@@ -48,9 +46,6 @@ Shader "PocketPlanet/PlanetSubsoil"
             CBUFFER_START(UnityPerMaterial)
                 float4 _Pattern_TexelSize;
                 float4 _Palette_TexelSize;
-                half4 _LavaEdge;
-                half4 _Lava;
-                half4 _LavaCore;
                 float _Mood;
             CBUFFER_END
 
@@ -81,9 +76,7 @@ Shader "PocketPlanet/PlanetSubsoil"
                 float pulse = 0.07 * sin(_Time.y * 1.6 + depth * 60.0 + earliness * 9.0);
                 ground += half3(0.16, 0.03, 0.0) * saturate((heat + 0.35) * 3.0) * saturate(doom * 3.0);
                 ground *= heat > -0.10 && doom > 0.04 ? 0.45 : 1.0;
-                float level = floor(saturate((heat + pulse) * 1.5) * 5.0 + 0.5) / 5.0;
-                half3 lava = level < 0.5 ? lerp(_LavaEdge.rgb, _Lava.rgb, level * 2.0) : lerp(_Lava.rgb, _LavaCore.rgb, level * 2.0 - 1.0);
-                return heat > 0.0 ? lava : ground;
+                return heat > 0.0 ? LavaColor(0.1 + (heat + pulse) * 1.7) : ground;
             }
 
             half3 Growth(half3 ground, float earliness, float kind, float2 cell)

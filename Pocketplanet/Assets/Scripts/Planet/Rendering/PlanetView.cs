@@ -23,6 +23,8 @@ namespace PocketPlanet.Planet
         RoadMap roads;
         Mesh quad;
 
+        internal Texture RoadTexture => roadTexture;
+
         MeshRenderer Renderer => GetComponent<MeshRenderer>();
 
         public void Render(IPlanet planet)

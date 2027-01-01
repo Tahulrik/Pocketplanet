@@ -24,6 +24,7 @@ namespace PocketPlanet.Planet
             body.transform.localPosition = new Vector3(0f, -sprite.bounds.min.y, 0f);
             var renderer = body.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
+            renderer.sharedMaterial = Foliage.Material;
             renderer.flipX = placement.Flipped;
 
             RowDepthStyle.Apply(tree, placement.Row, RowDepthKind.Flora);

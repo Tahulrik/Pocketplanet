@@ -40,7 +40,9 @@ namespace PocketPlanet.Planet
             var body = new GameObject("Sprite");
             body.transform.SetParent(root.transform, false);
             body.transform.localPosition = new Vector3(0f, -sprite.bounds.min.y - sink / root.transform.localScale.y, 0f);
-            body.AddComponent<SpriteRenderer>().sprite = sprite;
+            var renderer = body.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
+            renderer.sharedMaterial = Foliage.Material;
 
             RowDepthStyle.Apply(root, mountain.Row, RowDepthKind.Building);
         }

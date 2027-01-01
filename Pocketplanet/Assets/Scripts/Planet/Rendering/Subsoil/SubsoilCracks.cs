@@ -8,9 +8,9 @@ namespace PocketPlanet.Planet
         const float EarliestLava = .85f;
         const float LatestLava = .08f;
         const float LavaAtCore = .95f;
-        const float LavaLostOnTheWayUp = .6f;
-        const float SideFalloff = .3f;
-        const int HalfWidth = 2;
+        const float LavaLostOnTheWayUp = .5f;
+        const float SideFalloff = .24f;
+        const int HalfWidth = 3;
         const float BranchChance = .022f;
         const float BranchTurn = 1.1f;
         const float BranchLoss = .12f;
@@ -19,7 +19,7 @@ namespace PocketPlanet.Planet
         const float Straighten = .06f;
 
         // Distance from the planet's centre as a share of its radius, and how many cracks start there.
-        static readonly (float Distance, int Count)[] Origins = { (.08f, 7), (.45f, 11), (.66f, 15), (.8f, 15) };
+        static readonly (float Distance, int Count)[] Origins = { (.08f, 9), (.45f, 12), (.66f, 15), (.8f, 15) };
 
         readonly SubsoilPattern pattern;
         readonly System.Random random;

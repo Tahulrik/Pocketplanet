@@ -16,7 +16,7 @@ MonoBehaviour:
   DisplayName: Forest
   Kind: 0
   NormalColor: {r: 0, g: 0.47843137, b: 0.14117648, a: 1}
-  DoomColor: {r: 0.14901961, g: 0.14901961, b: 0.14901961, a: 1}
+  DoomColor: {r: 0.38823529, g: 0.29019608, b: 0.14117647, a: 1}
   HallowedColor: {r: 0, g: 0.8392157, b: 0.24705882, a: 1}
   TemperatureRange: {x: 0.25, y: 0.65}
   MoistureRange: {x: 0.55, y: 1}

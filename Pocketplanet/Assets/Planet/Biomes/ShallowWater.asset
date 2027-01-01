@@ -16,7 +16,7 @@ MonoBehaviour:
   DisplayName: ShallowWater
   Kind: 1
   NormalColor: {r: 0.5568628, g: 0.8039216, b: 0.96862745, a: 1}
-  DoomColor: {r: 0.9411765, g: 0.47843137, b: 0.16470589, a: 1}
+  DoomColor: {r: 0.41960784, g: 0.35294118, b: 0.23529412, a: 1}
   HallowedColor: {r: 0.65882355, g: 0.93333334, b: 1, a: 1}
   TemperatureRange: {x: 0, y: 1}
   MoistureRange: {x: 0, y: 1}

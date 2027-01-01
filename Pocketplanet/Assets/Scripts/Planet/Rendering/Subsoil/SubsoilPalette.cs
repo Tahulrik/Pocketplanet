@@ -9,8 +9,8 @@ namespace PocketPlanet.Planet
 
         static readonly Color32[] Doom =
         {
-            new Color32(84, 66, 62, 255), new Color32(70, 54, 54, 255), new Color32(57, 43, 46, 255), new Color32(47, 35, 40, 255),
-            new Color32(40, 29, 35, 255), new Color32(44, 26, 31, 255), new Color32(56, 25, 28, 255), new Color32(74, 27, 25, 255)
+            new Color32(84, 66, 62, 255), new Color32(70, 54, 54, 255), new Color32(57, 43, 46, 255), new Color32(50, 32, 36, 255),
+            new Color32(54, 27, 30, 255), new Color32(68, 26, 26, 255), new Color32(92, 28, 20, 255), new Color32(122, 34, 16, 255)
         };
 
         static readonly Color32[] Normal =
@@ -21,8 +21,8 @@ namespace PocketPlanet.Planet
 
         static readonly Color32[] Hallowed =
         {
-            new Color32(134, 98, 58, 255), new Color32(136, 84, 60, 255), new Color32(124, 68, 68, 255), new Color32(110, 56, 84, 255),
-            new Color32(84, 50, 98, 255), new Color32(62, 52, 112, 255), new Color32(44, 66, 116, 255), new Color32(34, 84, 112, 255)
+            new Color32(134, 90, 60, 255), new Color32(111, 73, 54, 255), new Color32(90, 58, 48, 255), new Color32(73, 49, 46, 255),
+            new Color32(58, 41, 43, 255), new Color32(46, 35, 42, 255), new Color32(44, 34, 42, 255), new Color32(44, 34, 42, 255)
         };
 
         static readonly Color32[] Growth =

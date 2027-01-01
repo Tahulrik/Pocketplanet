@@ -9,7 +9,7 @@ namespace PocketPlanet.Planet
         public void Apply(float mood)
         {
             if (view != null)
-                view.SetMood(mood);
+                view.SetMood(mood < 0f ? -Withering.Dryness(mood) : mood);
         }
     }
 }
