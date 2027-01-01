@@ -5,18 +5,26 @@ using UnityEngine.UI;
 
 sealed class SelectionNameplate
 {
+	const float TitleHeight = 42f;
+	const float NeedsSeconds = .5f;
+	static readonly BuildingNeed[] none = { };
+
 	readonly RectTransform panel;
 	readonly Text label;
+	readonly NeedRow needs;
+	Building building;
+	float needsAge;
 
 	public float Width => panel.sizeDelta.x;
+	public float Height => panel.sizeDelta.y;
 
 	public SelectionNameplate(Transform parent)
 	{
 		var background = OverlayFactory.CreateImage(parent, "Name", null, Vector2.zero, Color.white);
-		HudFrame.Apply(background, HudFrame.Dark, 2.5f);
+		HudFrame.Apply(background, HudFrame.Dark, 3f);
 		background.raycastTarget = false;
 		panel = background.rectTransform;
-		label = OverlayFactory.CreateText(panel, "", 23);
+		label = OverlayFactory.CreateText(panel, "", 28);
 		label.color = HudFrame.Cream;
 		label.supportRichText = false;
 		label.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -24,15 +32,33 @@ sealed class SelectionNameplate
 		label.resizeTextForBestFit = true;
 		label.resizeTextMinSize = 12;
 		label.resizeTextMaxSize = label.fontSize;
-		label.rectTransform.offsetMin = new Vector2(8f, 0f);
-		label.rectTransform.offsetMax = new Vector2(-8f, 0f);
-		label.rectTransform.anchoredPosition = Vector2.up * 1.5f;
+		label.rectTransform.anchorMin = Vector2.up;
+		label.rectTransform.offsetMin = new Vector2(10f, -TitleHeight + 3f);
+		label.rectTransform.offsetMax = new Vector2(-10f, -1f);
+		needs = new NeedRow(panel);
 	}
 
 	public void Show(GameObject target)
 	{
 		label.text = NameOf(target);
-		panel.sizeDelta = new Vector2(Mathf.Clamp(label.preferredWidth + 26f, 88f, 204f), ActionArchFit.NameHeight);
+		building = target.GetComponent<Building>();
+		ShowNeeds();
+	}
+
+	/// <summary>Needs change while the menu is open, for example when the worker arrives.</summary>
+	public void Refresh()
+	{
+		needsAge += Time.unscaledDeltaTime;
+		if (building != null && needsAge >= NeedsSeconds)
+			ShowNeeds();
+	}
+
+	void ShowNeeds()
+	{
+		needsAge = 0f;
+		needs.Show(building != null ? BuildingNeeds.Of(building) : none);
+		float width = Mathf.Max(Mathf.Clamp(label.preferredWidth + 30f, 96f, 240f), needs.Width + 20f);
+		panel.sizeDelta = new Vector2(width, TitleHeight + (needs.Count > 0 ? NeedRow.Height : 0f));
 	}
 
 	public void Place(float offset, bool upsideDown)

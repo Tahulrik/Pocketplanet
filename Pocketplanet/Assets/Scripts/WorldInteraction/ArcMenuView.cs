@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using PocketPlanet.Planet;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,10 +8,6 @@ using UnityEngine.UI;
 [RequireComponent(typeof(WorldTapSelector))]
 public class ArcMenuView : MonoBehaviour, IContextMenu
 {
-	const float InfoWidth = 440f;
-	const float InfoMinHeight = 138f;
-	const float InfoMargin = 28f;
-
 	[SerializeField] int fontSize = 26;
 
 	WorldTapSelector selector;
@@ -20,8 +17,7 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 	RectTransform root;
 	ActionArch arch;
 	SelectionNameplate nameplate;
-	RectTransform infoPanel;
-	Text info;
+	InfoPanel info;
 	ContextAction running;
 	ContextAction infoOwner;
 	bool dismissed;
@@ -44,13 +40,7 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 		root = OverlayFactory.CreateRect(canvas.transform, "ArcMenu");
 		arch = new ActionArch(root, Run, ShowInfo, HideInfo);
 		nameplate = new SelectionNameplate(root);
-		var panel = OverlayFactory.CreateImage(root, "Details", null, new Vector2(InfoWidth, InfoMinHeight), Color.white);
-		HudFrame.Apply(panel, HudFrame.Light, 6f);
-		panel.raycastTarget = false;
-		infoPanel = panel.rectTransform;
-		info = OverlayFactory.CreateText(infoPanel, "", fontSize);
-		info.color = HudFrame.Ink;
-		info.rectTransform.anchoredPosition = Vector2.up * 4f;
+		info = new InfoPanel(root, fontSize);
 		root.gameObject.SetActive(false);
 	}
 
@@ -81,7 +71,7 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 	}
 
 	// A hit must not close a panel the player is using.
-	bool PanelOpen => arch.SubmenuOpen || infoPanel.gameObject.activeSelf;
+	bool PanelOpen => arch.SubmenuOpen || info.IsOpen;
 
 	void OnDestroy()
 	{
@@ -94,23 +84,23 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 		Selection.Reselected -= OnReselected;
 	}
 
-	public void ShowInfo(string text)
+	public void ShowInfo(string text) => ShowInfo(text, null);
+
+	public void ShowInfo(string text, Buildings.Building building)
 	{
-		bool again = info.text == text || running != null && running == infoOwner;
+		bool again = info.Text == text || running != null && running == infoOwner;
 		infoOwner = running;
-		if (infoPanel.gameObject.activeSelf && again)
+		if (info.IsOpen && again)
 		{
 			HideInfo();
 			return;
 		}
-		info.text = text;
-		infoPanel.sizeDelta = new Vector2(Mathf.Max(InfoWidth, info.preferredWidth + InfoMargin), Mathf.Max(InfoMinHeight, info.preferredHeight + InfoMargin));
-		infoPanel.gameObject.SetActive(true);
+		info.Show(text, building != null ? Buildings.BuildingNeeds.Of(building) : new List<Buildings.BuildingNeed>());
 	}
 
 	public void Close() => dismissed = true;
 
-	void HideInfo() => infoPanel.gameObject.SetActive(false);
+	void HideInfo() => info.Hide();
 
 	void OnSelectionChanged()
 	{
@@ -160,6 +150,7 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 		}
 		if (actionsDirty || (conditionDirty && !PanelOpen) || !root.gameObject.activeSelf || stand.Shape != shape)
 			Rebuild(target, stand);
+		nameplate.Refresh();
 		Place(camera, stand, frame.Center);
 	}
 
@@ -195,7 +186,7 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 			circular ? CameraRig.Controller.WidestCityOrtho : CameraRig.Controller.WidestSelectionOrtho,
 			arch.HasSubmenu, shape,
 			nameplate.Width, targetHeight, CameraRig.Controller.PlanetRadius,
-			hud != null ? size.y * hud.MaxRadiusFraction : float.PositiveInfinity);
+			hud != null ? size.y * hud.MaxRadiusFraction : float.PositiveInfinity, nameplate.Height);
 		UpdateFrame(camera, stand.Focus, screen, radial, fit, size);
 		arch.Place(circular ? 0f : radial.magnitude / canvas.scaleFactor, fit);
 		nameplate.Place(fit.NameOffset, shape == ArchShape.Hanging);
@@ -233,20 +224,19 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 
 	void PlaceInfo(Vector2 screen, ActionArchFit fit)
 	{
-		if (!infoPanel.gameObject.activeSelf)
+		if (!info.IsOpen)
 			return;
-		float halfHeight = infoPanel.rect.height * 0.5f;
+		float halfHeight = info.Size.y * 0.5f;
 		float scale = canvas.scaleFactor * fit.Scale;
 		bool roomBehind = shape switch
 		{
 			ArchShape.Hanging => RoomAbove(screen),
-			ArchShape.Surface => RoomBelow(screen, infoPanel.rect.width * scale * .5f),
+			ArchShape.Surface => RoomBelow(screen, info.Size.x * scale * .5f),
 			_ => 0f
 		} > scale * (2f * halfHeight + 64f);
-		infoPanel.anchoredPosition = roomBehind
+		info.Place(roomBehind
 			? Vector2.down * (halfHeight + 64f)
-			: Vector2.up * ((arch.SubmenuOpen ? fit.OuterEdge : fit.PrimaryEdge) + halfHeight + 16f);
-		infoPanel.rotation = Quaternion.identity;
+			: Vector2.up * ((arch.SubmenuOpen ? fit.OuterEdge : fit.PrimaryEdge) + halfHeight + 16f));
 	}
 
 	float RoomAbove(Vector2 screen) => canvas.pixelRect.height - (hud != null ? hud.HeaderInset : 0f) - screen.y;

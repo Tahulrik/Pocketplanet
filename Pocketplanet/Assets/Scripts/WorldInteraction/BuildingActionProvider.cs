@@ -44,7 +44,7 @@ public class BuildingActionProvider : IContextActionProvider
 		if (building is Building_PublicService_MissileSilo silo)
 			foreach (var action in SiloActions(silo))
 				yield return action;
-		yield return new ContextAction("Info", menu => menu.ShowInfo(Describe(building)),
+		yield return new ContextAction("Info", menu => menu.ShowInfo(Describe(building), building),
 			closesMenu: false, icon: ActionIcons.Info);
 		if (building is Building_Normal_Service_Bank)
 			yield return new ContextAction("Rooms", menu =>

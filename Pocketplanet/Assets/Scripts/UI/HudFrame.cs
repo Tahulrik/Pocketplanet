@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -34,52 +35,46 @@ internal static class HudFrame
 		image.color = Color.white;
 	}
 
+	/// <summary>A pixel sprite, drawn once. The color of each pixel is asked from the lower left.</summary>
+	public static Sprite Draw(int width, int height, Func<int, int, Color> colorAt, Vector4 border = default)
+	{
+		var texture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+		{
+			filterMode = FilterMode.Point,
+			wrapMode = TextureWrapMode.Clamp,
+			hideFlags = HideFlags.HideAndDontSave
+		};
+		for (int y = 0; y < height; y++)
+		for (int x = 0; x < width; x++)
+			texture.SetPixel(x, y, colorAt(x, y));
+		texture.Apply(false, true);
+		var sprite = Sprite.Create(texture, new Rect(0f, 0f, width, height), Vector2.one * 0.5f,
+			100f, 0, SpriteMeshType.FullRect, border);
+		sprite.hideFlags = HideFlags.HideAndDontSave;
+		return sprite;
+	}
+
 	static Sprite Create(Color face, Color shine, Color shade)
 	{
 		const int size = 13;
-		var texture = CreateTexture(size, size);
-		for (int y = 0; y < size; y++)
-		for (int x = 0; x < size; x++)
+		return Draw(size, size, (x, y) =>
 		{
 			int side = Mathf.Min(x, size - 1 - x);
 			int edge = Mathf.Min(y, size - 1 - y);
 			int depth = Mathf.Min(Mathf.Min(side, edge), side + edge - 2);
-			Color color = depth < 0 ? Color.clear : depth == 0 ? Ink :
+			return depth < 0 ? Color.clear : depth == 0 ? Ink :
 				y <= 2 ? shade : depth == 1 && (y >= size - 3 || x == 1) ? shine : face;
-			texture.SetPixel(x, y, color);
-		}
-		return Finish(texture, Vector4.one * 5f);
+		}, Vector4.one * 5f);
 	}
 
 	static Sprite CreatePointer()
 	{
 		const int half = 4;
-		const int width = half * 2 + 1;
-		const int height = PointerOverlap + half + 1;
-		var texture = CreateTexture(width, height);
-		for (int y = 0; y < height; y++)
-		for (int x = 0; x < width; x++)
+		return Draw(half * 2 + 1, PointerOverlap + half + 1, (x, y) =>
 		{
 			int reach = half - Mathf.Max(0, y - PointerOverlap);
 			int side = Mathf.Abs(x - half);
-			texture.SetPixel(x, y, side > reach ? Color.clear : side == reach && y >= PointerOverlap ? Ink : Cream);
-		}
-		return Finish(texture, Vector4.zero);
-	}
-
-	static Texture2D CreateTexture(int width, int height) => new Texture2D(width, height, TextureFormat.RGBA32, false)
-	{
-		filterMode = FilterMode.Point,
-		wrapMode = TextureWrapMode.Clamp,
-		hideFlags = HideFlags.HideAndDontSave
-	};
-
-	static Sprite Finish(Texture2D texture, Vector4 border)
-	{
-		texture.Apply(false, true);
-		var sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), Vector2.one * 0.5f,
-			100f, 0, SpriteMeshType.FullRect, border);
-		sprite.hideFlags = HideFlags.HideAndDontSave;
-		return sprite;
+			return side > reach ? Color.clear : side == reach && y >= PointerOverlap ? Ink : Cream;
+		});
 	}
 }

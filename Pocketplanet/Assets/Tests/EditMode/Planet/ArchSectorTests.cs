@@ -5,6 +5,17 @@ namespace PocketPlanet.Planet.Tests
 {
     public class ArchSectorTests
     {
+        [Test]
+        public void ATallerNamePlate_StillFitsInsideTheArch()
+        {
+            const float height = 90f;
+            var screen = new Vector2(1080, 1920);
+            var fit = new ActionArchFit(screen, 0.5f, 4f, 6.8f, false, nameWidth: 160f, objectHeight: 0.4f, nameHeight: height);
+            float top = fit.NameOffset + height * 0.5f;
+            Assert.Less(new Vector2(80f, top).magnitude, fit.Opening);
+            Assert.GreaterOrEqual(fit.NameOffset - height * 0.5f, 0f);
+        }
+
         [TestCase(720, 1280)]
         [TestCase(828, 1792)]
         [TestCase(1080, 1920)]

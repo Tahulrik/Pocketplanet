@@ -34,6 +34,8 @@ namespace Buildings
             return false;
         }
 
+        internal IEnumerable<UtilityPlant> Plants => plants;
+
         public void Register(UtilityPlant plant) => plants.Add(plant);
         public void Unregister(UtilityPlant plant) => plants.Remove(plant);
     }

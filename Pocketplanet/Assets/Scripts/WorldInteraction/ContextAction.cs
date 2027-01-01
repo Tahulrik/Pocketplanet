@@ -5,6 +5,8 @@ using UnityEngine;
 public interface IContextMenu
 {
 	void ShowInfo(string text);
+	/// <summary>Information about a building, with an explanation of its needs icons.</summary>
+	void ShowInfo(string text, Buildings.Building building) => ShowInfo(text);
 	void Close();
 }
 

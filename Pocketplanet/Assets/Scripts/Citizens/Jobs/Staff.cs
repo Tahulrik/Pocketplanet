@@ -24,6 +24,17 @@ namespace Citizens.Jobs
 			}
 		}
 
+		public bool AnyoneHired
+		{
+			get
+			{
+				foreach (var post in posts)
+					if (!post.IsOpen)
+						return true;
+				return false;
+			}
+		}
+
 		public int Present
 		{
 			get

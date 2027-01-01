@@ -22,7 +22,8 @@ namespace PocketPlanet.Planet
 
         public ActionArchFit(Vector2 size, float objectRadius, float ortho, float widestCityOrtho,
             bool hasSubmenu, ArchShape shape = ArchShape.Surface, float nameWidth = 0f, float objectHeight = 0f,
-            float planetRadius = float.PositiveInfinity, float maxOuterRadius = float.PositiveInfinity)
+            float planetRadius = float.PositiveInfinity, float maxOuterRadius = float.PositiveInfinity,
+            float nameHeight = NameHeight)
         {
             this.shape = shape;
             bool circular = shape == ArchShape.Circle;
@@ -35,7 +36,7 @@ namespace PocketPlanet.Planet
             if (!circular)
                 widestCityOrtho = Mathf.Min(widestCityOrtho, planetRadius * size.y / (2f * (maxPrimary + outerBand)));
             float halfWidth = hanging ? 0f : nameWidth * 0.5f;
-            float minimumEdge = primaryWidth + Mathf.Max(minimumOpening, NameRadius(0f, halfWidth));
+            float minimumEdge = primaryWidth + Mathf.Max(minimumOpening, NameRadius(nameHeight, halfWidth));
             Scale = Mathf.Min(1f, maxPrimary / minimumEdge);
             Scale = Mathf.Min(Scale, maxOuterRadius / (minimumEdge + outerBand));
             if (!hasSubmenu && !circular)
@@ -45,15 +46,15 @@ namespace PocketPlanet.Planet
             maximum = Mathf.Max(maximum, minimumOpening);
             float factor = size.y / (2f * Scale);
             float required = Mathf.Max(objectRadius * factor / ortho + Clearance,
-                hanging ? 0f : NameRadius(objectHeight * factor / ortho, halfWidth));
+                hanging ? 0f : NameRadius(objectHeight * factor / ortho + nameHeight, halfWidth));
             Opening = Mathf.Clamp(required, minimumOpening, maximum);
             PrimaryEdge = Opening + primaryWidth;
             OuterEdge = PrimaryEdge + outerBand;
             float labelTop = NameTop(Opening, halfWidth);
-            bool above = circular || labelTop >= objectHeight * factor / ortho + NameHeight;
-            NameOffset = hanging ? -LabelGap - NameHeight * 0.5f : above ? labelTop - NameHeight * 0.5f : NameHeight * 0.5f;
+            bool above = circular || labelTop >= objectHeight * factor / ortho + nameHeight;
+            NameOffset = hanging ? -LabelGap - nameHeight * 0.5f : above ? labelTop - nameHeight * 0.5f : nameHeight * 0.5f;
 
-            float headroom = NameTop(maximum, halfWidth) - NameHeight - LabelGap;
+            float headroom = NameTop(maximum, halfWidth) - nameHeight - LabelGap;
             float clearOrtho = factor * objectRadius / (maximum - Clearance);
             float labelOrtho = factor * objectHeight / Mathf.Max(1f, headroom);
             if (circular || labelOrtho <= widestCityOrtho)
@@ -62,7 +63,7 @@ namespace PocketPlanet.Planet
         }
 
         static float NameRadius(float height, float halfWidth) =>
-            new Vector2(halfWidth, height + LabelGap + NameHeight).magnitude + LabelGap;
+            new Vector2(halfWidth, height + LabelGap).magnitude + LabelGap;
 
         static float NameTop(float opening, float halfWidth)
         {

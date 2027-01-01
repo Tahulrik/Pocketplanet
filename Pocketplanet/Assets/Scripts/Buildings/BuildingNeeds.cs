@@ -1,0 +1,90 @@
+using System.Collections.Generic;
+using Citizens.Jobs;
+using PocketPlanet.Planet;
+using UnityEngine;
+
+namespace Buildings
+{
+	internal enum NeedKind { Power, Water, Workers, Goods }
+
+	/// <summary>Short means it still works, but not fully or not for long.</summary>
+	internal enum NeedLevel { Supplied, Short, Missing }
+
+	internal readonly struct BuildingNeed
+	{
+		public NeedKind Kind { get; }
+		public NeedLevel Level { get; }
+		/// <summary>What the level means for this building, in a few words.</summary>
+		public string Meaning { get; }
+
+		public BuildingNeed(NeedKind kind, NeedLevel level, string meaning)
+		{
+			Kind = kind;
+			Level = level;
+			Meaning = meaning;
+		}
+	}
+
+	/// <summary>What a building depends on, and whether it gets it.</summary>
+	internal static class BuildingNeeds
+	{
+		public static List<BuildingNeed> Of(Building building)
+		{
+			var needs = new List<BuildingNeed>();
+			if (!building.Ready)
+				return needs;
+			if (UsesUtilities(building))
+			{
+				needs.Add(Utility(NeedKind.Power, UtilityKind.Power, building.transform.position));
+				needs.Add(Utility(NeedKind.Water, UtilityKind.Water, building.transform.position));
+			}
+			if (LabourMarket.StaffNeeded && building.Posts > 0)
+				needs.Add(Workers(building));
+			if (building is Building_Normal_Service { Products: not Goods.None } shop)
+				needs.Add(Stock(shop));
+			return needs;
+		}
+
+		static bool UsesUtilities(Building building) =>
+			building is not (UtilityPlant or Bridge or BunkerEntrance or SubwayStation or Terminal);
+
+		static BuildingNeed Utility(NeedKind kind, UtilityKind service, Vector2 place)
+		{
+			var city = PlanetUtilities.For(PlanetHost.Active);
+			bool unattended = false;
+			foreach (var plant in city.Plants)
+			{
+				if (plant.Service != service || !plant.IsOperational)
+					continue;
+				if (IsAttended(plant))
+					return new BuildingNeed(kind, NeedLevel.Supplied, "Supplied by the city");
+				unattended = true;
+			}
+			if (unattended)
+				return new BuildingNeed(kind, NeedLevel.Short, "Nobody works at the plant, stops soon");
+			return service == UtilityKind.Power && city.HasPower(place)
+				? new BuildingNeed(kind, NeedLevel.Short, "Runs on a backup generator")
+				: new BuildingNeed(kind, NeedLevel.Missing, $"No {service.ToString().ToLowerInvariant()} plant is working");
+		}
+
+		static bool IsAttended(Building building) =>
+			!LabourMarket.StaffNeeded || building.Posts == 0 || building.Staff is { AnyoneAtWork: true };
+
+		static BuildingNeed Workers(Building building)
+		{
+			int present = building.Staff?.Present ?? 0;
+			if (present >= building.Posts)
+				return new BuildingNeed(NeedKind.Workers, NeedLevel.Supplied, $"{present} of {building.Posts} at work");
+			if (present > 0)
+				return new BuildingNeed(NeedKind.Workers, NeedLevel.Short, $"{present} of {building.Posts} at work");
+			if (building is UtilityPlant { IsOperational: true })
+				return new BuildingNeed(NeedKind.Workers, NeedLevel.Short, "Nobody at work, stops soon");
+			return new BuildingNeed(NeedKind.Workers, NeedLevel.Missing,
+				building.Staff is { AnyoneHired: true } ? "Nobody at work yet" : "Nobody works here");
+		}
+
+		static BuildingNeed Stock(Building_Normal_Service shop) => GoodsSupply.Covers(shop)
+			? new BuildingNeed(NeedKind.Goods, NeedLevel.Supplied, "Has goods to sell")
+			: new BuildingNeed(NeedKind.Goods, NeedLevel.Missing, "No factory nearby makes its goods");
+	}
+}
