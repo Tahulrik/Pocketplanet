@@ -11,11 +11,15 @@ public readonly struct CardInfo
 		Detail = detail;
 		Underground = false;
 		NeedsGodMode = false;
+		IsReserved = false;
 	}
 
-	CardInfo(CardInfo card, bool underground, bool needsGodMode)
+	CardInfo(CardInfo card, bool underground, bool needsGodMode, bool isReserved)
 	{
 		this = card;
+		IsReserved = isReserved;
+		if (isReserved)
+			Category = CardCategory.Special;
 		Underground = underground;
 		NeedsGodMode = needsGodMode;
 	}
@@ -28,8 +32,12 @@ public readonly struct CardInfo
 	/// <summary>For what otherwise only turns up by itself.</summary>
 	public bool NeedsGodMode { get; }
 
+	/// <summary>Comes to stay. The player can build it when it came without finding a place.</summary>
+	public bool IsReserved { get; }
+
 	public static CardInfo Of(GameObject prefab) => new CardInfo(Describe(prefab),
-		prefab.TryGetComponent<IBuried>(out _), ComesByItself(prefab));
+		prefab.TryGetComponent<IBuried>(out _), ComesByItself(prefab),
+		prefab.TryGetComponent<IComesByItself>(out var visitor) && visitor is not ITemporaryBuilding);
 
 	static bool ComesByItself(GameObject prefab) => prefab.TryGetComponent<IComesByItself>(out _)
 		|| prefab.TryGetComponent<EventTypeTag>(out var tag) && tag._EventType != EventCategory.Building;

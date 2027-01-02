@@ -1,6 +1,7 @@
 using Buildings;
 using PocketPlanet.Planet;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 internal sealed class FireSite : IBuildSite
 {
@@ -36,16 +37,19 @@ internal sealed class FireSite : IBuildSite
             return null;
         RefreshCandidates();
         Building closest = null;
+        int topOrder = int.MinValue;
         float best = float.PositiveInfinity;
         foreach (var (building, front) in candidates)
         {
             if (building == null || !building.Ready || !WorldPicker.IsVisible(front)
                 || !RowDepthStyle.IsInteractiveObject(building.gameObject) || !WorldPicker.Covers(front, point, 0))
                 continue;
+            int order = building.TryGetComponent<SortingGroup>(out var group) ? group.sortingOrder : front.sortingOrder;
             float distance = ((Vector2)front.bounds.center - point).sqrMagnitude;
-            if (distance >= best)
+            if (order < topOrder || (order == topOrder && distance >= best))
                 continue;
             closest = building;
+            topOrder = order;
             best = distance;
         }
         return closest;

@@ -14,6 +14,9 @@ public static class WorldPicker
 	// It is drawn in front of everything on the ground, and covers a lot of it.
 	const int RobotPriority = 100;
 
+	// Below everything that stands in a layer.
+	const int NearMiss = -100;
+
 	public static GameObject Pick(Vector2 worldPoint, float margin)
 	{
 		GameObject best = null;
@@ -31,6 +34,9 @@ public static class WorldPicker
 			if (target.TryGetComponent<IShapedTarget>(out var shape) && !shape.Covers(worldPoint, margin))
 				continue;
 			int rank = Priority(target, sprite);
+			// A building beside the finger must not win over the one under it.
+			if (margin > 0f && StandsOnPlot(target) && !Covers(sprite, worldPoint, 0f))
+				rank += NearMiss;
 			float delta = ((Vector2)sprite.bounds.center - worldPoint).sqrMagnitude;
 			if (rank < priority || (rank == priority && delta >= distance))
 				continue;
@@ -66,8 +72,13 @@ public static class WorldPicker
 		return VehicleSprites.Contains(sprite.sprite) ? sprite.gameObject : null;
 	}
 
+	static bool StandsOnPlot(GameObject target) => target.TryGetComponent<PlanetOccupant>(out _);
+
 	static int Priority(GameObject target, SpriteRenderer sprite)
 	{
+		// Shares its order with scaffolding, but is the smaller target.
+		if (target.TryGetComponent<PlanetOccupant>(out var occupant) && occupant.OverlapsInFront)
+			return RowDepth.AcrossLayers;
 		if (target.TryGetComponent<CitizenBehaviour>(out _))
 			return 1000;
 		if (target.TryGetComponent<Vehicle>(out _))

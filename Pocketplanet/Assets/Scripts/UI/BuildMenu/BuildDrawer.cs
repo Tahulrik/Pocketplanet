@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using Buildings;
+using Saving;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,17 +11,44 @@ public sealed class BuildDrawer : MonoBehaviour
 	ScrollRect tray;
 	BuildFilterBar filters;
 	CardCategory chosen;
+	HashSet<string> standing = new HashSet<string>();
+	BuildingReserve reserve;
 	bool underground;
 	bool godMode;
+	bool loading;
+	bool stale;
 
 	internal void Bind(ScrollRect scroller)
 	{
 		tray = scroller;
 		GetComponentsInChildren(true, cards);
 		filters = BuildFilterBar.On(scroller, Choose);
+		reserve = GameHandler.Instance.Reserve;
+		reserve.Changed += Expire;
+		BuildingArrival.Arrived += Expire;
+		Building.OnDestroyed += Expire;
+		LookAround();
+		Choose(CardCategory.All);
+	}
+
+	void OnDestroy()
+	{
+		if (reserve != null)
+			reserve.Changed -= Expire;
+		BuildingArrival.Arrived -= Expire;
+		Building.OnDestroyed -= Expire;
+	}
+
+	void Expire(GameObject building) => Expire();
+	void Expire() => stale = true;
+
+	void LookAround()
+	{
 		underground = PlanetDistricts.IsUnderground;
 		godMode = GodMode.Enabled;
-		Choose(CardCategory.All);
+		loading = CitySaver.IsLoading;
+		stale = false;
+		standing = StandingBuildings.Names();
 	}
 
 	// Hiding a card cancels its placement, so the cards stay as they are while one is held.
@@ -27,27 +56,39 @@ public sealed class BuildDrawer : MonoBehaviour
 	{
 		if (tray == null || IsUpToDate || ObjectSpawner.Active != null)
 			return;
-		underground = PlanetDistricts.IsUnderground;
-		godMode = GodMode.Enabled;
-		Choose(chosen);
+		bool isElsewhere = underground != PlanetDistricts.IsUnderground;
+		LookAround();
+		if (isElsewhere)
+			Choose(chosen);
+		else
+			ShowCards();
 	}
 
-	bool IsUpToDate => underground == PlanetDistricts.IsUnderground && godMode == GodMode.Enabled;
+	bool IsUpToDate => !stale && loading == CitySaver.IsLoading && underground == PlanetDistricts.IsUnderground && godMode == GodMode.Enabled;
 
 	// The choice is remembered on a layer that has nothing of the kind, for when the camera comes back.
 	void Choose(CardCategory wanted)
 	{
 		chosen = wanted;
-		var offered = Offered();
-		var category = offered.Contains(wanted) ? wanted : CardCategory.All;
-		foreach (var card in cards)
-			card.transform.parent.gameObject.SetActive(Fits(card) && (category == CardCategory.All || card.Info.Category == category));
-		filters.Show(offered, category, Heading(category));
+		ShowCards();
 		tray.velocity = Vector2.zero;
 		tray.content.anchoredPosition = new Vector2(0f, tray.content.anchoredPosition.y);
 	}
 
-	bool Fits(DragObjectToWorld card) => card.Info.Underground == underground && (godMode || !card.Info.NeedsGodMode);
+	void ShowCards()
+	{
+		var offered = Offered();
+		var category = offered.Contains(chosen) ? chosen : CardCategory.All;
+		foreach (var card in cards)
+		{
+			card.transform.parent.gameObject.SetActive(Fits(card) && (category == CardCategory.All || card.Info.Category == category));
+			card.Refresh();
+		}
+		filters.Show(offered, category, Heading(category));
+	}
+
+	bool Fits(DragObjectToWorld card) => card.Info.Underground == underground
+		&& (godMode || !card.Info.NeedsGodMode || card.Info.IsReserved && (card.Available > 0 || standing.Contains(card.PrefabName)));
 
 	HashSet<CardCategory> Offered()
 	{

@@ -15,6 +15,8 @@ internal sealed class BuildingArrival : MonoBehaviour
     /// <summary>Tests switch it off, so that nothing turns up in the middle of one.</summary>
     internal static bool IsOn { get; set; } = true;
 
+    internal static event System.Action Arrived;
+
     float untilCheck = CheckSeconds;
 
     void Update()
@@ -57,14 +59,31 @@ internal sealed class BuildingArrival : MonoBehaviour
     static bool TryRaise(Arrival arrival)
     {
         var prefab = Resources.Load<GameObject>(arrival.Path);
-        if (FindPlot(prefab) is not { } plot)
+        if (FindPlot(prefab) is { } plot)
+            Raise(arrival, prefab, plot);
+        else if (!prefab.TryGetComponent<ITemporaryBuilding>(out _))
+            KeepForLater(prefab);
+        else if (FindCoveredPlot(prefab) is { } shared)
+            Raise(arrival, prefab, shared);
+        else
             return false;
+        return true;
+    }
+
+    static void KeepForLater(GameObject prefab)
+    {
+        GameHandler.Instance.Reserve.Add(prefab.name);
+        ArrivalNotice.Show(null, CardInfo.Of(prefab).Name + ": no space yet", "Find it under Special in the Build menu");
+    }
+
+    static void Raise(Arrival arrival, GameObject prefab, PlacementResult plot)
+    {
         var building = Instantiate(prefab).GetComponent<Building>();
         PlanetOccupant.On(building.gameObject, OccupantKind.Building).Settle(plot);
         WorldObjects.Targets.Add(building.gameObject);
         ((IComesByItself)building).Appear();
         ArrivalNotice.Show(building, arrival.Title, arrival.Detail);
-        return true;
+        Arrived?.Invoke();
     }
 
     // Whatever needs a worker stands where residents can get to, as long as there is space.
@@ -77,6 +96,20 @@ internal sealed class BuildingArrival : MonoBehaviour
             ?? planet.Placement.FindAnywhere(footprint, start);
     }
 
+    static PlacementResult? FindCoveredPlot(GameObject prefab)
+    {
+        var planet = PlanetHost.Active.Planet;
+        var footprint = PlanetFootprint.For(prefab);
+        float start = Random.value * planet.Frame.Circumference;
+        return (prefab.GetComponent<Building>().Posts > 0 ? planet.Placement.FindOverlapping(footprint, start, HeightOf, ResidentsReach()) : null)
+            ?? planet.Placement.FindOverlapping(footprint, start, HeightOf);
+    }
+
+    // Low buildings leave most of a visitor in sight. Whatever isn't a finished building must not be covered.
+    static float? HeightOf(IPlanetOccupant occupant) =>
+        occupant is PlanetOccupant { Kind: OccupantKind.Building } place && place.TryGetComponent<Building>(out var building)
+            && !building.fromConstruction && building.Facade != null ? building.Facade.localBounds.size.y : null;
+
     static System.Func<float, bool> ResidentsReach()
     {
         var homes = FindObjectsByType<Building_Normal_Residence>().Where(home => home.Ready && home.Inhabitants.Count > 0).Select(Reach.ArcOf).ToList();
@@ -85,8 +118,8 @@ internal sealed class BuildingArrival : MonoBehaviour
 
     static IReadOnlyList<Arrival> Missing(ArrivalGroup group)
     {
-        var present = FindObjectsByType<Building>().Select(building => BuildingCatalog.NameOf(building.gameObject))
-            .Concat(FindObjectsByType<Building_ConstructionSite>().Select(site => site.buildingPrefab.name)).ToHashSet();
-        return group.Members.Where(arrival => !present.Contains(arrival.Prefab)).ToList();
+        var present = StandingBuildings.Names();
+        var reserve = GameHandler.Instance.Reserve;
+        return group.Members.Where(arrival => !present.Contains(arrival.Prefab) && reserve.CountOf(arrival.Prefab) == 0).ToList();
     }
 }

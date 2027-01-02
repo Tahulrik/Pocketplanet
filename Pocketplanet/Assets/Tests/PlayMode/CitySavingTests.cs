@@ -65,6 +65,24 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator WhatWaitsAndWhatOverlaps_ComesBack()
+		{
+			Call(Get<object>(Game, "Reserve"), "Add", "Zoo", 2);
+			yield return StreetOfHomes();
+			FullPlanet.Fill();
+			Assert.IsTrue((bool)Call(GameType("BuildingArrival"), "TryArrive", GameType("ArrivalGroup").GetField("Circus", Members).GetValue(null)));
+			var before = Reopened("Circus").GetComponent<PocketPlanet.Planet.PlanetOccupant>().Placement.Value;
+			Assert.IsTrue(before.Overlaps);
+			yield return SaveAndOpen();
+			yield return null;
+			Assert.AreEqual(2, (int)Call(Get<object>(Game, "Reserve"), "CountOf", "Zoo"));
+			var after = Reopened("Circus").GetComponent<PocketPlanet.Planet.PlanetOccupant>().Placement.Value;
+			Assert.IsTrue(after.Overlaps);
+			Assert.AreEqual(before.Row, after.Row);
+			Assert.AreEqual(before.Range.Start, after.Range.Start, .001f);
+		}
+
+		[UnityTest]
 		public IEnumerator ABuildingKeepsItsRoomsHealthAndWealth()
 		{
 			foreach (var room in Get<IEnumerable>(Home, "InteriorRooms"))

@@ -17,6 +17,7 @@ namespace Saving
 			{
 				new PointsPart(game),
 				new IncomePart(game),
+				new ReservePart(game),
 				new BuildingsPart(game, catalog),
 				new MovesPart(),
 				new SitesPart(game, catalog),

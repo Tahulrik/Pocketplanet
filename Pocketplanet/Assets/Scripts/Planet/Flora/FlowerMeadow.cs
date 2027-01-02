@@ -38,7 +38,10 @@ namespace PocketPlanet.Planet
             flowers = FlowerField.Scatter(planet.Surface.Profile, planet.Biomes, seed, Petals.Length);
             mesh = EffectMesh.Create(transform, "Flowers", SortingOrder);
             foreach (var row in SurfaceRows.FrontToBack)
+            {
                 planet.Surface.Row(row).Changed += OnGroundChanged;
+                planet.Surface.Overlays(row).Changed += OnGroundChanged;
+            }
             controller = PlanetHost.Active.GetComponent<WorldMoodController>();
             if (controller != null)
                 controller.Register(this);
@@ -51,7 +54,10 @@ namespace PocketPlanet.Planet
             if (planet == null)
                 return;
             foreach (var row in SurfaceRows.FrontToBack)
+            {
                 planet.Surface.Row(row).Changed -= OnGroundChanged;
+                planet.Surface.Overlays(row).Changed -= OnGroundChanged;
+            }
         }
 
         public void Apply(float worldMood)
@@ -88,7 +94,7 @@ namespace PocketPlanet.Planet
             float circumference = planet.Frame.Circumference;
             foreach (var flower in flowers)
             {
-                if (!planet.Surface.IsFreeInAllRows(ArcRange.Centered(flower.Arc, Clearance, circumference)))
+                if (!planet.Surface.IsBareInAllRows(ArcRange.Centered(flower.Arc, Clearance, circumference)))
                     continue;
                 float nearest = float.PositiveInfinity;
                 foreach (float arc in buildings)

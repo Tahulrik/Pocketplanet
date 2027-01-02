@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Buildings
 {
 	/// <summary>A traveling circus and the home of its artists. It stays for a while, and moves on once it is empty, they are back and nobody is looking.</summary>
-	public sealed class Circus : AttractionBuilding, IGuestHome
+	public sealed class Circus : AttractionBuilding, ITemporaryBuilding, IGuestHome
 	{
 		const float StaySeconds = 600f;
 		const string Left = "circusLeft";
