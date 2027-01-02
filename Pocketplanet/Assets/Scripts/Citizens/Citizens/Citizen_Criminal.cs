@@ -6,6 +6,8 @@ namespace Citizens
 	/// <summary>Somebody who comes to take what belongs to others. Nobody keeps the loot, it is lost to the city.</summary>
 	public abstract class Citizen_Criminal : CitizenBehaviour
 	{
+		internal static event System.Action<Citizen_Criminal> Arrived;
+
 		readonly HeldVictim victim = new();
 
 		internal abstract void PlanCrime();
@@ -18,6 +20,7 @@ namespace Citizens
 			base.Start();
 			if (CurrentAction == null)
 				PlanCrime();
+			Arrived?.Invoke(this);
 		}
 
 		protected override void Update()

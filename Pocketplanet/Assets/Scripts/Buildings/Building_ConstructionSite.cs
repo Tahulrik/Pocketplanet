@@ -8,7 +8,7 @@ namespace Buildings{
 
 		const float BuildingCompletionAmount = 100f;
 		public static int ActiveCount { get; private set; }
-		internal static event System.Action Finished;
+		internal static event System.Action<Building> Finished;
 
 		void OnEnable() => ActiveCount++;
 		void OnDisable() => ActiveCount--;
@@ -98,7 +98,7 @@ namespace Buildings{
 		public void Completed()
 		{
 			building.BuildingConstructed ();
-			Finished?.Invoke();
+			Finished?.Invoke(building);
 			if (IsUpgrade)
 				CityAudio.Current?.At(CityCue.Celebrate, transform.position, .24f, 1.8f);
 			else

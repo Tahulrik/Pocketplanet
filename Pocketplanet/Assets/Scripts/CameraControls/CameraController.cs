@@ -38,11 +38,15 @@ public class CameraController : MonoBehaviour
 
     [SerializeField, Range(0.5f, 1f), Tooltip("Zoom level used when double-tapping into the city or following someone.")]
     float comfortableZoom = 0.72f;
+    [SerializeField, Range(0.5f, 1f), Tooltip("Zoom level used to show the player somebody small.")]
+    float closeUpZoom = 0.93f;
     [SerializeField, Range(0.02f, 0.5f), Tooltip("View size change per mouse wheel notch.")]
     float wheelZoomStep = 0.18f;
     [SerializeField] float zoomSnapSeconds = 0.8f;
     [SerializeField, Tooltip("How long the camera takes to zoom out while a building looks for a place, and back.")]
     float overviewSeconds = 0.45f;
+    [SerializeField, Tooltip("How long the camera takes to show the player something while the game waits.")]
+    float placeSeconds = 1f;
     [SerializeField, Tooltip("Pause after the last wheel notch before a zoom below the snap threshold settles in or out.")]
     float wheelSettleSeconds = 0.4f;
 
@@ -69,6 +73,7 @@ public class CameraController : MonoBehaviour
     bool inOverview;
     CameraView? beforeOverview;
     Transform followedBefore;
+    CameraView? shownPlace;
     readonly SurfaceStop surfaceStop = new SurfaceStop();
     readonly ViewSpring surfaceGive = new ViewSpring();
     readonly SpinGlide glide = new SpinGlide();
@@ -81,6 +86,9 @@ public class CameraController : MonoBehaviour
     /// <summary>How far a pull through the surface draws the camera from where it rests.</summary>
     internal float SurfaceGive => surfaceGive.Offset;
     public float ZoomedOutAmount => 1f - CurrentZoomAmount;
+
+    /// <summary>Whether it is not on its way anywhere, and no overview waits to be closed.</summary>
+    internal bool IsAtRest => IsCurrentActionManual && !inOverview && beforeOverview == null;
 
     bool IsCurrentActionManual => CurrentCameraState != CameraState.EventView && CurrentCameraState != CameraState.MovingTo;
 
@@ -140,11 +148,12 @@ public class CameraController : MonoBehaviour
         selectionFloor = 1f;
         StopForViewChange();
         var turn = around is { } arc ? TurnTo(arc) : transform.rotation;
-        StartCoroutine(ChangeView(new CameraView(turn, level, height)));
+        StartCoroutine(ChangeView(new CameraView(turn, level, height), overviewSeconds));
     }
 
-    Quaternion TurnTo(float arc) =>
-        Quaternion.LookRotation(Vector3.forward, Citizens.Reach.Frame.ToWorld(new PlanetCoord(arc, 0f)) - (Vector2)transform.position);
+    Quaternion TurnTo(float arc) => TurnTo(Citizens.Reach.Frame.ToWorld(new PlanetCoord(arc, 0f)));
+
+    Quaternion TurnTo(Vector2 place) => Quaternion.LookRotation(Vector3.forward, place - (Vector2)transform.position);
 
     internal void CloseOverview()
     {
@@ -169,7 +178,7 @@ public class CameraController : MonoBehaviour
 
     IEnumerator ReturnTo(CameraView view)
     {
-        yield return ChangeView(view);
+        yield return ChangeView(view, overviewSeconds);
         Track(followedBefore);
     }
 
@@ -234,6 +243,33 @@ public class CameraController : MonoBehaviour
     {
         CameraMinMoveHeight = lowest;
         CameraMaxMoveHeight = highest;
+    }
+
+    /// <summary>Turns to a place and comes close to it, also while the game is paused and higher up than the player can look.</summary>
+    internal void ShowPlace(Vector2 place, bool isCloseUp)
+    {
+        CancelMotion();
+        // The round menu lets go of its wide frame when it closes, which must not stop this.
+        overviewFloor = CityFloor;
+        selectionFloor = 1f;
+        float zoom = Mathf.Max(CurrentZoomAmount, comfortableZoom);
+        float height = StayAboveRoad((place - (Vector2)transform.position).magnitude - PlanetRadius);
+        shownPlace = new CameraView(TurnTo(place), zoom, height);
+        StartCoroutine(ChangeView(new CameraView(TurnTo(place), isCloseUp ? Mathf.Max(zoom, closeUpZoom) : zoom, height), placeSeconds));
+    }
+
+    /// <summary>Comes back from <see cref="ShowPlace"/> to the usual distance, and down to the ground from where the player can't look.</summary>
+    internal void LeavePlace()
+    {
+        if (shownPlace is not { } view)
+            return;
+        shownPlace = null;
+        bool isWithinLimits = view.Height >= CameraMinMoveHeight && view.Height <= CameraMaxMoveHeight;
+        float height = isWithinLimits ? view.Height : StayAboveRoad(0f);
+        if (isWithinLimits && view.Zoom == CurrentZoomAmount)
+            return;
+        StopForViewChange();
+        StartCoroutine(ChangeView(new CameraView(view.Turn, view.Zoom, height), placeSeconds));
     }
 
     public void FocusOn(Transform target) => FocusOn(target.position);
@@ -612,11 +648,11 @@ public class CameraController : MonoBehaviour
             SetCameraHeight(HeightToSee(targetPosition));
     }
 
-    IEnumerator ChangeView(CameraView view)
+    IEnumerator ChangeView(CameraView view, float seconds)
     {
         CurrentCameraState = CameraState.MovingTo;
         var start = new CameraView(transform.rotation, CurrentZoomAmount, PannedHeight);
-        for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / overviewSeconds)
+        for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / seconds)
         {
             Apply(CameraView.Between(start, view, Mathf.SmoothStep(0f, 1f, t)));
             yield return null;
@@ -629,8 +665,7 @@ public class CameraController : MonoBehaviour
     {
         transform.rotation = view.Turn;
         SetZoomLevel(view.Zoom);
-        if (IsZoomedIn)
-            SetCameraHeight(view.Height);
+        SetCameraHeight(view.Height);
         VCam.PreviousStateIsValid = false;
     }
 

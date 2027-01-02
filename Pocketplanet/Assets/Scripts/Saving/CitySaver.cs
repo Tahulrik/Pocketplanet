@@ -114,6 +114,7 @@ namespace Saving
 
 		void SaveSoon(int points) => SaveSoon();
 		void SaveSoon(GameObject building) => SaveSoon();
+		void SaveSoon(Building building) => SaveSoon();
 		void SaveSoon() => untilSave = Mathf.Min(untilSave, Soon);
 
 		/// <summary>For trying things out that must not end up in the city, until the game starts again.</summary>
