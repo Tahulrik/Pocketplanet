@@ -124,16 +124,19 @@ public class EventHandler : MonoBehaviour {
 
 	public static void TriggerBlockman(EventCategory type, Vector2 position, GameObject prefab, bool fromPlayer)
 	{
-		if (type == EventCategory.BlockMan)
-			SpawnBlockman(prefab, position);
+		if (type == EventCategory.BlockMan && (!fromPlayer || GodMode.Enabled) && HeroIdentity.Choose() is { } hero)
+			ArrivalNotice.Show(null, hero.Title + " is among us", "Watch who changes during a disaster");
 	}
 
-	internal static Citizen_Blockman SpawnBlockman(GameObject prefab, Vector2 position)
+	internal static Citizen_Blockman FlyOut(GameObject prefab, Vector2 position, Citizen.Gender gender)
 	{
 		var blockman = Instantiate (prefab);
 
 		Destroy (blockman.GetComponent<SpriteRenderer> ());
-		blockman.GetComponent<Citizen> ().CreateSpecial (Special.SpecialType.Blockman);
+		var citizen = blockman.GetComponent<Citizen>();
+		citizen.gender = gender;
+		string key = gender == Citizen.Gender.female ? "Blockwoman_002" : "Blockman_001";
+		citizen.CreateGuest(Resources.Load<Special>("CitizenParts/Special/" + key));
 
 		var blockmanScript = blockman.AddComponent<Citizen_Blockman> ();
 

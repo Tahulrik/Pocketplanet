@@ -24,7 +24,7 @@ In **Debug**, turn on **God mode** to reveal **Events** beside **Build**. Turnin
 
 Drag **Fire** over a building in the selected layer and release to ignite it for 3 points. An invalid drop costs nothing. Buildings that cannot burn, including the bank and bridges, stay fireproof. Tap **Thunderstorm**, **Bird strike**, **Solar flare** or **Space debris** to trigger those events for free.
 
-**Protect city** is an independent switch in Debug. Both switches start off. Protection prevents new fires and damage to buildings, residents, street cars and the giant robot. It stops damage from existing fires without putting them out. Criminals, monsters, aircraft and orbital hardware remain vulnerable.
+**Protect city** is an independent switch in Debug. Both switches start off. Protection prevents new fires and damage to buildings, residents, street cars and the giant robot. It stops damage from existing fires without putting them out. It also protects the [hovering alien home](arrivals.md#visitors-from-space), prevents abductions and blocks new infections and scares. Criminals, monsters, ordinary aircraft and orbital hardware remain vulnerable.
 
 ## Code
 

@@ -9,7 +9,6 @@ using Random = UnityEngine.Random;
 /// <summary>Brings Blockman to a city that has done very well for long enough. He is the greatest reward in the game.</summary>
 internal sealed class HeroArrival : MonoBehaviour
 {
-    const float ArrivalHeight = 2f;
 
     /// <summary>Tests switch it off, so that nobody turns up in the middle of one.</summary>
     internal static bool IsOn { get; set; } = true;
@@ -25,7 +24,7 @@ internal sealed class HeroArrival : MonoBehaviour
     bool IsFlourishing => !IsPretending && mood.IsKnown && wealth.Average is { } average
         && HeroRules.AreMet(wealth.Buildings.Count(building => building != null && building.Ready), mood.Average, average);
 
-    bool IsWatching => IsOn && !progress.IsEarned && !Saving.CitySaver.IsLoading && !CityInterior.IsOpen;
+    bool IsWatching => IsOn && !Saving.CitySaver.IsLoading && !CityInterior.IsOpen;
 
     void Start()
     {
@@ -41,7 +40,9 @@ internal sealed class HeroArrival : MonoBehaviour
         if (untilCheck > 0f)
             return;
         untilCheck += HeroRules.CheckSeconds;
-        Check();
+        if (progress.Heroes < 2)
+            Check();
+        EnsureHeroes();
     }
 
     /// <summary>A day skipped in the debug menu can count like a real one, at once or at a later check.</summary>
@@ -61,8 +62,7 @@ internal sealed class HeroArrival : MonoBehaviour
     internal void CountDay(DateTime today)
     {
         progress.Count(today);
-        if (progress.IsEarned)
-            ArrivalNotice.Show(Hero(), "Blockman has come to stay", "Your city has earned its hero. Tap to see him");
+        EnsureHeroes();
     }
 
     internal void Save(Saving.SavedValues to) => progress.Save(to);
@@ -70,18 +70,13 @@ internal sealed class HeroArrival : MonoBehaviour
     internal void Load(Saving.SavedValues from)
     {
         progress.Load(from);
-        if (progress.IsEarned)
-            Hero();
+        EnsureHeroes();
     }
 
-    // One that was placed in god mode stays on as the city's own.
-    static Citizen_Blockman Hero()
+    void EnsureHeroes()
     {
-        var present = FindAnyObjectByType<Citizen_Blockman>();
-        if (present != null)
-            return present;
-        var frame = PlanetHost.Active.Planet.Frame;
-        var place = new PlanetCoord(Random.value * frame.Circumference, ArrivalHeight);
-        return EventHandler.SpawnBlockman(GameHandler.Instance.Blockman, frame.ToWorld(place));
+        while (HeroIdentity.Count < progress.Heroes && HeroIdentity.Choose() is { } hero)
+            if (!Saving.CitySaver.IsLoading)
+                ArrivalNotice.Show(null, hero.Title + " is among us", "Watch who changes during a disaster");
     }
 }

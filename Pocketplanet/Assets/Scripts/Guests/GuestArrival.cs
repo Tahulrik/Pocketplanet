@@ -60,7 +60,15 @@ internal static class GuestArrival
     internal static void ReceiveOwners(IGuestHome home)
     {
         string key = BuildingCatalog.NameOf(home.Building.gameObject);
-        Bring(GuestProfile.All.First(profile => profile.Home == key), home);
+        var profile = GuestProfile.All.First(profile => profile.Home == key);
+        if (home is AlienShip ship)
+        {
+            foreach (string name in profile.Keys)
+                if (!ship.HasExplorer(name))
+                    Begin(name, profile, home);
+            return;
+        }
+        Bring(profile, home);
     }
 
     internal static Citizen_Guest Receive(GuestProfile profile, GuestSuite suite)

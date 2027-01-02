@@ -25,6 +25,7 @@ namespace PocketPlanet.Planet
         public SurfaceLayer(SurfaceProfile profile)
         {
             Profile = profile;
+            Airspace = new OccupancyTrack(profile.Circumference);
             foreach (var row in SurfaceRows.FrontToBack)
             {
                 rows[row] = new OccupancyTrack(profile.Circumference);
@@ -34,6 +35,7 @@ namespace PocketPlanet.Planet
         }
 
         public SurfaceProfile Profile { get; }
+        public OccupancyTrack Airspace { get; }
 
         public IReadOnlyList<MountainFeature> Mountains => mountains;
 

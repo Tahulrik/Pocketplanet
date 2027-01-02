@@ -182,7 +182,7 @@ namespace Citizens
 				if (!isActive) {
 					if (!WorldObjects.ActivePeople.Contains(gameObject))
 						WorldObjects.ActivePeople.Add(gameObject);
-					transform.GetChild (0).gameObject.SetActive (value);
+					transform.GetChild(0).gameObject.SetActive(!onDoorstep);
 				}
 
 			} else {

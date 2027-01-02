@@ -345,6 +345,10 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 16f8aa925ca71204e94d753f6e49b030, type: 3}
   - {fileID: 21300000, guid: 57f2ce43efcb26540bd201ce772d21ee, type: 3}
   - {fileID: 21300000, guid: 694c7828c71a5df4d8bc2ced283ae7f3, type: 3}
+  desertSprites:
+  - {fileID: 21300000, guid: 9a3343175df14492b9bf57a815dc805a, type: 3}
+  - {fileID: 21300000, guid: 5c337138971345f4ab99691883bfa7db, type: 3}
+  - {fileID: 21300000, guid: 6fadaf14a2e7445ca18ca6082c85854d, type: 3}
   greenSprites:
   - {fileID: 21300000, guid: 2d5be720cddc4d818f6637cf63f7ad1a, type: 3}
   - {fileID: 21300000, guid: e676c157c8a54dfdbd43359dcd6161a0, type: 3}

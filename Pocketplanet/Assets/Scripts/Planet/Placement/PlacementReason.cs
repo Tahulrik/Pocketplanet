@@ -20,6 +20,7 @@ namespace PocketPlanet.Planet
         NoCountryside,
         BridgeAtHarbor,
         HarborAtLanding,
-        BridgeNeedsFront
+        BridgeNeedsFront,
+        NoDesertMountain
     }
 }

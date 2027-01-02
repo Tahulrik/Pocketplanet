@@ -1,46 +1,49 @@
-using System;
 using Saving;
 using UnityEngine;
 
-/// <summary>The points for opening the game on a new day: one part for keeping the budget, one for the city, one for saving, one for the laboratories in space.</summary>
+/// <summary>The points for opening the game on a new day: a flat part, one for keeping the budget and one for the city's wealth. Interest and the laboratories in space come on top.</summary>
 internal readonly struct DailyAward
 {
+    internal int Flat { get; }
     internal int Economy { get; }
-    internal int Buildings { get; }
+    internal int Wealth { get; }
     internal int Interest { get; }
     internal int Science { get; }
-    internal int Total => Economy + Buildings + Interest + Science;
+    internal int Total => Flat + Economy + Wealth + Interest + Science;
 
-    DailyAward(int economy, int buildings, int interest = 0, int science = 0)
+    DailyAward(int flat, int economy, int wealth, int interest = 0, int science = 0)
     {
-        Science = science;
-        Interest = interest;
+        Flat = flat;
         Economy = economy;
-        Buildings = buildings;
+        Wealth = wealth;
+        Interest = interest;
+        Science = science;
     }
 
-    internal static DailyAward For(int morale, int worth)
-    {
-        float stability = Mathf.InverseLerp(-BankReplay.MoraleLimit, BankReplay.MoraleLimit, morale);
-        int economy = Mathf.RoundToInt(Mathf.Lerp(PointRates.WorstEconomy, PointRates.BestEconomy, stability));
-        return new DailyAward(economy, Math.Min(worth / PointRates.WorthPerAwardPoint, PointRates.MostFromBuildings));
-    }
+    internal static DailyAward For(int morale, float wealth) => new(PointRates.Flat,
+        Share(-BankReplay.MoraleLimit, BankReplay.MoraleLimit, morale, PointRates.BestEconomy),
+        Share(CityScale.Lowest, CityScale.Highest, wealth, PointRates.BestWealth));
 
-    internal static DailyAward OfInterest(int points) => new(0, 0, points);
+    static int Share(float worst, float best, float value, int most) =>
+        Mathf.RoundToInt(Mathf.InverseLerp(worst, best, value) * most);
 
-    internal static DailyAward OfScience(int laboratories) => new(0, 0, 0, laboratories * PointRates.PerLaboratory);
+    internal static DailyAward OfInterest(int points) => new(0, 0, 0, points);
 
-    public static DailyAward operator +(DailyAward a, DailyAward b) =>
-        new(a.Economy + b.Economy, a.Buildings + b.Buildings, a.Interest + b.Interest, a.Science + b.Science);
+    internal static DailyAward OfScience(int laboratories) => new(0, 0, 0, 0, laboratories * PointRates.PerLaboratory);
+
+    public static DailyAward operator +(DailyAward a, DailyAward b) => new(a.Flat + b.Flat, a.Economy + b.Economy,
+        a.Wealth + b.Wealth, a.Interest + b.Interest, a.Science + b.Science);
 
     internal void Save(SavedValues to)
     {
+        to.Set("awardFlat", Flat);
         to.Set("awardEconomy", Economy);
-        to.Set("awardBuildings", Buildings);
+        to.Set("awardWealth", Wealth);
         to.Set("awardInterest", Interest);
         to.Set("awardScience", Science);
     }
 
-    internal static DailyAward Load(SavedValues from) => 
-        new(from.Whole("awardEconomy"), from.Whole("awardBuildings"), from.Whole("awardInterest"), from.Whole("awardScience"));
+    /// <summary>Older saves have a part for buildings in place of the flat one.</summary>
+    internal static DailyAward Load(SavedValues from) => new(from.Whole("awardFlat", from.Whole("awardBuildings")),
+        from.Whole("awardEconomy"), from.Whole("awardWealth"), from.Whole("awardInterest"), from.Whole("awardScience"));
 }

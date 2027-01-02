@@ -27,7 +27,13 @@ internal sealed class ArrivalGroup
     internal static readonly ArrivalGroup TimeTraveler = new(30f,
         new Arrival("TimeMachine", "A time traveler is visiting", "Tap to take a look"));
 
-    internal static readonly IReadOnlyList<ArrivalGroup> All = new[] { Robot, CleanPlants, Attractions, Circus, CleanFactories, TimeTraveler };
+    internal static readonly ArrivalGroup Aliens = new(25f,
+        new Arrival("AlienShip", "Visitors from space", "Four explorers have made their home in the sky"));
+
+    internal static readonly ArrivalGroup Raid = new(50f,
+        new Arrival("Raider", "Hostile UFO", "Heroes and fighter jets can drive it off"));
+
+    internal static readonly IReadOnlyList<ArrivalGroup> All = new[] { Robot, CleanPlants, Attractions, Circus, CleanFactories, TimeTraveler, Aliens, Raid };
 
     /// <summary>How long it takes until one of them turns up, on average and while the game is played.</summary>
     internal float Minutes { get; }

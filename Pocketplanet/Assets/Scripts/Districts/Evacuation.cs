@@ -119,6 +119,7 @@ internal sealed class Evacuation
     static bool MayTakeShelter(CitizenBehaviour civilian) =>
         civilian != null && civilian.stats != null && civilian.isActiveAndEnabled &&
         civilian.stats.CurrentStatus is (Status.Alive or Status.Injured) &&
+        (civilian.stats.CurrentStatus == Status.Injured || !civilian.TryGetComponent<HeroIdentity>(out _) || !Disaster.Active) &&
         civilian.CurrentAction is not WorkVisit { StaysOnDuty: true } &&
         civilian.CurrentAction is (null or BuildingVisit or FreeTime or TalkAction) &&
         !civilian.Travel.Riding && (!civilian.inBuilding || civilian.CurrentAction is BuildingVisit);

@@ -25,6 +25,8 @@ public class DragObjectToWorld : MonoBehaviour
 	internal bool CanPlace { get; private set; }
 	internal int Price => cost.Cost;
 	internal bool IsFire => category == EventCategory.Fire;
+	internal bool NeedsHero => category == EventCategory.BlockMan && !HeroIdentity.CanChoose;
+	internal bool AlreadyHere { get; set; }
 	internal string PrefabName => prefab.name;
 	/// <summary>How many of a special building can be built.</summary>
 	internal int Available => GameHandler.Instance.Reserve.CountOf(prefab.name);
@@ -121,7 +123,7 @@ public class DragObjectToWorld : MonoBehaviour
 		if (cost == null || GameHandler.Instance == null || selection == null)
 			return;
 
-		CanPlace = GameHandler.Instance.gamePoints >= cost.Cost && (!Info.IsReserved || Available > 0 || GodMode.Enabled);
+		CanPlace = !AlreadyHere && GameHandler.Instance.gamePoints >= cost.Cost && (!Info.IsReserved || Available > 0 || GodMode.Enabled);
 		if (look != null)
 			look.alpha = CanPlace ? 1f : NoneLeft;
 		if (Info.IsReserved)

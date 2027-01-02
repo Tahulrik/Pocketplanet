@@ -84,8 +84,12 @@ namespace Citizens
 		/// <summary>Stops an injured person for the medic. Without one they wake up like anyone who fainted.</summary>
 		internal void FallAsleep()
 		{
-			if (CurrentStatus != Status.Injured)
-				return;
+			if (CurrentStatus == Status.Injured)
+				Sedate();
+		}
+
+		internal void Sedate()
+		{
 			CurrentStatus = Status.Incapacitated;
 			fainted = 0;
 		}

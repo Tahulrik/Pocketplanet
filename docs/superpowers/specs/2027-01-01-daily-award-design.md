@@ -1,6 +1,6 @@
 # Daily award and income from buildings
 
-**Status:** asked for by Ulrik on 2027-01-01. The amounts are defaults for Ulrik to judge.
+**Status:** asked for by Ulrik on 2027-01-01. The amounts are defaults for Ulrik to judge. The parts of the award, the daily limit and time away were changed on 2027-01-02, see [points over time](2027-01-02-points-over-time-design.md).
 
 Ulrik, 2027-01-01: "We probably need to also make it so power points get alotted daily, based on your economy stability, and the buildings you have in game. The buildings in game should probably also give some form of accumulation while playing. First daily login will award you with a bunch".
 

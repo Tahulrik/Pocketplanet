@@ -120,7 +120,7 @@ namespace PocketPlanet.PlayTests
             var monsters = Object.FindObjectsByType(System.Type.GetType("BlockZillaBehaviour, Assembly-CSharp"));
             var departing = (Component)monsters[0];
             departing.SendMessage("Despawn");
-            Spawn("TriggerBlockman", "BlockMan", "Blockman", departing.transform.position);
+            TestTown.FlyOut(departing.transform.position);
             yield return new WaitForSeconds(.4f);
             var hero = Object.FindAnyObjectByType(System.Type.GetType("Citizen_Blockman, Assembly-CSharp"));
             Assert.AreEqual(monsters[1], hero.GetType().GetField("currentTarget").GetValue(hero));

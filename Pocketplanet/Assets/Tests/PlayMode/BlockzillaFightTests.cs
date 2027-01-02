@@ -122,7 +122,9 @@ namespace PocketPlanet.PlayTests
             var type = Type.GetType(behaviour + ", Assembly-CSharp");
             var before = Object.FindObjectsByType(type, FindObjectsInactive.Exclude);
             var kind = Type.GetType("EventCategory, Assembly-CSharp");
-            var prefab = Resources.Load<GameObject>(trigger == "Blockman" ? "Events/Blockman" : "Events/Blockzilla");
+            if (trigger == "Blockman")
+                return TestTown.FlyOut(place);
+            var prefab = Resources.Load<GameObject>("Events/Blockzilla");
             Type.GetType("EventHandler, Assembly-CSharp").GetMethod("Trigger" + trigger, BindingFlags.Public | BindingFlags.Static)
                 .Invoke(null, new[] { Enum.Parse(kind, category), place, prefab, true });
             return (Component)Object.FindObjectsByType(type, FindObjectsInactive.Exclude).Except(before).Single();

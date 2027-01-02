@@ -45,6 +45,8 @@ public readonly struct CardInfo
 	/// <summary>Shops and homes are offered once for each plot. What they become is chosen later. Every city has its bank from the start.</summary>
 	public static bool IsOffered(GameObject prefab)
 	{
+		if (prefab.TryGetComponent<AlienShip>(out _))
+			return false;
 		if (prefab.TryGetComponent<Building_Normal_Service_Bank>(out _))
 			return false;
 		if (prefab.TryGetComponent<Building_Normal_Residence>(out var home))
@@ -93,6 +95,8 @@ public readonly struct CardInfo
 		BunkerEntrance => new CardInfo(CardCategory.Special, "Bunker entrance", "Shelter access"),
 		Building_PublicService_MissileSilo => new CardInfo(CardCategory.Special, "Missile silo", "Launch facilities"),
 		TimeMachine => new CardInfo(CardCategory.Special, "Time machine", "Visitors from another age"),
+		AlienShip => new CardInfo(CardCategory.Special, "Alien ship", "Friendly visitors from space"),
+		BlockulaMansion => new CardInfo(CardCategory.Special, "Blockula’s mansion", "A frightening ally after dark"),
 		RobotHangar => new CardInfo(CardCategory.Special, "Giant robot", "A guardian on standby"),
 		Resort => new CardInfo(CardCategory.Special, "Resort", "Mountain, beach or countryside"),
 		_ => Unknown(building.name)
@@ -112,7 +116,7 @@ public readonly struct CardInfo
 		EventCategory.Meteor => new CardInfo(CardCategory.Special, "Meteor", "A visitor from space"),
 		EventCategory.MeteorShower => new CardInfo(CardCategory.Special, "Meteor shower", "A storm of falling rocks"),
 		EventCategory.Blockzilla => new CardInfo(CardCategory.Special, "Blockzilla", "Trouble on a very large scale"),
-		EventCategory.BlockMan => new CardInfo(CardCategory.Special, "Blockman", "A local hero"),
+		EventCategory.BlockMan => new CardInfo(CardCategory.Special, "Blockman", "Give a resident a secret identity"),
 		_ => Unknown(fallback)
 	};
 

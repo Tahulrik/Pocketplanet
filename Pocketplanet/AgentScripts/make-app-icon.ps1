@@ -160,7 +160,7 @@ Stand 'Graphics\Nature\Tree_Round_01' -11 72 $r
 Stand 'Graphics\Nature\Tree_Pine_01' 4 76 $r
 Stand 'Resources\ShopFronts\Doughnuts_Medium' 12.5 104 $r
 Stand 'Resources\Signs\Billboard\Shop' 8.2 42 $r 0 77
-Stand 'Resources\ShopSigns\Bakery' 14.5 82 $r 0 77
+Stand 'Resources\ShopSigns\Bakery' 13 67 $r 0 80
 Draw 'Resources\Graphics\BlockZilla\Blockzilla_02' 260 793 326 10
 Draw 'Graphics\NonChangeable\SpecialCitizens' 562 787 311 -10 0 'Blockman_001'
 $g.Dispose()

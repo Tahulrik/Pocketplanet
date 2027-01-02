@@ -5,6 +5,10 @@ using Citizens;
 using Citizens.Actions;
 
 public class MeteorImpact : MonoBehaviour {
+	static readonly List<MeteorImpact> active = new();
+	internal static MeteorImpact Incoming => active.Find(one => one != null && !one.dealtDamage);
+	void OnEnable() => active.Add(this);
+	void OnDisable() => active.Remove(this);
 
 	public float HitRadius;
 	public float BaseDamage = 10;

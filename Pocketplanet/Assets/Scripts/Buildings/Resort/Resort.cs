@@ -18,6 +18,7 @@ namespace Buildings
 		[SerializeField] ResortPictures skiPictures;
 		[SerializeField] ResortPictures beachPictures;
 		[SerializeField] ResortPictures countryPictures;
+		[SerializeField] ResortPictures desertPictures;
 		ResortKind? kind;
 		int nextRoom;
 		UpgradeWork rise;
@@ -27,7 +28,7 @@ namespace Buildings
 		ResortGrounds Grounds => Kind switch
 		{
 			ResortKind.Beach => beach,
-			ResortKind.Country => garden,
+			ResortKind.Country or ResortKind.Desert => garden,
 			_ => slope
 		};
 		internal ResortLevel Level { get; private set; } = ResortLevel.Lodge;
@@ -52,6 +53,7 @@ namespace Buildings
 			{
 				ResortKind.Beach => PlacementReason.NoBeach,
 				ResortKind.Country => PlacementReason.NoCountryside,
+				ResortKind.Desert => PlacementReason.NoDesertMountain,
 				_ => PlacementReason.NoSnow
 			};
 		}
@@ -64,7 +66,7 @@ namespace Buildings
 			switch (Kind)
 			{
 				case ResortKind.Beach: Renew(ref beach, original.beach); break;
-				case ResortKind.Country: Renew(ref garden, original.garden); break;
+				case ResortKind.Country or ResortKind.Desert: Renew(ref garden, original.garden); break;
 				default: Renew(ref slope, original.slope); break;
 			}
 			Grounds.Build(this);
@@ -112,6 +114,7 @@ namespace Buildings
 		{
 			ResortKind.Beach => beachPictures,
 			ResortKind.Country => countryPictures,
+			ResortKind.Desert => desertPictures,
 			_ => skiPictures
 		};
 
@@ -130,7 +133,12 @@ namespace Buildings
 		{
 			var surface = PlanetHost.Active.Planet.Surface;
 			if (mountain)
-				return surface.MountainAt(row, range.Center) is { IsSnowy: true } ? ResortKind.Ski : ResortKind.Country;
+				return surface.MountainAt(row, range.Center)?.Climate switch
+				{
+					MountainKind.Snow => ResortKind.Ski,
+					MountainKind.Desert => ResortKind.Desert,
+					_ => ResortKind.Country
+				};
 			return Beaches.SeaSide(surface.Profile, range) != 0 ? ResortKind.Beach : ResortKind.Country;
 		}
 

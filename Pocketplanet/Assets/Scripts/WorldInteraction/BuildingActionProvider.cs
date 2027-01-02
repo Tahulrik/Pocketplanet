@@ -61,7 +61,7 @@ public class BuildingActionProvider : IContextActionProvider
 				else
 					menu.ShowInfo("Bank unavailable");
 			}, closesMenu: false, icon: ActionIcons.Inside);
-		if (building is not TimeMachine)
+		if (building is not (TimeMachine or AlienShip))
 			yield return MoveActions.For(building);
 		if (building.CanBeDemolished)
 			yield return Demolish(building);
@@ -258,6 +258,10 @@ public class BuildingActionProvider : IContextActionProvider
 
 	static string Describe(Building building)
 	{
+		if (building is AlienShip ship)
+			return ship.Report;
+		if (building is BlockulaMansion mansion)
+			return mansion.Report + "\n" + Condition(building);
 		string status = building.IsOnFire && building.IsUnderWork ? "On fire, work is paused" : building.IsOnFire ? "On fire" : building.IsUnderRepair ? "Under repair"
 			: building is Bridge { IsBroken: true } ? "Broken"
 			: building is Building_Normal_Service { Open: true, DoesBusiness: false } ? "No goods" : building is Building_Normal_Service { Open: true, HasStock: false } ? "Sold out" : building.IsOperational ? "Operational" : "Inactive";

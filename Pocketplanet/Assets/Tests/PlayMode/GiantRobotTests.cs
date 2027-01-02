@@ -173,6 +173,7 @@ namespace PocketPlanet.PlayTests
 			Assert.IsEmpty(Hangars);
 			GodMode(true);
 			Call(GameType("BuildingArrival"), "Summon", Robots);
+			Call(GameType("BuildingArrival"), "Summon", Robots);
 			Assert.AreEqual(1, Hangars.Length);
 			yield return null;
 		}

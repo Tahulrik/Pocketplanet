@@ -1,25 +1,10 @@
-# Draws the fronts of shops and homes for every plot from the existing ones: whole bays and floors are repeated or left
-# out, and shops change colour with what they sell. FacadeMap knows the layouts. Run again after changing a source front.
-import os, struct, sys, uuid, zlib
+"""Regenerates homes, shopfronts and their matching boards on each plot size."""
+import os, struct, uuid, zlib
 
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets")
 FRONTS, BOARDS = "Graphics/Blockwork/", "Resources/Abandoned/"
 BOARD_SCALE = 5
 FLOOR, BAY, SHOP_BAY = 150, 170, 160
-
-# Wall and trim of each shop type.
-SHOPS = {
-    "General store": ((214, 196, 150, 255), (72, 150, 96, 255)),
-    "Doughnuts": ((238, 146, 122, 255), (252, 190, 214, 255)),
-    "Tool shop": ((206, 116, 74, 255), (250, 208, 96, 255)),
-    "Barber": ((87, 167, 179, 255), (235, 87, 80, 255)),
-    "Electronics": ((104, 137, 190, 255), (255, 190, 74, 255)),
-    "Market": ((150, 190, 104, 255), (246, 138, 62, 255)),
-    "Dealership": ((158, 170, 186, 255), (62, 118, 200, 255)),
-    "Supermarket": ((240, 226, 196, 255), (226, 76, 88, 255)),
-    "Auto mall": ((98, 112, 156, 255), (240, 112, 72, 255)),
-    "Car plaza": ((166, 130, 190, 255), (255, 206, 92, 255)),
-}
 
 def predict(kind, left, up, corner):
     if kind == 4:
@@ -100,22 +85,6 @@ def split(image, height, upper, lower):
     at = len(image) - height
     return upper(image[:at]) + lower(image[at:])
 
-def paint(image, old, new, keep=()):
-    swap = {bytes(a): bytes(b) for a, b in zip(old, new) if a != b}
-    def change(y, row):
-        pixels = [row[x:x + 4] for x in range(0, len(row), 4)]
-        kept = [(l, r) for l, b, r, t in keep if b <= y < t]
-        return b"".join(p if any(l <= x < r for l, r in kept) else swap.get(p, p) for x, p in enumerate(pixels))
-    done = {}
-    result = []
-    for i, row in enumerate(image):
-        y = len(image) - 1 - i
-        key = (row, tuple(k for k in keep if k[1] <= y < k[3]))
-        if key not in done:
-            done[key] = change(y, row)
-        result.append(done[key])
-    return result
-
 # The middle plot has one bay less than the widest two-storey shop.
 def medium_shop(image, s=1):
     return split(image, 260 // s,
@@ -134,18 +103,9 @@ def taller(image, s=1):
 def shorter(image, s=1):
     return drop_floors(image, 265 // s, SEVEN // s)
 
-def shop_fronts():
-    small, wide, electric = read(FRONTS + "Barber.png"), read(FRONTS + "Bakery.png"), read(FRONTS + "Electric.png")
-    medium = medium_shop(electric)
-    # Lit windows and the door handle have the same yellow as the trim.
-    glass = [(x, 280, x + 120, 380) for x in range(90, 730, SHOP_BAY)] + [(x, 80, x + 120, 180) for x in (130, 250, 570)] + [(400, 30, 540, 230)]
-    two_storeys = drop_floors(wide, 400, 2 * FLOOR)
-    for name, colours in SHOPS.items():
-        like = FRONTS + "Barber.png"
-        save(f"Resources/ShopFronts/{name}_Small.png", paint(small, SHOPS["Barber"], colours), like)
-        save(f"Resources/ShopFronts/{name}_Medium.png", paint(medium, SHOPS["Electronics"], colours, glass), like)
-        front = two_storeys if name in ("General store", "Doughnuts", "Tool shop", "Barber", "Electronics") else wide
-        save(f"Resources/ShopFronts/{name}_Wide.png", paint(front, SHOPS["Doughnuts"], colours), like)
+def shops():
+    import shop_fronts
+    shop_fronts.draw()
     save(BOARDS + "ShopWide.png", drop_floors(read(BOARDS + "Bakery.png"), 400 // BOARD_SCALE, 2 * FLOOR // BOARD_SCALE), BOARDS + "Bakery.png")
     save(BOARDS + "ShopMedium.png", medium_shop(read(BOARDS + "Electric.png"), BOARD_SCALE), BOARDS + "Electric.png")
 
@@ -162,5 +122,5 @@ def home_fronts():
     skyline.draw()
 
 if __name__ == "__main__":
-    shop_fronts()
+    shops()
     home_fronts()

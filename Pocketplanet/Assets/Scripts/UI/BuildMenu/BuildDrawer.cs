@@ -26,6 +26,7 @@ public sealed class BuildDrawer : MonoBehaviour
 		reserve = GameHandler.Instance.Reserve;
 		reserve.Changed += Expire;
 		BuildingArrival.Arrived += Expire;
+		ObjectSpawner.Released += OnPlaced;
 		Building.OnDestroyed += Expire;
 		LookAround();
 		Choose(CardCategory.All);
@@ -36,10 +37,16 @@ public sealed class BuildDrawer : MonoBehaviour
 		if (reserve != null)
 			reserve.Changed -= Expire;
 		BuildingArrival.Arrived -= Expire;
+		ObjectSpawner.Released -= OnPlaced;
 		Building.OnDestroyed -= Expire;
 	}
 
 	void Expire(GameObject building) => Expire();
+	void OnPlaced(EventCategory kind, Vector2 position, GameObject prefab, bool player)
+	{
+		if (kind == EventCategory.Building && StandingBuildings.Unique(prefab))
+			Expire();
+	}
 	void Expire() => stale = true;
 
 	void LookAround()
@@ -81,6 +88,7 @@ public sealed class BuildDrawer : MonoBehaviour
 		var category = offered.Contains(chosen) ? chosen : CardCategory.All;
 		foreach (var card in cards)
 		{
+			card.AlreadyHere = (card.Info.NeedsGodMode || card.PrefabName == "BlockulaMansion") && standing.Contains(card.PrefabName);
 			card.transform.parent.gameObject.SetActive(Fits(card) && (category == CardCategory.All || card.Info.Category == category));
 			card.Refresh();
 		}

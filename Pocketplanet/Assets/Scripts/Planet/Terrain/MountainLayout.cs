@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace PocketPlanet.Planet
 {
-    // Snow and green land each get their own mountains, and none stands across the edge between them.
     public static class MountainLayout
     {
         // Matches the flat top of the mountain sprites.
@@ -14,6 +13,60 @@ namespace PocketPlanet.Planet
 
         public static List<MountainFeature> Generate(SurfaceProfile profile, BiomeTable biomes, PlanetSettings settings, int seed,
             IReadOnlyList<ArcRange> city = null)
+        {
+            var rng = new System.Random(seed);
+            var mountains = new List<MountainFeature>();
+            var closed = ClosedLand(profile, settings, city);
+            var regions = new List<(MountainKind Climate, List<ArcRange> Land)>();
+            float length = 0f;
+            Add(SnowTag, MountainKind.Snow);
+            Add(GreenTag, MountainKind.Woodland);
+            Add("Arid", MountainKind.Desert);
+            int count = Mathf.CeilToInt(length * settings.MountainsPerLandUnit);
+            while (mountains.Count < count && regions.Count != 0)
+            {
+                // Pick the climate first so narrow desert valleys compete fairly with large forests.
+                int index = rng.Next(regions.Count);
+                var (climate, land) = regions[index];
+                var range = TakeSite(land, settings.MountainWidth, profile.Spacing, rng);
+                var row = SurfaceRows.FrontToBack[rng.Next(SurfaceRows.FrontToBack.Count)];
+                mountains.Add(new MountainFeature(mountains.Count, range, row, Range(rng, settings.MountainHeight), PeakShare, rng.Next(3), climate));
+                if (land.Count == 0)
+                    regions.RemoveAt(index);
+            }
+            return mountains;
+
+            void Add(string tag, MountainKind climate)
+            {
+                var land = Without(Stretches(profile, biomes, tag), closed);
+                length += TotalLength(land);
+                land.RemoveAll(part => !Fits(part.Length, settings.MountainWidth.x));
+                if (land.Count != 0)
+                    regions.Add((climate, land));
+            }
+        }
+
+        static bool Fits(float length, float minimum) => length >= minimum || Mathf.Approximately(length, minimum);
+
+        // Reserve the whole silhouette, including across rows, so a nearer peak never hides a resort.
+        static ArcRange TakeSite(List<ArcRange> land, Vector2 widths, float gap, System.Random rng)
+        {
+            int index = rng.Next(land.Count);
+            var stretch = land[index];
+            land.RemoveAt(index);
+            float width = Mathf.Min(stretch.Length, Mathf.Lerp(widths.x, Mathf.Min(stretch.Length, widths.y), (float)rng.NextDouble()));
+            float offset = (stretch.Length - width) * (float)rng.NextDouble();
+            if (Fits(offset - gap, widths.x))
+                land.Add(new ArcRange(stretch.Start, offset - gap, stretch.Circumference));
+            float rest = stretch.Length - offset - width - gap;
+            if (Fits(rest, widths.x))
+                land.Add(new ArcRange(stretch.Start + offset + width + gap, rest, stretch.Circumference));
+            return new ArcRange(stretch.Start + offset, width, stretch.Circumference);
+        }
+
+        // Old saves only recorded building arcs. Reproduce their original random draws and mountain rows.
+        internal static List<MountainFeature> Legacy(SurfaceProfile profile, BiomeTable biomes, PlanetSettings settings, int seed,
+            IReadOnlyList<ArcRange> city)
         {
             var rng = new System.Random(seed);
             var mountains = new List<MountainFeature>();

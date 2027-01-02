@@ -29,8 +29,15 @@ namespace Saving
 		{
 			current = this;
 			IsLoading = false;
-			file = SaveLocation.File;
-			if (file == null || !TryRead())
+			if (!TryGetComponent<CityStart>(out var start))
+			{
+				enabled = false;
+				return;
+			}
+			file = start.File;
+			city = start.City;
+			Destroy(start);
+			if (file == null)
 			{
 				enabled = false;
 				return;
@@ -40,23 +47,6 @@ namespace Saving
 				return;
 			IsLoading = true;
 			ClearStartingTown();
-		}
-
-		bool TryRead()
-		{
-			try
-			{
-				city = file.Read();
-				if (city == null)
-					file.KeepFailed();
-				return true;
-			}
-			catch (Exception problem)
-			{
-				// It may still be a good city, so this game must not replace it.
-				Debug.LogException(problem);
-				return false;
-			}
 		}
 
 		static void ClearStartingTown()

@@ -18,7 +18,10 @@ public static class MountainCheck
             var profile = planet.Surface.Profile;
             var snow = profile.Segments.Where(s => planet.Biomes[s.Biome].HasTag("Cold")).Select(s => s.Range.Length.ToString("0.0"));
             var snowy = planet.Surface.Mountains.Count(m => m.IsSnowy);
-            log.AppendLine($"{seed}: snow [{string.Join(" ", snow)}] mountains {planet.Surface.Mountains.Count}, snowy {snowy}{(planet.Surface.Mountains.All(m => profile.IsAll(m.Range, s => planet.Biomes[s.Biome].HasTag(m.IsSnowy ? "Cold" : "Fertile"))) ? "" : " WRONG LAND")}");
+            var desert = planet.Surface.Mountains.Count(m => m.Climate == MountainKind.Desert);
+            bool valid = planet.Surface.Mountains.All(m => profile.IsAll(m.Range, s =>
+                planet.Biomes[s.Biome].HasTag(m.IsSnowy ? "Cold" : m.Climate == MountainKind.Desert ? "Arid" : "Fertile")));
+            log.AppendLine($"{seed}: snow [{string.Join(" ", snow)}] mountains {planet.Surface.Mountains.Count}, snowy {snowy}, desert {desert}{(valid ? "" : " WRONG LAND")}");
         }
         Object.DestroyImmediate(settings);
         return log.ToString();
@@ -66,7 +69,7 @@ public static class MountainCheck
         foreach (var mountain in planet.Surface.Mountains)
         {
             var placement = planet.Placement.Check(PlanetFootprint.For(prefab), mountain.Range.Center, mountain.Row);
-            log.AppendLine($"{mountain.Id} {mountain.Row} snowy {mountain.IsSnowy} at {mountain.Range.Center:0.0}: {placement.Reason}, " +
+            log.AppendLine($"{mountain.Id} {mountain.Row} {mountain.Climate} at {mountain.Range.Center:0.0}: {placement.Reason}, " +
                 $"shadow {prefab.GetComponent<Buildings.IPlacementPreview>().PictureAt(placement).name}");
             Object.Instantiate(prefab, planet.Frame.ToWorld(new PlanetCoord(mountain.Range.Center, 0f)), Quaternion.identity).name = "Check " + mountain.Id;
         }
@@ -88,7 +91,7 @@ public static class MountainCheck
                 .Invoke(camera, new object[] { .75f });
             camera.FocusOn((Vector2)planet.Frame.ToWorld(new PlanetCoord(mountain.Range.Center, 0f)));
             await System.Threading.Tasks.Task.Delay(1800);
-            ScreenCapture.CaptureScreenshot($"Temp/mountain-{(mountain.IsSnowy ? "snow" : "green")}-{mountain.Id.Split(' ')[1]}.png");
+            ScreenCapture.CaptureScreenshot($"Temp/mountain-{mountain.Climate}-{mountain.Id.Split(' ')[1]}.png");
             await System.Threading.Tasks.Task.Delay(400);
         }
         return log.ToString();

@@ -5,15 +5,19 @@ namespace PocketPlanet.Planet
 {
     public static class PlanetGenerator
     {
-        public static PlanetModel Generate(PlanetSettings settings, Vector2 center = default, IReadOnlyList<ArcRange> city = null)
+        public static PlanetModel Generate(PlanetSettings settings, Vector2 center = default, IReadOnlyList<ArcRange> city = null,
+            int? climateSeed = null, bool legacyMountains = false)
         {
             var biomes = new BiomeTable(settings.BiomeTable);
             var rng = new System.Random(settings.Seed);
             var landArcs = RimLayout.BuildLandArcs(settings, rng);
-            var blockMap = BlockMapGenerator.Generate(settings, biomes, landArcs, settings.Seed);
+            var blockMap = BlockMapGenerator.Generate(settings, biomes, landArcs, settings.Seed, climateSeed);
             var profile = SurfaceProfile.Build(blockMap, biomes, settings.Radius, settings.SampleSpacing);
             var surface = new SurfaceLayer(profile);
-            foreach (var mountain in MountainLayout.Generate(profile, biomes, settings, settings.Seed + 2, city))
+            var mountains = legacyMountains
+                ? MountainLayout.Legacy(profile, biomes, settings, settings.Seed + 2, city)
+                : MountainLayout.Generate(profile, biomes, settings, unchecked((climateSeed ?? settings.Seed) + 2), city);
+            foreach (var mountain in mountains)
                 surface.TryAddMountain(mountain);
             var underground = UndergroundLayer.Build(profile, biomes, settings.UndergroundBands, settings.Seed + 1);
             var air = new AirLayer(settings.AirBands, profile.Circumference);

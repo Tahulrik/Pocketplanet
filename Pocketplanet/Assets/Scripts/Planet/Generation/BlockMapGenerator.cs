@@ -18,7 +18,7 @@ namespace PocketPlanet.Planet
         // Stretching it away from the middle lets deserts and snow show up on most planets.
         const float ClimateContrast = 2.2f;
 
-        public static BlockMap Generate(PlanetSettings settings, BiomeTable biomes, IReadOnlyList<ArcRange> landArcs, int seed)
+        public static BlockMap Generate(PlanetSettings settings, BiomeTable biomes, IReadOnlyList<ArcRange> landArcs, int seed, int? climateSeed = null)
         {
             var map = new BlockMap(settings.GridSize, settings.BlockSize);
             var inside = new bool[map.Size, map.Size];
@@ -26,7 +26,7 @@ namespace PocketPlanet.Planet
 
             MarkLandmass(settings, landArcs, map, new SeededNoise(seed), new SeededNoise(seed), inside, land);
             ForceRimToLayout(settings, landArcs, map, inside, land);
-            AssignBiomes(biomes, map, new SeededNoise(seed), new SeededNoise(seed), inside, land);
+            AssignBiomes(biomes, map, new SeededNoise(climateSeed ?? seed), new SeededNoise(climateSeed ?? seed), inside, land);
             FillEdgeBlocks(settings, map);
             return map;
         }

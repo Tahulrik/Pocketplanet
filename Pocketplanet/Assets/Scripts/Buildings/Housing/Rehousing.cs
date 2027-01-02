@@ -65,11 +65,20 @@ namespace Buildings
 
 		static bool IsOpen(Building_Normal_Residence home) => home.Ready && !home.IsOnFire;
 
-		static void Leave(Citizen_Civilian person)
+		internal static void Abduct(Citizen_Civilian person)
+		{
+			person.HomeBuilding.Inhabitants.Remove(person.gameObject);
+			person.HomeBuilding = null;
+			WorldObjects.People.Remove(person);
+			person.SetPersonActive(false);
+			Leave(person, false);
+		}
+
+		static void Leave(Citizen_Civilian person, bool dust = true)
 		{
 			person.Job?.Quit();
 			person.KeptAt?.Release(person);
-			if (!person.inBuilding && person.CurrentAction is not SpaceTrip)
+			if (dust && !person.inBuilding && person.CurrentAction is not SpaceTrip)
 				GroundImpact.Play(person.transform, Dust);
 			WorldObjects.Targets.Remove(person.gameObject);
 			Object.Destroy(person.gameObject);

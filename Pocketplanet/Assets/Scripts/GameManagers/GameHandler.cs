@@ -45,6 +45,7 @@ public class GameHandler : MonoBehaviour{
 	internal CityFinances Finances { get; } = new();
 	Buildings.WealthGrowth wealth;
 	internal float CityWealth => wealth != null && wealth.Average is { } average ? average : CityScale.Start;
+	internal float MeasureWealth() => wealth.Measure();
 	internal Treasury Treasury { get; private set; }
 	internal BuildingIncome Income { get; private set; }
 	internal BuildingReserve Reserve { get; } = new();
@@ -79,6 +80,7 @@ public class GameHandler : MonoBehaviour{
 		gameObject.AddComponent<TipWatch>();
 		gameObject.AddComponent<DebugMenu>();
 		gameObject.AddComponent<CityVitals>();
+		gameObject.AddComponent<PointsForecast>();
 
 		ShowPoints();
 

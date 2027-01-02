@@ -1,5 +1,5 @@
 """Two-storey starters on the same three plots as their future apartment blocks."""
-from blockwork import Front, INK, SLATE, NIGHT, MIST, STEEL, CREAM, AMBER, art
+from blockwork import Front, INK, SLATE, NIGHT, MIST, STEEL, CREAM, AMBER, PALE, art
 
 # Walls, shade, roof and roof highlight.
 PALETTES = [
@@ -12,35 +12,40 @@ PALETTES = [
 
 def roof(f, look, colour, light):
     w = f.width
-    f.box(0, 38, w, 4, colour)
-    f.block(1, 40, w - 2, 1, light)
-    if look == 2:
-        f.box(4, 41, w - 8, 4, colour)
-        f.block(5, 43, w - 10, 1, light)
-        f.box(w - 18, 44, 9, 3, STEEL)
-        return
-    if look == 4:
-        for step in range(5):
-            for centre in (14, w - 14):
-                half = 14 - 2 * step
-                f.box(centre - half, 39 + step * 2, half * 2, 4, light)
-        for centre in (14, w - 14):
-            f.box(centre - 4, 41, 8, 5, NIGHT)
-            f.block(centre - 2, 43, 4, 1, STEEL)
-        return
-    for step in range(4):
-        inset = 2 + step * (5 if look == 1 else 2)
-        f.box(inset, 41 + step * 2, w - inset * 2, 3, colour)
-        f.block(inset + 1, 42 + step * 2, w - inset * 2 - 2, 1, light if step % 2 else colour)
     if look == 1:
-        f.box(w - 14, 43, 6, 6, SLATE)
-        f.box(w - 15, 48, 8, 3, MIST)
+        f.box(0, 37, w, 5, colour)
+        for i in range(5):
+            f.box(1 + i * 3, 38 + i * 2, 34 - i * 6, 5, light)
+        f.box(13, 39, 8, 6, colour)
+        f.block(15, 41, 4, 2, PALE)
+        f.box(w - 13, 41, 7, 7, SLATE)
+        f.box(w - 14, 47, 9, 3, MIST)
+    elif look == 2:
+        f.box(0, 37, w, 4, colour)
+        f.block(1, 39, w - 2, 1, MIST)
+        for x in (4, 30):
+            f.box(x, 40, 4, 9, CREAM)
+        f.box(1, 47, 36, 4, colour)
+        for x in (11, 17, w - 18, w - 11):
+            f.box(x, 40, 8, 6 if x % 2 else 4, (45, 122, 91))
+            f.block(x + 1, 42, 6, 1, (116, 187, 94))
+    elif look == 3:
+        for i in range(6):
+            f.box(i, 36 + i * 2, w - i * 2, 4, colour)
+            f.block(i + 1, 38 + i * 2, w - i * 2 - 2, 1, light)
+        for x in range(6, w - 14, 23):
+            f.box(x, 37, 14, 9, CREAM)
+            f.box(x - 1, 45, 16, 3, light)
+            f.box(x + 3, 39, 8, 5, NIGHT)
+            f.block(x + 5, 41, 4, 2, AMBER)
     else:
-        f.box(3, 37, 20, 12, light)
-        f.box(5, 48, 16, 3, colour)
-        f.box(7, 40, 12, 6, NIGHT)
-        for x in (9, 14):
-            f.block(x, 42, 3, 3, AMBER)
+        f.box(1, 36, w - 2, 4, colour)
+        for centre in (14, w - 14):
+            for step in range(6):
+                half = 14 - 2 * step
+                f.box(centre - half, 36 + step * 2, half * 2, 5, light)
+            f.box(centre - 4, 39, 8, 5, NIGHT)
+            f.block(centre - 2, 41, 4, 1, STEEL)
 
 
 def trim(f, bays, door, look, tile):
@@ -103,6 +108,23 @@ def starter(look, plot):
     f.box(door + 4, 28, 6, 4, tile)
     f.block(door + 5, 30, 4, 1, AMBER)
     board(boards, door, 3, 14, 20)
+    if look == 1:
+        f.box(0, 20, 22, 5, tile)
+        for x in (1, 20):
+            f.box(x, 3, 3, 18, CREAM)
+    if look == 2:
+        for edge in (0, w - 4):
+            f.block(edge, 24, 4, 13, None)
+        f.block(4, 24, 1, 13, INK)
+        f.block(w - 5, 24, 1, 13, INK)
+    if look == 3:
+        for x in bays:
+            for i in range(3):
+                f.box(x - 3 + i, 18 + i * 2, 18 - 2 * i, 4, tile)
+                f.block(x - 2 + i, 20 + i * 2, 16 - 2 * i, 1, shine)
+    if look == 4:
+        for x in (4, w - 7):
+            f.box(x, 3, 3, 33, CREAM)
     trim(f, bays, door, look, tile)
     roof(f, look, tile, shine)
     size = ("", "Medium", "Wide")[plot]

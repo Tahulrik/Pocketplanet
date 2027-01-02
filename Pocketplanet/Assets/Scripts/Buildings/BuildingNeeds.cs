@@ -50,7 +50,7 @@ namespace Buildings
 		}
 
 		internal static bool UsesUtilities(Building building) =>
-			building is not (UtilityPlant or Bridge or BunkerEntrance or SubwayStation or Terminal or RobotHangar or CleanPlant or TimeMachine);
+			building is not (UtilityPlant or Bridge or BunkerEntrance or SubwayStation or Terminal or RobotHangar or CleanPlant or TimeMachine or AlienShip);
 
 		static BuildingNeed Utility(NeedKind kind, UtilityKind service, Vector2 place)
 		{

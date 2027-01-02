@@ -13,6 +13,7 @@ namespace PocketPlanet.Planet.Editor
         const string WildlifeName = "Wildlife";
         static readonly string[] MountainSprites = { "Mountain_01", "Mountain_02", "Mountain_03" };
         static readonly string[] GreenMountainSprites = { "Mountain_Green_01", "Mountain_Green_02", "Mountain_Green_03" };
+        static readonly string[] DesertMountainSprites = { "Mountain_Desert_01", "Mountain_Desert_02", "Mountain_Desert_03" };
         const string NatureFolder = "Assets/Graphics/Nature";
 
         static readonly (string Biome, float Density, string[] Trees)[] FloraByBiome =
@@ -74,6 +75,7 @@ namespace PocketPlanet.Planet.Editor
             var view = new SerializedObject(holder.AddComponent<MountainView>());
             SetSprites(view.FindProperty("sprites"), MountainSprites.Select(m => $"{NatureFolder}/{m}.png"));
             SetSprites(view.FindProperty("greenSprites"), GreenMountainSprites.Select(m => $"{NatureFolder}/{m}.png"));
+            SetSprites(view.FindProperty("desertSprites"), DesertMountainSprites.Select(m => $"{NatureFolder}/{m}.png"));
             view.ApplyModifiedPropertiesWithoutUndo();
         }
 

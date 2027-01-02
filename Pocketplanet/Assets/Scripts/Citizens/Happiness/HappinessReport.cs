@@ -9,6 +9,8 @@ namespace Citizens
 	{
 		internal static string Of(PersonMood mood)
 		{
+			if (mood.Sick)
+				return "\nZombie infection · Needs hospital care";
 			var good = new List<(string name, int amount)>();
 			foreach (BuffKind kind in Enum.GetValues(typeof(BuffKind)))
 				good.Add((NameOf(kind), mood.Buffs.Of(kind)));

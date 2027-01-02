@@ -2,6 +2,8 @@
 
 There is one save file, `city.json` in `Application.persistentDataPath`. The game writes it by itself and continues it at the next start. The code is in `Pocketplanet/Assets/Scripts/Saving`, the rules and reasons are in the [design](superpowers/specs/2026-12-31-save-system-design.md).
 
+`CityStart` reads the file before `PlanetHost` generates the landscape. A new city's `Landscape` section holds the climate seed for its biomes and mountains. Cities without that section keep their original terrain and mountain placement, including on later saves. `CitySaver` uses the same loaded data to restore the town after district setup.
+
 ## Adding something
 
 - **A new building type** saves itself through its prefab. Only what makes it more than its prefab needs code: override `SaveUpgrades` and `LoadUpgrades` in a partial class in `Saving/Buildings`, and `ResumeWork` for work that was under way. Levels of rooms, health, wealth, repair, fire and abandonment are already covered.

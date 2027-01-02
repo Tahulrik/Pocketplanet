@@ -127,22 +127,43 @@ def grand_hotel(snowy):
     wall(f, 3, 12, 74, 67, snowy)
     ground(f, snowy, True)
     if snowy:
-        chimney(f, 12, 74, True)
-        roof(f, 0, 74, 80, 12, True)
+        chimney(f, 60, 82, True)
+        roof(f, 0, 81, 80, 11, True)
+        for x in (1, 61):
+            wall(f, x, 24, 18, 59, False)
+            balcony(f, x - 1, 23, 20, True)
     else:
-        roof(f, 0, 73, 80, 6, False)
-    for x in (1, 61):
-        wall(f, x, 24, 18, 60 if snowy else 64, not snowy)
-        roof(f, x - 1, 83 if snowy else 87, 20, 4 if snowy else 8, snowy)
+        roof(f, 0, 71, 80, 5, False)
+        wall(f, 1, 24, 18, 70, True)
+        roof(f, 0, 90, 22, 7, False)
+        f.box(5, 84, 10, 5, PINE)
+        f.block(7, 86, 6, 2, HONEY)
+        wall(f, 61, 24, 18, 60, True)
+        roof(f, 58, 83, 22, 3, False)
+        chimney(f, 48, 73, False)
     for y in (31, 45, 59, 72):
         for x in (4, 64):
             opening(f, x, y, snowy, (y + x // 4) % 3 != 0)
     for y in (31, 45, 59):
         for x in (24, 44):
             opening(f, x, y, snowy, (x + y) % 3 != 1)
-        balcony(f, 20, y - 7, 40, snowy)
-    wall(f, 28, 70, 24, 18 if snowy else 13, not snowy)
-    roof(f, 24, 87 if snowy else 80, 32, 7 if snowy else 5, snowy)
+        if snowy:
+            balcony(f, 19, y - 7, 42, True)
+        else:
+            balcony(f, 0, y - 7, 80, False)
+            for x in (2, 22, 42, 62):
+                f.box(x, y - 6, 16, 4, PINE)
+                for k in range(1, 14, 3):
+                    f.block(x + k, y - 3, 2, 2, LEAF)
+                    f.dot(x + k + 1, y - 2, CORAL if k % 2 else CREAM)
+    if snowy:
+        wall(f, 24, 70, 32, 15, False)
+        roof(f, 21, 83, 38, 6, True)
+        for x in (19, 57):
+            f.box(x, 25, 4, 56, TIMBER)
+    else:
+        wall(f, 27, 70, 26, 13, True)
+        roof(f, 24, 81, 32, 4, False)
     save(f, "SkiGrandHotel" if snowy else "CountryGrandHotel")
 
 

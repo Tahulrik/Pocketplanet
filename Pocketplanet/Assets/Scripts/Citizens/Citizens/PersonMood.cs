@@ -18,9 +18,11 @@ namespace Citizens
 		LivingConditions life;
 
 		public bool IsBackFromSpace => Time.time < starUntil;
+		internal bool Sick { get; set; }
 		internal int KnownShops => life?.KnownShops ?? 0;
 
 		public int Happiness => GameHandler.Instance != null && GameHandler.Instance.Mood is { Fixed: { } level } ? level
+			: Sick ? CityScale.Lowest
 			: Mathf.Clamp(Sum, CityScale.Lowest, Buffs.HasBeenToSpace ? HappinessRules.SpaceLimit : CityScale.Highest);
 
 		internal Buffs Buffs { get; } = new();

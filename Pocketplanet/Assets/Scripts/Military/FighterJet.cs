@@ -36,6 +36,7 @@ namespace Military
 		protected override Vector2 Muzzle => new(0f, .01f);
 
 		internal override bool CanReach(BlockZillaBehaviour monster) => true;
+		internal void Scramble(CitizenBehaviour pilot, Buildings.AlienShip ship) => Intercept(pilot, ship);
 
 		internal void StandsOn(Transform deck)
 		{
@@ -52,7 +53,7 @@ namespace Military
 			Picture.sortingOrder = InFront;
 			isCircling = false;
 			isLifting = true;
-			Face(Target.Offset(Arc, Monster));
+			Face(Target.Offset(Arc, Enemy));
 		}
 
 		protected override void OnNewTarget()
@@ -79,9 +80,9 @@ namespace Military
 
 		void Approach()
 		{
-			float offset = Target.Offset(Arc, Monster);
+			float offset = Target.Offset(Arc, Enemy);
 			float side = offset > 0f ? -1f : 1f;
-			isCircling = FlyTo(Reach.ArcOf(Monster) + side * HalfLoop, LoopHeight);
+			isCircling = FlyTo(Reach.ArcOf(Enemy) + side * HalfLoop, LoopHeight);
 			angle = side > 0f ? 0f : Mathf.PI;
 		}
 
@@ -91,11 +92,11 @@ namespace Military
 			float before = angle;
 			angle = Mathf.Repeat(angle + LoopSpeed * Time.deltaTime, 2f * Mathf.PI);
 			float depth = Mathf.Sin(angle);
-			Arc = ArcRange.Wrap(Reach.ArcOf(Monster) + Mathf.Cos(angle) * HalfLoop, Reach.Frame.Circumference);
+			Arc = ArcRange.Wrap(Reach.ArcOf(Enemy) + Mathf.Cos(angle) * HalfLoop, Reach.Frame.Circumference);
 			Height = LoopHeight - LoopDepth * depth;
 			Picture.sortingOrder = depth >= 0f ? InFront : Behind;
 			Face(-depth, Mathf.Max(NarrowTurn, Mathf.Abs(depth)));
-			if (IsPassing(before) && Threats.IsInSight(Monster))
+			if (IsPassing(before) && InSight)
 				Fire();
 		}
 
@@ -115,7 +116,7 @@ namespace Military
 		}
 
 		// It would cut through the monster if it came to the front here.
-		bool IsBehindMonster => Picture.sortingOrder == Behind && Monster != null && Mathf.Abs(Target.Offset(Arc, Monster)) < Clear;
+		bool IsBehindMonster => Picture.sortingOrder == Behind && Enemy != null && Mathf.Abs(Target.Offset(Arc, Enemy)) < Clear;
 
 		void FlyOn() => Advance(-Mathf.Sign(transform.localScale.x) * ArmyRules.JetSpeed * Time.deltaTime);
 

@@ -124,6 +124,7 @@ namespace Citizens.Jobs
 		}
 
 		internal static bool IsAvailable(Citizen_Civilian person) => person != null && person.stats != null
+			&& person.Sickness == null && person.Errand is not HeroDuty
 			&& person.stats.CurrentStatus == Status.Alive && person.CurrentAction is not (SpaceTrip or Actions.BoardPlane);
 
 		bool TryHire(bool open, System.Func<Citizen_Civilian, JobPost, bool> suits)

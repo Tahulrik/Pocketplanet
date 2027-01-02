@@ -5,27 +5,18 @@ using UnityEngine;
 /// <summary>What buildings count for when points are handed out: one for the building and one for each level above the first.</summary>
 internal static class BuildingWorth
 {
-    /// <summary>Every building that stands. Right after opening nobody is at work yet, so power and staff don't matter.</summary>
-    internal static int OfStandingCity()
+    /// <summary>Finds every building that stands and counts for something, and returns what they are worth together.
+    /// Right after opening nobody is at work yet, so power and staff don't matter.</summary>
+    internal static int OfStandingCity(List<Building> counted)
     {
-        int worth = 0;
-        foreach (var building in Object.FindObjectsByType<Building>())
-            if (building.Ready)
-                worth += Of(building);
-        return worth;
-    }
-
-    /// <summary>Finds the buildings that run right now, and returns what they are worth together.</summary>
-    internal static int OfRunningCity(List<Building> running)
-    {
-        running.Clear();
+        counted.Clear();
         int worth = 0;
         foreach (var building in Object.FindObjectsByType<Building>())
         {
-            int own = Of(building);
-            if (own == 0 || !building.DoesBusiness || building.IsOnFire)
+            int own = building.Ready ? Of(building) : 0;
+            if (own == 0)
                 continue;
-            running.Add(building);
+            counted.Add(building);
             worth += own;
         }
         return worth;
@@ -33,7 +24,7 @@ internal static class BuildingWorth
 
     internal static int Of(Building building) => building switch
     {
-        Bridge or BunkerEntrance or RobotHangar or CleanPlant or AttractionBuilding or TimeMachine => 0,
+        Bridge or BunkerEntrance or RobotHangar or CleanPlant or AttractionBuilding or TimeMachine or AlienShip => 0,
         Building_Normal_Residence home => OfHome(home.buildingSize),
         Building_Normal_Service_Store shop => shop.Type.Level,
         EmergencyStation station => station.Level,

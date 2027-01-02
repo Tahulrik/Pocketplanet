@@ -1,6 +1,6 @@
 namespace Saving
 {
-	/// <summary>What the buildings earned today, so that opening the game again doesn't start the daily limit over.</summary>
+	/// <summary>The points that time is still bringing, and when the game was last open.</summary>
 	internal sealed class IncomePart : ISavedPart
 	{
 		readonly GameHandler game;

@@ -31,6 +31,7 @@ namespace Buildings
 		{
 			ResortKind.Beach => beachName,
 			ResortKind.Country => countryName,
+			ResortKind.Desert => this == Lodge ? "Desert lodge" : this == Hotel ? "Desert hotel" : "Desert grand hotel",
 			_ => skiName
 		};
 	}

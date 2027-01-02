@@ -25,6 +25,9 @@ namespace Citizens
 		const float BankChance = .2f;
 		int errands;
 		internal Jobs.Job Job { get; set; }
+		internal ZombieSickness Sickness { get; set; }
+		internal Werewolf Wolf { get; set; }
+		internal Fright Fear { get; set; }
 		internal Building LastWorkplace { get; set; }
 		/// <summary>The post the player keeps them in. They take no other work.</summary>
 		internal Jobs.JobPost KeptAt { get; set; }
@@ -55,6 +58,7 @@ namespace Citizens
 		internal bool IsInvited => Invitation is { IsOngoing: true };
 		protected override void OnDestroy()
 		{
+			Sickness?.Forget();
 			if (CurrentAction is TalkAction talk && CurrentState == ActionState.Talking)
 				talk.ReleaseListener();
 			ForgetVisit();
@@ -71,7 +75,7 @@ namespace Citizens
 			gameObject.AddComponent<WealthOutfit>();
 
 			targetScript.SetValidTarget (true);
-			if (AwaitsSavedState)
+			if (AwaitsSavedState || Sickness != null)
 				return;
 
 
@@ -84,7 +88,14 @@ namespace Citizens
 		protected override void Update ()
 		{
 			TrackVisit();
+			if (Sickness != null && !inBuilding && CurrentAction == null)
+				CurrentAction = new ZombieWalk(this, Sickness);
+			Wolf?.Check();
+			if (Fright.Run(this))
+				return;
 			base.Update();
+			if (Sickness != null)
+				return;
 			if (CurrentAction != null || IsInvited)
 				return;
 			if (CurrentState == ActionState.Talking)
@@ -171,6 +182,8 @@ namespace Citizens
 
         public override void GetNewTask()
         {
+			if (Sickness != null)
+				return;
 			if (inBuilding || CurrentState == ActionState.Visiting)
 				return;
 			// Shops and workplaces can have backup power while the home is dark.

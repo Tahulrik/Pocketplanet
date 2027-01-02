@@ -12,14 +12,19 @@ internal sealed class GodModeEvent
 		new("Bird strike", "Birds", "Trouble in the sky", () => Of<AirAccidents>().SummonBirds()),
 		new("Solar flare", "Flare", () => Summon(OrbitalEvent.SolarFlare)),
 		new("Space debris", "Debris", () => Summon(OrbitalEvent.SpaceDebris)),
+		new("Alien visit", "Alien", "Four new defenders", ArrivalGroup.Aliens),
+		new("UFO raid", "Raider", "Abductions and laser fire", ArrivalGroup.Raid),
+		new("Zombie", "Zombie", () => StreetEvents.Summon(false)),
+		new("Severe outbreak", "Zombie", () => StreetEvents.Summon(true)),
+		new("Werewolf", "Wolf", StreetEvents.Moonrise),
 		new("Fireworks", "Fireworks", "Start where you look", () => Of<FireworkNights>().Summon(goesWrong: false)),
 		new("Bad fireworks", "Fireworks", "Can set two buildings on fire", () => Of<FireworkNights>().Summon(goesWrong: true)),
-		new("Giant robot", "Robot", "Random location", () => BuildingArrival.Summon(ArrivalGroup.Robot)),
-		new("Clean plant", "Power", "Random location", () => BuildingArrival.Summon(ArrivalGroup.CleanPlants)),
-		new("Clean factory", "Factory", "Random location", () => BuildingArrival.Summon(ArrivalGroup.CleanFactories)),
-		new("Attraction", "Attraction", "Random location", () => BuildingArrival.Summon(ArrivalGroup.Attractions)),
-		new("Traveling circus", "Attraction", "Random location", () => BuildingArrival.Summon(ArrivalGroup.Circus)),
-		new("Time traveler", "TimeMachine", "Random location", () => BuildingArrival.Summon(ArrivalGroup.TimeTraveler)),
+		new("Giant robot", "Robot", "Random location", ArrivalGroup.Robot),
+		new("Clean plant", "Power", "Random location", ArrivalGroup.CleanPlants),
+		new("Clean factory", "Factory", "Random location", ArrivalGroup.CleanFactories),
+		new("Attraction", "Attraction", "Random location", ArrivalGroup.Attractions),
+		new("Traveling circus", "Attraction", "Random location", ArrivalGroup.Circus),
+		new("Time traveler", "TimeMachine", "Random location", ArrivalGroup.TimeTraveler),
 		new("Special guest", "Guest", "Resort visitor", GuestArrival.Summon),
 	};
 
@@ -30,6 +35,9 @@ internal sealed class GodModeEvent
 
 	GodModeEvent(string name, string icon, string detail, Action start)
 		: this(name, icon, () => { start(); return detail; }) { }
+
+	GodModeEvent(string name, string icon, string detail, ArrivalGroup group)
+		: this(name, icon, () => BuildingArrival.Summon(group) ?? detail) { }
 
 	GodModeEvent(string name, string icon, Func<string> start)
 	{

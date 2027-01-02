@@ -48,6 +48,8 @@ internal static class BuildingIcons
 		Office => "Office",
 		RobotHangar => "Robot",
 		TimeMachine => "TimeMachine",
+		AlienShip ship => ship.Hostile ? "Raider" : "Alien",
+		BlockulaMansion => "Blockula",
 		Factory => "Factory",
 		Airport => "Airport",
 		Harbor => "Harbor",

@@ -39,6 +39,7 @@ namespace Citizens.Actions
 		// Blockman flies out of a medic's reach.
 		internal static bool NeedsCare(CitizenBehaviour person) => person != null && person.stats != null && !person.inBuilding
 			&& person is not Citizen_Blockman
+			&& (person is not Citizen_Civilian { Sickness: not null } || person.stats.CurrentStatus == Status.Incapacitated)
 			&& person.stats.CurrentStatus is Status.Injured or Status.Incapacitated;
 
 		public override void ExecuteAction ()

@@ -35,7 +35,8 @@ namespace Saving
 
 		public void Place(SavedSection from, CityLoad load) => load.Each(from, record =>
 		{
-			var prefab = catalog.Find(record.Text("prefab"));
+			string name = record.Text("prefab");
+			var prefab = catalog.Find(name == "AlienShip" && record.Has("hull") ? "Raider" : name);
 			if (prefab == null)
 			{
 				load.Report($"there is no building called {record.Text("prefab")}.");

@@ -55,6 +55,7 @@ namespace PocketPlanet.PlayTests
 		[UnityTest]
 		public IEnumerator TheSavedTownReplacesTheStartingTown()
 		{
+			var peaks = Peaks();
 			yield return Build("Building_Small_Bank", Middle(Here) + 1.5f);
 			int buildings = Object.FindObjectsByType(GameType("Buildings.Building")).Length;
 			float arc = ArcOf(Home);
@@ -62,6 +63,67 @@ namespace PocketPlanet.PlayTests
 			yield return null;
 			Assert.AreEqual(buildings, Object.FindObjectsByType(GameType("Buildings.Building")).Length);
 			Assert.AreEqual(arc, ArcOf(Reopened(Get<GameObject[]>(Game, "SmallHouses")[0].name)), .01f);
+			Assert.IsNull(PlanetHost.Active.ClimateSeed);
+			CollectionAssert.AreEqual(peaks, Peaks());
+		}
+
+		static (float, SurfaceRow, MountainKind)[] Peaks() => PlanetHost.Active.Planet.Surface.Mountains
+			.Select(m => (m.Range.Center, m.Row, m.Climate)).ToArray();
+
+		[UnityTest]
+		public IEnumerator ReopeningKeepsTheRolledLandscape()
+		{
+			PlanetHost.Active.ClimateSeed = 873;
+			yield return SaveAndOpen();
+			Assert.AreEqual(873, PlanetHost.Active.ClimateSeed);
+			var peaks = Peaks();
+			yield return SaveAndOpen();
+			Assert.AreEqual(873, PlanetHost.Active.ClimateSeed);
+			CollectionAssert.AreEqual(peaks, Peaks());
+		}
+
+		[UnityTest]
+		public IEnumerator TheHeroKeepsTheirDiscoveredIdentity()
+		{
+			yield return StreetOfHomes();
+			var person = People("Citizen_Civilian").First();
+			var role = Call(GameType("HeroIdentity"), "Assign", person, true);
+			var title = Get<string>(role, "Title");
+			yield return SaveAndOpen();
+			var loaded = Object.FindObjectsByType(GameType("HeroIdentity")).Single();
+			Assert.AreEqual(title, Get<string>(loaded, "Title"));
+			Assert.IsTrue(Get<bool>(loaded, "Known"));
+		}
+
+		[UnityTest]
+		public IEnumerator AReturningSaucerKeepsItsFourGuests()
+		{
+			yield return Build("AlienShip", Middle(Here) + 2f);
+			yield return SaveAndOpen();
+			yield return null;
+			Assert.IsFalse(Get<bool>(Reopened("AlienShip"), "Hostile"));
+			Assert.AreEqual(4, People("Citizen_Guest").Count(guest => guest.name.StartsWith("Alien_")));
+		}
+
+		[UnityTest]
+		public IEnumerator AResidentTakenJustBeforeSavingDoesNotReturn()
+		{
+			Component person = null;
+			yield return Outside(Middle(Here), one => person = one);
+			yield return Until(() => person.transform.GetChild(0).gameObject.activeInHierarchy, 10);
+			Assert.IsTrue((bool)Call(GameType("BuildingArrival"), "TryArrive", Get<object>(GameType("ArrivalGroup"), "Raid")));
+			yield return null;
+			var ship = Reopened("Raider");
+			Put(person, ArcOf(ship));
+			int before = People("Citizen_Civilian").Length;
+			var raid = Get<object>(ship, "raid");
+			Call(raid, "Advance", 10f);
+			Assert.IsTrue(Get<bool>(raid, "Tractor"));
+			yield return SaveAndOpen();
+			yield return null;
+			Assert.AreEqual(before - 1, People("Citizen_Civilian").Length);
+			Assert.AreEqual(1, Get<int>(Get<object>(Reopened("Raider"), "raid"), "shots"));
+			Assert.IsFalse(People("Citizen_Guest").Any(guest => guest.name.StartsWith("Alien_")));
 		}
 
 		[UnityTest]

@@ -4,6 +4,7 @@ namespace Buildings
 	{
 		Ski,
 		Beach,
-		Country
+		Country,
+		Desert
 	}
 }
