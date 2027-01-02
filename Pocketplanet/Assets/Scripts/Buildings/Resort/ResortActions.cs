@@ -16,7 +16,7 @@ internal static class ResortActions
 					menu.ShowInfo("Upgrade unavailable");
 			}, $"{next.Guests - resort.Level.Guests} more guests · 2 rooms", closesMenu: false, icon: resort.PictureOf(next))
 				.AskFirst($"{next.NameOf(resort.Kind)}\n{next.Guests - resort.Level.Guests} more guests · 2 rooms\n{WorkTimes.Describe(WorkTimes.ForResort(next))} of work, for good")
-		}, ActionIcons.Upgrade, GameHandler.Instance.PriceTag(next.Price),
-			() => resort != null && resort.CanUpgrade && GameHandler.Instance.gamePoints >= next.Price);
+		}, ActionIcons.Upgrade, UpgradePrice.Label(next.Price),
+			() => resort != null && resort.CanUpgrade && UpgradePrice.CanPay(GameHandler.Instance, next.Price));
 	}
 }

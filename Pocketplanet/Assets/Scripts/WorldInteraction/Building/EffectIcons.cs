@@ -8,7 +8,7 @@ internal static class EffectIcons
 	public static Sprite Of(BuildingEffect effect, Sprite giver) => effect.Kind switch
 	{
 		EffectKind.Happiness => effect.IsGood ? PixelIcon.Happy : PixelIcon.Sad,
-		EffectKind.Goods => NeedIcons.Of(NeedKind.Goods),
+		EffectKind.Goods => giver ?? BuildingIcons.Shop,
 		EffectKind.Food => BuildingIcons.Food,
 		_ => giver
 	};

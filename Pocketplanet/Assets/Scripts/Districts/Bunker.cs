@@ -18,16 +18,53 @@ internal sealed partial class Bunker : BuriedBuilding
     internal bool HasRoom => Standing && Beds.Count < Capacity;
     internal readonly List<SeekShelter> Beds = new();
 
-    internal bool CanImprove(bool storage) => Standing && (storage ? Stores : Bunks) < MaxLevel;
+    TimedWork improvements;
+    bool addingStorage;
+    private protected override TimedWork Furnishing => improvements;
+
+    internal bool CanImprove(bool storage) => Standing && improvements == null && (!GodMode.Enabled || Growth == null)
+        && (storage ? Stores : Bunks) < MaxLevel;
 
     internal bool Improve(bool storage)
     {
         if (!CanImprove(storage))
             return false;
-        if (storage) Stores++;
-        else Bunks++;
+        if (GodMode.Enabled)
+        {
+            addingStorage = storage;
+            improvements = new TimedWork(6, 0);
+        }
+        else
+            AddFurniture(storage);
         return true;
     }
 
-    protected override void LoseFurnishings() => Stores = Bunks = 0;
+    protected override void Update()
+    {
+        base.Update();
+        if (improvements == null || Saving.CitySaver.IsLoading)
+            return;
+        if (!Standing)
+        {
+            improvements = null;
+            return;
+        }
+        improvements.Advance(UnityEngine.Time.deltaTime);
+        if (!improvements.IsDone)
+            return;
+        improvements = null;
+        AddFurniture(addingStorage);
+    }
+
+    void AddFurniture(bool storage)
+    {
+        if (storage) Stores++;
+        else Bunks++;
+    }
+
+    protected override void LoseFurnishings()
+    {
+        improvements = null;
+        Stores = Bunks = 0;
+    }
 }

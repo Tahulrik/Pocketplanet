@@ -2,7 +2,7 @@ using Buildings;
 using UnityEngine;
 using static HouseWidgets;
 
-/// <summary>Places the rooms of buildings that <see cref="RoomPlans"/> does not know: those below the ground, and the hangar.</summary>
+/// <summary>Furnishes transit halls and lays out underground silo rooms.</summary>
 internal static class WorkplaceLayout
 {
 	// Source pixels of concrete below the silo's ground line. The rooms start under it.

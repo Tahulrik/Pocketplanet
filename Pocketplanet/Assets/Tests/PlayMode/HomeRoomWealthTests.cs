@@ -214,6 +214,7 @@ namespace PocketPlanet.PlayTests
 		public IEnumerator RoomsFromBeforeThePicks_GetWhatSuitsThem()
 		{
 			yield return Until(() => People("Citizen_Civilian").Length > 0, 30);
+			Call(Rooms, "GrowTo", 4);
 			int places = Places;
 			foreach (var room in Get<IEnumerable>(Rooms, "All"))
 				Call(room, "RaiseTo", 3);

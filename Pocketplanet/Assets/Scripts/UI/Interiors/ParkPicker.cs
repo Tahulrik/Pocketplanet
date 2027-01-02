@@ -69,7 +69,7 @@ internal sealed class ParkPicker
 		Label(panel, featured ? "Shown outside" : "In the park", 31, Gold, -32);
 		cost = plan.Price(slot, current);
 		if (cost > 0)
-			Purchase($"Upgrade   +{ParkBuilding.SecondsPerRank:0.#}s per guest visit    •    {cost} pt", -125, () => park.Buy(slot, current, GameHandler.Instance));
+			Purchase($"Upgrade   +{ParkBuilding.SecondsPerRank:0.#}s per guest visit    •    {UpgradePrice.Label(cost)}", -125, () => park.Buy(slot, current, GameHandler.Instance));
 		else
 			Label(panel, "Fully upgraded", 34, Cream, -125);
 		ActionButton("Replace", featured ? 0 : -216, -247, 396, Choose);
@@ -102,7 +102,7 @@ internal sealed class ParkPicker
 			var card = Frame(panel, ExhibitArt.Title(choice), i % 2 == 0 ? -229 : 229, 380 - i / 2 * 253,
 				430, 236, price == 0 ? HudFrame.Disabled : HudFrame.Light);
 			Panel(card.transform, "Preview", 0, 28, 180, 150, Color.white, ExhibitArt.Load(choice)[2]);
-			string detail = price > 0 ? $"{price} pt" : plan.Contains(choice) ? "Built" : "Level 2";
+			string detail = price > 0 ? UpgradePrice.Label(price) : plan.Contains(choice) ? "Built" : "Level 2";
 			Label(card.transform, $"{ExhibitArt.Title(choice)}   •   {detail}", 28, Ink, -71);
 			if (price > 0)
 				Click(card, () => Confirm(choice));
@@ -116,7 +116,7 @@ internal sealed class ParkPicker
 		Panel(panel, "Preview", 0, 106, 300, 250, Color.white, ExhibitArt.Load(choice)[2]);
 		Label(panel, replacing ? $"Replaces {ExhibitArt.Title(park.Plan[slot])} and resets its rank" : $"+{ParkBuilding.SecondsPerRank:0.#}s per guest visit", 33, Cream, -65);
 		cost = park.Plan.Price(slot, choice);
-		Purchase($"{(replacing ? "Replace" : "Build")}   •   {cost} pt", -176, () => park.Buy(slot, choice, GameHandler.Instance));
+		Purchase($"{(replacing ? "Replace" : "Build")}   •   {UpgradePrice.Label(cost)}", -176, () => park.Buy(slot, choice, GameHandler.Instance));
 	}
 
 	internal void OfferGrowth()
@@ -127,7 +127,7 @@ internal sealed class ParkPicker
 		Label(panel, park.Benefit, 36, Cream, 65);
 		expansion = true;
 		cost = park.Growth.NextPrice;
-		Purchase($"Start expansion   •   {cost} pt", -82, () => park.Growth.TryGrow(GameHandler.Instance));
+		Purchase($"Start expansion   •   {UpgradePrice.Label(cost)}", -82, () => park.Growth.TryGrow(GameHandler.Instance));
 	}
 
 	void Purchase(string caption, float y, Func<bool> pay)
@@ -155,8 +155,8 @@ internal sealed class ParkPicker
 		if (expansion && park.Growth.CanGrow && cost != park.Growth.NextPrice)
 		{
 			cost = park.Growth.NextPrice;
-			buy.GetComponentInChildren<Text>().text = $"Start expansion   •   {cost} pt";
+			buy.GetComponentInChildren<Text>().text = $"Start expansion   •   {UpgradePrice.Label(cost)}";
 		}
-		Enable(buy, park.Editable && GameHandler.Instance.gamePoints >= cost && (!expansion || park.Growth.CanGrow));
+		Enable(buy, park.Editable && UpgradePrice.CanPay(GameHandler.Instance, cost) && (!expansion || park.Growth.CanGrow));
 	}
 }

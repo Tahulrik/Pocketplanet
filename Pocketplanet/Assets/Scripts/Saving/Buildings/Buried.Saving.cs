@@ -37,12 +37,20 @@ internal sealed partial class Bunker
 		base.Save(to);
 		to.Set("bunks", Bunks);
 		to.Set("stores", Stores);
+		if (improvements != null)
+		{
+			to.Set("furnishing", improvements.Progress);
+			to.Set("addingStorage", addingStorage);
+		}
 	}
 
 	private protected override void LoadFurnishings(SavedValues from)
 	{
 		Bunks = Mathf.Clamp(from.Whole("bunks"), 0, MaxLevel);
 		Stores = Mathf.Clamp(from.Whole("stores"), 0, MaxLevel);
+		addingStorage = from.Flag("addingStorage");
+		if (from.Has("furnishing") && CanImprove(addingStorage))
+			improvements = new TimedWork(6, from.Number("furnishing"));
 	}
 }
 

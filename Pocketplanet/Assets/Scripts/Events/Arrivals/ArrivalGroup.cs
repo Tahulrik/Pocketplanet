@@ -4,28 +4,28 @@ using System.Collections.Generic;
 internal sealed class ArrivalGroup
 {
     internal static readonly ArrivalGroup Robot = new(25f,
-        new Arrival("RobotHangar", "A giant robot has appeared", "It fights Blockzilla. Tap to see it"));
+        new Arrival("RobotHangar", "A giant robot has appeared", "Tap to take a look"));
 
     internal static readonly ArrivalGroup CleanPlants = new(20f,
-        new Arrival("SolarFarm", "A solar farm has appeared", "Clean power for the whole city. Tap to see it"),
-        new Arrival("WindFarm", "A wind farm has appeared", "Clean power for the whole city. Tap to see it"),
-        new Arrival("SpringWaterworks", "A spring waterworks has appeared", "Clean water for the whole city. Tap to see it"));
+        new Arrival("SolarFarm", "A solar farm has appeared", "Tap to take a look"),
+        new Arrival("WindFarm", "A wind farm has appeared", "Tap to take a look"),
+        new Arrival("SpringWaterworks", "A spring waterworks has appeared", "Tap to take a look"));
 
     internal static readonly ArrivalGroup Attractions = new(12f,
-        new Arrival("Casino", "A casino has opened", "Special guests come for it. Tap to see it"),
-        new Arrival("Zoo", "A zoo has opened", "Special guests come for it. Tap to see it"),
-        new Arrival("ThemePark", "A theme park has opened", "Special guests come for it. Tap to see it"),
-        new Arrival("GardenPyramid", "A garden pyramid has appeared", "Special guests come for it. Tap to see it"),
-        new Arrival("StarObservatory", "A star observatory has appeared", "Special guests come for it. Tap to see it"));
+        new Arrival("Casino", "A casino has opened", "Tap to take a look"),
+        new Arrival("Zoo", "A zoo has opened", "Tap to take a look"),
+        new Arrival("ThemePark", "A theme park has opened", "Tap to take a look"),
+        new Arrival("GardenPyramid", "A garden pyramid has appeared", "Tap to take a look"),
+        new Arrival("StarObservatory", "A star observatory has appeared", "Tap to take a look"));
 
     internal static readonly ArrivalGroup Circus = new(25f,
-        new Arrival("Circus", "The circus is in town", "Its artists make people happy. Tap to see it"));
+        new Arrival("Circus", "The circus is in town", "Tap to take a look"));
 
     internal static readonly ArrivalGroup CleanFactories = new(25f,
-        new Arrival("CleanFactory", "A clean factory has appeared", "Supplies shops without the smoke. Tap to see it"));
+        new Arrival("CleanFactory", "A clean factory has appeared", "Tap to take a look"));
 
     internal static readonly ArrivalGroup TimeTraveler = new(30f,
-        new Arrival("TimeMachine", "A time traveler is visiting", "Turns back time when a building is destroyed"));
+        new Arrival("TimeMachine", "A time traveler is visiting", "Tap to take a look"));
 
     internal static readonly IReadOnlyList<ArrivalGroup> All = new[] { Robot, CleanPlants, Attractions, Circus, CleanFactories, TimeTraveler };
 

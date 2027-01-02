@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Buildings;
 using UnityEngine;
 
@@ -9,7 +10,16 @@ internal static class BuildingIcons
 	public static Sprite BiggerHome => Load("BiggerHome");
 	public static Sprite Look => Load("Look");
 
-	internal static Sprite Load(string name) => Resources.Load<Sprite>("Icons/" + name);
+	static readonly Dictionary<string, Sprite> Sprites = new();
+
+	internal static Sprite Load(string name)
+	{
+		if (Sprites.TryGetValue(name, out var sprite) && sprite)
+			return sprite;
+		string folder = name is "BiggerHome" or "Look" or "Rainbow" or "Storm" or "Birds" or "Guest"
+			or "Flare" or "Debris" ? "Icons/" : "Signs/";
+		return Sprites[name] = Resources.Load<Sprite>(folder + name);
+	}
 
 	/// <summary>Null for whatever its own picture explains, such as a meteor.</summary>
 	public static Sprite Of(GameObject prefab)
@@ -37,6 +47,7 @@ internal static class BuildingIcons
 		AttractionBuilding => "Attraction",
 		Office => "Office",
 		RobotHangar => "Robot",
+		TimeMachine => "TimeMachine",
 		Factory => "Factory",
 		Airport => "Airport",
 		Harbor => "Harbor",

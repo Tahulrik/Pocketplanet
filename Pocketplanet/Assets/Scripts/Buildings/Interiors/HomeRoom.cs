@@ -24,7 +24,7 @@ namespace Buildings
 		/// <summary>The happiness that everybody gets from a visit, once.</summary>
 		public override int Bonus => Given(RoomPick.Happiness);
 
-		public override string UpgradeLock => Complete || Home == null || Level < HighestFor(WealthStanding.HomeLimit(Home) ?? 0)
+		public override string UpgradeLock => GodMode.Enabled || Complete || Home == null || Level < HighestFor(WealthStanding.HomeLimit(Home) ?? 0)
 			? null : Level == 1 ? "Needs a level 2 job" : "Needs a level 3 job";
 
 		RoomPick UsualPick => Kind == RoomKind.Bedroom ? RoomPick.People : RoomPick.Happiness;

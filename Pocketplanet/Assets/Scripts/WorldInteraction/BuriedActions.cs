@@ -11,8 +11,9 @@ static class BuriedActions
 	internal static ContextAction Repair(BuriedBuilding room, int price)
 	{
 		bool standing = !room.HasCollapsed;
-		return Buy(standing ? "Repair" : "Rebuild", null, standing ? RepairCost : price, ActionIcons.Repair,
-			() => room != null && room.HasCollapsed != standing && (standing ? room.Repair() : room.Rebuild()));
+		int cost = standing ? RepairCost : price;
+		return Buy(standing ? "Repair" : "Rebuild", $"{cost} pt", cost, ActionIcons.Repair,
+			() => room != null && room.HasCollapsed != standing && (standing ? room.Repair() : room.Rebuild()), upgrade: false);
 	}
 
 	/// <summary>The next level, after a question.</summary>
@@ -24,12 +25,12 @@ static class BuriedActions
 			{
 				if (room != null && CanPay(price) && room.Grow())
 				{
-					GameHandler.Instance.SpendGamePoint(price);
+					UpgradePrice.Pay(GameHandler.Instance, price);
 					menu.Close();
 				}
 				else
 					menu.ShowInfo("Upgrade unavailable");
-			}, GameHandler.Instance.PriceTag(price), closesMenu: false, icon: ActionIcons.Upgrade,
+			}, UpgradePrice.Label(price), closesMenu: false, icon: ActionIcons.Upgrade,
 				availableWhen: () => room != null && room.CanGrow && CanPay(price))
 			.AskFirst($"Level {next}\n{room.NextBenefit}\nHealth +{LevelRules.HealthPerLevel}\n"
 				+ $"{WorkTimes.Describe(LevelRules.SecondsFor(next))} of work, for good", open =>
@@ -47,12 +48,16 @@ static class BuriedActions
 	}, ActionIcons.Demolish);
 
 	internal static ContextAction Buy(string label, string benefit, int cost, Sprite icon, Func<bool> purchase,
-		Func<bool> offered = null) =>
+		Func<bool> offered = null, bool upgrade = true) =>
 		new ContextAction(label, _ =>
 		{
-			if (CanPay(cost) && purchase())
+			if (!CanPay(cost, upgrade) || !purchase())
+				return;
+			if (upgrade)
+				UpgradePrice.Pay(GameHandler.Instance, cost);
+			else
 				GameHandler.Instance.SpendGamePoint(cost);
-		}, benefit ?? $"{cost} pt", closesMenu: false, icon: icon, availableWhen: () => CanPay(cost) && (offered == null || offered()));
+		}, benefit ?? UpgradePrice.Label(cost), closesMenu: false, icon: icon, availableWhen: () => CanPay(cost, upgrade) && (offered == null || offered()));
 
-	internal static bool CanPay(int cost) => GameHandler.Instance.gamePoints >= cost;
+	internal static bool CanPay(int cost, bool upgrade = true) => upgrade ? UpgradePrice.CanPay(GameHandler.Instance, cost) : GameHandler.Instance.gamePoints >= cost;
 }

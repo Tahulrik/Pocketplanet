@@ -8,7 +8,7 @@ internal static class BridgeActions
 	{
 		var upgrades = BridgeKinds.All.Select(BridgeUpgrade.To).Prepend(BridgeUpgrade.Walkway).Where(upgrade => !bridge.Has(upgrade)).ToList();
 		List<ContextAction> choices = upgrades.ConvertAll(upgrade => Choice(bridge, upgrade));
-		return new ContextAction("Upgrade", choices, ActionIcons.Upgrade, $"From {upgrades.Min(upgrade => upgrade.Cost)} pt",
+		return new ContextAction("Upgrade", choices, ActionIcons.Upgrade, GodMode.Enabled ? "Free" : $"From {upgrades.Min(upgrade => upgrade.Cost)} pt",
 			() => bridge != null && choices.Any(choice => choice.IsAvailable));
 	}
 
@@ -26,8 +26,8 @@ internal static class BridgeActions
 				menu.Close();
 			else
 				menu.ShowInfo("Upgrade unavailable");
-		}, $"{upgrade.Cost} pt", closesMenu: false, icon: upgrade.Look is { } look ? BridgeArt.Icon(look) : ActionIcons.Upgrade,
-			availableWhen: () => bridge != null && bridge.CanUpgrade && GameHandler.Instance.gamePoints >= upgrade.Cost)
+		}, UpgradePrice.Label(upgrade.Cost), closesMenu: false, icon: upgrade.Look is { } look ? BridgeArt.Icon(look) : ActionIcons.Upgrade,
+			availableWhen: () => bridge != null && bridge.CanUpgrade && UpgradePrice.CanPay(GameHandler.Instance, upgrade.Cost))
 			.AskFirst(Question(upgrade), isOpen =>
 			{
 				if (bridge != null)

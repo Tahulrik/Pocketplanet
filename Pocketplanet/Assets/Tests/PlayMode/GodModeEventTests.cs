@@ -60,11 +60,28 @@ namespace PocketPlanet.PlayTests
 			Assert.IsTrue(Get<bool>(Game.GetComponent("AirAccidents"), "birdsAreWaiting"));
 		}
 
+		[UnityTest]
+		public IEnumerator StarterParkCanBuildACoasterBeforeTheFirstExpansion()
+		{
+			yield return Build("ThemePark", Middle(Here) - 3);
+			var coaster = System.Enum.Parse(GameType("Buildings.Exhibit"), "Coaster");
+			Assert.IsFalse((bool)Call(Made, "Buy", 1, coaster, Game));
+			GodMode(true);
+			Set(Game, "gamePoints", 0);
+			Assert.IsTrue((bool)Call(Made, "Buy", 1, coaster, Game));
+			var facade = Get<SpriteRenderer>(Made, "Facade").transform;
+			Assert.IsFalse(facade.Find("Coaster2").gameObject.activeSelf);
+			Assert.That(Get<float>(Get<object>(Made, "Work"), "SecondsLeft"), Is.InRange(5f, 10f));
+			yield return Until(() => Get<object>(Made, "Work") == null, 11);
+			Assert.IsTrue(facade.Find("Tracks").GetComponent<SpriteRenderer>().sprite);
+			Assert.IsTrue(facade.Find("Coaster2").gameObject.activeSelf);
+		}
+
 		[Test]
 		public void EachHasAnIcon()
 		{
 			foreach (var happening in Events)
-				Assert.IsNotNull(Resources.Load<Sprite>("Icons/" + Get<string>(happening, "Icon")), Get<string>(happening, "Name"));
+				Assert.IsNotNull(Call(GameType("BuildingIcons"), "Load", Get<string>(happening, "Icon")), Get<string>(happening, "Name"));
 		}
 	}
 }

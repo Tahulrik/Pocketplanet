@@ -22,7 +22,7 @@ namespace Buildings
 		}
 
 		// Height of the roof above the ground, in the units of the artwork.
-		internal static float RoofOf(string facade) => facade == "Restaurant" ? .29f : facade.EndsWith("_Wide") ? .74f : .44f;
+		internal static float RoofOf(string facade) => facade == "Restaurant" ? .29f : facade.EndsWith("_Wide") && ShopType.Named(facade[..^5]) is { Level: > 1 } ? .74f : .44f;
 
 		static void Mount(Building owner, SpriteRenderer facade, Transform mounted, Sprite art)
 		{

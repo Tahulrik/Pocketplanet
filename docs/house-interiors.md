@@ -16,7 +16,9 @@ On a PC, drag with the mouse and zoom with the wheel. Leave with Tab, Shift + wh
 
 The city camera turns to face the selected building and adjusts its orthographic size to fit the whole cutaway between the controls. If the view is already closer than that, the camera pulls back enough to show the roof and entrance. Neighbours and the planet fade together. The original building stays on its plot at its usual scale. Entering ends any active citizen follow so leaving restores the previous city view.
 
-Wide fronts have two rooms per floor and narrow ones stack their rooms. `HouseCutaway.WindowArea` defines the opening in sprite coordinates for the two townhouse shapes, apartments and high-rises. When changing a façade, check its cornice and side trim against those bounds and its door against `FrameEntrance`.
+New homes have an upstairs bedroom and a study beside the entrance. The first expansion opens four, six or eight rooms according to plot width. Downsizing and reopening a saved city preserve furnished rooms. `HomePlan` divides the two occupied storeys at window gaps.
+
+`RoomPlans` measures workplace openings in source pixels from the bottom left. The robot's control room and spare parts occupy the two floors beside its parking bay. Transit halls keep their waiting seats. The missile silo has a separate underground layout for its launch bay, control room and supply bunker.
 
 ## Damage
 
@@ -58,6 +60,8 @@ The launch bay stays locked and empty until the silo has a missile launcher. See
 `WorkplaceLayout` maps the openings and room positions. `WorkRooms.png` contains four columns and four rows of rooms per level in `WorkplaceArt` order, with the three levels stacked vertically.
 
 ## Shop rooms
+
+A new shop has two rooms. When it reaches a higher trade level, a medium plot gains an extra counter and a wide plot also gains a security desk. Changing trade keeps the unlocked rooms and their upgrades.
 
 Every upgrade of a room in a shop or restaurant adds what the player picks (`ShopRoom`), on top of what the room gives already:
 

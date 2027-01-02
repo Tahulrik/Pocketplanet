@@ -78,13 +78,13 @@ internal sealed class SiloBayMenu
 		if (busy)
 		{
 			Label(sheet, "Work in progress", 35, Gold, -74);
-			Label(sheet, "Return to the city to finish", 32, Cream, -157);
+			Label(sheet, GodMode.Enabled ? "Finishing construction" : "Return to the city to finish", 32, Cream, -157);
 			return;
 		}
 		int y = 25;
 		void Offer(SiloUpgrade upgrade, string title)
 		{
-			Action($"{title}    •    {Price(upgrade)} pt", y, () => Ask(upgrade, title));
+			Action($"{title}    •    {UpgradePrice.Label(Price(upgrade))}", y, () => Ask(upgrade, title));
 			y -= 109;
 		}
 		if (silo.CanInstall)
@@ -153,8 +153,8 @@ internal sealed class SiloBayMenu
 		};
 		Label(sheet, detail, 36, Cream, 210);
 		Label(sheet, $"Permanent upgrade    •    {WorkTimes.Describe(Silo.SecondsFor(choice))}", 31, Gold, 106);
-		Label(sheet, "Return to the city to finish construction", 31, Cream, 12);
-		confirm = Action($"Build    •    {quote} pt", -128, Pay);
+		Label(sheet, GodMode.Enabled ? "Back to the city when complete" : "Return to the city to finish construction", 31, Cream, 12);
+		confirm = Action($"Build    •    {UpgradePrice.Label(quote)}", -128, Pay);
 		Action("Back", -242, Open, 340);
 		next = 0;
 		Refresh();
@@ -214,6 +214,6 @@ internal sealed class SiloBayMenu
 		if (quote != Price(choice) || bay != Target(choice))
 			Open();
 		else
-			Enable(confirm, GameHandler.Instance.gamePoints >= quote);
+			Enable(confirm, UpgradePrice.CanPay(GameHandler.Instance, quote));
 	}
 }

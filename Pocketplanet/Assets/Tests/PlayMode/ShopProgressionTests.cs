@@ -68,13 +68,13 @@ namespace PocketPlanet.PlayTests
 			}
 		}
 
-		[TestCase("Small", 2, "Market")]
-		[TestCase("Medium", 3, "Market", "Dealership")]
-		[TestCase("Wide", 4, "Market", "Dealership")]
-		public void ABiggerPlotHasMoreRoomsAndMayBecomeMore(string plot, int rooms, params string[] bigger)
+		[TestCase("Small", "Market")]
+		[TestCase("Medium", "Market", "Dealership")]
+		[TestCase("Wide", "Market", "Dealership")]
+		public void EveryShopStartsWithTwoRoomsAndBiggerPlotsOfferMoreTrades(string plot, params string[] bigger)
 		{
 			var store = Object.Instantiate(Resources.Load<GameObject>("Buildings/Plots/Shop_" + plot)).GetComponent("Building_Normal_Service_Store");
-			Assert.AreEqual(rooms, Get<IEnumerable>(store, "InteriorRooms").Cast<object>().Count());
+			Assert.AreEqual(2, Get<IEnumerable>(store, "InteriorRooms").Cast<object>().Count());
 			string[] usual = { "Doughnuts", "Tool shop", "Barber", "Electronics" };
 			CollectionAssert.AreEquivalent(usual.Concat(bigger), OffersOf(store));
 			Object.Destroy(store.gameObject);

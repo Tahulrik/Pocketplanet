@@ -21,6 +21,9 @@ public partial class Building_Normal_Service_Store
 
 	private protected override void LoadUpgrades(SavedValues from)
 	{
+		int retained = from.Wholes("rooms").Length;
+		if (retained > InteriorRooms.Count)
+			Workplace.RefitShop(Type, retained);
 		base.LoadUpgrades(from);
 		untilDecline = from.Has("untilDecline") ? from.Number("untilDecline") : null;
 		if (from.Has("shopType"))

@@ -40,9 +40,9 @@ public partial class Building_PublicService_MissileSilo
 
 	bool TryBegin(SiloUpgrade upgrade, int bay, int cost, GameHandler payer)
 	{
-		if (payer == null || payer.gamePoints < cost)
+		if (!UpgradePrice.CanPay(payer, cost))
 			return false;
-		payer.SpendGamePoint(cost);
+		UpgradePrice.Pay(payer, cost);
 		Begin(upgrade, bay);
 		return true;
 	}

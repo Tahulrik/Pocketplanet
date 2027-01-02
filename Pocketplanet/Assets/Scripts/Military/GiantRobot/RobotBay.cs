@@ -10,6 +10,7 @@ namespace Military
 	internal sealed class RobotBay
 	{
 		const float FloorHeight = .1f;
+		const float BayOffset = .21f;
 
 		readonly Building hangar;
 		readonly Action returned;
@@ -23,7 +24,7 @@ namespace Military
 		internal void Receive() => returned();
 
 		internal bool Exists => hangar != null && hangar.Plot != null;
-		internal PlanetCoord Place => new(Reach.ArcOf(hangar), FloorHeight * Scale);
+		internal PlanetCoord Place => Reach.Frame.ToCoord(hangar.transform.position + (hangar.transform.right * BayOffset + hangar.transform.up * FloorHeight) * Scale);
 		internal float Scale => Exists ? RowDepth.Scale(Row) : 1f;
 		internal Color Tint => Exists ? RowDepth.Tint(Row) : Color.white;
 		internal int Order => RowDepth.SortingOrder(Row, RowDepthKind.Scaffold);

@@ -35,9 +35,9 @@ namespace Buildings
 		internal const float BridgeLook = 20f;
 		internal const float BridgeWalkway = 45f;
 
-		const float LongestInGodMode = 10f;
+		const float LongestInGodMode = 8f;
 
-		/// <summary>How fast a job of that many seconds goes. In god mode every job is done within ten seconds.</summary>
+		/// <summary>How fast a job of that many seconds goes. In god mode every job is done within eight seconds.</summary>
 		public static float Pace(float seconds) => GodMode.Enabled ? Mathf.Max(1f, seconds / LongestInGodMode) : 1f;
 
 		/// <summary>How long a job of that many seconds really takes.</summary>

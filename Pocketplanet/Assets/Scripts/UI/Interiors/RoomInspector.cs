@@ -256,7 +256,7 @@ internal sealed class RoomInspector
 			SetButton(upgradeLock, false);
 			return;
 		}
-		bool affordable = points >= InteriorRoom.Price;
+		bool affordable = UpgradePrice.CanPay(GameHandler.Instance, InteriorRoom.Price);
 		asking &= affordable && !Room.Complete;
 		if (asking)
 		{
@@ -268,13 +268,13 @@ internal sealed class RoomInspector
 				return;
 			}
 		}
-		SetButton(Room.Complete ? "Fully upgraded" : affordable ? $"{(asking ? "Confirm" : "Upgrade")}   ·   {InteriorRoom.Price} pt" : "Need 1 point",
+		SetButton(Room.Complete ? "Fully upgraded" : affordable ? $"{(asking ? "Confirm" : "Upgrade")}   ·   {UpgradePrice.Label(InteriorRoom.Price)}" : "Need 1 point",
 			!Room.Complete && affordable);
 	}
 
 	void OfferPicks(IPickRoom room)
 	{
-		heading.text += $"   ·   {InteriorRoom.Price} pt";
+		heading.text += $"   ·   {UpgradePrice.Label(InteriorRoom.Price)}";
 		effect.text = RoomPickReport.ChoiceIn(room);
 		wallet.gameObject.SetActive(false);
 		action.gameObject.SetActive(false);
@@ -298,7 +298,7 @@ internal sealed class RoomInspector
 		slots.Show(person == null && Room.Index == WorkRoom && !Room.IsPlanned, row);
 		popup.Fit(HousePopup.BaseHeight + row + slots.Height);
 		if (shown)
-			workCaption.text = $"{(askingSuite ? "Confirm suite" : "Guest suite")}   ·   {GuestSuite.Price} pt";
+			workCaption.text = $"{(askingSuite ? "Confirm suite" : "Guest suite")}   ·   {UpgradePrice.Label(GuestSuite.Price)}";
 	}
 
 	bool CanConvert => ((Resort)house).Suites.CanConvert(Room, GameHandler.Instance);

@@ -54,12 +54,12 @@ namespace Buildings
 
 		public bool TryUpgrade(GameHandler game)
 		{
-			if (closed || !CanUpgrade || IsUnderConstruction || UpgradeLock != null || Complete || game == null || game.gamePoints < Price)
+			if (closed || !CanUpgrade || IsUnderConstruction || UpgradeLock != null || Complete || !UpgradePrice.CanPay(game, Price))
 				return false;
 			IsUnderConstruction = true;
 			worked = 0;
 			RoomWorks.Begin(game, this);
-			game.SpendGamePoint(Price);
+			UpgradePrice.Pay(game, Price);
 			return true;
 		}
 

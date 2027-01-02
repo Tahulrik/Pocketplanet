@@ -103,9 +103,9 @@ namespace Buildings
 
 		internal bool TryUpgrade(BridgeUpgrade upgrade, GameHandler payer)
 		{
-			if (!CanUpgrade || Has(upgrade) || payer == null || payer.gamePoints < upgrade.Cost)
+			if (!CanUpgrade || Has(upgrade) || !UpgradePrice.CanPay(payer, upgrade.Cost))
 				return false;
-			payer.SpendGamePoint(upgrade.Cost);
+			UpgradePrice.Pay(payer, upgrade.Cost);
 			Begin(upgrade);
 			return true;
 		}

@@ -50,12 +50,12 @@ public partial class Building_Normal_Service_Store : Building_Normal_Service, IH
 		if (!CanConvert || !Offers(next))
 			return false;
 		int price = PriceOf(next);
-		if (payer != null && payer.gamePoints < price)
+		if (payer != null && !UpgradePrice.CanPay(payer, price))
 			return false;
 		Convert(next);
 		RefreshActions();
 		if (payer != null)
-			payer.SpendGamePoint(price);
+			UpgradePrice.Pay(payer, price);
 		return true;
 	}
 

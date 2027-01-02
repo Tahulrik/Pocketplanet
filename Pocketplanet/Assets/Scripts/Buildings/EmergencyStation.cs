@@ -109,9 +109,9 @@ public abstract partial class EmergencyStation : Building_PublicService, ICovers
 
 	internal bool TryUpgradeCore(GameHandler payer)
 	{
-		if (!CanUpgradeCore || payer == null || payer.gamePoints < LevelRules.PriceOf(Level + 1))
+		if (!CanUpgradeCore || !UpgradePrice.CanPay(payer, LevelRules.PriceOf(Level + 1)))
 			return false;
-		payer.SpendGamePoint(LevelRules.PriceOf(Level + 1));
+		UpgradePrice.Pay(payer, LevelRules.PriceOf(Level + 1));
 		BeginCoreUpgrade();
 		return true;
 	}
@@ -133,9 +133,9 @@ public abstract partial class EmergencyStation : Building_PublicService, ICovers
 
 	internal bool TryAddModule(StationModule module, GameHandler payer)
 	{
-		if (!CanAddModule(module) || payer == null || payer.gamePoints < StationFleet.ModuleCost)
+		if (!CanAddModule(module) || !UpgradePrice.CanPay(payer, StationFleet.ModuleCost))
 			return false;
-		payer.SpendGamePoint(StationFleet.ModuleCost);
+		UpgradePrice.Pay(payer, StationFleet.ModuleCost);
 		BeginModule(module);
 		return true;
 	}

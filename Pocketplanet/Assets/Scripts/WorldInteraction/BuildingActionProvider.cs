@@ -187,7 +187,7 @@ public class BuildingActionProvider : IContextActionProvider
 			choices.Add(SpaceplaneUpgrade(silo));
 		int cost = silo.Slots.HasRoom ? Building_PublicService_MissileSilo.PartCost
 			: silo.Rockets.HasFreePad ? Building_PublicService_MissileSilo.SpaceplaneCost : silo.CoreUpgradeCost;
-		return new ContextAction("Upgrade", choices, ActionIcons.Upgrade, GameHandler.Instance.PriceTag(cost),
+		return new ContextAction("Upgrade", choices, ActionIcons.Upgrade, UpgradePrice.Label(cost),
 			() => choices.Any(choice => choice.IsAvailable));
 	}
 
@@ -200,8 +200,8 @@ public class BuildingActionProvider : IContextActionProvider
 				menu.Close();
 			else
 				menu.ShowInfo("Upgrade unavailable");
-		}, $"{GameHandler.Instance.PriceTag(silo.CoreUpgradeCost)} · {bay}", closesMenu: false, icon: ActionIcons.Upgrade,
-			availableWhen: () => silo != null && silo.CanUpgradeCore && GameHandler.Instance.gamePoints >= silo.CoreUpgradeCost)
+		}, $"{UpgradePrice.Label(silo.CoreUpgradeCost)} · {bay}", closesMenu: false, icon: ActionIcons.Upgrade,
+			availableWhen: () => silo != null && silo.CanUpgradeCore && UpgradePrice.CanPay(GameHandler.Instance, silo.CoreUpgradeCost))
 			.AskFirst($"{bay}\nRoom for more missiles or another rocket pad\n{WorkOn(silo.NextBay)}");
 	}
 
@@ -212,9 +212,9 @@ public class BuildingActionProvider : IContextActionProvider
 				menu.Close();
 			else
 				menu.ShowInfo("Upgrade unavailable");
-		}, $"{Building_PublicService_MissileSilo.SpaceplaneCost} pt", closesMenu: false, icon: SiloParts.Icon(SiloPart.SpaceplanePad),
+		}, UpgradePrice.Label(Building_PublicService_MissileSilo.SpaceplaneCost), closesMenu: false, icon: SiloParts.Icon(SiloPart.SpaceplanePad),
 			availableWhen: () => silo != null && silo.CanFitSpaceplane
-				&& GameHandler.Instance.gamePoints >= Building_PublicService_MissileSilo.SpaceplaneCost)
+				&& UpgradePrice.CanPay(GameHandler.Instance, Building_PublicService_MissileSilo.SpaceplaneCost))
 			.AskFirst($"Spaceplane\nReplaces a rocket pad\nTakes citizens to a habitation wing\n{WorkOn(SiloUpgrade.Spaceplane)}");
 
 	static ContextAction SiloChoice(Building_PublicService_MissileSilo silo, SiloPart part, string detail) =>
@@ -226,7 +226,7 @@ public class BuildingActionProvider : IContextActionProvider
 				menu.ShowInfo("Upgrade unavailable");
 		}, detail, closesMenu: false, icon: SiloParts.Icon(part),
 			availableWhen: () => silo != null && silo.CanInstall
-				&& GameHandler.Instance.gamePoints >= Building_PublicService_MissileSilo.PartCost)
+				&& UpgradePrice.CanPay(GameHandler.Instance, Building_PublicService_MissileSilo.PartCost))
 			.AskFirst($"{PartName(part)}\n{detail}\n{WorkOn(Building_PublicService_MissileSilo.ToInstall(part))}");
 
 	static string WorkOn(SiloUpgrade upgrade) =>

@@ -63,7 +63,7 @@ sealed class InfoPanel
 			icon.gameObject.SetActive(i < needs.Count);
 			if (i >= needs.Count)
 				continue;
-			icon.sprite = NeedIcons.Of(needs[i].Kind, needs[i].Level);
+			NeedIcons.Show(icon, needs[i]);
 			icon.rectTransform.anchoredPosition = new Vector2(18f + IconSize * .5f, LegendFloor + (needs.Count - i - .5f) * RowHeight);
 			meaning.text = $"{needs[i].Kind}: {needs[i].Meaning}";
 			width = Mathf.Max(width, TextStart + meaning.preferredWidth + 20f);
@@ -73,8 +73,7 @@ sealed class InfoPanel
 
 	(Image, Text) CreateRow(int index)
 	{
-		var icon = OverlayFactory.CreateImage(panel, "Need " + index, null, Vector2.one * IconSize, Color.white);
-		icon.raycastTarget = false;
+		var icon = NeedIcons.Create(panel, "Need " + index, IconSize);
 		icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = Vector2.zero;
 		var meaning = OverlayFactory.CreateText(icon.transform, "", text.fontSize - 2);
 		meaning.color = HudFrame.Ink;

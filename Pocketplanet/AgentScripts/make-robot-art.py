@@ -127,43 +127,59 @@ def blade():
     return p.rect(32,12,68,22,O).rect(35,15,65,19,GOLD)
 
 
-BAY, WIDE, ROOF = 65, 90, 180
+BAY_X, STANDS = 21, 10
 
-def stripes(p, y):
-    for x in range(-WIDE + 5, WIDE - 5, 20):
-        p.rect(x, y, x + 10, y + 5, GOLD)
+
+def operations():
+    from blockwork import Front
+    f = Front(43, 76)
+    f.box(1, 0, 41, 58, CREAM[:3])
+    f.block(36, 1, 5, 56, CREAM_D[:3])
+    f.block(3, 25, 37, 17, TEAL_D[:3])
+    f.box(0, 0, 43, 4, STEEL[:3])
+    f.door(22, 3, TEAL[:3])
+    for x, y in ((6, 8), (6, 28), (23, 28)):
+        f.window(x, y, x == 23)
+        f.block(x - 1, y - 1, 14, 1, RUST[:3])
+    for y in (22, 41, 57):
+        f.box(0, y, 43, 4, TEAL[:3])
+        f.block(1, y + 2, 41, 1, TEAL_L[:3])
+    for x in (4, 33):
+        for y in (47, 50, 53):
+            f.block(x, y, 6, 2, STEEL_D[:3])
+    f.box(5, 60, 16, 6, STEEL[:3])
+    f.box(30, 60, 4, 13, STEEL_L[:3])
+    f.box(29, 70, 6, 6, RUST_L[:3])
+    return {(x - 90, f.height - y - 1): (*colour, 255)
+            for y, row in enumerate(f.rows) for x, colour in enumerate(row) if colour}
+
 
 def gantry():
-    p = Part("RobotGantry", (0, 0)).framed(-BAY - 2, 5, BAY + 2, ROOF - 10, (BACK, BACK, BACK_D))
-    for x in range(-60,61,20):
-        p.rect(x,12,x+3,164,BACK_D)
+    p = Part("Gantry", (0, 0))
+    p.framed(-47, 5, 90, 164, (BACK, BACK, BACK_D))
+    for x in range(-39, 90, 20):
+        p.rect(x, 12, x + 3, 164, BACK_D)
     for y in (55, 105, 150):
-        p.rect(-BAY, y, BAY, y + 5, BACK_D)
-    p.framed(-WIDE, ROOF - 15, WIDE, ROOF, STEELS)
-    stripes(p, ROOF - 10)
-    return p.framed(-25, ROOF - 1, 25, ROOF + 14, TEALS).rect(-15, ROOF + 4, 15, ROOF + 9, CREAM_L)
+        p.rect(-46, y, 89, y + 5, BACK_D)
+    for x in (-47, 80):
+        p.framed(x, 9, x + 10, 168, STEELS)
+        for y in (32, 85, 140):
+            p.rect(x + 2, y, x + 8, y + 12, O).rect(x + 3, y + 1, x + 7, y + 11, GLOW_D)
+        p.framed(x, 171, x + 10, 180, RUSTS)
+    p.framed(-47, 163, 90, 174, TEALS)
+    p.framed(-47, 0, 90, STANDS, STEELS)
+    for x in range(-42, 84, 20):
+        for y in (3, 166):
+            p.rect(x, y, x + 10, y + 5, GOLD)
+    return p
 
-def towers():
-    """In front of the robot, so it stands in the bay."""
-    p = Part("RobotTowers", (0, 0))
-    for side in (-1, 1):
-        left = -WIDE + 1 if side < 0 else BAY - 1
-        p.framed(left, 9, left + 25, ROOF - 14, CREAMS)
-        for y in (45, 85, 125):
-            p.rect(left + 5, y, left + 20, y + 20, O).rect(left + 6, y + 1, left + 19, y + 19, GLOW_D)
-            p.rect(left + 6, y + 10, left + 19, y + 19, GLASS)
-    p.framed(-WIDE, 0, WIDE, 10, STEELS)
-    stripes(p, 3)
-    return p.rect(-84, 10, -70, 30, O).rect(-83, 10, -71, 29, TEAL).rect(-83, 20, -71, 29, GLASS).rect(-74, 16, -72, 19, GOLD)
-
-STANDS = 10
 
 def hangar(occupied):
     p = Part("RobotHangar" if occupied else "RobotHangarEmpty", (0, 0))
     p.cells.update(gantry().cells)
     if occupied:
-        p.cells.update({(x, y + STANDS): colour for (x, y), colour in assemble(awake=False, armed=False).items()})
-    p.cells.update(towers().cells)
+        p.cells.update({(x + BAY_X, y + STANDS): colour for (x, y), colour in assemble(awake=False, armed=False).items()})
+    p.cells.update(operations())
     return p
 
 

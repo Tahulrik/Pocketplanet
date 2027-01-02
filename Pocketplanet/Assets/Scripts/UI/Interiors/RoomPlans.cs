@@ -22,7 +22,11 @@ internal static class RoomPlans
 		int rooms = building.InteriorRooms.Count;
 		if (building is Building_Normal_Residence)
 			return HomePlan.Create(FacadeMap.For(front), rooms);
-		return ByFront.TryGetValue(front, out var plan) && plan.Length == rooms ? plan : null;
+		if (!ByFront.TryGetValue(front, out var plan))
+			return null;
+		if (building is Building_Normal_Service_Store && rooms < plan.Length)
+			return plan.Take(rooms).ToArray();
+		return plan.Length == rooms ? plan : null;
 	}
 
 	public static Rect Around(IReadOnlyList<Rect> rooms) => Rect.MinMaxRect(
@@ -40,6 +44,12 @@ internal static class RoomPlans
 		AddShops(plans);
 		AddResorts(plans);
 		AddStations(plans);
+		Add(plans, new[] { Room(75, 60, 705, 260) }, "AirportSmall");
+		Add(plans, new[] { Room(700, 260, 1900, 400) }, "Airport", "AirportLarge");
+		Add(plans, new[] { Room(75, 50, 485, 270) }, "HarborSmall");
+		Add(plans, new[] { Room(60, 50, 740, 270) }, "Harbor", "HarborLarge");
+		Add(plans, new[] { Ground(70, 490) }, "SubwayStationSmall");
+		Add(plans, new[] { Ground(90, 1110) }, "SubwayStation", "SubwayStationLarge");
 		var bank = new[] { Room(110, 90, 340, 290), Room(640, 90, 870, 290) };
 		Add(plans, new[] { Room(40, 60, 240, 260), Room(400, 60, 600, 260) }, "Bank");
 		Add(plans, bank, "Bank2", "Bank3");
@@ -48,6 +58,7 @@ internal static class RoomPlans
 		Add(plans, new[] { Ground(43, 303), Ground(463, 733) }, "Restaurant");
 		Add(plans, new[] { Room(60, 40, 550, 270), Room(560, 40, 760, 270) }, "FactorySmall");
 		Add(plans, new[] { Room(80, 40, 930, 400), Room(940, 40, 1650, 400) }, "Factory", "FactoryLarge");
+		Add(plans, new[] { Upstairs(40, 390, 260), Ground(40, 390) }, "RobotHangar", "RobotHangarEmpty");
 		AddArrivals(plans);
 		return plans;
 	}

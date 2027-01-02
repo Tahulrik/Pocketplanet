@@ -119,30 +119,26 @@ namespace Buildings
         static void AddShops(Dictionary<string, FacadeMap> maps)
         {
             var medium = new FacadeMap("ShopMedium", 400, 30).Row(80, 130, 250, 570).Floors(90, 160, 4, 1);
+            var starter = new FacadeMap("ShopWide", 421, 30)
+                .Row(80, 31, 151, 271, 591, 711, 831).Floors(111, 160, 5, 1);
             foreach (string type in new[] { "General store", "Doughnuts", "Tool shop", "Barber", "Electronics",
                 "Market", "Dealership", "Supermarket", "Auto mall", "Car plaza" })
             {
                 maps.Add(type + "_Small", maps["Barber"]);
                 maps.Add(type + "_Medium", medium);
-                maps.Add(type + "_Wide", maps["Bakery"]);
+                maps.Add(type + "_Wide", ShopType.Named(type).Level == 1 ? starter : maps["Bakery"]);
             }
         }
 
+        static FacadeMap Starter(string boards, int door, params int[] bays) =>
+            new FacadeMap(boards, door, 30).Row(80, bays).Row(260, bays);
+
         static void AddHomes(Dictionary<string, FacadeMap> maps)
         {
-            var townhouse = new FacadeMap("TownhouseMedium", 231, 30)
-                .Row(80, 71, 411, 581).Row(220, 71, 411, 581).Row(360, 71, 241, 411, 581).Row(500, 71, 241, 411, 581);
-            var cottage = new FacadeMap("CottageMedium", 225, 30)
-                .Row(80, 65, 405, 575).Row(220, 65, 405, 575).Row(360, 65, 235, 405, 575);
-            var wideTownhouse = new FacadeMap("TownhouseWide", 401, 30)
-                .Row(80, 71, 241, 581, 751).Row(220, 71, 241, 581, 751)
-                .Row(360, 71, 241, 411, 581, 751).Row(500, 71, 241, 411, 581, 751);
-            var wideCottage = new FacadeMap("CottageWide", 395, 30)
-                .Row(80, 65, 235, 575, 745).Row(220, 65, 235, 575, 745).Row(360, 65, 235, 405, 575, 745);
-            var smallTower = new FacadeMap("TowerSmall", 220, 20).Row(80, 60, 410).Floors(60, 170, 3, 14);
-            var flats = new FacadeMap("FlatsMedium", 250, 20, 280).Row(80, 60, 600).Floors(70, 170, 4, 7);
-            var wideFlats = new FacadeMap("FlatsWide", 250, 20, 280).Row(80, 60, 600, 770).Floors(70, 170, 5, 7);
-            var wideTower = new FacadeMap("TowerWide", 250, 20, 280).Row(80, 60, 600, 770).Floors(70, 170, 5, 14);
+            var townhouse = Starter("TownhouseMedium", 230, 70, 410, 580);
+            var cottage = Starter("CottageMedium", 230, 70, 410, 580);
+            var wideTownhouse = Starter("TownhouseWide", 400, 70, 240, 580, 750);
+            var wideCottage = Starter("CottageWide", 400, 70, 240, 580, 750);
             for (int i = 1; i <= 4; i++)
             {
                 maps.Add("House_Medium_" + i, i <= 2 ? townhouse : cottage);
@@ -150,21 +146,26 @@ namespace Buildings
             }
             for (int i = 1; i <= 5; i++)
             {
-                maps.Add("Tower_Small_" + i, smallTower);
-                maps.Add("Flats_Medium_" + i, flats);
-                maps.Add("Flats_Wide_" + i, wideFlats);
-                maps.Add("Tower_Wide_" + i, wideTower);
+                int cut = i switch { 2 or 5 => 2, 3 => 3, 4 => 1, _ => 0 };
+                string Boards(string name) => cut == 0 ? name : name + "Less" + cut;
+                FacadeMap Narrow(string name, int rows) =>
+                    new FacadeMap(Boards(name), 220, 20).Row(80, 60, 410).Floors(60, 170, 3, rows - cut);
+                FacadeMap Block(string name, int rows, bool wide = false) =>
+                    new FacadeMap(Boards(name), 250, 20, 280).Row(80, wide ? new[] { 60, 600, 770 } : new[] { 60, 600 })
+                        .Floors(70, 170, wide ? 5 : 4, rows - cut);
+                maps.Add("Apartment" + i, Narrow("Apartment", 7));
+                maps.Add("Highrise" + i, Block("Highrise", 14));
+                maps.Add("Tower_Small_" + i, Narrow("TowerSmall", 14));
+                maps.Add("Flats_Medium_" + i, Block("FlatsMedium", 7));
+                maps.Add("Flats_Wide_" + i, Block("FlatsWide", 7, true));
+                maps.Add("Tower_Wide_" + i, Block("TowerWide", 14, true));
             }
         }
 
         static Dictionary<string, FacadeMap> Catalogue()
         {
-            var townhouse = new FacadeMap("Townhouse", 231, 30)
-                .Row(80, 71, 411).Row(220, 71, 411).Row(360, 71, 241, 411).Row(500, 71, 241, 411);
-            var cottage = new FacadeMap("Cottage", 225, 30)
-                .Row(80, 65, 405).Row(220, 65, 405).Row(360, 65, 235, 405);
-            var apartment = new FacadeMap("Apartment", 220, 20).Row(80, 60, 410).Floors(60, 170, 3, 7);
-            var tower = new FacadeMap("Highrise", 250, 20, 280).Row(80, 60, 600).Floors(70, 170, 4, 14);
+            var townhouse = Starter("Townhouse", 230, 70, 410);
+            var cottage = Starter("Cottage", 230, 70, 410);
             var utility = Plant();
             var armoredEntrance = BunkerEntrance(80, 170);
             var hardware = new FacadeMap("Hardware", 68, 30);
@@ -184,21 +185,18 @@ namespace Buildings
                 .Row(110, 40, 640).Row(310, 40, 240, 440, 640).Row(450, 40, 240, 440, 640)
                 .Row(590, 40, 240, 440, 640).Row(720, 40, 640);
 
-            var robotHangar = new FacadeMap(null, 60, 100);
-            foreach (int x in new[] { 60, 1590 })
-                foreach (int y in new[] { 450, 850, 1250 })
-                    robotHangar.windows.Add(Opening(x, y, 150, 200));
+            var robotHangar = new FacadeMap(null, 220, 30).Row(80, 60).Row(280, 60, 230);
 
             var maps = new Dictionary<string, FacadeMap>
             {
-                ["Casino"] = new FacadeMap(null, 410, 30, 280).Row(80, 90, 250, 730, 890).Floors(90, 160, 6, 2),
+                ["Casino"] = new FacadeMap(null, 410, 30, 280).Row(80, 90, 250, 730, 890).Floors(90, 160, 6, 1),
                 ["Casino2"] = new FacadeMap(null, 410, 30, 280).Row(80, 90, 250, 730, 890).Floors(90, 160, 6, 4),
                 ["Casino3"] = new FacadeMap(null, 710, 30, 280).Row(80, 390, 550, 1030, 1190).Floors(550, 160, 4, 5).Floors(340, 900, 2, 7),
                 ["Circus"] = new FacadeMap(null, 520, 30, 280).Row(80, 100, 300, 900, 1100),
                 ["Zoo"] = new FacadeMap(null, 850, 30).Row(120, 680, 1040),
                 ["ThemePark"] = ThemePark(0), ["ThemePark2"] = ThemePark(0), ["ThemePark3"] = ThemePark(0),
                 ["GardenPyramid"] = new FacadeMap(null, 510, 30, 280).Row(80, 80, 250, 930, 1100)
-                    .Row(280, 220, 390, 790, 960).Row(430, 390, 790).Row(580, 590),
+                    .Row(280, 220, 390, 790, 960),
                 ["StarObservatory"] = new FacadeMap(null, 360, 30, 280).Row(80, 60, 220, 660, 820).Row(280, 240, 440, 640),
                 ["Office"] = Office(1), ["OfficeTall"] = Office(3), ["OfficeTallLarge"] = Office(5),
                 ["CleanFactory"] = CleanFactory(0), ["CleanFactoryTall"] = CleanFactory(1), ["CleanFactoryTallLarge"] = CleanFactory(2),
@@ -216,12 +214,12 @@ namespace Buildings
                 ["SkiHotel"] = hotel, ["BeachHotel"] = hotel, ["CountryHotel"] = hotel,
                 ["SkiGrandHotel"] = grandHotel, ["BeachGrandHotel"] = grandHotel, ["CountryGrandHotel"] = grandHotel,
                 ["Factory"] = new FacadeMap(null, 1360, 40, 140, 200).Row(120, 100, 280, 460, 760).Row(140, 1520).Row(280, 760),
-                ["Airport"] = new FacadeMap(null, 480, 60, 180, 200).Row(250, 710, 950, 1190, 1430, 1670).GlassHall(460, 12, 2),
+                ["Airport"] = new FacadeMap(null, 480, 60, 180, 200).Row(260, 710, 950, 1190, 1430, 1670).GlassHall(460, 12, 2),
                 ["Harbor"] = new FacadeMap(null, 320, 50, 160, 220).Row(130, 120, 560),
                 ["SubwayStation"] = new FacadeMap(null, 460, 30, 280).WithLeaves(0).Row(110, 130, 290, 790, 950),
                 ["FactoryLarge"] = new FacadeMap(null, 1360, 40, 140, 200).Row(120, 100, 280, 460, 760).Row(140, 1520).Row(280, 760)
                     .Row(440, 130, 350, 570, 790, 1010, 1230, 1450),
-                ["AirportLarge"] = new FacadeMap(null, 480, 60, 180, 200).Row(250, 710, 950, 1190, 1430, 1670)
+                ["AirportLarge"] = new FacadeMap(null, 480, 60, 180, 200).Row(260, 710, 950, 1190, 1430, 1670)
                     .Row(420, 470, 710, 950, 1190, 1430, 1670).GlassHall(460, 12, 2, 2),
                 ["HarborLarge"] = new FacadeMap(null, 320, 50, 160, 220).Row(130, 120, 560).Row(330, 120, 340, 560),
                 ["SubwayStationLarge"] = new FacadeMap(null, 460, 30, 280).WithLeaves(0).Row(110, 130, 290, 790, 950)
@@ -251,11 +249,6 @@ namespace Buildings
                 ["SiloLarge"] = tallSilo,
                 ["RobotHangar"] = robotHangar, ["RobotHangarEmpty"] = robotHangar
             };
-            for (int i = 1; i <= 5; i++)
-            {
-                maps.Add("Apartment" + i, apartment);
-                maps.Add("Highrise" + i, tower);
-            }
             AddShops(maps);
             AddHomes(maps);
             return maps;

@@ -52,7 +52,7 @@ namespace Buildings
 			: UpgradePrice.Today(Level == 2 ? UpgradePrice.SecondLevel : UpgradePrice.ThirdLevel);
 
 		public bool IsOpenTo(PlotSize plot, IReadOnlyCollection<ShopType> had) =>
-			had.Contains(this) || plot >= LeastPlot && (steps.Count == 0 || steps.Any(had.Contains));
+			GodMode.Enabled || had.Contains(this) || plot >= LeastPlot && (steps.Count == 0 || steps.Any(had.Contains));
 
 		/// <summary>What keeps a shop from becoming this, or null. What it has been before it can always be again.</summary>
 		public string Missing(PlotSize plot, IReadOnlyCollection<ShopType> had)

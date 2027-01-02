@@ -18,6 +18,9 @@ namespace Buildings
 		public float ShopRange { get; }
 		public int HomeRooms { get; }
 
+		public int RoomsFor(BuildingSize size) => size == BuildingSize.Small ? 2 : HomeRooms;
+		public int RoomsFor(ShopType type) => type.Level == 1 ? 2 : ShopRooms;
+
 		PlotRules(float width, int price, int shopRooms, float shopRange, int homeRooms, int firstResidents, int secondResidents, int thirdResidents)
 		{
 			Width = width;

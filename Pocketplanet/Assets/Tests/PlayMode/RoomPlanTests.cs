@@ -44,6 +44,17 @@ namespace PocketPlanet.PlayTests
 		public void NoRoomOfAHomeCutsThroughItsFront([ValueSource(nameof(HomeFronts))] string front) => Check(front, HomeRooms(front));
 
 		[Test]
+		public void StarterRoomsFitTheirWindows()
+		{
+			foreach (string front in HomeFronts.Where(name => name.StartsWith("Townhouse") || name.StartsWith("House_")))
+			{
+				var rooms = (IReadOnlyList<Rect>)Named("HomePlan").GetMethod("Create").Invoke(null, new[] { MapOf(front), 2 });
+				Assert.AreEqual(2, rooms.Count);
+				Check(front, rooms);
+			}
+		}
+
+		[Test]
 		public void EveryFrontWithRoomsHasAPlanForThem()
 		{
 			var supports = Named("HouseInterior").GetMethod("Supports", Any);
@@ -51,7 +62,7 @@ namespace PocketPlanet.PlayTests
 			foreach (var prefab in Resources.LoadAll<GameObject>("Buildings").Where(one => one.GetComponent(building) != null))
 			{
 				var place = prefab.GetComponent(building);
-				if (!(bool)supports.Invoke(null, new object[] { place }) || place.GetType().Name is "Building_PublicService_MissileSilo" or "RobotHangar")
+				if (!(bool)supports.Invoke(null, new object[] { place }) || place.GetType().Name is "Building_PublicService_MissileSilo")
 					continue;
 				var sprite = Get<SpriteRenderer>(place, "Facade").sprite;
 				var plan = (IReadOnlyList<Rect>)Named("RoomPlans").GetMethod("For").Invoke(null, new object[] { place, sprite.name });
@@ -74,7 +85,7 @@ namespace PocketPlanet.PlayTests
 				foreach (var opening in openings)
 					Assert.IsTrue(Holds(room, opening) || !Inset(room).Overlaps(opening), $"{front}: room {i} cuts through {opening}");
 				if (!front.StartsWith("Factory"))
-					Assert.LessOrEqual(room.height, front == "Hardware" ? TallShop : room.yMin < 100 ? Doorway : Storey, front);
+					Assert.LessOrEqual(room.height, front == "Hardware" ? TallShop : room.yMin < 100 ? Mathf.Max(Doorway, Pixels(Get<Rect>(map, "Door")).height) : Storey, front);
 				for (int other = 0; other < i; other++)
 					Assert.IsFalse(Inset(room).Overlaps(rooms[other]), $"{front}: rooms {other} and {i}");
 			}

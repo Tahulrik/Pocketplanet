@@ -38,9 +38,9 @@ sealed class BunkerActionProvider : IContextActionProvider
 	{
 		var choices = new List<ContextAction>();
 		if (bunker.CanImprove(false))
-			choices.Add(BuriedActions.Buy("Beds", $"{ImprovementCost} pt · +2 beds", ImprovementCost, DistrictArt.Tile(3), () => bunker != null && bunker.Improve(false), () => bunker != null && bunker.CanImprove(false)));
+			choices.Add(BuriedActions.Buy("Beds", $"{UpgradePrice.Label(ImprovementCost)} · +2 beds", ImprovementCost, DistrictArt.Tile(3), () => bunker != null && bunker.Improve(false), () => bunker != null && bunker.CanImprove(false)));
 		if (bunker.CanImprove(true))
-			choices.Add(BuriedActions.Buy("Food stores", $"{ImprovementCost} pt · +12 s", ImprovementCost, DistrictArt.Tile(1), () => bunker != null && bunker.Improve(true), () => bunker != null && bunker.CanImprove(true)));
+			choices.Add(BuriedActions.Buy("Food stores", $"{UpgradePrice.Label(ImprovementCost)} · +12 s", ImprovementCost, DistrictArt.Tile(1), () => bunker != null && bunker.Improve(true), () => bunker != null && bunker.CanImprove(true)));
 		if (bunker.Level < LevelRules.Highest)
 			choices.Add(BuriedActions.Grow(bunker, $"Level {bunker.Level + 1}"));
 		return new ContextAction("Upgrade", choices, ActionIcons.Upgrade, available: () => choices.Any(choice => choice.IsAvailable));

@@ -15,6 +15,12 @@ Keep the canvas size and collider of an existing lot. Add space between openings
 
 The electricity and water plants use the same single doorway and window modules on a ground floor that is the same at every level. What stands on its roof tells the service and the level: chimneys, then cooling towers and a reactor, or tanks, pipes and a water tower. `AgentScripts/make-plant-art.py` draws them. The missile silo uses the same block style. Its bays, doors and rocket pads are separate pictures in `Resources/SiloParts`, placed by `SiloParts`.
 
+## Homes and shops
+
+Keep starter buildings to one or two storeys. Leave room for the mounted sign on a business and keep homes unsigned. Use the same pictogram in menus and coverage via `BuildingIcons`.
+
+Run `AgentScripts/make-plot-art.py` to rebuild plots. Its home generators draw the four starter rooflines and five apartment profiles from `AgentScripts/Sources/Homes`. Match the floor counts in `FacadeMap`, the abandoned boards and the prefab colliders. Check door and window positions against `HomePlan` and `RoomPlans`.
+
 ## Station sizes
 
 The fire station has a bell tower, the police station a clock, the hospital a stepped central pavilion and the military base a pair of lookout posts. Level 2 gives them the full front (`fullFront` on the prefab) and level 3 the taller one in `Resources/StationFronts`. The plot is as wide as the full front from the start (`width` of `PlanetFootprint`). `AgentScripts/make-station-art.py` draws all three sizes. Match the upper storeys in `FacadeMap`. The tops of the windows determine the height of the landing pads on the wings.

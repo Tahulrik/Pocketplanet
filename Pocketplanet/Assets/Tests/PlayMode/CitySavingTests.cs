@@ -101,15 +101,16 @@ namespace PocketPlanet.PlayTests
 		{
 			yield return Until(() => People("Citizen_Civilian").Length > 0, 30);
 			Set(Game, "gamePoints", 5);
+			Call(Get<object>(Home, "Rooms"), "GrowTo", 4);
 			var kitchen = Get<IEnumerable>(Get<object>(Home, "Rooms"), "All").Cast<object>().ElementAt(3);
-			Assert.IsTrue(Pick(kitchen, "People"));
+			PickForOldHome(kitchen);
 			Call(kitchen, "FinishWork");
 			yield return Until(() => People("Citizen_Civilian").Length == 2, 30, "Nobody moved in");
 			var leaving = People("Citizen_Civilian")[0];
 			Get<IList>(Home, "Inhabitants").Remove(leaving.gameObject);
 			Object.Destroy(leaving.gameObject);
 			yield return null;
-			Assert.IsTrue(Pick(kitchen, "People"));
+			PickForOldHome(kitchen);
 			yield return SaveAndOpen();
 			yield return Until(() => Time.timeSinceLevelLoad > 3f, 30);
 			Assert.AreEqual(1, People("Citizen_Civilian").Length, "Somebody moved in because of loading");
@@ -118,6 +119,21 @@ namespace PocketPlanet.PlayTests
 			Call(kitchen, "FinishWork");
 			Assert.AreEqual(2, Get<int>(kitchen, "Places"));
 			Assert.AreEqual(0, Get<int>(kitchen, "Bonus"));
+		}
+
+		void PickForOldHome(object kitchen)
+		{
+			var mode = GameType("GodMode").GetProperty("Enabled", Members);
+			var previous = mode.GetValue(null);
+			try
+			{
+				mode.SetValue(null, true);
+				Assert.IsTrue(Pick(kitchen, "People"));
+			}
+			finally
+			{
+				mode.SetValue(null, previous);
+			}
 		}
 
 		bool Pick(object room, string pick)
