@@ -1,5 +1,4 @@
-# Draws the symbols for the cards of the Build menu and for the upgrades of homes. They are one set: 24 x 24 pixels, light
-# from the top left, a dark outline and around it a light rim that keeps the shape clear of the dark cards.
+"""Building pictograms for make-building-signs.py and standalone actions and events."""
 import sys
 sys.dont_write_bytecode = True
 from blockwork import POWER_BOLT, art
@@ -74,19 +73,6 @@ def house(c):
     c.dots(WHITE, (6, 15), (7, 15), (6, 16))
     c.rect(12, 15, 15, 21, BROWN)
     c.dots(LEMON, (14, 18))
-
-def shop(c):
-    c.rect(3, 10, 20, 21, CREAM)
-    c.rect(18, 10, 20, 21, SHADE)
-    for i in range(5):
-        left, colour = 2 + i * 4, RED if i % 2 == 0 else WHITE
-        c.rect(left, 3, left + 3, 9, colour)
-        c.rect(left + 1, 10, left + 2, 10, colour)
-    c.rect(2, 3, 21, 3, ROSE)
-    c.rect(5, 13, 11, 18, GLASS)
-    c.dots(WHITE, (5, 13), (6, 13), (7, 13), (5, 14), (6, 14), (5, 15))
-    c.rect(14, 13, 17, 21, GREEN)
-    c.dots(LEMON, (16, 17))
 
 def restaurant(c):
     c.polygon([(3, 7), (21, 7), (12, 22.5)], GOLD)
@@ -169,21 +155,6 @@ def robot(c):
     c.rect(7, 16, 16, 17, INK)
     c.dots(WHITE, *((x, y) for x in (8, 10, 12, 14) for y in (16, 17)))
     c.rect(8, 20, 15, 21, SLATE)
-
-def factory(c):
-    c.rect(4, 5, 7, 12, BROWN)
-    c.rect(4, 5, 4, 12, TAN)
-    c.rect(4, 7, 7, 8, CREAM)
-    c.rect(4, 2, 9, 3, SILVER)
-    c.rect(7, 1, 12, 2, SILVER)
-    c.rect(2, 13, 21, 21, RED)
-    for left in (9, 15):
-        c.polygon([(left, 13), (left + 6.5, 7), (left + 6.5, 13)], RED)
-        c.rect(left + 5, 8, left + 6, 12, WINE)
-    c.rect(2, 13, 8, 13, ROSE)
-    c.rect(2, 20, 21, 21, WINE)
-    for left in (4, 10, 16):
-        c.rect(left, 15, left + 3, 17, LEMON)
 
 def airport(c):
     c.polygon([(12, 8), (22, 14), (22, 17), (12, 14), (2, 17), (2, 14)], SILVER)
@@ -431,10 +402,19 @@ def guest(c):
     c.polygon([(12, 1), (12, 12), (1.5, 8.5), (9, 8)], LEMON)
     c.polygon([(12, 12), (19, 21.5), (12, 17)], AMBER)
 
-ICONS = {"Rainbow": rainbow, "Storm": storm, "Birds": birds, "Fireworks": fireworks, "Guest": guest, "Office": office, "Attraction": attraction, "House": house, "Shop": shop, "Restaurant": restaurant, "Bank": bank, "Hospital": hospital, "Fire": flame, "Police": police,
-    "Military": military, "Silo": silo, "Robot": robot, "Factory": factory, "Airport": airport, "Harbor": harbor, "Subway": subway,
-    "Bridge": bridge, "Entrance": entrance, "Bunker": bunker, "Vault": vault, "Generator": generator, "Resort": resort, "Power": power,
-    "Water": water, "BiggerHome": bigger_home, "Look": look, "Flare": flare, "Debris": debris, "Flame": flame}
+BUILDINGS = {
+    "Office": office, "Attraction": attraction, "House": house, "Shop": cart, "Restaurant": restaurant,
+    "Bank": bank, "Hospital": hospital, "Fire": flame, "Police": police, "Military": military,
+    "Silo": silo, "Robot": robot, "Factory": office, "Airport": airport, "Harbor": harbor, "Subway": subway,
+    "Bridge": bridge, "Entrance": entrance, "Bunker": bunker, "Vault": vault, "Generator": generator,
+    "Resort": resort, "Power": power, "Water": water
+}
+
+ICONS = {
+    "Rainbow": rainbow, "Storm": storm, "Birds": birds, "Fireworks": fireworks, "Guest": guest,
+    "BiggerHome": bigger_home, "Look": look, "Flare": flare, "Debris": debris, "Flame": flame
+}
+
 
 def icon(paint):
     canvas = Canvas()

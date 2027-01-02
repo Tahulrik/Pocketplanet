@@ -17,7 +17,7 @@ The electricity and water plants use the same single doorway and window modules 
 
 ## Homes and shops
 
-Keep starter buildings to one or two storeys. Leave room for the mounted sign on a business and keep homes unsigned. Use the same pictogram in menus and coverage via `BuildingIcons`.
+Keep starter buildings to one or two storeys. Leave room for the mounted sign on a business and keep homes unsigned. Use `BuildingIcons.Load` for the same sign on the facade, in menus and in coverage. Preserve its aspect ratio. `make-building-signs.py` draws each plate once from `make-building-icons.py` and adds posts below it for rooftop billboards.
 
 Run `AgentScripts/make-plot-art.py` to rebuild plots. `shop_fronts.py` gives each trade a facade in all three widths. The roof holds a cart billboard on the left and a rocking product above the middle, leaving the right edge for details such as flags and vents. `BuildingSign` reserves space for both edges. Rebuild the app icon with `AgentScripts/make-app-icon.ps1` when changing any of its buildings.
 

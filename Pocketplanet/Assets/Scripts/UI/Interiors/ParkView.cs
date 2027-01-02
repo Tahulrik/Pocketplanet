@@ -37,7 +37,7 @@ internal sealed class ParkView
 		status = Label(Frame(map, "Park status", 0, 647, 1024, 90, HudFrame.Dark).transform, "", 32, Cream);
 		var legend = Frame(root, "Featured key", 0, 0, 485, 88, HudFrame.Dark);
 		Legend = legend.rectTransform;
-		Panel(Legend, "Star", -193, 0, 55, 52, Color.white, Resources.Load<Sprite>("Signs/Attraction"));
+		Panel(Legend, "Star", -193, 0, 55, 52, Color.white, BuildingIcons.Load("Attraction")).preserveAspect = true;
 		Label(Legend, "      Shown in the city", 32, Cream);
 		var expand = Frame(map, "Expand park", 0, -654, 1024, 98, HudFrame.Light);
 		ExpandText = Label(expand.transform, "", 31, Ink);

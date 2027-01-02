@@ -28,7 +28,7 @@ internal sealed class UndergroundFinish : MonoBehaviour
         float width = Mathf.Min(146, size.x * .18f);
         float x = size.x * .5f - width * .74f;
         float y = size.y * .5f - width * .68f;
-        Panel(finish.layer, "Building type", -x, y, width, width * 28 / 30, Color.white, Resources.Load<Sprite>("Signs/" + category));
+        Panel(finish.layer, "Building type", -x, y, width, width, Color.white, BuildingIcons.Load(category)).preserveAspect = true;
         finish.planter = Panel(finish.layer, "Planter", size.y < 300 ? -x : x, size.y < 300 ? -72 : y, width, width * 12 / 26, Color.white);
         finish.planter.enabled = false;
         return finish;

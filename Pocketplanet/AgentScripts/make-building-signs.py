@@ -1,8 +1,9 @@
 from blockwork import *
 import pictures
+import os
 
 icons = __import__("make-building-icons")
-symbols = dict(icons.ICONS, Shop=icons.cart, Factory=icons.office, TimeMachine=icons.clock)
+symbols = dict(icons.BUILDINGS, TimeMachine=icons.clock)
 
 def alien(c):
     c.polygon([(5, 5), (9, 3), (15, 3), (19, 5), (21, 12), (14, 20), (10, 20), (3, 12)], icons.LIME)
@@ -43,51 +44,56 @@ def wolf(c):
 
 symbols.update(Blockula=blockula, Zombie=zombie, Wolf=wolf)
 
-def sign(paint):
-    f = Front(30, 28)
-    f.box(1,0,28,28,NIGHT)
-    f.box(0,1,30,26,NIGHT)
-    f.block(2,1,26,26,NIGHT)
-    f.block(2,25,26,2,STEEL)
-    f.block(2,1,26,2,SLATE)
-    for x in (2,26):
-        for y in (4,22):
-            f.block(x,y,2,2,AMBER)
-    for y,row in enumerate(icons.icon(paint)):
-        for x,col in enumerate(row):
-            if len(col)==3:
-                f.dot(x+3,25-y,col)
-    return f
-
-def mounted(paint, billboard):
-    bottom = 12 if billboard else 0
-    f = Front(40, bottom + 28)
-    if billboard:
-        for x in (8, 26):
-            f.box(x, 2, 6, 12, SLATE)
-            f.block(x + 1, 3, 2, 8, MIST)
-            f.box(x - 2, 2, 10, 4, STEEL)
-        f.box(0, 0, 40, 4, SLATE)
-        f.block(1, 2, 38, 1, MIST)
-    f.box(2, bottom, 36, 28, NIGHT)
-    f.box(0, bottom + 24, 40, 4, STEEL)
-    f.block(1, bottom + 26, 38, 1, MIST)
-    f.box(0, bottom, 40, 4, SLATE)
+def plate(paint):
+    f = Front(40, 28)
+    f.box(2, 0, 36, 28, NIGHT)
+    f.box(0, 24, 40, 4, STEEL)
+    f.block(1, 26, 38, 1, MIST)
+    f.box(0, 0, 40, 4, SLATE)
     for x in (4, 33):
-        f.block(x, bottom + 5, 3, 18, SLATE)
+        f.block(x, 5, 3, 18, SLATE)
         for y in (6, 19):
-            f.block(x, bottom + y, 3, 3, AMBER)
-            f.block(x, bottom + y + 2, 3, 1, CREAM)
+            f.block(x, y, 3, 3, AMBER)
+            f.block(x, y + 2, 3, 1, CREAM)
     canvas = icons.Canvas()
     paint(canvas)
     for (x, y), colour in canvas.pixels.items():
-        f.dot(x + 8, bottom + 25 - y, colour)
+        f.dot(x + 8, 25 - y, colour)
     return f
 
-def save_board(folder, key, board, scale):
-    pixels = [[(*col,255) if col else (0,0,0,0) for col in row for _ in range(scale)]
-              for row in board.rows for _ in range(scale)]
-    pictures.save(f"Resources/Signs/{folder}{key}.png", pixels, (.5,0))
+def billboard(board):
+    f = Front(board.width, board.height + 12)
+    for x in (8, 26):
+        f.box(x, 2, 6, 12, SLATE)
+        f.block(x + 1, 3, 2, 8, MIST)
+        f.box(x - 2, 2, 10, 4, STEEL)
+    f.box(0, 0, 40, 4, SLATE)
+    f.block(1, 2, 38, 1, MIST)
+    f.rows[:board.height] = board.rows
+    return f
+
+
+def save_board(folder, key, board):
+    pixels = [[(*col, 255) if col else (0, 0, 0, 0) for col in row for _ in range(5)]
+              for row in board.rows for _ in range(5)]
+    path = f"Resources/{folder}/{key}.png"
+    if os.path.exists(os.path.join(pictures.ASSETS, path + ".meta")):
+        pictures.write(os.path.join(pictures.ASSETS, path), pixels)
+    else:
+        pictures.save(path, pixels, (.5, 0))
+
+
+def categories():
+    for key, paint in symbols.items():
+        board = plate(paint)
+        save_board("Signs", key, board)
+        if key in icons.BUILDINGS:
+            save_board("Icons", key, board)
+        if key in {"Shop", "Restaurant"}:
+            save_board("Signs/Billboard", key, billboard(board))
+        elif key not in {"House", "Bunker", "Generator", "Vault", "Wolf", "Zombie"}:
+            save_board("Signs/Mounted", key, board)
+
 
 def planter(bloom):
     f = Front(26,12)
@@ -151,11 +157,4 @@ def planters():
 if __name__ == "__main__":
     marquees()
     planters()
-    for key, paint in symbols.items():
-        if key in {"Rainbow","Storm","Birds","Fireworks","Guest","BiggerHome","Look"}:
-            continue
-        save_board("", key, sign(paint), 7)
-        if key not in {"House", "Shop", "Restaurant", "Bunker", "Generator", "Vault"}:
-            save_board("Mounted/", key, mounted(paint, False), 5)
-        if key in {"Shop", "Restaurant"}:
-            save_board("Billboard/", key, mounted(paint, True), 5)
+    categories()

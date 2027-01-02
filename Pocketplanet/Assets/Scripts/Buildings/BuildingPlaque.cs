@@ -18,10 +18,13 @@ namespace Buildings
 			var mounted = wall.transform.Find(Mount);
 			var sign = mounted ? mounted.GetComponent<SpriteRenderer>() : Create(building, wall);
 			var placement = SignMount.For(building, wall.sprite);
-			sign.sprite = Resources.Load<Sprite>($"Signs/{placement.Style}/{category}");
-			sign.transform.localPosition = placement.Position;
-			sign.transform.localScale = new Vector3(placement.Size.x / sign.sprite.bounds.size.x,
-				placement.Size.y / sign.sprite.bounds.size.y, 1);
+			sign.sprite = placement.Style == "Billboard"
+				? Resources.Load<Sprite>($"Signs/Billboard/{category}")
+				: BuildingIcons.Load(category);
+			Vector2 size = sign.sprite.bounds.size;
+			float scale = Mathf.Min(placement.Size.x / size.x, placement.Size.y / size.y);
+			sign.transform.localScale = new Vector3(scale, scale, 1);
+			sign.transform.localPosition = placement.Position + Vector2.up * ((placement.Size.y - size.y * scale) * .5f);
 			return sign;
 		}
 

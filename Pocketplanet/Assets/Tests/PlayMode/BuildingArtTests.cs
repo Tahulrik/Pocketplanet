@@ -29,7 +29,10 @@ namespace PocketPlanet.PlayTests
 			yield return Build("SubwayStation", Middle(Here) - 2);
 			var wall = Get<SpriteRenderer>(Made, "Facade");
 			var sign = wall.transform.Find("Building type");
-			Assert.AreEqual("Subway", sign.GetComponent<SpriteRenderer>().sprite.name);
+			var icon = Resources.Load<Sprite>("Signs/Subway");
+			Assert.NotNull(icon);
+			Assert.AreSame(icon, sign.GetComponent<SpriteRenderer>().sprite);
+			Assert.AreEqual(sign.localScale.x, sign.localScale.y, .0001f);
 			Assert.Less(sign.localPosition.y, wall.sprite.bounds.max.y);
 			var mood = Made.GetComponent(GameType("Buildings.WindowMood"));
 			Assert.NotNull(mood);
@@ -44,6 +47,8 @@ namespace PocketPlanet.PlayTests
 			yield return null;
 			yield return null;
 			Assert.AreSame(sign, wall.transform.Find("Building type"));
+			Assert.AreSame(icon, sign.GetComponent<SpriteRenderer>().sprite);
+			Assert.AreEqual(sign.localScale.x, sign.localScale.y, .0001f);
 			Assert.Less(sign.localPosition.y, wall.sprite.bounds.max.y);
 			Assert.AreEqual(4, Get<Rect[]>(mood, "windows").Length);
 			Assert.AreEqual(4, Get<int>(mood, "closed"));

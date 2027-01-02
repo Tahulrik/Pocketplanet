@@ -28,7 +28,8 @@ internal sealed class ParkPlot
 		add = Label(plot.transform, "+", 99, Ink, 30);
 		sign = Frame(plot.transform, "Name", 0, -113, 388, 66, HudFrame.Dark, 4);
 		label = Label(sign.transform, "", 25, Cream);
-		star = Panel(plot.transform, "Shown in city", -161, 111, 63, 59, Color.white, Resources.Load<Sprite>("Signs/Attraction"));
+		star = Panel(plot.transform, "Shown in city", -161, 111, 63, 59, Color.white, BuildingIcons.Load("Attraction"));
+		star.preserveAspect = true;
 	}
 
 	internal void Draw(ParkPlan plan, int index)
