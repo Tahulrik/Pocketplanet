@@ -16,7 +16,7 @@ internal static class BuildingIcons
 	{
 		if (Sprites.TryGetValue(name, out var sprite) && sprite)
 			return sprite;
-		string folder = name is "BiggerHome" or "Look" or "Rainbow" or "Storm" or "Birds" or "Guest" ? "Icons/" : "Signs/";
+		string folder = name is "BiggerHome" or "Look" or "Rainbow" or "Storm" or "Birds" or "Fireworks" or "Guest" ? "Icons/" : "Signs/";
 		return Sprites[name] = Resources.Load<Sprite>(folder + name);
 	}
 

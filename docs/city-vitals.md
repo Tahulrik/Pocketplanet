@@ -20,6 +20,7 @@ Beside the number of citizens, a green plus shows that more people live here tha
 | Outings | its own number | Each kind of attraction, and the resort |
 | Guests | their own number | Each guest |
 | Satellites | 3 each | Each satellite in orbit, at once and also for people who move in later |
+| Fireworks | 5 | All [fireworks](fireworks.md) together |
 | Space station | 30 and more, and up to 130 in all | A visit. Launching the station gives nothing |
 | Budget | 5 for each bank day on budget, 50 at most | |
 

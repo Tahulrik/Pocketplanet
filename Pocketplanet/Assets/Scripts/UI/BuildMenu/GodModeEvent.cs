@@ -10,6 +10,8 @@ internal sealed class GodModeEvent
 		new("Rainbow", "Rainbow", "Shines where you look", () => Of<RainbowSky>().ShowInView()),
 		new("Thunderstorm", "Storm", "Gathers where you look", () => Of<AirAccidents>().SummonStorm()),
 		new("Bird strike", "Birds", "Trouble in the sky", () => Of<AirAccidents>().SummonBirds()),
+		new("Fireworks", "Fireworks", "Start where you look", () => Of<FireworkNights>().Summon(goesWrong: false)),
+		new("Bad fireworks", "Fireworks", "No fires in god mode", () => Of<FireworkNights>().Summon(goesWrong: true)),
 		new("Giant robot", "Robot", "Random location", () => BuildingArrival.Summon(ArrivalGroup.Robot)),
 		new("Clean plant", "Power", "Random location", () => BuildingArrival.Summon(ArrivalGroup.CleanPlants)),
 		new("Clean factory", "Factory", "Random location", () => BuildingArrival.Summon(ArrivalGroup.CleanFactories)),

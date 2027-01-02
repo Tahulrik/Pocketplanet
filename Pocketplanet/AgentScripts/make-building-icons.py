@@ -424,12 +424,19 @@ def birds(c):
         c.rect(x - 1, y - 1, x, y + 2, WHITE)
         c.dots(GOLD, (x - 1, y + 3), (x, y + 3))
 
+def fireworks(c):
+    for dx, dy, colour in ((0, -1, GOLD), (1, -1, RED), (1, 0, SKY), (1, 1, LIME), (0, 1, GOLD), (-1, 1, RED), (-1, 0, SKY), (-1, -1, LIME)):
+        reach = 7 if dx and dy else 9
+        for i in range(3, reach + 1):
+            c.rect(11 + dx * i, 11 + dy * i, 12 + dx * i, 12 + dy * i, colour)
+    c.rect(10, 10, 13, 13, WHITE)
+
 def guest(c):
     c.polygon([(12, 1), (15, 8), (22.5, 8.5), (17, 13.5), (19, 21.5), (12, 17), (5, 21.5), (7, 13.5), (1.5, 8.5), (9, 8)], GOLD)
     c.polygon([(12, 1), (12, 12), (1.5, 8.5), (9, 8)], LEMON)
     c.polygon([(12, 12), (19, 21.5), (12, 17)], AMBER)
 
-ICONS = {"Rainbow": rainbow, "Storm": storm, "Birds": birds, "Guest": guest, "Office": office, "Attraction": attraction, "House": house, "Shop": shop, "Restaurant": restaurant, "Bank": bank, "Hospital": hospital, "Fire": fire, "Police": police,
+ICONS = {"Rainbow": rainbow, "Storm": storm, "Birds": birds, "Fireworks": fireworks, "Guest": guest, "Office": office, "Attraction": attraction, "House": house, "Shop": shop, "Restaurant": restaurant, "Bank": bank, "Hospital": hospital, "Fire": fire, "Police": police,
     "Military": military, "Silo": silo, "Robot": robot, "Factory": factory, "Airport": airport, "Harbor": harbor, "Subway": subway,
     "Bridge": bridge, "Entrance": entrance, "Bunker": bunker, "Vault": vault, "Generator": generator, "Resort": resort, "Power": power,
     "Water": water, "BiggerHome": bigger_home, "Look": look}
