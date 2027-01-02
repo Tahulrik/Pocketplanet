@@ -29,13 +29,13 @@ namespace PocketPlanet.PlayTests
 			var vault = Dig("Vault");
 			Call(vault, "Grow");
 			yield return null;
-			Assert.AreEqual(before + 25, Capacity);
+			Assert.AreEqual(before + 50, Capacity);
 			Assert.IsFalse((bool)Call(vault, "Grow"), "One level at a time");
 			Call(Get<object>(vault, "Growth"), "Advance", 1000f);
 			yield return null;
-			Assert.AreEqual(before + 50, Capacity);
+			Assert.AreEqual(before + 100, Capacity);
 			Finish(vault);
-			Assert.AreEqual(before + 75, Capacity);
+			Assert.AreEqual(before + 150, Capacity);
 			Assert.IsFalse((bool)Call(vault, "Grow"), "Three levels are all there are");
 		}
 

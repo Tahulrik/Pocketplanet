@@ -59,8 +59,8 @@ namespace PocketPlanet.PlayTests
 		public void TheWealthPart_FollowsTheWealthOfTheCity(float wealth, int expected) =>
 			Assert.AreEqual(expected, Get<int>(Award(0, wealth), "Wealth"));
 
-		[TestCase(-50, -100, 20)]
-		[TestCase(50, 100, 45)]
+		[TestCase(-50, -100, 50)]
+		[TestCase(50, 100, 75)]
 		public void EvenThePoorestCity_GetsTheFlatPart(int morale, float wealth, int expected) =>
 			Assert.AreEqual(expected, Get<int>(Award(morale, wealth), "Total"));
 
@@ -86,7 +86,7 @@ namespace PocketPlanet.PlayTests
 			Call(NewsOf(Award(50, 100), 3), "Save", saved);
 			var reopened = Make("BankNews");
 			Call(reopened, "Load", saved);
-			Assert.AreEqual(45, Get<int>(Call(reopened, "TakeAward"), "Total"));
+			Assert.AreEqual(75, Get<int>(Call(reopened, "TakeAward"), "Total"));
 
 			saved = Make("Saving.SavedValues");
 			Call(reopened, "Save", saved);
@@ -100,7 +100,7 @@ namespace PocketPlanet.PlayTests
 		{
 			var news = NewsOf(Award(20, 0), 3);
 			Call(news, "Add", Days(3), Award(20, 0));
-			Assert.AreEqual(70, Get<int>(Call(news, "TakeAward"), "Total"));
+			Assert.AreEqual(130, Get<int>(Call(news, "TakeAward"), "Total"));
 		}
 
 		[TestCase(-1, false)]
@@ -119,7 +119,7 @@ namespace PocketPlanet.PlayTests
 			Set(Game, "gamePoints", 3);
 			Call(news, "Add", Days(-1, -1, -1, -1, -1, -1, 3), Award(-50, -100));
 			yield return Until(() => Get<bool>(news, "IsEmpty"), 60);
-			Assert.AreEqual(20, Points);
+			Assert.AreEqual(50, Points);
 			StringAssert.Contains("Daily award", Get<string>(bank, "Outcome"));
 		}
 
@@ -150,8 +150,8 @@ namespace PocketPlanet.PlayTests
 			Set(Game, "gamePoints", 0);
 			Earn(120);
 			Assert.That(Points, Is.EqualTo(2 * Get<int>(Income, "PerHour")).Within(1));
-			Earn(600);
-			Assert.AreEqual(50, Points);
+			Earn(1200);
+			Assert.AreEqual(100, Points);
 			Set(Game, "gamePoints", 0);
 			Call(Income, "Advance", 0f);
 			Assert.AreEqual(0, Points, "Nothing was kept back while the vaults were full");

@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>The points as gold, moving slowly to what the player has. The bank's vault fills first, then the others as they were built.</summary>
 internal sealed class GoldPile
 {
-    const float PointsPerSecond = 5f;
+    const float PointsPerSecond = 10f;
 
     readonly GameHandler game;
     readonly VaultYard yard;

@@ -29,15 +29,15 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual(10, Capacity, "Without a bank");
 			yield return Build(Bank, Middle(Here) + 1.5f);
 			var first = Made;
-			Assert.AreEqual(50, Capacity);
+			Assert.AreEqual(100, Capacity);
 			yield return Build(Bank, Middle(Here) - 1.5f);
-			Assert.AreEqual(50, Capacity, "A second bank adds nothing");
+			Assert.AreEqual(100, Capacity, "A second bank adds nothing");
 			BuildVault(0);
 			BuildVault(1.2f);
-			Assert.AreEqual(100, Capacity);
+			Assert.AreEqual(200, Capacity);
 			Object.Destroy(first.gameObject);
 			yield return null;
-			Assert.AreEqual(100, Capacity, "The second bank takes over");
+			Assert.AreEqual(200, Capacity, "The second bank takes over");
 		}
 
 		[UnityTest]
@@ -45,15 +45,15 @@ namespace PocketPlanet.PlayTests
 		{
 			yield return Build(Bank, Middle(Here) + 1.5f);
 			var vault = BuildVault(0);
-			GivePoints(73);
+			GivePoints(148);
 			Assert.AreEqual(2, Earn(3));
-			Assert.AreEqual(75, Points);
+			Assert.AreEqual(150, Points);
 			Call(vault, "TakeDamage", 1000f);
-			Assert.AreEqual(50, Capacity);
-			Assert.AreEqual(75, Points);
+			Assert.AreEqual(100, Capacity);
+			Assert.AreEqual(150, Points);
 			Assert.AreEqual(0, Earn(3));
 			Assert.IsTrue((bool)Call(vault, "Repair"));
-			Assert.AreEqual(75, Capacity);
+			Assert.AreEqual(150, Capacity);
 		}
 
 		[UnityTest]
@@ -98,16 +98,16 @@ namespace PocketPlanet.PlayTests
 			Time.timeScale = 1;
 			GivePoints(0);
 			yield return Until(() => Get<int>(Gold, "Bars") == 0, 20);
-			GivePoints(10);
+			GivePoints(30);
 			yield return new WaitForSeconds(1);
-			Assert.That(Get<int>(Gold, "Bars"), Is.InRange(2, 9));
+			Assert.That(Get<int>(Gold, "Bars"), Is.InRange(5, 18));
 			GivePoints(500);
-			yield return Until(() => Get<int>(Gold, "Bars") == 50, 20);
+			yield return Until(() => Get<int>(Gold, "Bars") == 100, 20);
 			yield return new WaitForSeconds(1);
-			Assert.AreEqual(50, Get<int>(Gold, "Bars"));
+			Assert.AreEqual(100, Get<int>(Gold, "Bars"));
 			var vault = BuildVault(0);
-			yield return Until(() => (int)Call(Gold, "BarsIn", vault) == 25, 20);
-			Assert.AreEqual(50, Get<int>(Gold, "BarsInBank"));
+			yield return Until(() => (int)Call(Gold, "BarsIn", vault) == 50, 20);
+			Assert.AreEqual(100, Get<int>(Gold, "BarsInBank"));
 		}
 
 		[UnityTest]
