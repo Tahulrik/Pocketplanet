@@ -9,19 +9,22 @@ internal sealed class FireworkShow : MonoBehaviour
 {
     internal const float Reach = 4f;
     internal const int Strays = 2;
-    const int Rockets = 24;
-    const int Order = 31;
+    const int Rockets = 30;
+    const int Finale = 9;
+    const int BehindTheHouses = -10;
+    const int InFront = 31;
     const float LaunchSpread = 1.5f;
-    const float BurstSpread = 2.2f;
+    const float BurstSpread = 2.6f;
     const float RoofHeight = .5f;
-    static readonly Vector2 BetweenRockets = new(.5f, 1.1f);
-    static readonly Vector2 BurstHeight = new(1.9f, 3.3f);
+    static readonly Vector2 BetweenRockets = new(.45f, 1.1f);
+    static readonly Vector2 InTheFinale = new(.1f, .25f);
+    static readonly Vector2 BurstHeight = new(2.3f, 3.9f);
 
     readonly List<Firework> inFlight = new();
     readonly List<Building> nearby = new();
     PlanetFrame frame;
-    EffectMesh mesh;
-    Renderer picture;
+    EffectMesh tails;
+    EffectMesh bursts;
     float arc;
     bool goesWrong;
     bool wasEnjoyed;
@@ -34,8 +37,8 @@ internal sealed class FireworkShow : MonoBehaviour
         show.frame = frame;
         show.arc = arc;
         show.goesWrong = goesWrong;
-        show.mesh = EffectMesh.Create(show.transform, "Rockets", Order);
-        show.picture = show.mesh.GetComponent<Renderer>();
+        show.tails = EffectMesh.Create(show.transform, "Rockets", BehindTheHouses);
+        show.bursts = EffectMesh.Create(show.transform, "Bursts", InFront);
         return show;
     }
 
@@ -46,8 +49,9 @@ internal sealed class FireworkShow : MonoBehaviour
         untilLaunch -= Time.deltaTime;
         if (launched < Rockets && untilLaunch <= 0f)
         {
-            untilLaunch = Random.Range(BetweenRockets.x, BetweenRockets.y);
             Launch();
+            var pause = launched >= Rockets - Finale ? InTheFinale : BetweenRockets;
+            untilLaunch = Random.Range(pause.x, pause.y);
         }
         if (launched == Rockets && inFlight.Count == 0)
         {
@@ -59,14 +63,16 @@ internal sealed class FireworkShow : MonoBehaviour
 
     void Draw()
     {
-        picture.enabled = !PlanetDistricts.IsUnderground;
+        tails.gameObject.SetActive(!PlanetDistricts.IsUnderground);
+        bursts.gameObject.SetActive(!PlanetDistricts.IsUnderground);
         foreach (var firework in inFlight)
         {
             firework.Advance(Time.deltaTime);
-            firework.Draw(mesh);
+            firework.Draw(tails, bursts);
         }
         inFlight.RemoveAll(firework => firework.IsOver);
-        mesh.Present();
+        tails.Present();
+        bursts.Present();
     }
 
     void Launch()
