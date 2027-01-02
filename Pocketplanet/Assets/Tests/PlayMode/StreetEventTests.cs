@@ -52,6 +52,7 @@ namespace PocketPlanet.PlayTests
             var first = walkers[0];
             var home = Get<Component>(first, "HomeBuilding");
             Assert.IsTrue(Infect(first));
+            float health = Get<float>(Get<Component>(first, "stats"), "Health");
             Call(Infection(first), "KnockOut");
             Assert.AreEqual("Incapacitated", StatusOf(first));
             Assert.IsNotNull(Infection(first));
@@ -62,7 +63,8 @@ namespace PocketPlanet.PlayTests
             var record = Make("Saving.SavedValues");
             Call(first, "Save", record);
             Assert.AreEqual(1, Call(record, "Whole", "infection", 0));
-            Assert.AreEqual(0f, Call(record, "Number", "health", -1f));
+            Assert.AreEqual(health, Call(record, "Number", "health", -1f));
+            Assert.IsTrue((bool)Call(record, "Flag", "knockedOut"));
             Call(ward, "Tick", 2f);
             Assert.IsNull(Infection(first));
             Assert.AreEqual("Alive", StatusOf(first));

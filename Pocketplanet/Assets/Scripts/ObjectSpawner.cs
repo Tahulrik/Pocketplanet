@@ -109,7 +109,7 @@ public class ObjectSpawner : MonoBehaviour {
 		if (site == null)
 			return;
 		Spot = site.Find(PlanetPlane.FromScreen(SpawnFinger.ScreenPosition));
-		if (Spot.Fits && site.Build(Spot))
+		if (Spot.Fits && MayPlace() && site.Build(Spot))
 		{
 			GameHandler.Instance.SpendGamePoint(costScript.Cost);
 			GameHandler.Instance.Reserve.Take(prefab.name);
@@ -130,6 +130,13 @@ public class ObjectSpawner : MonoBehaviour {
 			return new BuriedSite(districts, room);
 		return new SurfaceSite(PocketPlanet.Planet.PlanetHost.Active.Planet, prefab, Release);
 	}
+
+	bool MayPlace() => currentType switch
+	{
+		EventCategory.Building => !StandingBuildings.Duplicate(prefab),
+		EventCategory.BlockMan => GodMode.Enabled && HeroIdentity.CanChoose,
+		_ => GodMode.Enabled
+	};
 
 	void Release(Vector2 position) => Released?.Invoke (currentType, position, prefab, true);
 

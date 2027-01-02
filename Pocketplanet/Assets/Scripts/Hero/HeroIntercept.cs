@@ -15,7 +15,7 @@ internal sealed class HeroIntercept
         if (target == null || !target.IsThreat)
             target = AlienShip.NearestThreat(hero.transform.position);
         if (target == null)
-            return StopZombie(hero);
+            return StopZombie(hero) || Rescue(hero);
         var point = target.Centre;
         if (Time.time < nextStrike)
             point += target.transform.right * Mathf.Sin(Mathf.PI * (nextStrike - Time.time) / hero.AttackCooldown);
@@ -35,6 +35,21 @@ internal sealed class HeroIntercept
             return false;
         if (FlyTo(hero.transform, patient.transform.position))
             patient.Sickness.KnockOut();
+        return true;
+    }
+
+    static bool Rescue(Citizen_Blockman hero)
+    {
+        if (MeteorImpact.Incoming is { } meteor)
+        {
+            if (FlyTo(hero.transform, meteor.transform.position))
+                meteor.ShootDown();
+            return true;
+        }
+        if (Disaster.Fire is not { } fire)
+            return false;
+        if (FlyTo(hero.transform, fire.Facade.bounds.center))
+            fire.StopFire();
         return true;
     }
 

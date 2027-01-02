@@ -43,23 +43,32 @@ internal sealed class BuildingArrival : MonoBehaviour
     internal static bool IsExpected(ArrivalGroup group) =>
         FindObjectsByType<Building>().Count(building => building.Ready) >= SmallestCity && Missing(group).Count > 0;
 
-    /// <summary>For the events menu. Only god mode may call it, even when all of them stand already.</summary>
-    internal static void Summon(ArrivalGroup group)
+    /// <summary>For the events menu.</summary>
+    internal static string Summon(ArrivalGroup group)
     {
-        if (GodMode.Enabled)
-            TryArrive(group);
+        if (!GodMode.Enabled)
+            return "Requires God mode";
+        if (TryArrive(group))
+            return null;
+        return Missing(group).Count == 0 ? "Already in the city or reserved" : "No room yet";
     }
 
     internal static bool TryArrive(ArrivalGroup group)
     {
         var missing = Missing(group);
-        var choices = missing.Count > 0 ? missing : group.Members;
-        return TryRaise(choices[Random.Range(0, choices.Count)]);
+        return missing.Count > 0 && TryRaise(missing[Random.Range(0, missing.Count)]);
     }
 
     static bool TryRaise(Arrival arrival)
     {
         var prefab = Resources.Load<GameObject>(arrival.Path);
+        if (prefab.TryGetComponent<AlienShip>(out _))
+        {
+            if (FindAirspace(prefab) is not { } sky)
+                return false;
+            Raise(arrival, prefab, sky);
+            return true;
+        }
         if (FindPlot(prefab) is { } plot)
             Raise(arrival, prefab, plot);
         else if (!prefab.TryGetComponent<ITemporaryBuilding>(out _))
@@ -82,10 +91,27 @@ internal sealed class BuildingArrival : MonoBehaviour
         var building = Instantiate(prefab).GetComponent<Building>();
         PlanetOccupant.On(building.gameObject, OccupantKind.Building).Settle(plot);
         WorldObjects.Targets.Add(building.gameObject);
-        arrival.Configure?.Invoke(building);
         ((IComesByItself)building).Appear();
         ArrivalNotice.Show(building, arrival.Title, arrival.Detail);
         Arrived?.Invoke();
+    }
+
+    static PlacementResult? FindAirspace(GameObject prefab)
+    {
+        var planet = PlanetHost.Active.Planet;
+        var footprint = PlanetFootprint.For(prefab);
+        var homes = Building_Normal_Residence.All;
+        float start = homes.Count > 0
+            ? Reach.ArcOf(homes[Random.Range(0, homes.Count)]) : Random.value * planet.Frame.Circumference;
+        var profile = planet.Surface.Profile;
+        for (int step = 0; step < profile.SampleCount; step++)
+        {
+            int offset = (step + 1) / 2 * (step % 2 == 0 ? -1 : 1);
+            var range = ArcRange.Centered(start + offset * profile.Spacing, footprint.Width, planet.Frame.Circumference);
+            if (!Reach.Land.IsSea(range.Center) && planet.Surface.Airspace.IsFree(range))
+                return new PlacementResult(PlacementReason.None, SurfaceRow.Front, range);
+        }
+        return null;
     }
 
     // Whatever needs a worker stands where residents can get to, as long as there is space.
@@ -93,9 +119,7 @@ internal sealed class BuildingArrival : MonoBehaviour
     {
         var planet = PlanetHost.Active.Planet;
         var footprint = PlanetFootprint.For(prefab);
-        var homes = Building_Normal_Residence.All;
-        float start = prefab.TryGetComponent<AlienShip>(out _) && homes.Count > 0
-            ? Reach.ArcOf(homes[Random.Range(0, homes.Count)]) : Random.value * planet.Frame.Circumference;
+        float start = Random.value * planet.Frame.Circumference;
         return (prefab.GetComponent<Building>().Posts > 0 ? planet.Placement.FindAnywhere(footprint, start, ResidentsReach()) : null)
             ?? planet.Placement.FindAnywhere(footprint, start);
     }

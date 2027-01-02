@@ -28,11 +28,10 @@ internal sealed class ArrivalGroup
         new Arrival("TimeMachine", "A time traveler is visiting", "Tap to take a look"));
 
     internal static readonly ArrivalGroup Aliens = new(25f,
-        new Arrival("AlienShip", "Visitors from space", "Two explorers are here to meet the city"));
+        new Arrival("AlienShip", "Visitors from space", "Four explorers have made their home in the sky"));
 
     internal static readonly ArrivalGroup Raid = new(50f,
-        new Arrival("AlienShip", "Hostile UFO", "Blockman and fighter jets can drive it off",
-            building => ((Buildings.AlienShip)building).BeginRaid()));
+        new Arrival("Raider", "Hostile UFO", "Heroes and fighter jets can drive it off"));
 
     internal static readonly IReadOnlyList<ArrivalGroup> All = new[] { Robot, CleanPlants, Attractions, Circus, CleanFactories, TimeTraveler, Aliens, Raid };
 

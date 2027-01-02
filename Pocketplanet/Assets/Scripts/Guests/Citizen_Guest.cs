@@ -53,6 +53,8 @@ namespace Citizens
 
 		internal void BeginStay()
 		{
+			if (home is AlienShip ship)
+				ship.Beam(this, true);
 			if (!Leads)
 				return;
 			BringLuck();
@@ -175,6 +177,8 @@ namespace Citizens
 
 		void CountDown()
 		{
+			if (home is AlienShip && home.Stands)
+				return;
 			if (IsStaying && Leads)
 			{
 				float before = SecondsLeft;

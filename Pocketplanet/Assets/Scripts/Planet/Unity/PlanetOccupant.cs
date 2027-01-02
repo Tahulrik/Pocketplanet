@@ -4,6 +4,8 @@ using UnityEngine.Rendering;
 
 namespace PocketPlanet.Planet
 {
+    public interface IHoveringBuilding { }
+
     public class PlanetOccupant : MonoBehaviour, IPlanetOccupant, IShoreOccupant
     {
         // Half as wide as the narrowest building.
@@ -85,7 +87,8 @@ namespace PocketPlanet.Planet
             if (IsReserved || !placement.IsValid)
                 return false;
             var planet = PlanetHost.Active.Planet;
-            var rowTrack = placement.Overlaps ? planet.Surface.Overlays(placement.Row)
+            var rowTrack = TryGetComponent<IHoveringBuilding>(out _) ? planet.Surface.Airspace
+                : placement.Overlaps ? planet.Surface.Overlays(placement.Row)
                 : placement.OnMountain ? planet.Surface.Slopes(placement.Row) : planet.Surface.Row(placement.Row);
             if (placement.DeepFoundation)
             {
@@ -128,6 +131,13 @@ namespace PocketPlanet.Planet
         {
             track = rowTrack;
             row = surfaceRow;
+            if (TryGetComponent<IHoveringBuilding>(out _))
+            {
+                if (!TryGetComponent<SortingGroup>(out var ship))
+                    ship = gameObject.AddComponent<SortingGroup>();
+                ship.sortingOrder = 32;
+                return;
+            }
             if (GetComponent<IStandsAcrossLayers>() != null)
             {
                 StandAcrossLayers();

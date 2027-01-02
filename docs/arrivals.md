@@ -15,10 +15,10 @@
 
 ## Visitors from space
 
-Both ships use the temporary placement rules. They prefer to hover near homes. While either ship is present, another does not arrive by chance. God mode offers both events.
+Each saucer occupies a slot in the air near homes. The two ships can coexist. Each is unique and the ground underneath stays available. God mode offers both events. The same uniqueness checks cover reserved special buildings, construction and completed buildings.
 
-- **Alien visit** has a 1 in 25 chance at its minute check. Luma and Orbi visit for four minutes. Each explorer gives residents they meet 5 happiness. Tap the ship to see its flight deck. The ship waits for both guests to leave.
+- **Alien visit** has a 1 in 25 chance at its minute check. Luma, Orbi, Pico and Vela live aboard the mint saucer. They beam down and back up while it hovers over the landing site. Meeting an explorer gives 5 happiness. The explorers use laser pistols to subdue zombies and fight Blockzilla. Tap the ship to see the flight deck. It stays until destroyed or demolished, when all four leave.
 - **UFO raid** has a 1 in 50 chance at its check. The ship stays 48 seconds and warns for three seconds before each of four attacks. The first and third try to abduct an exposed resident. The other attacks and those without an eligible pedestrian fire a laser for 25 building damage. A resident who gets to safety during the warning escapes. Protect city prevents both attacks.
-- A free Blockman or a piloted fighter jet can drive the UFO off. Two punches or four ordinary missiles deplete its 16 hull points. The ship remembers its hull, time and attacks used in a save. A pending shot gives a fresh warning on load.
+- Blockman, Blockwoman, Count Blockula and piloted fighter jets can drive off the dark red raider. Two superhero punches or four ordinary missiles deplete its 16 hull points. The ship remembers its hull, time and attacks used in a save. A pending shot gives a fresh warning on load.
 
 Run `python AgentScripts/make-alien-visit.py` from `Pocketplanet/` to rebuild the ship, sign and guest art.

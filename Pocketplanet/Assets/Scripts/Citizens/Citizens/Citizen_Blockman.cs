@@ -18,9 +18,11 @@ public class Citizen_Blockman : CitizenBehaviour, IMonsterRival {
 	public float currentOrbitDistance = 0;
 	public float AttackCooldown = 2;
 	public float AttackDamage = 60f;
-	Vector3 startPosition;
+	float takeoff;
 
 	public BlockZillaBehaviour currentTarget;
+	internal HeroIdentity Identity { get; set; }
+	internal bool CanRetire => !fighting && !endingfight && knockout != null && !knockout.IsOut;
 	BlockmanPunches punches;
 	BlockmanDepth depth;
 	BlockmanAttacks attacks;
@@ -59,11 +61,12 @@ public class Citizen_Blockman : CitizenBehaviour, IMonsterRival {
 		Planet.PlaceObjectOnSurface (gameObject);
 		Planet.RotateObjectToSurface (gameObject);
 		RegisterAsAirborne ();
-		startPosition = gameObject.transform.position + transform.up * 2;
-
-		gameObject.transform.position = startPosition;
-
-		currentOrbitDistance = Vector3.Distance (gameObject.transform.position, Planet.PlanetObject.transform.position);
+		var start = transform.position + transform.up * 2;
+		currentOrbitDistance = Vector3.Distance(start, Planet.PlanetObject.transform.position);
+		if (Identity == null)
+			transform.position = start;
+		else
+			takeoff = 2;
 
 		depth = gameObject.AddComponent<BlockmanDepth>();
 		depth.Follow(transform.GetChild(0), anim.transform);
@@ -107,7 +110,11 @@ public class Citizen_Blockman : CitizenBehaviour, IMonsterRival {
 
 
 		Vector3 previous = transform.position;
-		if (moveIdle) {
+		if (takeoff > 0) {
+			float rise = Mathf.Min(takeoff, RunningSpeed * Time.deltaTime);
+			transform.position += transform.up * rise;
+			takeoff -= rise;
+		} else if (moveIdle) {
 			if (!intercept.Pursue(this))
 				MoveIdle (CurrentMoveSpeed);
 			if (stats.Health < stats.MaxHealth)

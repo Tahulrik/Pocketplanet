@@ -246,7 +246,7 @@ namespace Buildings
 			}
 		}
 
-		public void Kill(){
+		public virtual void Kill(){
 			if (destroyed || !CanBeDemolished)
 				return;
 			if (IsAbandoned)

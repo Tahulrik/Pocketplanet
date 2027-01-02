@@ -70,7 +70,7 @@ namespace Citizens.Actions{
 
 		bool CanListen() => listener != null && !listener.inBuilding && !listener.Travel.Riding &&
 			listener is not Citizen_Civilian { Sickness: not null } &&
-			listener.CurrentAction is not (HomeVisit or WorkVisit or SeekShelter or { actionPaused: true });
+			listener.CurrentAction is not (HeroDuty or HomeVisit or WorkVisit or SeekShelter or { actionPaused: true });
 
 		void WalkToSpot()
 		{

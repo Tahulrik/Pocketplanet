@@ -23,7 +23,8 @@ namespace Citizens.Actions
             if (actionPaused || station == null)
                 return;
             if (Target != null && Target.Sickness is { OnFoot: true } illness
-                && Reach.IsWithinWalk(station, Target, station.ServiceRange + 1))
+                && (station is CallStation ? Buildings.CrewRoute.Allows(station, Self, Target)
+                    : Reach.IsWithinWalk(station, Target, station.ServiceRange + 1)))
             {
                 if (Vector2.Distance(Self.transform.position, Target.transform.position) > .4f)
                 {

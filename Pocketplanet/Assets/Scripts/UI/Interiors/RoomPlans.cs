@@ -87,7 +87,7 @@ internal static class RoomPlans
 		Add(plans, new[] { Ground(30, 395), Ground(705, 1070) }, "Casino", "Casino2");
 		Add(plans, new[] { Ground(330, 695), Ground(1005, 1370) }, "Casino3");
 		Add(plans, new[] { Ground(50, 500), Ground(820, 1270) }, "Circus");
-		Add(plans, new[] { Ground(210, 990) }, "AlienShip");
+		Add(plans, new[] { Ground(210, 990) }, "AlienShip", "Raider");
 		Add(plans, new[] { Ground(100, 860), Upstairs(100, 860) }, "BlockulaMansion");
 		Add(plans, new[] { Ground(670, 840), Ground(1000, 1170) }, "Zoo");
 		foreach (var (name, side) in new[] { ("ThemePark", 0), ("ThemePark2", 0), ("ThemePark3", 0) })

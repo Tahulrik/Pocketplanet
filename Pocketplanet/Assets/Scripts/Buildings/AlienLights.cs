@@ -12,12 +12,15 @@ namespace Buildings
         readonly Transform hull;
         readonly EffectMesh lamps;
         readonly EffectMesh beam;
+        int lastBlink = -1;
 
         internal AlienLights(AlienShip ship, Transform hull)
         {
             this.ship = ship;
             this.hull = hull;
             lamps = EffectMesh.Create(hull, "Running lights", ship.Facade.sortingOrder + 3);
+            if (!ship.Hostile)
+                return;
             beam = EffectMesh.Create(ship.transform, "Transport beam", 30);
             var group = beam.gameObject.AddComponent<UnityEngine.Rendering.SortingGroup>();
             group.sortAtRoot = true;
@@ -26,21 +29,39 @@ namespace Buildings
 
         internal void Show(float age, AlienRaid raid)
         {
-            Color32 tint = raid == null ? Mint : Red;
+            int blink = (int)(age * 8);
+            if (lastBlink != blink)
+            {
+                lastBlink = blink;
+                Blink(blink, raid == null ? Mint : Red);
+            }
+            if (beam == null)
+                return;
+            if (raid?.Target is { } aim)
+                Cast(aim, raid.Tractor ? Mint : Red, raid.Tractor, raid.Firing, age);
+            beam.Present();
+        }
+
+        void Blink(int step, Color32 tint)
+        {
+            int bright = Mathf.Clamp(Mathf.RoundToInt(GameHandler.Instance.Mood.Average / 20f) + 5, 1, 10);
+            Color32 trim = ship.Wealth.Level switch
+            {
+                WealthLevel.Wealthy => new Color32(255, 195, 72, 255),
+                WealthLevel.Comfortable => new Color32(238, 210, 154, 255),
+                WealthLevel.Poor => new Color32(140, 101, 96, 255),
+                WealthLevel.Abysmal => new Color32(97, 70, 65, 255),
+                _ => new Color32(153, 170, 197, 255)
+            };
             for (int i = 0; i < 10; i++)
             {
                 float offset = (i < 5 ? i - 6 : i - 3) * .084f;
+                lamps.Block(new Vector2(offset, .283f), .077f, .014f, trim);
                 lamps.Block(new Vector2(offset, .245f), .047f, .022f,
-                    (i + (int)(age * 8)) % 5 == 0 ? Core : tint);
+                    (i + step) % 10 < bright ? tint : new Color32(88, 98, 125, 255));
             }
             lamps.Block(new Vector2(0, .018f), .17f, .025f, tint);
             lamps.Present();
-
-            if (raid?.Target is { } aim)
-                Cast(aim, raid.Tractor ? Mint : Red, raid.Tractor, raid.Firing, age);
-            else if (raid == null && age < 3)
-                Cast(ship.transform.position, Mint, true, false, age);
-            beam.Present();
         }
 
         void Cast(Vector3 aim, Color32 color, bool tractor, bool firing, float age)

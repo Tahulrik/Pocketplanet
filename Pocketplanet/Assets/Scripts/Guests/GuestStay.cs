@@ -8,6 +8,7 @@ internal sealed class GuestStay
     readonly List<Citizen_Guest> party = new();
     readonly HashSet<CitizenBehaviour> met = new();
     readonly HashSet<Building> seen = new();
+    int contacts;
 
     internal HashSet<string> Visited { get; } = new();
     internal float SecondsLeft { get; set; }
@@ -35,7 +36,13 @@ internal sealed class GuestStay
     internal bool HasMet(CitizenBehaviour person) => met.Contains(person);
     internal bool HasSeen(Building building) => seen.Contains(building);
     /// <summary>False when they, or whoever came with them, were there already.</summary>
-    internal bool TrySee(Building building) => seen.Add(building);
+    internal bool TrySee(Building building)
+    {
+        if (!seen.Add(building))
+            return false;
+        ForgetDepartures();
+        return true;
+    }
 
     /// <summary>False when they know each other already.</summary>
     internal bool TryMeet(CitizenBehaviour person)
@@ -43,6 +50,16 @@ internal sealed class GuestStay
         if (!met.Add(person))
             return false;
         Meetings++;
+        ForgetDepartures();
         return true;
+    }
+
+    void ForgetDepartures()
+    {
+        if (++contacts < 64)
+            return;
+        contacts = 0;
+        met.RemoveWhere(person => person == null);
+        seen.RemoveWhere(place => place == null);
     }
 }

@@ -218,6 +218,7 @@ public class CameraController : MonoBehaviour
 
     /// <summary>Also while an overview is open that comes back to them.</summary>
     internal bool IsFollowing(Transform subject) => followTarget == subject || beforeOverview != null && followedBefore == subject;
+    internal bool WatchingNow(Transform subject) => !inOverview && followTarget == subject;
 
     public void StopFollowing()
     {

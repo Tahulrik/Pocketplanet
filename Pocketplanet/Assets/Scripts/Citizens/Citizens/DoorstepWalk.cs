@@ -32,6 +32,11 @@ namespace Citizens
 		/// <summary>Call while they are still visible in the street.</summary>
 		internal static void In(CitizenBehaviour person, Building building)
 		{
+			if (building is AlienShip ship)
+			{
+				ship.Beam(person, false);
+				return;
+			}
 			if (Begin(person, building) is { } walk)
 				walk.StartCoroutine(walk.GoIn());
 		}
@@ -39,6 +44,11 @@ namespace Citizens
 		/// <summary>Call once they are back in the street. They wait, unseen, until their copy has come out.</summary>
 		internal static void Out(CitizenBehaviour person, Building building)
 		{
+			if (building is AlienShip ship && ship != null)
+			{
+				ship.Beam(person, true);
+				return;
+			}
 			if (Begin(person, building) is not { } walk)
 				return;
 			walk.waiting = person;

@@ -205,9 +205,11 @@ public abstract partial class EmergencyStation : Building_PublicService, ICovers
 
 	protected void AnswerOutbreak()
 	{
-		if (!HasFreeCrew || ZombieSickness.Nearest(transform.position, ServiceRange, this) is not { } target)
+		if (!HasFreeCrew || ZombieSickness.Nearest(transform.position, float.PositiveInfinity, this) is not { } target)
 			return;
+		var vehicle = this is CallStation ? CrewRoute.Find(this, Fleet, target).Vehicle : null;
 		var officer = TakeCrewMember().GetComponent<CitizenBehaviour>();
+		vehicle?.GiveTo(officer);
 		officer.CurrentAction = new Citizens.Actions.SubdueZombie(officer, this, target);
 	}
 

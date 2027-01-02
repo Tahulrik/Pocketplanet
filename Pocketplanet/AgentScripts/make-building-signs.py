@@ -14,6 +14,14 @@ def alien(c):
 
 symbols["Alien"] = alien
 
+def raider(c):
+    c.polygon([(2,4),(12,8),(21,4),(19,15),(12,21),(4,15)], icons.RED)
+    c.polygon([(4,8),(10,11),(10,13),(6,12)], icons.INK)
+    c.polygon([(20,8),(14,11),(14,13),(18,12)], icons.INK)
+    c.rect(10,16,14,17,icons.WINE)
+
+symbols["Raider"] = raider
+
 def blockula(c):
     c.polygon([(1,5),(8,9),(9,6),(12,9),(15,6),(16,9),(22,5),(21,15),(16,14),(12,19),(8,14),(2,15)], icons.ROSE)
     c.rect(10,11,10,12,icons.WHITE)

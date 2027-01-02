@@ -6,45 +6,104 @@ using UnityEngine;
 
 namespace Buildings
 {
-    public sealed class AlienShip : Building, ILandmark, ITemporaryBuilding, IGuestHome, IShapesItsGround
+    public sealed class AlienShip : Building, ILandmark, IComesByItself, IGuestHome, IHoveringBuilding, IAircraft
     {
-        const float VisitSeconds = 240f;
         const float RaidSeconds = 48f;
         const float Hull = 16f;
         static readonly List<AlienShip> ships = new();
         readonly List<Citizen_Guest> crew = new();
-        float left = VisitSeconds;
+        float left;
         float hull = Hull;
-        bool expected = true;
+        bool settled;
+        [SerializeField] bool raider;
         AlienRaid raid;
         Transform saucer;
         AlienLights lights;
         float age;
 
-        internal bool Hostile => raid != null;
-        internal bool IsThreat => Hostile && Ready && hull > 0 && left > 0 && !CitySaver.IsLoading;
+        internal bool Hostile => raider;
+        internal bool IsThreat => Hostile && Ready && saucer != null && hull > 0 && left > 0 && !CitySaver.IsLoading;
         internal Vector3 Centre => saucer.TransformPoint(Vector3.up * .22f);
         internal Vector3 Lens => saucer.position;
         internal string Report => Hostile
             ? $"UFO raid · {left:0}s\nHull {hull:0} / {Hull:0}\n{raid.Report}"
-            : $"Friendly visit · {left:0}s\nMeeting an explorer gives +5 happiness";
+            : $"Airborne home · {crew.Count} / 4 explorers\nLaser pistols defend the city\nMeeting an explorer gives +5 happiness";
         protected override bool CanBurn => false;
         internal override bool TakesDamage => false;
         internal override bool CanMove => false;
-        internal override bool CanBeDemolished => false;
+        internal override bool CanBeDemolished => !Hostile;
         public override bool IsOperational => Ready;
 
         Building IGuestHome.Building => this;
         InteriorRoom IGuestHome.Room => InteriorRooms[0];
         Citizen_Guest IGuestHome.Guest => crew.Find(person => person != null);
-        bool IGuestHome.Stands => this != null && Ready && left > 0;
+        bool IGuestHome.Stands => this != null && Ready && !Hostile;
         bool IGuestHome.LetsIn => Ready && !Hostile;
-        float IGuestHome.VisitSeconds => left;
-        void IGuestHome.CheckIn(Citizen_Guest guest) => crew.Add(guest);
-        void IGuestHome.CheckOut(Citizen_Guest guest) { }
+        void IGuestHome.CheckIn(Citizen_Guest guest)
+        {
+            crew.Add(guest);
+            guest.gameObject.AddComponent<AlienPistol>();
+        }
 
-        void OnEnable() => ships.Add(this);
-        void OnDisable() => ships.Remove(this);
+        void IGuestHome.CheckOut(Citizen_Guest guest) => crew.Remove(guest);
+        internal bool HasExplorer(string key) => crew.Exists(guest => guest != null && guest.name == key);
+
+        Vector2? IAircraft.InTheAir => Ready && !Hostile && saucer != null && !CitySaver.IsLoading ? Centre : null;
+        void IAircraft.Strike() => BringDown();
+        void IAircraft.BringDown() => BringDown();
+
+        void BringDown()
+        {
+            if (Ready && !Hostile && !GodMode.ProtectCity)
+                Kill();
+        }
+
+        public override void Kill()
+        {
+            if (Ready && !Hostile)
+                Vanish();
+        }
+
+        internal void Beam(CitizenBehaviour person, bool down)
+        {
+            if (this == null || !Ready || Hostile)
+                return;
+            if (down && person is Citizen_Guest guest)
+            {
+                float landing = Reach.ArcOf(this) + (crew.IndexOf(guest) - 1.5f) * .17f;
+                if (Reach.Land.SameLand(Reach.ArcOf(this), landing))
+                    person.transform.position = Reach.Frame.ToWorld(new PlanetCoord(landing, 0));
+            }
+            AlienTransport.Begin(this, person, down);
+        }
+
+        void OnEnable()
+        {
+            if (Hostile && raid == null)
+                BeginRaid();
+            ships.Add(this);
+            AirTraffic.Enter(this);
+            OnDestroyed += LeaveShip;
+        }
+
+        void OnDisable()
+        {
+            ships.Remove(this);
+            AirTraffic.Leave(this);
+            OnDestroyed -= LeaveShip;
+        }
+
+        void LeaveShip(GameObject lost)
+        {
+            if (lost != gameObject || Hostile)
+                return;
+            Military.Blast.At(Centre, .46f, 4001);
+            foreach (var guest in crew)
+                if (guest != null)
+                    guest.LeaveAtOnce();
+            crew.Clear();
+            PeopleInside.Clear();
+        }
 
         internal static AlienShip NearestThreat(Vector3 from)
         {
@@ -65,9 +124,9 @@ namespace Buildings
 
         void IComesByItself.Appear() => CityAudio.Current?.At(CityCue.Dock, transform.position, .25f, 1f);
 
-        internal void BeginRaid()
+        void BeginRaid()
         {
-            expected = false;
+            raider = true;
             left = RaidSeconds;
             raid = new AlienRaid(this);
         }
@@ -83,14 +142,18 @@ namespace Buildings
         {
             if (!Ready || CitySaver.IsLoading || Hostile && CityInterior.IsOpen)
                 return;
-            if (expected)
-            {
-                expected = false;
-                GuestArrival.ReceiveOwners(this);
-            }
             age += Time.deltaTime;
+            if (!Hostile)
+            {
+                if (!settled)
+                {
+                    settled = true;
+                    GuestArrival.ReceiveOwners(this);
+                }
+                return;
+            }
             left = Mathf.Max(0, left - Time.deltaTime);
-            if (left <= 0 && !CityInterior.IsOpen && (Hostile || crew.TrueForAll(person => person == null)))
+            if (left <= 0)
             {
                 Vanish();
                 return;
@@ -102,7 +165,7 @@ namespace Buildings
         {
             if (!Ready || CitySaver.IsLoading)
                 return;
-            saucer.localPosition = Vector3.up * (.95f + .035f * Mathf.Sin(age * 2.4f));
+            saucer.localPosition = new Vector3(.16f * Mathf.Sin(age * .48f), 1.25f + .06f * Mathf.Sin(age * 1.7f), 0);
             lights.Show(age, raid);
         }
 
@@ -120,10 +183,9 @@ namespace Buildings
 
         private protected override void SaveUpgrades(SavedValues to)
         {
-            to.Set("visitLeft", left);
-            to.Set("crewExpected", expected);
             if (!Hostile)
                 return;
+            to.Set("visitLeft", left);
             to.Set("hull", hull);
             raid.Save(to);
         }
@@ -136,7 +198,6 @@ namespace Buildings
                 hull = from.Number("hull");
                 raid.Load(from);
             }
-            expected = from.Flag("crewExpected");
             left = from.Number("visitLeft", left);
         }
     }

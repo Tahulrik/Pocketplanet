@@ -33,7 +33,7 @@ internal static class StreetEvents
                 continue;
             if (person.Wolf != null)
                 return null;
-            if (person.Sickness == null && Random.Range(0, ++seen) == 0)
+            if (person.Sickness == null && !person.TryGetComponent<HeroIdentity>(out _) && Random.Range(0, ++seen) == 0)
                 selected = person;
         }
         if (selected == null)

@@ -8,11 +8,12 @@ internal sealed class HeroProgress
 
     internal int Days { get; private set; }
     internal bool IsEarned => Days >= HeroRules.Days;
+    internal int Heroes => Math.Min(2, Days / HeroRules.Days);
 
     internal void Count(DateTime today)
     {
         int day = today.Year * 10000 + today.Month * 100 + today.Day;
-        if (IsEarned || day == lastDay)
+        if (Heroes == 2 || day == lastDay)
             return;
         lastDay = day;
         Days++;

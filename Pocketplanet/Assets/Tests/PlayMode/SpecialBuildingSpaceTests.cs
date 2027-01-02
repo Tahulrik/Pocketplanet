@@ -50,7 +50,7 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator AFullPlanetStillGetsTwoVisitorsFromSpace()
+		public IEnumerator AFullPlanetHasRoomForOneHoveringHomeAndFourExplorers()
 		{
 			yield return StreetOfHomes();
 			FullPlanet.Fill();
@@ -58,9 +58,15 @@ namespace PocketPlanet.PlayTests
 			yield return null;
 			yield return null;
 			var ship = Find("Buildings.AlienShip");
-			Assert.IsTrue(ship.GetComponent<PlanetOccupant>().Overlaps);
+			Assert.IsTrue(PlanetHost.Active.Planet.Surface.Airspace.TryGetRange(ship.GetComponent<PlanetOccupant>(), out _));
+			Assert.IsFalse(Arrives("Aliens"));
 			Assert.AreEqual(0, Waiting("AlienShip"));
-			Assert.AreEqual(2, People("Citizen_Guest").Count(person => person.name.StartsWith("Alien_")));
+			Assert.AreEqual(4, People("Citizen_Guest").Count(person => person.name.StartsWith("Alien_")));
+			Call(ship, "Kill");
+			yield return null;
+			yield return null;
+			Assert.IsFalse(People("Citizen_Guest").Any(person => person.name.StartsWith("Alien_")));
+			Assert.IsTrue(IsMissing("Aliens"));
 		}
 
 		[UnityTest]
@@ -134,6 +140,7 @@ namespace PocketPlanet.PlayTests
 			Assert.IsFalse(IsShown("RobotHangar"));
 			FullPlanet.Fill();
 			Assert.IsTrue(Arrives("Robot"));
+			Assert.IsFalse(Arrives("Robot"));
 			yield return null;
 			yield return null;
 			Assert.IsNull(Find("Buildings.RobotHangar"));

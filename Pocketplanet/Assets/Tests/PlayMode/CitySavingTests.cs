@@ -65,13 +65,26 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator AReturningSaucerKeepsItsTwoGuests()
+		public IEnumerator TheHeroKeepsTheirDiscoveredIdentity()
+		{
+			yield return StreetOfHomes();
+			var person = People("Citizen_Civilian").First();
+			var role = Call(GameType("HeroIdentity"), "Assign", person, true);
+			var title = Get<string>(role, "Title");
+			yield return SaveAndOpen();
+			var loaded = Object.FindObjectsByType(GameType("HeroIdentity")).Single();
+			Assert.AreEqual(title, Get<string>(loaded, "Title"));
+			Assert.IsTrue(Get<bool>(loaded, "Known"));
+		}
+
+		[UnityTest]
+		public IEnumerator AReturningSaucerKeepsItsFourGuests()
 		{
 			yield return Build("AlienShip", Middle(Here) + 2f);
 			yield return SaveAndOpen();
 			yield return null;
 			Assert.IsFalse(Get<bool>(Reopened("AlienShip"), "Hostile"));
-			Assert.AreEqual(2, People("Citizen_Guest").Count(guest => guest.name.StartsWith("Alien_")));
+			Assert.AreEqual(4, People("Citizen_Guest").Count(guest => guest.name.StartsWith("Alien_")));
 		}
 
 		[UnityTest]
@@ -82,7 +95,7 @@ namespace PocketPlanet.PlayTests
 			yield return Until(() => person.transform.GetChild(0).gameObject.activeInHierarchy, 10);
 			Assert.IsTrue((bool)Call(GameType("BuildingArrival"), "TryArrive", Get<object>(GameType("ArrivalGroup"), "Raid")));
 			yield return null;
-			var ship = Reopened("AlienShip");
+			var ship = Reopened("Raider");
 			Put(person, ArcOf(ship));
 			int before = People("Citizen_Civilian").Length;
 			var raid = Get<object>(ship, "raid");
@@ -91,7 +104,7 @@ namespace PocketPlanet.PlayTests
 			yield return SaveAndOpen();
 			yield return null;
 			Assert.AreEqual(before - 1, People("Citizen_Civilian").Length);
-			Assert.AreEqual(1, Get<int>(Get<object>(Reopened("AlienShip"), "raid"), "shots"));
+			Assert.AreEqual(1, Get<int>(Get<object>(Reopened("Raider"), "raid"), "shots"));
 			Assert.IsFalse(People("Citizen_Guest").Any(guest => guest.name.StartsWith("Alien_")));
 		}
 

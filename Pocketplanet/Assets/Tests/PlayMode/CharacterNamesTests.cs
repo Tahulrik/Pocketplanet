@@ -56,14 +56,11 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator BlockmanIsNotNamedAfterARandomCitizen()
+		public IEnumerator TheHeroNameMatchesTheResident([Values(0, 1)] int gender)
 		{
-			var category = Enum.Parse(GameType("EventCategory"), "BlockMan");
-			GameType("EventHandler").GetMethod("TriggerBlockman", BindingFlags.Public | BindingFlags.Static)
-				.Invoke(null, new[] { category, Vector2.up * 2f, Resources.Load<GameObject>("Events/Blockman"), true });
+			var hero = TestTown.FlyOut(Vector2.up * 2f, gender);
 			yield return null;
-			var hero = (Component)Object.FindAnyObjectByType(GameType("Citizen_Blockman"));
-			CollectionAssert.Contains(new[] { "Blockman", "Blockwoman" }, NameOf(hero.gameObject));
+			Assert.AreEqual(gender == 0 ? "Blockman" : "Blockwoman", NameOf(hero.gameObject));
 		}
 
 		static bool IsBonus(GameObject prefab)

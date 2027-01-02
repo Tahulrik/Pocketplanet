@@ -1,10 +1,16 @@
-# Blockman
+# Blockman and Blockwoman
 
-Blockman is the greatest reward in the game. His card is in the Events menu, available only in God mode.
+Each hero is an existing resident. The city can have one man who becomes Blockman and one woman who becomes Blockwoman. The **Blockman** card in God mode's Events drawer chooses a resident for an available role. Dropping it with no eligible resident costs nothing.
 
-- **How a city earns him:** at least 20 working buildings, an average happiness of 80 and an average wealth of 75, on 7 different days. The days don't have to follow each other, and one check that succeeds is enough for a day. Happiness that high needs a budget that was kept for a while, so he rewards the budget above all. Wealth that high needs about half of the homes and workplaces at level 3 and the rest at level 2.
-- **He stays.** A city that has earned him keeps him, whatever happens to it later, and gets him back each time it is opened. One placed in god mode is gone after closing the game.
-- **Skipped days count:** *Next bank day* in the debug menu lets the city count once more.
+- **Earn a hero** by reaching 20 ready buildings, 80 average happiness and 75 average wealth on seven different days. Fourteen qualifying days earn both roles. The days can be spread out. One successful check counts for the day.
+- **Residents keep their roles** across saves, including roles granted with the card. The city fills earned vacancies when an eligible resident is available. The card adds no qualifying days.
+- **Skipped days count.** *Next bank day* in the debug menu lets the city count once more.
 - **Cheats don't count.** Days with God mode, Protect city, fixed happiness or fixed wealth do not count.
 
-All numbers are in `Assets/Scripts/Hero/HeroRules.cs`. `HeroArrival` checks the city and brings him, `HeroProgress` counts the days, `HeroPart` saves them. Tests switch `HeroArrival` off.
+## Discovering an identity
+
+A fire, incoming meteor, Blockzilla, hostile UFO or active zombie can call a hero into action. A resident free to respond looks for the nearest empty building on the same land. Each hero claims a separate building. If none is empty or the journey takes more than six seconds, the resident changes on the spot. After the danger passes the hero resumes civilian life.
+
+Follow a civilian through the change to see both names on both forms. Tapping the flying hero alone keeps the secret. Saves retain the discovery. The name editor changes only the civilian name.
+
+The thresholds are in `Assets/Scripts/Hero/HeroRules.cs`. `HeroArrival` checks the city, `HeroProgress` counts the days and `HeroPart` saves progress. The resident record stores the role and discovery.

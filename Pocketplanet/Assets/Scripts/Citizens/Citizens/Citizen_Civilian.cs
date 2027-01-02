@@ -75,7 +75,7 @@ namespace Citizens
 			gameObject.AddComponent<WealthOutfit>();
 
 			targetScript.SetValidTarget (true);
-			if (AwaitsSavedState)
+			if (AwaitsSavedState || Sickness != null)
 				return;
 
 

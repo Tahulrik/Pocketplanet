@@ -22,8 +22,7 @@ namespace PocketPlanet.PlayTests
 
 		Component SummonHero(float arc)
 		{
-			Event("TriggerBlockman", "BlockMan", "Events/Blockman", arc);
-			return Only("Citizen_Blockman");
+			return TestTown.FlyOut(Frame.ToWorld(new PlanetCoord(arc, 0)));
 		}
 
 		void Event(string trigger, string category, string prefab, float arc) =>

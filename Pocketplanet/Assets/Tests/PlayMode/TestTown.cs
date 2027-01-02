@@ -18,6 +18,14 @@ namespace PocketPlanet.PlayTests
 		}
 
 		public static AsyncOperation LoadNewGame() => Load("New Game");
+
+		public static Component FlyOut(Vector2 position, int gender = 0)
+		{
+			var fly = Type.GetType("EventHandler, Assembly-CSharp", true).GetMethod("FlyOut",
+				System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+			var slot = Enum.ToObject(fly.GetParameters()[2].ParameterType, gender);
+			return (Component)fly.Invoke(null, new object[] { Resources.Load<GameObject>("Events/Blockman"), position, slot });
+		}
 	}
 }
 #endif

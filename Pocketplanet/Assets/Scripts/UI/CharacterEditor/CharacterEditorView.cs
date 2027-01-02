@@ -87,7 +87,7 @@ internal sealed class CharacterEditorView
 	{
 		figure.Draw();
 		if (!name.IsTyping)
-			name.Show(CharacterNames.Of(person.gameObject));
+			name.Show(CharacterNames.Ordinary(person.gameObject));
 		age.Show(style.Age);
 		panel.Refresh();
 	}

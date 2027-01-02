@@ -34,6 +34,7 @@ namespace Citizens
     internal sealed class Fright
     {
         float safeUntil;
+        float safeFromWolf;
         float runUntil;
         float away;
 
@@ -52,12 +53,13 @@ namespace Citizens
                     || (person.transform.position - place).sqrMagnitude > .81f || !InStreet(person))
                     continue;
                 var fear = person.Fear ??= new Fright();
-                if (Time.time < fear.safeUntil)
+                if (Time.time < (flee ? fear.safeFromWolf : fear.safeUntil))
                     continue;
                 fear.safeUntil = Time.time + 30;
                 person.mood.Suffer(flee ? 8 : 3);
                 if (!flee)
                     continue;
+                fear.safeFromWolf = fear.safeUntil;
                 fear.away = Mathf.Sign(ArcRange.SignedDelta(Reach.Frame.ToCoord(place).Arc, Reach.ArcOf(person), Reach.Frame.Circumference));
                 fear.runUntil = Time.time + 2;
             }

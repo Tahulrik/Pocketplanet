@@ -17,6 +17,11 @@ namespace Citizens
 			to.Set("health", stats.Health);
 			Sickness?.Save(to);
 			to.Set("werewolf", Wolf != null);
+			if (TryGetComponent<HeroIdentity>(out var hero))
+			{
+				to.Set("hero", true);
+				to.Set("revealed", hero.Known);
+			}
 			to.Set("rest", Mathf.Max(0f, RestedAt - Time.time));
 			to.Set("errands", errands);
 			to.Set("atHome", inBuilding && CurrentAction is HomeVisit);
@@ -38,6 +43,8 @@ namespace Citizens
 				ZombieSickness.Restore(this, from);
 			else if (from.Flag("werewolf"))
 				Wolf = new Werewolf(this);
+			else if (from.Flag("hero"))
+				HeroIdentity.Assign(this, from.Flag("revealed"));
 			LoadHealth(from);
 		}
 
@@ -47,6 +54,8 @@ namespace Citizens
 			float health = from.Number("health", stats.MaxHealth);
 			stats.Health = Mathf.Min(health > 0f || Sickness != null ? health : stats.MaxHealth * WakingShare, stats.MaxHealth);
 			stats.CheckHealthStatus();
+			if (Sickness != null && from.Flag("knockedOut"))
+				stats.Sedate();
 			stats.CallForHelp();
 		}
 

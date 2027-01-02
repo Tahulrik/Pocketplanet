@@ -33,7 +33,7 @@ namespace Buildings
 		public static void Follow(Building building)
 		{
 			var facade = building.Facade;
-			if (facade == null || facade.sprite == null || FacadeMap.For(facade.sprite.name) == null && building is not TimeMachine)
+			if (building is AlienShip || facade == null || facade.sprite == null || FacadeMap.For(facade.sprite.name) == null && building is not TimeMachine)
 				return;
 			var mood = building.gameObject.AddComponent<WindowMood>();
 			mood.building = building;

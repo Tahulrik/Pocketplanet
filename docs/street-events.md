@@ -6,7 +6,7 @@ The Events drawer in God mode can start these incidents. They can also start by 
 
 A normal outbreak infects one available pedestrian. A severe outbreak starts with up to three. Every case waits before it can spread, including the first. The delay is 45 seconds for normal cases and 15 for severe cases. The city limits are six and sixteen active cases respectively.
 
-Zombies have −100 happiness and seek nearby pedestrians instead of chatting. They keep their home and any post reserved by the player. Someone else can work their shift. Police and soldiers on foot can subdue a zombie in their service area. Heroes can intervene too. Paramedics take unconscious patients to the hospital. Recovery takes 15 seconds in a bed. A patient saved before completing treatment still needs hospital care on reload.
+Zombies have −100 happiness and seek nearby pedestrians instead of chatting. They keep their home and any post reserved by the player. Someone else can work their shift. Police and soldiers on foot can subdue a zombie in their service area. Heroes and alien explorers can intervene too. A knockout leaves the patient's health intact. Paramedics take unconscious patients to the hospital. Recovery takes 15 seconds in a bed. A patient saved before completing treatment still needs hospital care on reload.
 
 ## Night visitors
 

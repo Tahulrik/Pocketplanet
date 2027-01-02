@@ -6,6 +6,15 @@ public static class CharacterNames
 {
 	public static string Of(GameObject person)
 	{
+		if (person.TryGetComponent<Citizen_Blockman>(out var hero) && hero.Identity is { Known: true } owner)
+			return $"{owner.Title} · {owner.CivilianName}";
+		if (person.TryGetComponent<HeroIdentity>(out var identity) && identity.Known)
+			return $"{Ordinary(person)} · {identity.Title}";
+		return Ordinary(person);
+	}
+
+	internal static string Ordinary(GameObject person)
+	{
 		if (person.TryGetComponent<Citizens.CitizenStyle>(out var style) && style.ChosenName != null)
 			return style.ChosenName;
 		string key = person.name.Replace("(Clone)", "").Trim();

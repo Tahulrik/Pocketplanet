@@ -43,7 +43,8 @@ namespace Citizens
             && !person.isStunned && !person.Travel.Riding && person.Travel.Vehicle == null && !person.HiddenOnBridge
             && person.stats.CurrentStatus == Status.Alive && person.CurrentState == ActionState.Idle
             && person.CurrentAction is null or FreeTime { actionPaused: false } or WaitAction { actionPaused: false }
-            && person.transform.GetChild(0).gameObject.activeInHierarchy && person.HomeBuilding != null;
+            && person.transform.GetChild(0).gameObject.activeInHierarchy && person.HomeBuilding != null
+            && !person.TryGetComponent<HeroIdentity>(out _);
 
         internal static bool Infect(Citizen_Civilian person, bool severe)
         {
@@ -56,6 +57,7 @@ namespace Citizens
         internal void Save(SavedValues to)
         {
             to.Set("infection", severe ? 2 : 1);
+            to.Set("knockedOut", patient.stats.CurrentStatus == Status.Incapacitated);
             to.Set("cooldown", Mathf.Max(0, contagiousAt - Time.time));
         }
 
@@ -83,7 +85,7 @@ namespace Citizens
             float best = distance * distance;
             foreach (var infection in cases)
             {
-                if (!infection.OnFoot || station != null && (infection.HasPursuer || !Reach.IsWithinWalk(station, infection.patient, distance)))
+                if (!infection.OnFoot || station != null && (infection.HasPursuer || !infection.ReachableBy(station)))
                     continue;
                 float gap = (infection.patient.transform.position - place).sqrMagnitude;
                 if (gap >= best)
@@ -95,14 +97,15 @@ namespace Citizens
         }
 
         internal CitizenBehaviour Pursuer { get; set; }
+        bool ReachableBy(EmergencyStation station) => station is CallStation ? station.Serves(patient)
+            : Reach.IsWithinWalk(station, patient, station.ServiceRange);
         bool HasPursuer => Pursuer != null && Pursuer.Errand is SubdueZombie chase && chase.Target == patient;
 
         internal void KnockOut()
         {
             if (!OnFoot)
                 return;
-            patient.stats.Health = 0;
-            patient.stats.CheckHealthStatus();
+            patient.stats.Sedate();
             patient.stats.CallForHelp();
             ComicPunch.Show(patient.transform.position, patient.transform.up);
         }

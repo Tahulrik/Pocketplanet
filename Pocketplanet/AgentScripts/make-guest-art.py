@@ -463,6 +463,8 @@ def explorer(skin, shade, suit):
 
 GUESTS = (("Alien_Luma", "Luma", lambda: explorer((148,238,172), (72,194,158), (105,92,190))),
     ("Alien_Orbi", "Orbi", lambda: explorer((194,170,248), (140,107,205), (42,172,184))),
+    ("Alien_Vela", "Vela", lambda: explorer((132,220,253), (69,143,205), (226,101,132))),
+    ("Alien_Pico", "Pico", lambda: explorer((255,193,113), (215,127,81), (46,172,145))),
     ("Guest_Stella", "Stella Nova", singer), ("Guest_Goldie", "Goldie Penny", investor),
     ("Guest_Bolt", "Professor Bolt", engineer), ("Guest_Fern", "Fern Wilder", naturalist),
     ("Guest_Archie", "Archie Beam", architect), ("Guest_Pip", "Pip Longway", walker),
@@ -499,7 +501,7 @@ def save(name, shown, person):
 
 def preview(path):
     people = [pictures.read(os.path.join(FOLDER, name + ".png")) for name in ("Doctor Who 11", "Ninja_01")]
-    people += [draw().rows for _, _, draw in GUESTS[10:]] + [pictures.read(os.path.join(FOLDER, "Tronald Dump.png"))]
+    people += [draw().rows for key, name, draw in GUESTS if key.startswith(("Alien_", "Circus_", "Guest_Pingu", "Guest_Kanguu"))] + [pictures.read(os.path.join(FOLDER, "Tronald Dump.png"))]
     sky = (108, 164, 222, 255)
     lines = [[colour if colour[3] > 128 else sky for person in people for colour in list(person[row]) + [(0, 0, 0, 0)] * 14] for row in range(HEIGHT)]
     pictures.write(path, [[colour for colour in line for _ in range(2)] for line in lines for _ in range(2)])

@@ -25,7 +25,7 @@ public class CitizenActionProvider : IContextActionProvider
 
 	static string Describe(CitizenBehaviour citizen)
 	{
-		var role = RoleName(citizen);
+		var role = citizen is Citizen_Blockman ? CharacterNames.Of(citizen.gameObject) : RoleName(citizen);
 		if (citizen.stats == null)
 			return role;
 		if (citizen is Citizen_Civilian civilian)
@@ -37,7 +37,11 @@ public class CitizenActionProvider : IContextActionProvider
 				(citizen.mood.IsBackFromSpace ? "\nBack from space" : "");
 		}
 		if (citizen is Citizen_Guest guest)
+		{
+			if (guest.Home.Building is Buildings.AlienShip)
+				return $"Alien defender · {guest.stats.CurrentStatus}\n{guest.Profile.Detail}\nLives aboard the UFO";
 			return $"Special guest · {citizen.stats.CurrentStatus}\n{guest.Profile.Detail}\n{(guest.IsStaying ? Buildings.WorkTimes.Left(guest.SecondsLeft) : "About to leave")}{Company(guest)}";
+		}
 		return $"{role}\n{citizen.stats.CurrentStatus}\n{citizen.CurrentState}";
 	}
 

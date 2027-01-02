@@ -89,6 +89,10 @@ public sealed class CardPicker : MonoBehaviour
 
 	static string Describe(DragObjectToWorld card)
 	{
+		if (card.AlreadyHere)
+			return "Already in the city";
+		if (card.NeedsHero)
+			return HeroIdentity.Count == 2 ? "Both heroes already live here" : "No eligible resident yet";
 		if (GodMode.ProtectCity && card.IsFire)
 			return "Turn off Protect city to start a fire";
 		if (card.Info.IsReserved)
@@ -99,7 +103,7 @@ public sealed class CardPicker : MonoBehaviour
 
 	void TakeOut()
 	{
-		if (!card.CanPlace)
+		if (!card.CanPlace || card.NeedsHero)
 		{
 			if (!refused)
 				CityAudio.Current?.Feedback(CityCue.Reject);
