@@ -12,7 +12,7 @@ internal sealed class VaultPicture : IRoomPicture
     readonly Image image;
     readonly Sprite room;
     readonly Image[] shelves;
-    readonly int perShelf;
+    readonly float perShelf;
     readonly BuriedFloors floors;
     readonly List<Image> floorGold = new();
     int shown = -1;
@@ -21,7 +21,7 @@ internal sealed class VaultPicture : IRoomPicture
 
     public RectTransform Root => image.rectTransform;
 
-    VaultPicture(Transform parent, Sprite room, Sprite gold, float scale, int perShelf, params Vector2[] shelfCentres)
+    VaultPicture(Transform parent, Sprite room, Sprite gold, float scale, float perShelf, params Vector2[] shelfCentres)
     {
         this.room = room;
         this.perShelf = perShelf;
@@ -33,10 +33,10 @@ internal sealed class VaultPicture : IRoomPicture
     }
 
     internal static VaultPicture Extra(Transform parent) => new(parent, VaultArt.Room, VaultArt.Stacks, 5.8125f,
-        Treasury.VaultRoom / 2, new Vector2(31, -26), new Vector2(31, 10));
+        Treasury.VaultRoom / 2f, new Vector2(31, -26), new Vector2(31, 10));
 
     internal static VaultPicture OfBank(Transform parent) => new(parent, VaultArt.Cellar, VaultArt.Bars, 5f,
-        Treasury.BankRoom / 2, new Vector2(16, -8), new Vector2(16, 6));
+        Treasury.BankRoom / 2f, new Vector2(16, -8), new Vector2(16, 6));
 
     Image Shelf(Sprite gold, Vector2 centre, Vector2 size)
     {
@@ -55,7 +55,7 @@ internal sealed class VaultPicture : IRoomPicture
         intact = standing;
         image.sprite = standing ? room : DistrictArt.Tile(CollapsedTile);
         for (int i = 0; i < shelves.Length; i++)
-            shelves[i].fillAmount = standing ? Mathf.Clamp01((gold - i * perShelf) / (float)perShelf) : 0;
+            shelves[i].fillAmount = standing ? Mathf.Clamp01((gold - i * perShelf) / perShelf) : 0;
         floors.Show(level);
         for (int i = 0; i < floorGold.Count; i++)
             floorGold[i].fillAmount = Mathf.Clamp01((gold - LevelRules.At(BuriedRules.VaultRoom, i + 1)) / (float)Treasury.VaultRoom);

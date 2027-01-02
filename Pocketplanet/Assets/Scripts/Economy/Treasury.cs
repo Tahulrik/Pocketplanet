@@ -6,9 +6,9 @@ internal sealed class Treasury
 {
     internal const int Pocket = 10;
     /// <summary>At level 1. LevelRules has the others.</summary>
-    internal const int BankRoom = 20;
+    internal const int BankRoom = 100;
     /// <summary>At level 1. BuriedRules has the others.</summary>
-    internal const int VaultRoom = 10;
+    internal const int VaultRoom = 50;
 
     readonly CityFinances city;
 

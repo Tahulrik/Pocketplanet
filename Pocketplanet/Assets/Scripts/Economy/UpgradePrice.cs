@@ -1,4 +1,4 @@
-/// <summary>What raising a building costs. The vault of a bank at level 1 can't hold enough for either level.</summary>
+/// <summary>What raising a building costs.</summary>
 internal static class UpgradePrice
 {
     internal static bool CanPay(GameHandler payer, int price) =>

@@ -164,17 +164,13 @@ def subway(c):
     c.rect(15, 15, 17, 16, LEMON)
 
 def bunker(c):
-    c.rect(2, 2, 21, 4, GREEN)
-    c.rect(2, 2, 21, 2, LIME)
-    c.rect(2, 5, 21, 21, BROWN)
-    c.dots(EARTH, (3, 7), (20, 8), (3, 13), (20, 15), (6, 6), (17, 6))
-    c.polygon([(8, 7), (16, 7), (20, 11), (20, 20), (4, 20), (4, 11)], SILVER)
-    c.polygon([(9, 9), (15, 9), (18, 12), (18, 18), (6, 18), (6, 12)], GOLD)
-    c.rect(11, 9, 12, 10, WHITE)
-    c.rect(7, 16, 16, 17, RED)
-    c.rect(7, 15, 9, 15, WHITE)
-    c.rect(7, 13, 7, 18, EARTH)
-    c.rect(16, 15, 16, 18, EARTH)
+    c.polygon([(12, 1), (22, 4), (22, 12), (19, 18), (12, 23), (5, 18), (2, 12), (2, 4)], GREEN)
+    c.polygon([(12, 1), (22, 4), (22, 12), (19, 18), (12, 23)], MOSS)
+    c.rect(5, 7, 6, 15, WHITE)
+    c.rect(8, 8, 10, 10, WHITE)
+    c.rect(12, 9, 18, 12, WHITE)
+    c.rect(7, 12, 18, 13, WHITE)
+    c.rect(17, 14, 18, 15, WHITE)
 
 def power(c):
     c.grid(4, 3, POWER_BOLT, {"#": GOLD})
