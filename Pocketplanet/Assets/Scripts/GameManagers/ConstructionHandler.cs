@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using InteractionTypes;
 using Buildings;
+using Citizens;
 using PocketPlanet.Planet;
 
 public class ConstructionHandler : MonoBehaviour {
@@ -33,10 +34,18 @@ public class ConstructionHandler : MonoBehaviour {
 
 	}
 
+	void OnDisable()
+	{
+		Building.OnDestroyed -= CheckBuildingAmount;
+		Building.OnConstructed -= CheckBuildingAmount;
+		ObjectSpawner.Released -= PlaceBuilding;
+	}
+
 	void Awake()
 	{
 		Type = EventCategory.Building;
-		Buildings = Resources.LoadAll<GameObject>("Buildings");
+		Buildings = System.Array.FindAll(Resources.LoadAll<GameObject>("Buildings"),
+			prefab => !prefab.TryGetComponent<ILandmark>(out _) && !prefab.TryGetComponent<Building_Normal_Service_Bank>(out _));
 		ConstructionSite = Resources.LoadAll<GameObject> ("ConstructionSites");
 	}
 	// Use this for initialization
@@ -94,7 +103,15 @@ public class ConstructionHandler : MonoBehaviour {
 		if (Type != type) {
 			return;
 		}
-		TryPlaceConstructionSite(position, prefab, fromPlayer ? BuildRowSelection.ActiveRow : null);
+		TryPlaceConstructionSite(position, prefab, fromPlayer ? RowPointedAt(position, prefab) : null);
+	}
+
+	static SurfaceRow? RowPointedAt(Vector2 position, GameObject prefab)
+	{
+		if (!BuildRowSelection.ActiveRow.HasValue)
+			return null;
+		var planet = PlanetHost.Active.Planet;
+		return planet.Placement.CheckPointedAt(PlanetFootprint.For(prefab), planet.Frame.ToCoord(position).Arc, BuildRowSelection.ActiveRow.Value).Row;
 	}
 
 	public void CreateNewBuildingAtPosition(Vector2 position, GameObject buildingType)
@@ -110,12 +127,17 @@ public class ConstructionHandler : MonoBehaviour {
 	public void CreateNewBuildingsAtRandomPosition(GameObject buildingType, int amount)
 	{
 		for (int i = 0; i < amount; i++)
-		{
-			var placement = FindRandomPlacement(buildingType);
-			if (!placement.HasValue)
+			if (!TryBuildAtRandom(buildingType))
 				return;
-			PlaceConstructionSite(buildingType, GetConstructionSiteSize(buildingType), placement.Value);
-		}
+	}
+
+	internal bool TryBuildAtRandom(GameObject buildingType)
+	{
+		var placement = FindServedPlacement(buildingType) ?? FindRandomPlacement(buildingType);
+		if (!placement.HasValue)
+			return false;
+		PlaceConstructionSite(StreetLook.Vary(buildingType, placement.Value), GetConstructionSiteSize(buildingType), placement.Value);
+		return true;
 	}
 
 	public void UpgradeBuilding(BuildingSize initialSize, GameObject newBuilding, ref int localVar, int upgradeAmount)
@@ -133,10 +155,8 @@ public class ConstructionHandler : MonoBehaviour {
 		}
 	}
 
-	public void UpgradeSelectedBuilding(Building_Normal_Residence house, GameObject newBuilding)
-	{
+	public bool UpgradeSelectedBuilding(Building_Normal_Residence house, GameObject newBuilding) =>
 		TryUpgrade(house, newBuilding);
-	}
 
 	public void CreateNewBuildingAtPosition(Vector2 position)
 	{
@@ -156,46 +176,23 @@ public class ConstructionHandler : MonoBehaviour {
 		return true;
 	}
 
-	bool TryUpgrade(Building oldBuilding, GameObject newBuilding)
+	bool TryUpgrade(Building_Normal_Residence house, GameObject newBuilding)
 	{
-		var oldOccupant = oldBuilding.GetComponent<PlanetOccupant>();
-		var oldPlacement = CurrentPlacement(oldOccupant);
-		if (oldOccupant != null)
-			oldOccupant.Release();
-
-		var placement = FindPlacement(oldBuilding.transform.position, newBuilding, oldPlacement?.Row);
-		if (!placement.HasValue)
-		{
-			if (oldPlacement.HasValue)
-				oldOccupant.Reserve(oldPlacement.Value);
+		if (house == null || !house.CanRenovate || !FitsPlotOf(house, newBuilding))
 			return false;
-		}
-
-		oldBuilding.GetComponentInChildren<Collider2D>().enabled = false;
-		RemoveForUpgradeBuilding(oldBuilding);
-		PlaceConstructionSite(newBuilding, GetConstructionSiteSize(newBuilding), placement.Value);
+		house.Renovate(newBuilding);
 		return true;
 	}
 
-	PlacementResult? CurrentPlacement(PlanetOccupant occupant)
-	{
-		if (occupant == null)
-			return null;
-		var surface = PlanetHost.Active.Planet.Surface;
-		foreach (SurfaceRow row in System.Enum.GetValues(typeof(SurfaceRow)))
-		{
-			if (surface.Row(row).TryGetRange(occupant, out var range))
-				return new PlacementResult(PlacementReason.None, row, range);
-		}
-		return null;
-	}
+	static bool FitsPlotOf(Building house, GameObject newBuilding) =>
+		PlotRules.SizeOf(newBuilding.GetComponent<Building>()) == PlotRules.SizeOf(house);
 
-	bool TryPlaceConstructionSite(Vector2 position, GameObject buildingType, SurfaceRow? row = null)
+	internal bool TryPlaceConstructionSite(Vector2 position, GameObject buildingType, SurfaceRow? row = null)
 	{
 		var placement = FindPlacement(position, buildingType, row);
 		if (!placement.HasValue)
 			return false;
-		PlaceConstructionSite(buildingType, GetConstructionSiteSize(buildingType), placement.Value);
+		PlaceConstructionSite(StreetLook.Vary(buildingType, placement.Value), GetConstructionSiteSize(buildingType), placement.Value);
 		return true;
 	}
 
@@ -206,18 +203,66 @@ public class ConstructionHandler : MonoBehaviour {
 		return planet.Placement.FindNearestValid(PlanetFootprint.For(buildingType), arc, MaxPlacementNudge, row);
 	}
 
-	PlacementResult? FindRandomPlacement(GameObject buildingType)
+	// New residents can't cross the sea on foot, so a home belongs where there is food and a bank already. A new city has only the bank.
+	PlacementResult? FindServedPlacement(GameObject buildingType)
+	{
+		if (!buildingType.TryGetComponent<Building_Normal_Residence>(out _))
+			return null;
+		var served = LandsWith(shop => (shop.Products & Goods.Food) != 0);
+		served.IntersectWith(LandsWith(service => service is Building_Normal_Service_Bank));
+		if (served.Count == 0 && GameHandler.Instance.Treasury.Bank is { } bank)
+			served.Add(Reach.Land.LandAt(Reach.ArcOf(bank)));
+		if (served.Count == 0)
+			return null;
+		bool IsServed(float arc) => served.Contains(Reach.Land.LandAt(arc));
+		return FindRandomPlacement(buildingType, arc => IsServed(arc) && HasFoodShopNear(arc)) ?? FindRandomPlacement(buildingType, IsServed);
+	}
+
+	static bool HasFoodShopNear(float arc)
+	{
+		foreach (var shop in GameHandler.Instance.Finances.Services)
+			if (shop != null && shop.Open && (shop.Products & Goods.Food) != 0 && shop.Serves(arc))
+				return true;
+		return false;
+	}
+
+	static HashSet<int> LandsWith(System.Func<Building_Normal_Service, bool> matches)
+	{
+		var lands = new HashSet<int>();
+		foreach (var service in GameHandler.Instance.Finances.Services)
+			if (service != null && service.Open && matches(service))
+				lands.Add(Reach.Land.LandAt(Reach.ArcOf(service)));
+		return lands;
+	}
+
+	PlacementResult? FindRandomPlacement(GameObject buildingType, System.Func<float, bool> allowed = null)
 	{
 		var planet = PlanetHost.Active.Planet;
 		var startArc = Random.value * planet.Frame.Circumference;
-		return planet.Placement.FindAnywhere(PlanetFootprint.For(buildingType), startArc);
+		return planet.Placement.FindAnywhere(PlanetFootprint.For(buildingType), startArc, allowed);
 	}
 
-	public void PlaceConstructionSite(GameObject buildingPrefab, GameObject constructionSize, PlacementResult placement)
+	public Building_ConstructionSite PlaceConstructionSite(GameObject buildingPrefab, GameObject constructionSize, PlacementResult placement)
+	{
+		var site = CreateConstructionSite(buildingPrefab, constructionSize);
+		PlanetOccupant.On(site.gameObject, OccupantKind.ConstructionSite).Settle(placement);
+		return site;
+	}
+
+	internal Building_ConstructionSite CreateConstructionSite(GameObject buildingPrefab) =>
+		CreateConstructionSite(buildingPrefab, GetConstructionSiteSize(buildingPrefab));
+
+	static Building_ConstructionSite CreateConstructionSite(GameObject buildingPrefab, GameObject constructionSize)
 	{
 		var newConstructionSite = Instantiate (constructionSize);
-		newConstructionSite.GetComponent<Building_ConstructionSite> ().buildingPrefab = buildingPrefab;
-		PlanetOccupant.On(newConstructionSite, OccupantKind.ConstructionSite).Settle(placement);
+		var site = newConstructionSite.GetComponent<Building_ConstructionSite>();
+		site.Plan(buildingPrefab);
+		PlotSite.Fit(newConstructionSite, buildingPrefab.GetComponent<Building>());
+		if (buildingPrefab.TryGetComponent<IShapesItsGround>(out _))
+			newConstructionSite.AddComponent<ShapedGround>();
+		if (buildingPrefab.TryGetComponent<IStandsAcrossLayers>(out _))
+			newConstructionSite.AddComponent<AcrossLayers>();
+		return site;
 	}
 
 	void PlaceBuilding(GameObject buildingPrefab, PlacementResult placement)
@@ -229,25 +274,7 @@ public class ConstructionHandler : MonoBehaviour {
 
 	public GameObject GetConstructionSiteSize(GameObject buildingPrefab)
 	{
-		var size = buildingPrefab.GetComponent<Building>().buildingSize;
-
-		return ConstructionSite [(int)size];
+		return ConstructionSite [(int)PlotSite.SizeFor(buildingPrefab.GetComponent<Building>())];
 	}
 
-	public void RemoveForUpgradeBuilding(Building building)
-	{
-		PlanetOccupant.ReleaseFrom(building.gameObject);
-		Destroy (building.gameObject, 5);
-		WorldObjects.ActiveBuildings.Remove (building.gameObject);
-		WorldObjects.Buildings.Remove (building.gameObject);
-
-		if (WorldObjects.BuildingsOnFire.Contains (building.gameObject)) {
-			WorldObjects.BuildingsOnFire.Remove (building.gameObject);
-		}
-
-		WorldObjects.Targets.Remove (building.gameObject);
-
-		building.RemoveCitizens ();
-
-	}
 }

@@ -34,6 +34,27 @@ namespace PocketPlanet.Planet.Tests
         static TerrainKind[] Repeat(TerrainKind terrain, int count) => Enumerable.Repeat(terrain, count).ToArray();
 
         [Test]
+        public void ShelterOnlyBlocksFoundationsInItsBand()
+        {
+            var planet = TestPlanets.Generate(3);
+            float arc = CenterOfLongest(planet, TerrainKind.Land);
+            var silo = new Footprint(1, RowPreference.Any, LandOnly, deepFoundation: true);
+            var shop = new Footprint(1, RowPreference.Any, LandOnly);
+            var site = planet.Placement.Check(silo, arc);
+            Assert.IsTrue(site.IsValid && site.DeepFoundation);
+            var bunker = new FakeOccupant("bunker");
+            Assert.IsTrue(planet.Underground.Track(0).TryAdd(bunker, site.Range));
+            Assert.IsTrue(planet.Underground.Track(1).IsFree(site.Range));
+            foreach (var row in SurfaceRows.FrontToBack)
+            {
+                Assert.AreEqual(PlacementReason.Occupied, planet.Placement.Check(silo, arc, row).Reason);
+                Assert.IsTrue(planet.Placement.Check(shop, arc, row).IsValid);
+            }
+            Assert.IsTrue(planet.Underground.Track(0).Remove(bunker));
+            Assert.IsTrue(planet.Placement.Check(silo, arc).IsValid);
+        }
+
+        [Test]
         public void LandOnly_OnLand_Valid_FrontRow()
         {
             var planet = TestPlanets.Generate(3);
@@ -93,27 +114,6 @@ namespace PocketPlanet.Planet.Tests
             var planet = TestPlanets.Generate(3);
             var result = planet.Placement.Check(new Footprint(1f, RowPreference.Front, new CoastalRule()), CenterOfLongest(planet, TerrainKind.Land));
             Assert.AreEqual(PlacementReason.RuleViolation, result.Reason);
-        }
-
-        [Test]
-        public void Spanning_NarrowStrait_Valid()
-        {
-            var (validator, _) = HandBuilt(Repeat(TerrainKind.Land, 4).Concat(Repeat(TerrainKind.Water, 4)).Concat(Repeat(TerrainKind.Land, 4)).ToArray());
-            Assert.IsTrue(validator.Check(new Footprint(10f, RowPreference.Front, new SpanningRule(5f)), 6f).IsValid);
-        }
-
-        [Test]
-        public void Spanning_TooWide_RuleViolation()
-        {
-            var (validator, _) = HandBuilt(Repeat(TerrainKind.Land, 4).Concat(Repeat(TerrainKind.Water, 4)).Concat(Repeat(TerrainKind.Land, 4)).ToArray());
-            Assert.AreEqual(PlacementReason.RuleViolation, validator.Check(new Footprint(10f, RowPreference.Front, new SpanningRule(3f)), 6f).Reason);
-        }
-
-        [Test]
-        public void Spanning_EndInWater_ReasonWater()
-        {
-            var (validator, _) = HandBuilt(Repeat(TerrainKind.Land, 4).Concat(Repeat(TerrainKind.Water, 8)).ToArray());
-            Assert.AreEqual(PlacementReason.Water, validator.Check(new Footprint(6f, RowPreference.Front, new SpanningRule(5f)), 5f).Reason);
         }
 
         [Test]
@@ -225,11 +225,89 @@ namespace PocketPlanet.Planet.Tests
         }
 
         [Test]
+        public void FindAnywhere_StaysInsideTheAllowedArea()
+        {
+            var planet = TestPlanets.Generate(3);
+            var land = new LandMap(planet.Surface.Profile);
+            var footprint = new Footprint(1f, RowPreference.Front, LandOnly);
+            for (int wanted = 0; wanted < 3; wanted++)
+                for (float start = 0f; start < planet.Frame.Circumference; start += 5f)
+                    Assert.AreEqual(wanted, land.LandAt(planet.Placement.FindAnywhere(footprint, start, arc => land.LandAt(arc) == wanted).Value.Range.Center));
+            Assert.IsNull(planet.Placement.FindAnywhere(footprint, 0f, _ => false));
+        }
+
+        [Test]
         public void PlacementRules_CreateMatchesKind()
         {
-            Assert.IsInstanceOf<LandOnlyRule>(PlacementRules.Create(PlacementRuleKind.LandOnly, 3f));
-            Assert.IsInstanceOf<CoastalRule>(PlacementRules.Create(PlacementRuleKind.Coastal, 3f));
-            Assert.IsInstanceOf<SpanningRule>(PlacementRules.Create(PlacementRuleKind.Spanning, 3f));
+            Assert.IsInstanceOf<LandOnlyRule>(PlacementRules.Create(PlacementRuleKind.LandOnly));
+            Assert.IsInstanceOf<CoastalRule>(PlacementRules.Create(PlacementRuleKind.Coastal));
+        }
+
+        static readonly Footprint Visitor = new Footprint(2f, RowPreference.Front, LandOnly);
+
+        static (PlacementValidator validator, SurfaceLayer surface) BuiltUp(params float[] widths)
+        {
+            var (validator, surface) = HandBuilt(Repeat(TerrainKind.Land, 24));
+            var start = 0f;
+            foreach (var width in widths)
+            {
+                Assert.IsTrue(surface.Row(SurfaceRow.Front).TryAdd(new FakeOccupant($"{start}"), new ArcRange(start, width, 24f)));
+                start += width;
+            }
+            return (validator, surface);
+        }
+
+        [Test]
+        public void Overlapping_HidesAsLittleAsPossible()
+        {
+            var (validator, surface) = BuiltUp(8f, 8f, 7f);
+            Assert.IsNull(validator.FindAnywhere(Visitor, 5f));
+            var plot = validator.FindOverlapping(Visitor, 5f, _ => 1f).Value;
+            Assert.IsTrue(plot.IsValid && plot.Overlaps);
+            var gap = new ArcRange(23f, 1f, 24f);
+            Assert.AreEqual(1f, plot.Range.SharedWith(gap), .01f);
+            Assert.IsFalse(surface.Row(SurfaceRow.Front).IsFree(plot.Range));
+        }
+
+        [Test]
+        public void Overlapping_PrefersWhatIsCheap_AndNeverCoversTheForbidden()
+        {
+            var (validator, _) = BuiltUp(8f, 8f, 8f);
+            float? CostOf(IPlanetOccupant one) => one.Id == "0" ? null : one.Id == "8" ? 1f : 3f;
+            var plot = validator.FindOverlapping(Visitor, 2f, CostOf).Value;
+            Assert.GreaterOrEqual(plot.Range.Start, 8f);
+            Assert.LessOrEqual(plot.Range.Start + plot.Range.Length, 16.001f);
+            Assert.IsNull(validator.FindOverlapping(Visitor, 2f, _ => null));
+        }
+
+        [Test]
+        public void Overlapping_KeepsClearOfTheSeaAndOfOtherVisitors()
+        {
+            var (validator, surface) = HandBuilt(Repeat(TerrainKind.Land, 4).Concat(Repeat(TerrainKind.Water, 20)).ToArray());
+            Assert.IsTrue(surface.Row(SurfaceRow.Front).TryAdd(new FakeOccupant("town"), new ArcRange(0f, 4f, 24f)));
+            var plot = validator.FindOverlapping(Visitor, 12f, _ => 1f).Value;
+            Assert.AreEqual(2f, plot.Range.Center, 1.5f);
+            Assert.IsTrue(surface.Overlays(SurfaceRow.Front).TryAdd(new FakeOccupant("circus"), new ArcRange(0.5f, 3f, 24f)));
+            Assert.IsNull(validator.FindOverlapping(Visitor, 12f, _ => 1f));
+        }
+
+        [Test]
+        public void AnOverlay_TakesNoGround_ButIsNotBare()
+        {
+            var (_, surface) = HandBuilt(Repeat(TerrainKind.Land, 24));
+            var range = new ArcRange(3f, 2f, 24f);
+            Assert.IsTrue(surface.Overlays(SurfaceRow.Middle).TryAdd(new FakeOccupant("circus"), range));
+            Assert.IsTrue(surface.IsFreeInAllRows(range));
+            Assert.IsFalse(surface.IsBareInAllRows(range));
+            Assert.IsTrue(surface.IsBare(SurfaceRow.Front, range));
+        }
+
+        [Test]
+        public void SharedWith_WorksAcrossTheStartOfTheRim()
+        {
+            Assert.AreEqual(1f, new ArcRange(22f, 3f, 24f).SharedWith(new ArcRange(0f, 4f, 24f)), .001f);
+            Assert.AreEqual(2f, new ArcRange(3f, 2f, 24f).SharedWith(new ArcRange(1f, 9f, 24f)), .001f);
+            Assert.AreEqual(0f, new ArcRange(3f, 2f, 24f).SharedWith(new ArcRange(9f, 2f, 24f)));
         }
     }
 }

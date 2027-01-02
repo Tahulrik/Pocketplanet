@@ -1,73 +1,79 @@
-using System.Collections.Generic;
 using PocketPlanet.Planet;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Three stacked bars, back layer on top, mirroring the rows on the planet.
-// The active layer's bar lights up, and tapping a bar jumps straight to that layer.
 [RequireComponent(typeof(BuildRowSelection))]
 public class BuildRowIndicator : MonoBehaviour
 {
-	[SerializeField] Vector2 anchor = new Vector2(0f, 1f);
-	[SerializeField] Vector2 offset = new Vector2(40f, -40f);
-	[SerializeField] float barLength = 150f;
-	[SerializeField] float barThickness = 16f;
-	[SerializeField] float rowHeight = 46f;
-	[SerializeField] float padding = 14f;
-	[SerializeField] Color activeColor = new Color(0.25f, 1f, 0.3f, 1f);
-	[SerializeField] Color idleColor = new Color(1f, 1f, 1f, 0.4f);
-	[SerializeField] Color panelColor = new Color(0f, 0f, 0f, 0.35f);
+	[SerializeField] string dockPanelName = "Money";
+	[SerializeField] float dockOverlap = 12f;
+	[SerializeField] Vector2 cornerOffset = new Vector2(40f, -40f);
 
-	readonly Dictionary<SurfaceRow, Image> bars = new Dictionary<SurfaceRow, Image>();
+	const float Width = 204f;
+	const float RowHeight = 62f;
+	RectTransform frame;
 	BuildRowSelection selection;
 
 	void Awake()
 	{
 		selection = GetComponent<BuildRowSelection>();
-		var canvas = OverlayFactory.CreateOverlay(transform, "BuildRowIndicator", 55);
-		var panel = CreatePanel(canvas.transform);
-		var frontToBack = SurfaceRows.FrontToBack;
-		for (int slot = 0; slot < frontToBack.Count; slot++)
-			CreateRow(panel, frontToBack[frontToBack.Count - 1 - slot], slot);
+		var dock = GameObject.Find(dockPanelName)?.transform as RectTransform;
+		var parent = dock != null ? dock : OverlayFactory.CreateOverlay(transform, "BuildRowIndicator", 55).transform;
+		var rows = SurfaceRows.FrontToBack;
+		var size = new Vector2(Width, RowHeight * rows.Count + 50f);
+		var box = OverlayFactory.CreateImage(parent, "LayerSelector", null, size, Color.white);
+		box.raycastTarget = false;
+		HudFrame.Apply(box, HudFrame.Light, 10f);
+		frame = box.rectTransform;
+		Position(dock);
+		for (int slot = 0; slot < rows.Count; slot++)
+			CreateRow(rows[rows.Count - 1 - slot], slot);
+	}
+
+	void Position(RectTransform dock)
+	{
+		if (dock != null)
+		{
+			frame.anchorMin = frame.anchorMax = new Vector2(0f, 0.5f);
+			frame.pivot = new Vector2(1f, 0.5f);
+			frame.anchoredPosition = new Vector2(dockOverlap, 0f);
+			return;
+		}
+		frame.anchorMin = frame.anchorMax = frame.pivot = new Vector2(0f, 1f);
+		frame.anchoredPosition = cornerOffset;
+	}
+
+	void CreateRow(SurfaceRow row, int slot)
+	{
+		var hit = OverlayFactory.CreateImage(frame, $"{row} layer", null, new Vector2(Width, RowHeight), Color.clear);
+		hit.rectTransform.anchorMin = hit.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+		hit.rectTransform.anchoredPosition = Vector2.down * (20f + RowHeight * (slot + 0.5f));
+		var button = hit.gameObject.AddComponent<Button>();
+		button.transition = Selectable.Transition.None;
+		button.navigation = new Navigation { mode = Navigation.Mode.None };
+		button.onClick.AddListener(() =>
+		{
+			if (!CityInterior.IsOpen && selection != null && selection.isActiveAndEnabled)
+				selection.Select(row);
+		});
+		hit.gameObject.AddComponent<BuildRowBar>().Bind(row);
 	}
 
 	void OnEnable()
 	{
-		BuildRowSelection.ActiveRowChanged += Highlight;
-		Highlight(selection.Current);
+		if (frame != null)
+			frame.gameObject.SetActive(true);
 	}
 
-	void OnDisable() => BuildRowSelection.ActiveRowChanged -= Highlight;
-
-	void Highlight(SurfaceRow active)
+	void OnDisable()
 	{
-		foreach (var pair in bars)
-			pair.Value.color = pair.Key == active ? activeColor : idleColor;
+		if (frame != null)
+			frame.gameObject.SetActive(false);
 	}
 
-	RectTransform CreatePanel(Transform canvas)
+	void OnDestroy()
 	{
-		var size = new Vector2(barLength + padding * 2f, rowHeight * SurfaceRows.FrontToBack.Count + padding * 2f);
-		var panel = OverlayFactory.CreateImage(canvas, "Panel", null, size, panelColor);
-		var rect = panel.rectTransform;
-		rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
-		rect.anchoredPosition = offset;
-		panel.raycastTarget = false;
-		return rect;
-	}
-
-	void CreateRow(RectTransform panel, SurfaceRow row, int slot)
-	{
-		var hitArea = OverlayFactory.CreateImage(panel, $"{row} layer", null, new Vector2(barLength + padding * 2f, rowHeight), Color.clear);
-		var rect = hitArea.rectTransform;
-		rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
-		rect.anchoredPosition = new Vector2(0f, -(padding + rowHeight * (slot + 0.5f)));
-		var button = hitArea.gameObject.AddComponent<Button>();
-		button.transition = Selectable.Transition.None;
-		button.onClick.AddListener(() => selection.Select(row));
-
-		var bar = OverlayFactory.CreateImage(rect, "Bar", null, new Vector2(barLength, barThickness), idleColor);
-		bar.raycastTarget = false;
-		bars[row] = bar;
+		if (frame != null)
+			Destroy(frame.gameObject);
 	}
 }

@@ -1,91 +1,58 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-using Citizens.Actions;
 using Buildings;
+using Citizens.Actions;
+using UnityEngine;
 
-namespace Citizens{
-
-	public class Citizen_Criminal_Mafia : Citizen_Criminal {
-
+namespace Citizens
+{
+	public class Citizen_Criminal_Mafia : Citizen_Criminal
+	{
 		public float ExtortionSpeed = 10f;
-		public float StealAmount = 10;
-		public float GunDamage = 10;
+		public float PayingChance = .5f;
+		public float GunDamage = 40;
 
-		void OnEnable()
+		internal static Citizen_Criminal_Mafia SpawnAt(Building hideout)
 		{
-			Building.OnDestroyed += CheckIfHomeWasDestroyed;
+			var person = Instantiate(hideout.personPrefab, hideout.transform.position, Quaternion.identity);
+			var mobster = person.AddComponent<Citizen_Criminal_Mafia>();
+			mobster.HomeBuilding = hideout;
+			person.GetComponent<Citizen>().CreateSpecial(Special.SpecialType.Mafia);
+			WorldObjects.People.Add(mobster);
+			return mobster;
 		}
 
-		void Disable()
+		protected override void FindTarget()
 		{
-			Building.OnDestroyed -= CheckIfHomeWasDestroyed;
-
-		}
-			
-		void TargetDestroyed(GameObject GO)
-		{
-
-			if (CurrentAction != null) {
-				if (GO == CurrentAction.CurrentActionTarget) {
-					CurrentAction.CurrentActionTarget = HomeBuilding.gameObject;
-				}
-			}
-		}
-		
-		void CheckIfHomeWasDestroyed(GameObject GO)
-		{
-			if (GO != HomeBuilding) {
+			if (PickBuilding() is { } building)
+			{
+				CurrentState = ActionState.ExtortStore;
+				CurrentAction = new ExtortBuildingAction(this, building);
 				return;
 			}
-			
-			GetNewHome ();
-			
-		}
-
-		protected override void Start ()
-		{
-
-			//BuildingsOnFire = new List<GameObject> ();
-
-			base.Start ();
-
-			var rand = Random.Range (1, 3);
-
-			//rand = 1;
-			if (rand == 1) {
+			if (WorldObjects.GetPersonTarget(this) is Citizen_Civilian victim)
+			{
 				CurrentState = ActionState.ExtortPerson;
-                CurrentAction = new ExtortPersonAction(this, WorldObjects.GetPersonTarget(this));
-
-            }
-            else if (rand == 2) {
-				CurrentState = ActionState.ExtortStore;
-                CurrentAction = new ExtortStoreAction(this, WorldObjects.GetBuildingTarget(this));
-
-            }
-        }
-
-		void GetNewHome()
-		{
-			var newHome = GameObject.FindObjectOfType<Building_Normal_Residence> ();
-			if (newHome != null) {
-				HomeBuilding = newHome;
+				CurrentAction = new ExtortPersonAction(this, victim);
+				return;
 			}
-
-			//what if there is no more buildings??
+			LayLow();
 		}
 
-		protected override void Update ()
+		Building PickBuilding()
 		{
+			Building chosen = null;
+			int count = 0;
+			foreach (var service in GameHandler.Instance.Finances.Services)
+				Consider(service);
+			foreach (var home in Building_Normal_Residence.All)
+				Consider(home);
+			return chosen;
 
-			base.Update ();
-		}
-
-		void OnDestroy()
-		{
-			var itaRest = HomeBuilding as Building_Normal_Service_Restaurant_ItalianRestaurant;
-
-			itaRest.currentMobsters--;
+			void Consider(Building_Normal building)
+			{
+				if (building != null && building != HomeBuilding && ExtortBuildingAction.IsWorthIt(building) && Reach.CanReach(this, building)
+					&& Random.Range(0, ++count) == 0)
+					chosen = building;
+			}
 		}
 	}
 }

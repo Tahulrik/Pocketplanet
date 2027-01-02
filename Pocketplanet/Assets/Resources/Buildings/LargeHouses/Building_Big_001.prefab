@@ -52,8 +52,6 @@ GameObject:
   - component: {fileID: 114524206595751374}
   - component: {fileID: 114326298797245576}
   - component: {fileID: 95101637082148970}
-  - component: {fileID: 114484337509678486}
-  - component: {fileID: 114908543489014946}
   - component: {fileID: 114206163955756686}
   m_Layer: 9
   m_Name: Building_Big_001
@@ -230,33 +228,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   isTargeted: 0
   actionInProgress: 0
---- !u!114 &114484337509678486
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1291485948444902}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 83dcd8dace8b7fe449d796b980cb121d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  IsSelected: 0
-  OnSelect:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: Lean.Touch.LeanSelectable+LeanFingerEvent, Assembly-CSharp, Version=0.0.0.0,
-      Culture=neutral, PublicKeyToken=null
-  OnSelectUp:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: Lean.Touch.LeanSelectable+LeanFingerEvent, Assembly-CSharp, Version=0.0.0.0,
-      Culture=neutral, PublicKeyToken=null
-  OnDeselect:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: UnityEngine.Events.UnityEvent, UnityEngine, Version=0.0.0.0, Culture=neutral,
-      PublicKeyToken=null
 --- !u!114 &114524206595751374
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -271,7 +242,7 @@ MonoBehaviour:
   MaxHealth: 100
   Health: 0
   IsOnFire: 0
-  MaxInhabitants: 5
+  MaxInhabitants: 7
   Inhabitants: []
   PeopleInside: []
   personPrefab: {fileID: 1839947689382894, guid: ebbab4faac56c441f8e89d0c85767aa9,
@@ -285,19 +256,6 @@ MonoBehaviour:
     type: 2}
   MaxRobbers: 1
   currentRobbers: 0
---- !u!114 &114908543489014946
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1291485948444902}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 674c79d0ef71c43229ad6af92b5b94f8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  xOffset: 0
-  yOffset: -0.1
 --- !u!212 &212094838547497418
 SpriteRenderer:
   m_ObjectHideFlags: 1
@@ -330,7 +288,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -3
-  m_Sprite: {fileID: 21300000, guid: 6ce1c19847619e84da2a5588d45c8bad, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e4ec943558c60f84613bb67d019b9d05, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

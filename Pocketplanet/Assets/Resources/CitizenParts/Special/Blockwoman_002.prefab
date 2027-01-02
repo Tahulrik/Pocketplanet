@@ -46,6 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 7
+  displayName: Blockwoman
 --- !u!212 &212934949269873496
 SpriteRenderer:
   serializedVersion: 3
@@ -95,7 +96,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 9aa61a6a52f2df943a7207b6a93c28eb, type: 3}
+  m_Sprite: {fileID: 21300014, guid: 86b141324f114a71b7483a41baad74ca, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

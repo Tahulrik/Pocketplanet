@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using System.Collections;
+using System.Linq;
 
 public class Bodies : MonoBehaviour 
 {
@@ -113,54 +114,37 @@ public class Bodies : MonoBehaviour
 
 	public IEnumerator AssignSpecial(Special.SpecialType type)
 	{
-		int matchCount = 0;
-		foreach(Special s in CitizenManager.instance.allSpecials)
+		var citizen = GetComponentInParent<Citizen>();
+		var matches = CitizenManager.instance.allSpecials.Where(special => special.type == type).ToList();
+		if (matches.Count == 0)
 		{
-			if(type == s.type)
-			{
-				matchCount++;
-			}
-		}
-		if(matchCount <= 0)
-		{
-			Debug.LogError("No specials have the type: " + type.ToString() + ". Please add a character of that type to the Specials folder.\nGOD WILL NOW DESTROY " 
-				+ transform.GetComponentInParent<Citizen>().name + "!");
-			Destroy(transform.GetComponentInParent<Citizen>().gameObject);
+			Debug.LogError($"No specials have the type {type}. Add a character of that type to the Specials folder.");
+			Destroy(citizen.gameObject);
 			StopAllCoroutines();
 			yield break;
 		}
 
-		int randomSpecial = Random.Range(0, CitizenManager.instance.allSpecials.Length);
-		if(type == CitizenManager.instance.allSpecials[randomSpecial].type)
+		bool bonus = type == Special.SpecialType.BonusCitizen;
+		if (bonus)
+			matches.RemoveAll(special => GameObject.Find(special.name) != null);
+		if (matches.Count == 0 || bonus && CitizenManager.instance.spawnedBonusCitizens.Count >= CitizenManager.instance.allBonusCitizens.Count)
 		{
-			if(type == Special.SpecialType.BonusCitizen)
-			{
-				if(CitizenManager.instance.spawnedBonusCitizens.Count >= CitizenManager.instance.allBonusCitizens.Count)
-				{
-					Debug.LogWarning("No more bonus characters to spawn.\nSpawning normal Citizen!");
-					transform.parent.GetChild(1).gameObject.SetActive(true);
-					transform.parent.GetChild(2).gameObject.SetActive(true);
-					GetComponentInParent<Citizen>().CreateCitizen();
-					yield break;
-				}
-				GameObject objInScene = GameObject.Find(CitizenManager.instance.allSpecials[randomSpecial].name);
-				if(objInScene != null)
-				{
-					StartCoroutine(AssignSpecial(type));
-					yield return null;
-				}
-				GetComponentInParent<Citizen>().gameObject.name = CitizenManager.instance.allSpecials[randomSpecial].name;
-				CitizenManager.instance.spawnedBonusCitizens.Add(GetComponentInParent<Citizen>().gameObject);
-			}
-			CitizenManager.instance.allSpecials[randomSpecial].SetSpecial(transform.GetChild(2).GetComponent<SpriteRenderer>());
-			StopAllCoroutines();
+			Debug.LogWarning("No more bonus characters to spawn.\nSpawning normal Citizen!");
+			transform.parent.GetChild(1).gameObject.SetActive(true);
+			transform.parent.GetChild(2).gameObject.SetActive(true);
+			citizen.CreateCitizen();
 			yield break;
 		}
-		else
+
+		var chosen = matches[Random.Range(0, matches.Count)];
+		if (bonus || type == Special.SpecialType.Blockman)
+			citizen.gameObject.name = chosen.name;
+		if (bonus)
 		{
-			StartCoroutine(AssignSpecial(type));
-			yield return null;
+			CitizenManager.instance.spawnedBonusCitizens.Add(citizen.gameObject);
 		}
+		chosen.SetSpecial(transform.GetChild(2).GetComponent<SpriteRenderer>());
+		StopAllCoroutines();
 	}
 
 	void AssignLayers()

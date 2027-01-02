@@ -13,6 +13,12 @@ namespace PocketPlanet.Planet
         VolumeProfile profile;
         ColorAdjustments colorAdjustments;
 
+        void Start()
+        {
+            if (Application.isPlaying && Camera.main != null)
+                Camera.main.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+        }
+
         public void Apply(float mood)
         {
             if (!EnsureProfile())

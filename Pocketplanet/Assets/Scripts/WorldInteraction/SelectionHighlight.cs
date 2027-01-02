@@ -1,43 +1,68 @@
+using System.Collections.Generic;
+using Citizens;
 using UnityEngine;
 using UnityEngine.UI;
 
-// A ring around the selected object at every zoom level, never smaller than minDiameter so it stays visible from afar.
+[DefaultExecutionOrder(200)]
 [RequireComponent(typeof(WorldTapSelector))]
 public class SelectionHighlight : MonoBehaviour
 {
-	[SerializeField] float minDiameter = 90f;
-	[SerializeField] float padding = 30f;
-	[SerializeField] Color color = new Color(1f, 0.92f, 0.55f, 0.9f);
+	[SerializeField] Color color = new Color(1f, 0.9f, 0.52f, 0.75f);
 
+	readonly List<SpriteRenderer> sprites = new List<SpriteRenderer>();
 	WorldTapSelector selector;
 	Canvas canvas;
-	Image ring;
+	SelectionMask mask;
+	Material outline;
+	RawImage image;
+	Image marker;
 
 	void Awake()
 	{
 		selector = GetComponent<WorldTapSelector>();
 		canvas = OverlayFactory.CreateOverlay(transform, "SelectionHighlightCanvas", 54);
-		ring = OverlayFactory.CreateImage(canvas.transform, "Highlight", UiShapes.Ring, Vector2.one * minDiameter, color);
-		ring.raycastTarget = false;
-		ring.gameObject.SetActive(false);
+		image = OverlayFactory.CreateRect(canvas.transform, "Highlight").gameObject.AddComponent<RawImage>();
+		image.raycastTarget = false;
+		mask = new SelectionMask();
+		outline = new Material(Resources.Load<Shader>("SelectionOutline"));
+		image.material = outline;
+		image.texture = mask.Texture;
+		image.color = color;
+		image.gameObject.SetActive(false);
+		marker = OverlayFactory.CreateImage(canvas.transform, "Location", UiShapes.Arrow, new Vector2(26f, 18f), color);
+		marker.raycastTarget = false;
+		marker.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 180f);
+		marker.gameObject.SetActive(false);
+	}
+
+	void OnDestroy()
+	{
+		mask?.Dispose();
+		Destroy(outline);
 	}
 
 	void LateUpdate()
 	{
 		var target = selector != null ? selector.Selection?.Current : null;
 		var camera = Camera.main;
-		var visible = target != null && camera != null && TryPlace(camera, WorldPicker.VisibleBounds(target));
-		ring.gameObject.SetActive(visible);
-	}
+		bool selected = !CityInterior.IsOpen && target != null && camera != null && !Buried.TryFind(target, out _);
+		var bounds = selected ? WorldPicker.CollectVisibleSprites(target, sprites) : default;
+		Vector2 position = selected ? camera.WorldToScreenPoint(bounds.center) : Vector3.zero;
+		bool onScreen = selected && camera.pixelRect.Contains(position);
+		bool visible = onScreen && bounds.size.sqrMagnitude > 0f;
+		image.gameObject.SetActive(visible);
+		marker.gameObject.SetActive(onScreen && !visible && target.TryGetComponent<CitizenBehaviour>(out _));
+		if (!visible)
+		{
+			marker.rectTransform.position = position + Vector2.up * (18f * canvas.scaleFactor);
+			return;
+		}
 
-	bool TryPlace(Camera camera, Bounds bounds)
-	{
-		var viewport = camera.WorldToViewportPoint(bounds.center);
-		if (viewport.x < 0f || viewport.x > 1f || viewport.y < 0f || viewport.y > 1f)
-			return false;
-		var onScreenDiagonal = ((Vector2)camera.WorldToScreenPoint(bounds.max) - (Vector2)camera.WorldToScreenPoint(bounds.min)).magnitude;
-		ring.rectTransform.sizeDelta = Vector2.one * Mathf.Max(minDiameter, onScreenDiagonal / canvas.scaleFactor + padding);
-		ring.rectTransform.position = camera.WorldToScreenPoint(bounds.center);
-		return true;
+		float pixelsPerUnit = camera.pixelHeight / (2f * camera.orthographicSize);
+		float pixels = ((Vector2)bounds.size).magnitude * pixelsPerUnit + 20f;
+		image.rectTransform.position = position;
+		image.rectTransform.sizeDelta = Vector2.one * (pixels / canvas.scaleFactor);
+		outline.SetFloat("_Thickness", Mathf.Clamp(canvas.scaleFactor * 3f, 1.6f, 4f) / pixels);
+		mask.Draw(sprites, bounds.center, camera.transform.rotation, pixels / pixelsPerUnit);
 	}
 }

@@ -84,8 +84,6 @@ GameObject:
   - component: {fileID: 114367776798293156}
   - component: {fileID: 114425239701740502}
   - component: {fileID: 95993339000155618}
-  - component: {fileID: 114043346387157248}
-  - component: {fileID: 114289334556444204}
   - component: {fileID: 114460026112864038}
   m_Layer: 9
   m_Name: Building_Big_004
@@ -175,7 +173,7 @@ BoxCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0, y: 1.2505}
+  m_Offset: {x: 0, y: 1.1755}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -186,7 +184,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 0.781, y: 2.501}
+  m_Size: {x: 0.781, y: 2.351}
   m_EdgeRadius: 0
 --- !u!95 &95993339000155618
 Animator:
@@ -205,46 +203,6 @@ Animator:
   m_WarningMessage: 
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
---- !u!114 &114043346387157248
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1960559988177568}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 83dcd8dace8b7fe449d796b980cb121d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  IsSelected: 0
-  OnSelect:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: Lean.Touch.LeanSelectable+LeanFingerEvent, Assembly-CSharp, Version=0.0.0.0,
-      Culture=neutral, PublicKeyToken=null
-  OnSelectUp:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: Lean.Touch.LeanSelectable+LeanFingerEvent, Assembly-CSharp, Version=0.0.0.0,
-      Culture=neutral, PublicKeyToken=null
-  OnDeselect:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: UnityEngine.Events.UnityEvent, UnityEngine, Version=0.0.0.0, Culture=neutral,
-      PublicKeyToken=null
---- !u!114 &114289334556444204
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1960559988177568}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 674c79d0ef71c43229ad6af92b5b94f8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  xOffset: 0
-  yOffset: -0.1
 --- !u!114 &114367776798293156
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -259,7 +217,7 @@ MonoBehaviour:
   MaxHealth: 100
   Health: 0
   IsOnFire: 0
-  MaxInhabitants: 5
+  MaxInhabitants: 7
   Inhabitants: []
   PeopleInside: []
   personPrefab: {fileID: 1839947689382894, guid: ebbab4faac56c441f8e89d0c85767aa9,
@@ -330,7 +288,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -3
-  m_Sprite: {fileID: 21300000, guid: 0b4b580a79c8b7d44a4e697d05ab4cec, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 4ccd69c27e0c5502892d97a3cb233cfe, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

@@ -1,0 +1,116 @@
+from blockwork import *
+import pictures
+import os
+
+icons = __import__("make-building-icons")
+
+def plate(paint):
+    f = Front(40, 28)
+    f.box(2, 0, 36, 28, NIGHT)
+    f.box(0, 24, 40, 4, STEEL)
+    f.block(1, 26, 38, 1, MIST)
+    f.box(0, 0, 40, 4, SLATE)
+    for x in (4, 33):
+        f.block(x, 5, 3, 18, SLATE)
+        for y in (6, 19):
+            f.block(x, y, 3, 3, AMBER)
+            f.block(x, y + 2, 3, 1, CREAM)
+    canvas = icons.Canvas()
+    paint(canvas)
+    for (x, y), colour in canvas.pixels.items():
+        f.dot(x + 8, 25 - y, colour)
+    return f
+
+def billboard(board):
+    f = Front(board.width, board.height + 12)
+    for x in (8, 26):
+        f.box(x, 2, 6, 12, SLATE)
+        f.block(x + 1, 3, 2, 8, MIST)
+        f.box(x - 2, 2, 10, 4, STEEL)
+    f.box(0, 0, 40, 4, SLATE)
+    f.block(1, 2, 38, 1, MIST)
+    f.rows[:board.height] = board.rows
+    return f
+
+
+def save_board(folder, key, board):
+    pixels = [[(*col, 255) if col else (0, 0, 0, 0) for col in row for _ in range(5)]
+              for row in board.rows for _ in range(5)]
+    path = f"Resources/{folder}/{key}.png"
+    if os.path.exists(os.path.join(pictures.ASSETS, path + ".meta")):
+        pictures.write(os.path.join(pictures.ASSETS, path), pixels)
+    else:
+        pictures.save(path, pixels, (.5, 0))
+
+
+def categories():
+    for key, paint in icons.BUILDINGS.items():
+        board = plate(paint)
+        save_board("Signs", key, board)
+        if key == "Shop":
+            save_board("Signs/Billboard", key, billboard(board))
+
+
+def planter(bloom):
+    f = Front(26,12)
+    f.box(1,0,24,5,(159,83,56))
+    f.block(2,3,22,1,(243,166,88))
+    for i, x in enumerate((2,7,12,17,22)):
+        h = (6,8,7,8,6)[i]
+        f.block(x,5,1,h-4,(47,105,73) if bloom else (102,69,55))
+        f.block(x-1,5,3,1,(69,170,84) if bloom else (154,112,68))
+        if bloom:
+            f.box(x-2,h,5,4,((238,86,121),AMBER,CREAM)[i%3])
+            f.block(x,h+1,1,1,NIGHT)
+        else:
+            f.block(x+1,h-1,2,1,(108,78,51))
+    return f
+
+def fascia(path, x, top, width, height, accent):
+    """Build the inset band behind the category plate. The outer frame belongs to the building."""
+    rows = art.read(path)
+    base = rows[top * CELL][x * CELL * 4:x * CELL * 4 + 4]
+    band = Front(width, height)
+    band.block(0, 0, width, height, tuple(base[:3]))
+    length = max(1, (width - 20) // 2)
+    for edge in (2, width - length - 2):
+        band.block(edge, height//2, length, 2, accent)
+        band.block(edge, height//2-2, length, 1, STEEL)
+    left, right = x * CELL * 4, (x + width) * CELL * 4
+    for i, line in enumerate(band.rows):
+        pixels = b"".join((bytes(c) + b"\xff") * CELL for c in line)
+        for j in range((top+i)*CELL, (top+i+1)*CELL):
+            rows[j] = rows[j][:left] + pixels + rows[j][right:]
+    art.save(path, rows, path)
+
+def marquees():
+    block = "Graphics/Blockwork/"
+    raised = "Resources/StationFronts/"
+    for name, x, y, width, height, accent in (
+        ("SubwayStation", 39, 44, 42, 9, icons.LIME),
+        ("Airport", 96, 57, 45, 9, icons.SKY),
+        ("Harbor", 21, 65, 39, 10, icons.SKY)):
+        fascia(block + name + ".png", x, y, width, height, accent)
+        fascia(raised + name + "Large.png", x, y, width, height, accent)
+    fascia(block + "SubwayStationSmall.png", 7, 7, 42, 9, icons.LIME)
+    fascia(block + "AirportSmall.png", 16, 2, 45, 9, icons.SKY)
+    fascia(block + "HarborSmall.png", 8, 11, 39, 10, icons.SKY)
+    fascia(block + "Bank.png", 17, 14, 30, 9, AMBER)
+    for level in (2, 3):
+        fascia(raised + f"Bank{level}.png", 21, 23, 56, 11, AMBER)
+    fascia(block + "Factory.png", 11, 73, 58, 9, AMBER)
+    fascia(raised + "FactoryLarge.png", 11, 89, 58, 9, AMBER)
+    for region in ("Beach", "Country", "Ski"):
+        fascia(block + region + "Hotel.png", 28, 46, 22, 7, AMBER)
+        fascia(block + region + "GrandHotel.png", 18, 28, 44, 8, AMBER)
+
+def planters():
+    for key in ("Flowers", "Wilted"):
+        board = planter(key == "Flowers")
+        pixels = [[(*col,255) if col else (0,0,0,0) for col in row] for row in board.rows]
+        pictures.save("Resources/Signs/"+key+".png", pixels, (.5,0))
+
+if __name__ == "__main__":
+    marquees()
+    planters()
+    categories()

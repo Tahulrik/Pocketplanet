@@ -23,8 +23,6 @@ GameObject:
   - component: {fileID: 114351121518065392}
   - component: {fileID: 95543434955907396}
   - component: {fileID: 82398874874514762}
-  - component: {fileID: 114317629571328528}
-  - component: {fileID: 114218120388289860}
   - component: {fileID: 114471048181902962}
   m_Layer: 9
   m_Name: Building_Normal_Store_Barber
@@ -287,46 +285,6 @@ Animator:
   m_WarningMessage: 
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
---- !u!114 &114218120388289860
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1017667835814688}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 674c79d0ef71c43229ad6af92b5b94f8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  xOffset: 0
-  yOffset: -0.1
---- !u!114 &114317629571328528
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1017667835814688}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 83dcd8dace8b7fe449d796b980cb121d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  IsSelected: 0
-  OnSelect:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: Lean.Touch.LeanSelectable+LeanFingerEvent, Assembly-CSharp, Version=0.0.0.0,
-      Culture=neutral, PublicKeyToken=null
-  OnSelectUp:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: Lean.Touch.LeanSelectable+LeanFingerEvent, Assembly-CSharp, Version=0.0.0.0,
-      Culture=neutral, PublicKeyToken=null
-  OnDeselect:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: UnityEngine.Events.UnityEvent, UnityEngine, Version=0.0.0.0, Culture=neutral,
-      PublicKeyToken=null
 --- !u!114 &114351121518065392
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -378,6 +336,7 @@ MonoBehaviour:
   SoundHolder: {fileID: 1632358959552050, guid: 8fdbd7f77b9a9124c8671334eeaa13c5,
     type: 2}
   moneyAmount: 100
+  originalTrade: 8
 --- !u!212 &212903759327707758
 SpriteRenderer:
   m_ObjectHideFlags: 1
@@ -410,7 +369,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -3
-  m_Sprite: {fileID: 21300000, guid: 54c89c52e23ddc4429f5a7d90f1b6886, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 3669bc77ff85905f668b3ca4daca3645, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

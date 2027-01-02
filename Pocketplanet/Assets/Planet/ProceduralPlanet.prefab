@@ -117,6 +117,8 @@ Transform:
   - {fileID: 4345547064374405953}
   - {fileID: 7116440455066621681}
   - {fileID: 3534542006845165276}
+  - {fileID: 5120846317790254813}
+  - {fileID: 5120846317790254877}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4599256400026016775
@@ -343,6 +345,104 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 16f8aa925ca71204e94d753f6e49b030, type: 3}
   - {fileID: 21300000, guid: 57f2ce43efcb26540bd201ce772d21ee, type: 3}
   - {fileID: 21300000, guid: 694c7828c71a5df4d8bc2ced283ae7f3, type: 3}
+  desertSprites:
+  - {fileID: 21300000, guid: 9a3343175df14492b9bf57a815dc805a, type: 3}
+  - {fileID: 21300000, guid: 5c337138971345f4ab99691883bfa7db, type: 3}
+  - {fileID: 21300000, guid: 6fadaf14a2e7445ca18ca6082c85854d, type: 3}
+  greenSprites:
+  - {fileID: 21300000, guid: 2d5be720cddc4d818f6637cf63f7ad1a, type: 3}
+  - {fileID: 21300000, guid: e676c157c8a54dfdbd43359dcd6161a0, type: 3}
+  - {fileID: 21300000, guid: f66b77aa00d74c7fa78ced0f7066ab0d, type: 3}
+--- !u!1 &4806173325918406727
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5120846317790254813}
+  - component: {fileID: 2957730148266390551}
+  m_Layer: 0
+  m_Name: Flowers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5120846317790254813
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4806173325918406727}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5806995438344946321}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2957730148266390551
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4806173325918406727}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a71bdacbc60e4fbc954156151d10fa0c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PocketPlanet.Planet::PocketPlanet.Planet.FlowerMeadow
+  seed: 7
+--- !u!1 &4806173325918406799
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5120846317790254877}
+  - component: {fileID: 2957730148266390577}
+  m_Layer: 0
+  m_Name: Wildlife
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5120846317790254877
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4806173325918406799}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5806995438344946321}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2957730148266390577
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4806173325918406799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 002167a58a204e8cb4c8272da47c61e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PocketPlanet.Planet::PocketPlanet.Planet.Wildlife
+  seed: 11
 --- !u!1 &7272181036000376064
 GameObject:
   m_ObjectHideFlags: 0
@@ -436,14 +536,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ee06b3b410a6f04b815f3f566a3f9a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: PocketPlanet.Planet::PocketPlanet.Planet.CloudSky
-  cloudSprites:
-  - {fileID: 21300000, guid: 5e046351d5f386548bc4bc087a8195cf, type: 3}
-  - {fileID: 21300000, guid: 756fd2d903340934d8411a58dcae5f63, type: 3}
-  - {fileID: 21300000, guid: d4eee98e427f0a947b6c257561e4b0c1, type: 3}
-  - {fileID: 21300000, guid: 0d5c056cb9f1dea448a1e4ababb0c104, type: 3}
-  - {fileID: 21300000, guid: d67248dc34e178a46b5a6908410368f6, type: 3}
-  - {fileID: 21300000, guid: 291de019d41d5d84fbea413c2944fbb6, type: 3}
-  - {fileID: 21300000, guid: a2fe2a24146babe48bf4e20885fa2e7e, type: 3}
   maxFormations: 16
   startingFormations: 12
   spawnInterval: {x: 1.5, y: 4}
@@ -457,7 +549,6 @@ MonoBehaviour:
   sortingOrder: 30
   minRainCloudWidth: 2.4
   rainChance: 0.35
-  rainCloudTint: {r: 0.58, g: 0.6, b: 0.66, a: 1}
   doomRainBonus: 0.4
   mood: {fileID: 8183574370078660775}
   dropsPerUnit: 18

@@ -47,6 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   spawnRateInPercent: 10
   gender: 2
+  isMask: 1
   colorList: []
   isBeard: 0
 --- !u!212 &212476356472721200

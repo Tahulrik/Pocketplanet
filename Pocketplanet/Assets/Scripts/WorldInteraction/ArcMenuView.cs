@@ -3,34 +3,35 @@ using PocketPlanet.Planet;
 using UnityEngine;
 using UnityEngine.UI;
 
-// A fixed-size arch of action buttons around the selected object, shown only in city view.
-// Ground objects get an arch rising from their ground point; flying objects get a full ring.
+// Cinemachine applies the follow camera at order 100. Project the anchor with that frame's lens.
+[DefaultExecutionOrder(200)]
 [RequireComponent(typeof(WorldTapSelector))]
 public class ArcMenuView : MonoBehaviour, IContextMenu
 {
-	[SerializeField] float radius = 300f;
-	[SerializeField] float buttonSize = 140f;
-	[SerializeField] float buttonGap = 12f;
 	[SerializeField] int fontSize = 26;
-	[SerializeField] Color ringColor = new Color(1f, 1f, 1f, 0.55f);
-	[SerializeField] Color buttonColor = new Color(1f, 0.92f, 0.55f);
-	[SerializeField] Color arrowColor = new Color(1f, 1f, 1f, 0.9f);
-	[SerializeField] Color unavailableColor = new Color(0.7f, 0.7f, 0.7f);
-	[SerializeField] Color infoColor = new Color(1f, 1f, 1f, 0.92f);
 
-	readonly List<RectTransform> uprightParts = new List<RectTransform>();
-	readonly List<GameObject> parts = new List<GameObject>();
 	WorldTapSelector selector;
+	CityHudLayout hud;
+	bool trayOpen;
 	Canvas canvas;
 	RectTransform root;
-	Image ring;
-	Text info;
-	List<ContextAction> actions = new List<ContextAction>();
-	ArcShape shape;
-	float slotAngle;
-	int page;
+	ActionArch arch;
+	SelectionNameplate nameplate;
+	WorkProgressBar progress;
+	HealthArc health;
+	InfoPanel info;
+	ContextAction running;
+	ContextAction infoOwner;
 	bool dismissed;
-	bool wasShown;
+	bool actionsDirty;
+	bool conditionDirty;
+	bool frameSelection;
+	ArchShape shape;
+	int actionState;
+	bool keepZoom;
+	float targetRadius;
+	float targetHeight;
+	Vector2 canvasSize;
 
 	Selection Selection => selector != null ? selector.Selection : null;
 
@@ -39,206 +40,271 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 		selector = GetComponent<WorldTapSelector>();
 		canvas = OverlayFactory.CreateOverlay(transform, "ArcMenuCanvas", 55);
 		root = OverlayFactory.CreateRect(canvas.transform, "ArcMenu");
-		ring = CreateRing();
-		slotAngle = 2f * Mathf.Asin((buttonSize + buttonGap) / 2f / radius) * Mathf.Rad2Deg;
+		arch = new ActionArch(root, Run, ShowInfo, HideInfo);
+		nameplate = new SelectionNameplate(root);
+		progress = new WorkProgressBar(root);
+		health = HealthArc.Create(root);
+		info = new InfoPanel(root, fontSize);
 		root.gameObject.SetActive(false);
 	}
 
 	void Start()
 	{
-		if (Selection == null)
-			return;
+		hud = FindAnyObjectByType<CityHudLayout>();
+		Buildings.Building.ActionsChanged += OnBuildingChanged;
+		Buildings.Building.ConditionChanged += OnConditionChanged;
+		GameHandler.CapacityChanged += OnCapacityChanged;
+		GameHandler.PointsSpent += OnPurchase;
 		Selection.Changed += OnSelectionChanged;
 		Selection.Reselected += OnReselected;
 	}
 
+	void OnBuildingChanged(Buildings.Building building)
+	{
+		if (Selection.Current == building.gameObject)
+			actionsDirty = true;
+	}
+
+	void OnPurchase(int cost)
+	{
+		if (running != null && cost > 0)
+			CityAudio.Current?.Feedback(CityCue.Accept);
+	}
+
+	void OnCapacityChanged() => actionsDirty = true;
+
+	void OnConditionChanged(Buildings.Building building)
+	{
+		if (Selection.Current != building.gameObject)
+			return;
+		conditionDirty = true;
+		nameplate.Show(building.gameObject);
+	}
+
+	// A hit must not close a panel the player is using.
+	bool PanelOpen => arch.SubmenuOpen || info.IsOpen;
+
 	void OnDestroy()
 	{
-		if (selector == null || Selection == null)
+		Buildings.Building.ActionsChanged -= OnBuildingChanged;
+		Buildings.Building.ConditionChanged -= OnConditionChanged;
+		GameHandler.CapacityChanged -= OnCapacityChanged;
+		GameHandler.PointsSpent -= OnPurchase;
+		if (Selection == null)
 			return;
 		Selection.Changed -= OnSelectionChanged;
 		Selection.Reselected -= OnReselected;
 	}
 
-	public void ShowInfo(string text)
+	public void ShowInfo(string text) => ShowInfo(text, null);
+
+	public void ShowInfo(string text, Buildings.Building building)
 	{
-		if (info == null)
+		bool again = info.Text == text || running != null && running == infoOwner;
+		infoOwner = running;
+		if (info.IsOpen && again)
+		{
+			HideInfo();
 			return;
-		info.text = text;
-		info.transform.parent.gameObject.SetActive(true);
+		}
+		info.Show(text, building != null ? Buildings.BuildingNeeds.Of(building) : new List<Buildings.BuildingNeed>());
 	}
 
 	public void Close() => dismissed = true;
 
+	void HideInfo() => info.Hide();
+
 	void OnSelectionChanged()
 	{
-		page = 0;
-		dismissed = false;
-		wasShown = false;
+		CameraRig.Controller?.ReleaseShipFrame();
+		arch.Clear();
+		root.gameObject.SetActive(false);
+		OnReselected();
 	}
 
-	void OnReselected() => dismissed = false;
+	void OnDisable()
+	{
+		arch.Collapse();
+		ReleaseFrame();
+	}
+
+	void ReleaseFrame()
+	{
+		if ((frameSelection || root != null && root.gameObject.activeSelf) && CameraRig.Controller != null)
+		{
+			CameraRig.Controller.ReleaseShipFrame();
+			CameraRig.Controller.ReleaseSelectionFrame();
+		}
+		frameSelection = false;
+	}
+
+	void OnReselected()
+	{
+		CityAudio.Current?.Inspect(Selection.Current);
+		frameSelection = true;
+		dismissed = false;
+		arch.Collapse();
+		HideInfo();
+	}
 
 	void LateUpdate()
 	{
-		var shown = ShouldShow();
-		root.gameObject.SetActive(shown);
-		if (!shown)
+		var target = Selection?.Current;
+		var camera = Camera.main;
+		if (camera == null || !ShouldShow(target) || !Buried.TryFind(target, out _) && WorldPicker.VisibleBounds(target).size.sqrMagnitude == 0f)
 		{
-			wasShown = false;
+			ReleaseFrame();
+			arch.Collapse();
+			root.gameObject.SetActive(false);
 			return;
 		}
-		// Rebuilding when the menu reappears keeps action availability (such as affordable upgrades) current.
-		if (!wasShown)
-			Rebuild();
-		wasShown = true;
-		Place();
-	}
-
-	bool ShouldShow()
-	{
-		var target = Selection?.Current;
-		return target != null
-			&& !dismissed
-			&& Camera.main != null
-			&& PlanetHost.Active != null
-			&& CameraRig.IsInCityView()
-			&& selector.Actions.HasActions(target)
-			&& RowDepthStyle.IsInteractiveObject(target);
-	}
-
-	void Rebuild()
-	{
-		ClearParts();
-		var target = Selection.Current;
-		actions = selector.Actions.For(target);
-		shape = target.GetComponent<AirborneAgent>() != null ? ArcShape.Ring : ArcShape.Ground;
-		page = ArcLayout.NormalizePage(shape, slotAngle, actions.Count, page);
-		ShapeRing();
-		foreach (var slot in ArcLayout.Layout(shape, slotAngle, actions.Count, page))
-			CreateSlot(slot);
-		info = CreateInfo();
-	}
-
-	void ClearParts()
-	{
-		foreach (var part in parts)
-			Destroy(part);
-		parts.Clear();
-		uprightParts.Clear();
-		info = null;
-	}
-
-	void Place()
-	{
-		var camera = Camera.main;
-		var target = Selection.Current;
-		if (shape == ArcShape.Ring)
-		{
-			root.position = camera.WorldToScreenPoint(WorldPicker.VisibleBounds(target).center);
-			root.rotation = Quaternion.identity;
-		}
-		else
-			PlaceOnGround(camera, target);
-		foreach (var part in uprightParts)
-			part.rotation = Quaternion.identity;
-	}
-
-	void PlaceOnGround(Camera camera, GameObject target)
-	{
 		var frame = PlanetHost.Active.Planet.Frame;
-		var arc = frame.ToCoord(target.transform.position).Arc;
-		var ground = frame.ToWorld(new PlanetCoord(arc, 0f));
-		Vector2 screenGround = camera.WorldToScreenPoint(ground);
-		var screenUp = (Vector2)camera.WorldToScreenPoint(ground + frame.Outward(arc)) - screenGround;
-		root.position = screenGround;
-		root.rotation = Quaternion.LookRotation(Vector3.forward, screenUp);
-	}
-
-	Image CreateRing()
-	{
-		var image = OverlayFactory.CreateImage(root, "Arc", UiShapes.Ring, Vector2.one * radius * 2f, ringColor);
-		image.type = Image.Type.Filled;
-		image.fillMethod = Image.FillMethod.Radial360;
-		image.fillOrigin = (int)Image.Origin360.Top;
-		image.fillClockwise = true;
-		image.raycastTarget = false;
-		return image;
-	}
-
-	// The fill starts at the top and runs clockwise, so turning it back by half the span centres it on up.
-	void ShapeRing()
-	{
-		var span = ArcLayout.SpanOf(shape);
-		ring.fillAmount = span / 360f;
-		ring.rectTransform.localRotation = Quaternion.Euler(0f, 0f, span / 2f);
-	}
-
-	void CreateSlot(ArcSlot slot)
-	{
-		switch (slot.Kind)
+		var stand = new MenuStand(target, frame);
+		if (stand.Hole != null && stand.Hole.ActionState != actionState)
 		{
-			case ArcSlotKind.PreviousPage:
-				CreateButton("<", null, arrowColor, true, slot.Angle, () => TurnPage(-1));
-				break;
-			case ArcSlotKind.NextPage:
-				CreateButton(">", null, arrowColor, true, slot.Angle, () => TurnPage(1));
-				break;
-			default:
-				var action = actions[slot.ActionIndex];
-				CreateButton(action.Label, action.Detail, action.IsAvailable ? buttonColor : unavailableColor,
-					action.IsAvailable, slot.Angle, () => Run(action));
-				break;
+			actionState = stand.Hole.ActionState;
+			conditionDirty = true;
 		}
+		if (actionsDirty || (conditionDirty && !PanelOpen) || !root.gameObject.activeSelf || stand.Shape != shape)
+			Rebuild(target, stand);
+		nameplate.Refresh();
+		Place(camera, stand, frame.Center);
 	}
 
-	void CreateButton(string label, string detail, Color color, bool interactable, float angle, UnityEngine.Events.UnityAction onClick)
+	bool ShouldShow(GameObject target) =>
+		!dismissed && !CityInterior.IsOpen && target != null && PlanetHost.Active != null
+		&& CameraRig.IsInCityView() && RowDepthStyle.IsInteractiveObject(target)
+		&& selector.Actions.HasActions(target);
+
+	void Rebuild(GameObject target, MenuStand stand)
 	{
-		var image = OverlayFactory.CreateImage(root, label, UiShapes.OutlinedDisc, Vector2.one * buttonSize, color);
-		var button = image.gameObject.AddComponent<Button>();
-		button.targetGraphic = image;
-		button.interactable = interactable;
-		button.onClick.AddListener(onClick);
-		var text = detail == null ? label : $"{label}\n<size={fontSize * 3 / 4}>{detail}</size>";
-		OverlayFactory.CreateText(image.transform, text, fontSize).supportRichText = true;
-		image.rectTransform.anchoredPosition = PositionOnArc(angle, radius);
-		AddPart(image.rectTransform);
+		actionsDirty = conditionDirty = false;
+		shape = stand.Shape;
+		keepZoom = stand.Hole != null || target.TryGetComponent<Buildings.Building>(out _) ||
+			target.TryGetComponent<Buildings.Building_ConstructionSite>(out _);
+		(targetRadius, targetHeight) = stand.Measure();
+		nameplate.Show(target);
+		progress.Follow(target);
+		arch.Clear();
+		arch.Show(selector.Actions.For(target), ArchSector.Whole(shape));
+		health.Follow(target, shape);
+		HideInfo();
+		root.gameObject.SetActive(true);
 	}
 
-	Text CreateInfo()
+	void Place(Camera camera, MenuStand stand, Vector2 planetCenter)
 	{
-		var pill = OverlayFactory.CreateImage(root, "Info", null, new Vector2(380f, 150f), infoColor);
-		pill.raycastTarget = false;
-		pill.rectTransform.anchoredPosition = PositionOnArc(0f, radius + buttonSize);
-		AddPart(pill.rectTransform);
-		pill.gameObject.SetActive(false);
-		return OverlayFactory.CreateText(pill.transform, "", fontSize);
+		bool circular = shape == ArchShape.Circle;
+		Vector2 screen = camera.WorldToScreenPoint(stand.Anchor);
+		Vector2 radial = screen - (Vector2)camera.WorldToScreenPoint(planetCenter);
+		root.SetPositionAndRotation(screen, stand.Rotation(radial));
+		var size = ((RectTransform)canvas.transform).rect.size;
+		if (size.x <= 0f || size.y <= 0f)
+			return;
+		var fit = new ActionArchFit(size, targetRadius, camera.orthographicSize,
+			circular ? CameraRig.Controller.WidestCityOrtho : CameraRig.Controller.WidestSelectionOrtho,
+			arch.HasSubmenu, shape,
+			nameplate.Width, targetHeight, CameraRig.Controller.PlanetRadius,
+			hud != null ? size.y * hud.MaxRadiusFraction : float.PositiveInfinity, nameplate.Height);
+		UpdateFrame(camera, stand.Focus, screen, radial, fit, size);
+		float planetOnScreen = circular ? 0f : radial.magnitude / canvas.scaleFactor;
+		arch.Place(planetOnScreen, fit);
+		health.Place(fit.Opening, planetOnScreen / fit.Scale);
+		nameplate.Place(fit.NameOffset, shape == ArchShape.Hanging);
+		PlaceInfo(screen, fit);
+		PlaceProgress(screen, fit);
 	}
 
-	void AddPart(RectTransform part)
+	void UpdateFrame(Camera camera, Vector2 focus, Vector2 screen, Vector2 radial, ActionArchFit fit, Vector2 size)
 	{
-		parts.Add(part.gameObject);
-		uprightParts.Add(part);
+		var controller = CameraRig.Controller;
+		bool open = hud != null && hud.TrayOpen;
+		bool opening = open && !trayOpen;
+		trayOpen = open;
+		if (!frameSelection && controller.CurrentCameraState == CameraState.MovingTo)
+			return;
+		bool reframe = frameSelection || size != canvasSize;
+		frameSelection = false;
+		canvasSize = size;
+		if (!reframe && !(keepZoom && opening))
+			return;
+		var target = Selection.Current;
+		if (target.TryGetComponent<Buildings.AlienShip>(out var ship) && !ship.Hostile)
+		{
+			controller.FrameShip(ship.Facade.transform, fit.MinimumOrtho);
+			return;
+		}
+		if (keepZoom)
+		{
+			float radius = fit.OuterEdge * fit.Scale * canvas.scaleFactor;
+			float inset = hud != null ? hud.BottomInset(screen, radius) : 0f;
+			if (fit.OverlapsTray(camera.pixelRect, screen, canvas.scaleFactor, radial, inset)
+				|| reframe && (fit.ExtendsPastScreen(camera.pixelRect.size, screen, canvas.scaleFactor, radial)
+					|| hud != null && hud.CoversHeader(screen, radius)))
+				controller.PanToSelection(focus);
+			else if (controller.CurrentCameraState == CameraState.MovingTo)
+				controller.CancelMotion();
+			return;
+		}
+		if (!controller.HasWideFrame && !fit.NeedsFraming(camera.pixelRect.size, screen, canvas.scaleFactor, camera.orthographicSize))
+			return;
+		if (target.TryGetComponent<Buildings.VesselTarget>(out var vessel) && vessel.Available && vessel.Journey.IsShip)
+			controller.FrameShip(target.transform, fit.MinimumOrtho);
+		else
+			controller.FrameSelection(focus, fit.MinimumOrtho);
 	}
 
-	void TurnPage(int step)
+	void PlaceInfo(Vector2 screen, ActionArchFit fit)
 	{
-		page = ArcLayout.NormalizePage(shape, slotAngle, actions.Count, page + step);
-		Rebuild();
-		Place();
+		if (!info.IsOpen)
+			return;
+		float halfHeight = info.Size.y * 0.5f;
+		float scale = canvas.scaleFactor * fit.Scale;
+		bool roomBehind = shape switch
+		{
+			ArchShape.Hanging => RoomAbove(screen),
+			ArchShape.Surface => RoomBelow(screen, info.Size.x * scale * .5f),
+			_ => 0f
+		} > scale * (2f * halfHeight + 64f);
+		float edge = arch.SubmenuOpen ? fit.OuterEdge : fit.PrimaryEdge;
+		bool roomAhead = canvas.pixelRect.height - screen.y > scale * (edge + 2f * halfHeight + 16f);
+		info.Place(roomBehind ? Vector2.down * (halfHeight + 64f)
+			: roomAhead || shape != ArchShape.Surface ? Vector2.up * (edge + halfHeight + 16f)
+			: BesideMenu(screen, edge, scale));
 	}
+
+	Vector2 BesideMenu(Vector2 screen, float edge, float scale)
+	{
+		const float margin = 16f;
+		float side = screen.x <= canvas.pixelRect.width * .5f ? 1f : -1f;
+		float highest = (canvas.pixelRect.height - screen.y) / scale - info.Size.y * .5f - margin;
+		return new Vector2(side * (edge + info.Size.x * .5f + margin), Mathf.Min(info.Size.y * .5f, highest));
+	}
+
+	void PlaceProgress(Vector2 screen, ActionArchFit fit)
+	{
+		float scale = canvas.scaleFactor * fit.Scale;
+		float roomBehind = shape switch
+		{
+			ArchShape.Hanging => RoomAbove(screen),
+			ArchShape.Surface => RoomBelow(screen, WorkProgressBar.Width * scale * .5f),
+			_ => 0f
+		};
+		progress.Place(roomBehind, scale, arch.SubmenuOpen ? fit.OuterEdge : fit.PrimaryEdge, info.IsOpen);
+	}
+
+	float RoomAbove(Vector2 screen) => canvas.pixelRect.height - (hud != null ? hud.HeaderInset : 0f) - screen.y;
+
+	float RoomBelow(Vector2 screen, float halfWidth) => screen.y - (hud != null ? hud.BottomInset(screen, halfWidth) : 0f);
 
 	void Run(ContextAction action)
 	{
+		if (!action.IsAvailable || !ShouldShow(Selection.Current) || !WorldPicker.IsPickable(Selection.Current))
+			return;
+		running = action;
 		action.Execute(this);
+		running = null;
 		if (action.ClosesMenu)
 			Close();
-	}
-
-	// Angles are clockwise from the menu's up.
-	static Vector2 PositionOnArc(float degrees, float distance)
-	{
-		var radians = degrees * Mathf.Deg2Rad;
-		return new Vector2(Mathf.Sin(radians), Mathf.Cos(radians)) * distance;
 	}
 }

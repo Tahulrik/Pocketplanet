@@ -1,11 +1,7 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Citizens
 {
-	using Actions;
-
 	public enum Status
 	{
 		Alive = 4,
@@ -21,95 +17,105 @@ namespace Citizens
 
 		public static event CallParamedic Injured;
 		public static event CallParamedic Incapacitated;
-		public static event CallParamedic Dead;
 
-
+		const float InjuredShare = .3f;
+		const float WakingShare = .4f;
+		const float FaintDuration = 120f;
 
 		public Status CurrentStatus = Status.Alive;
 
-		public float DeathLimit = -25;
+		float fainted;
+		internal float FaintedSeconds => fainted;
 
-		public float MoneyAmount = 100;
-
-
-		float timer = 0;
-		float deathTimer = 1;
-		float deathTimerDamage = 1;
-
-
-		protected override void Start()
+		internal void ResumeFaint(float elapsed)
 		{
-			base.Start ();
-
+			Sedate();
+			fainted = Mathf.Clamp(elapsed, 0, FaintDuration);
 		}
 
 		void Update()
 		{
-			if (Input.GetKeyDown (KeyCode.Space)) {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+			if (!CityInterior.IsOpen && Input.GetKeyDown (KeyCode.Space))
 				TakeDamage (10);
-			}
-			if (CurrentStatus == Status.Incapacitated) {
-				timer += Time.deltaTime;
-				if (timer >= deathTimer) {
-					Health -= deathTimerDamage;
-					if (Health == DeathLimit) {
-						if (Dead != null) {
-							Dead (gameObject);
-						}
-						CurrentStatus = Status.Dead;
-					}
-					timer = 0;
-				}
-			} else {
-				Health = Mathf.Clamp (Health, DeathLimit, MaxHealth);
-			}
+#endif
+			if (CurrentStatus != Status.Incapacitated)
+				return;
+			fainted += Time.deltaTime;
+			if (fainted >= FaintDuration)
+				Recover(MaxHealth * WakingShare);
 		}
 
 		public override void TakeDamage(float amount)
 		{
+			if (CurrentStatus is Status.Arrested or Status.Incapacitated || GodMode.Protects(this))
+				return;
 			Health = Mathf.Clamp (Health - amount, 0, MaxHealth);
-			var injuredLimit = (MaxHealth / 100f) * 30;
-			if (Health == 0)  {
-				if (Incapacitated != null) 
-				{
-					//print (gameObject.name + " Incapacitated");
-					Incapacitated (gameObject);
-				}
-				CurrentStatus = Status.Incapacitated;
+			CheckHealthStatus();
+			if (CurrentStatus == Status.Incapacitated && TryGetComponent<Citizen_Civilian>(out _))
+				GetComponent<PersonMood>().LoseBuffs();
+			if (CurrentStatus != Status.Alive)
+				CallForHelp();
+		}
 
-			}
-			else if(Health <= injuredLimit){
-				if (Injured != null) {
-					//print (gameObject.name + " Injured");
-					Injured (gameObject);
-				} 
-				CurrentStatus = Status.Injured;
-
-
-			}
-			else 
-			{
-				CurrentStatus = Status.Alive;
-			}
+		/// <summary>Whoever faints from it falls away from where it came from.</summary>
+		internal void TakeDamageFrom(Vector2 origin, float amount)
+		{
+			bool wasFainted = CurrentStatus == Status.Incapacitated;
+			TakeDamage(amount);
+			if (!wasFainted && CurrentStatus == Status.Incapacitated)
+				Fall.AwayFrom(GetComponent<CitizenBehaviour>(), origin);
 		}
 
 		public void CheckHealthStatus()
 		{
-			var injuredLimit = (MaxHealth / 100f) * 30;
-			if (Health == 0) {
-				//print (gameObject.name + " Injured");
-				CurrentStatus = Status.Incapacitated;
-			} else if (Health <= injuredLimit) {
-				//print (gameObject.name + " Incapacitated");
-				CurrentStatus = Status.Injured;
-			} else if (Health == DeathLimit) {
-				//print (gameObject.name + " Dead");
-				CurrentStatus = Status.Dead;	
-			} else {
-				//print (gameObject.name + " Is Fine");
-				CurrentStatus = Status.Alive;
-			}
+			if (CurrentStatus == Status.Arrested)
+				return;
+			bool wasFainted = CurrentStatus == Status.Incapacitated;
+			CurrentStatus = Health <= 0 ? Status.Incapacitated
+				: Health <= MaxHealth * InjuredShare ? Status.Injured : Status.Alive;
+			if (!wasFainted)
+				fainted = 0;
 		}
 
+		internal void CallForHelp()
+		{
+			if (CurrentStatus == Status.Incapacitated)
+				Incapacitated?.Invoke(gameObject);
+			else if (CurrentStatus == Status.Injured)
+				Injured?.Invoke(gameObject);
+		}
+
+		internal void StayAsleep() => fainted = 0;
+
+		/// <summary>Stops an injured person for the medic. Without one they wake up like anyone who fainted.</summary>
+		internal void FallAsleep()
+		{
+			if (CurrentStatus == Status.Injured)
+				Sedate();
+		}
+
+		internal void Sedate()
+		{
+			CurrentStatus = Status.Incapacitated;
+			fainted = 0;
+		}
+
+		internal void EndArrest()
+		{
+			if (CurrentStatus != Status.Arrested)
+				return;
+			CurrentStatus = Status.Alive;
+			CheckHealthStatus();
+		}
+
+		internal void Recover(float amount)
+		{
+			Health = Mathf.Min(Mathf.Max(Health, 0) + amount, MaxHealth);
+			CheckHealthStatus();
+			var body = GetComponent<CitizenBehaviour>().anim;
+			if (body.isInitialized)
+				body.SetBool("Stunned", false);
+		}
 	}
 }

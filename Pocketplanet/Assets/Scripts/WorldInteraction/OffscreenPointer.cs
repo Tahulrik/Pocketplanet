@@ -28,7 +28,8 @@ public class OffscreenPointer : MonoBehaviour
 	{
 		var target = selector != null ? selector.Selection?.Current : null;
 		var camera = Camera.main;
-		var shown = target != null && camera != null && TryPlace(camera.WorldToViewportPoint(WorldPicker.VisibleBounds(target).center));
+		var shown = !CityInterior.IsOpen && target != null && camera != null
+			&& TryPlace(camera.WorldToViewportPoint(Buried.PositionOf(target)));
 		arrow.gameObject.SetActive(shown);
 	}
 
@@ -52,7 +53,11 @@ public class OffscreenPointer : MonoBehaviour
 	{
 		var target = selector.Selection.Current;
 		var camera = CameraRig.Controller;
-		if (target != null && camera != null)
-			camera.FocusOn(target.transform);
+		if (target == null || camera == null)
+			return;
+		if (target.TryGetComponent<Buildings.VesselTarget>(out var vessel) && vessel.Available)
+			camera.Follow(target.transform);
+		else
+			camera.FocusOn(Buried.PositionOf(target));
 	}
 }

@@ -567,6 +567,9 @@ namespace Lean.Touch
 
 				for (var i = 0; i < 4; i++)
 				{
+					// The right button cancels, so it is not a finger.
+					if (i == 1)
+						continue;
 					mouseSet |= Input.GetMouseButton(i);
 					mouseUp  |= Input.GetMouseButtonUp(i);
 				}

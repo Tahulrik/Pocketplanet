@@ -15,6 +15,10 @@
 *.controller merge=unityyamlmerge eol=lf
 
 
+## Command line tools ##
+
+/tools/* text eol=lf
+
 ## git-lfs ##
 
 #Image

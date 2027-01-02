@@ -9,6 +9,7 @@
 [Oo]bj/
 [Bb]uild/
 [Bb]uilds/
+!.claude/skills/build/
 [Ll]ogs/
 [Uu]ser[Ss]ettings/
 [Mm]emory[Cc]aptures/
@@ -44,6 +45,8 @@ Build_Release*/
 # ============================================== #
 .claude/settings.local.json
 .claude/worktrees/
+.superpowers/sdd/
+.superpowers/adversarial-review.md
 
 # ============ #
 # OS generated #

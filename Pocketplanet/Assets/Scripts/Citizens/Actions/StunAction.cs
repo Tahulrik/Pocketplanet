@@ -10,8 +10,20 @@ namespace Citizens.Actions
 	public class StunAction : CitizenAction {
 		private Vector2 stunOrigin;
 
+		/// <summary>What they carry on with afterwards.</summary>
+		internal CitizenAction Interrupted => previousAction is StunAction earlier ? earlier.Interrupted : previousAction;
+
+		// Someone who fainted from the blow gets up as soon as they come round.
+		bool IsBackUp => animator.isInitialized && !animator.GetBool ("Stunned");
+
 		public override void ExecuteAction ()
 		{
+
+			if (Self.isStunned && IsBackUp) {
+				Self.isStunned = false;
+				StopAction ();
+				return;
+			}
 
 			if (Self.isStunned) {
 				timer += Time.deltaTime;
@@ -34,8 +46,9 @@ namespace Citizens.Actions
 		public void Stun(Vector2 direction)
 		{					
 			Self.isStunned = true;
-			FindDirectionToTarget (direction);
+			Fall.AwayFrom (Self, direction);
 			//if (animator.isInitialized) {
+				animator.ResetTrigger ("Revived");
 				animator.SetBool ("Stunned", true);
 			//}
 		}

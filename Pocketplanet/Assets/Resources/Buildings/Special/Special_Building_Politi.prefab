@@ -52,9 +52,8 @@ GameObject:
   - component: {fileID: 114837743239164918}
   - component: {fileID: 95979800611463218}
   - component: {fileID: 82250466274110428}
-  - component: {fileID: 114342759915719482}
-  - component: {fileID: 114353187898534162}
   - component: {fileID: 114003335754260050}
+  - component: {fileID: 114800800800800801}
   m_Layer: 9
   m_Name: Special_Building_Politi
   m_TagString: Building
@@ -175,7 +174,7 @@ BoxCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: 0, y: 0.4815}
+  m_Offset: {x: 0, y: 0.355}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0}
@@ -186,7 +185,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 1.018, y: 0.963}
+  m_Size: {x: 0.726, y: 0.71}
   m_EdgeRadius: 0
 --- !u!82 &82250466274110428
 AudioSource:
@@ -297,47 +296,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99a707767438448f389b68f9fe9a7762, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Cost: 12
---- !u!114 &114342759915719482
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1760662010850242}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 83dcd8dace8b7fe449d796b980cb121d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  IsSelected: 0
-  OnSelect:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: Lean.Touch.LeanSelectable+LeanFingerEvent, Assembly-CSharp, Version=0.0.0.0,
-      Culture=neutral, PublicKeyToken=null
-  OnSelectUp:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: Lean.Touch.LeanSelectable+LeanFingerEvent, Assembly-CSharp, Version=0.0.0.0,
-      Culture=neutral, PublicKeyToken=null
-  OnDeselect:
-    m_PersistentCalls:
-      m_Calls: []
-    m_TypeName: UnityEngine.Events.UnityEvent, UnityEngine, Version=0.0.0.0, Culture=neutral,
-      PublicKeyToken=null
---- !u!114 &114353187898534162
-MonoBehaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1760662010850242}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 674c79d0ef71c43229ad6af92b5b94f8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  xOffset: 0
-  yOffset: -0.1
+  Cost: 8
 --- !u!114 &114837743239164918
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -365,6 +324,7 @@ MonoBehaviour:
   SoundHolder: {fileID: 1632358959552050, guid: 8fdbd7f77b9a9124c8671334eeaa13c5,
     type: 2}
   MaxWorkers: 1
+  fullFront: {fileID: 21300000, guid: 9594a5a137602e0180d5ef5bef05bf7f, type: 3}
   InactiveOfficers: []
 --- !u!212 &212200848769081544
 SpriteRenderer:
@@ -398,7 +358,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -3
-  m_Sprite: {fileID: 21300000, guid: 0f0ff1a4b89405540926441eac73d334, type: 3}
+  m_Sprite: {fileID: 21300000, guid: e2d1f44901394ab884e3432ed673798a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -406,3 +366,17 @@ SpriteRenderer:
   m_Size: {x: 0.092, y: 0.152}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
+--- !u!114 &114800800800800801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 1760662010850242}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53e1d55e6a464314dbef345d0ead498d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  width: 1.206
+  row: 2
+  rule: 0
+  requiredBiomeTags: []
+  forbiddenBiomeTags: []

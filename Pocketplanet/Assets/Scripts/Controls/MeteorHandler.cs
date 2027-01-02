@@ -11,8 +11,10 @@ public class MeteorHandler : MonoBehaviour {
 	[Tooltip("The meteor object to be spawned")]
 	public GameObject meteor;
 
+	const float SmallestSize = .8f;
+	const float LargestSize = 2.5f;
+
 	float randomSize;
-	AudioSource[] sirenSounds;
 
 	void OnEnable()
 	{
@@ -27,20 +29,15 @@ public class MeteorHandler : MonoBehaviour {
 
 	}
 
-	void Start(){
-		sirenSounds = GetComponents<AudioSource> ();
-
-	}
-
-	void Update(){
-
-	}
-
 	public void SpawnMeteor(Vector2 position)
 	{
-		sirenSounds [0].Play ();
+		LaunchMeteor(position);
+		EventJingles.Play(Jingle.Meteor);
+	}
 
-		randomSize = Random.Range (0.3f, 2.5f);
+	void LaunchMeteor(Vector2 position)
+	{
+		randomSize = Random.Range (SmallestSize, LargestSize);
 
 		var hitPos = new Vector3(position.x, position.y, 0);
         //hitPos.Normalize ();
@@ -68,16 +65,15 @@ public class MeteorHandler : MonoBehaviour {
 
 	public void MeteorShower(Vector2 position)
 	{
-		sirenSounds [1].Play ();
-//		Debug.LogWarning ("StartingShower");
 		StartCoroutine(WaitForNextMeteor(position));
+		EventJingles.Play(Jingle.Shower);
 	}
 
 	IEnumerator WaitForNextMeteor(Vector2 position)
 	{
 		int meteorAmount = Random.Range (2, 11);
 
-		float showerArea = Random.Range (5f, 10f);
+		float showerArea = Random.Range (2f, 4f);
 
 		Vector3 hitPos = new Vector3(position.x, position.y, 0);
 		for (int i = 0; i < meteorAmount; i++) {
@@ -85,7 +81,7 @@ public class MeteorHandler : MonoBehaviour {
 			Vector2 planetDirection = hitPos - Planet.PlanetObject.transform.position;
 			var meteorPos = planetDirection+(Random.insideUnitCircle*showerArea);
 			//Debug.DrawRay (Planet.PlanetObject.transform.position, meteorPos, Color.red, 10f);
-			SpawnMeteor (meteorPos);
+			LaunchMeteor(meteorPos);
 
 			yield return new WaitForSeconds (Random.Range(0.5f, 2f));
 		}

@@ -1,6 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 
 public class GameHandler : MonoBehaviour{
@@ -9,6 +7,7 @@ public class GameHandler : MonoBehaviour{
 
 	public static event GamePointsChanged PointsSpent;
 	public static event GamePointsChanged PointsRecieved;
+	internal static event System.Action CapacityChanged;
 
 	public static GameHandler Instance;
 
@@ -30,23 +29,28 @@ public class GameHandler : MonoBehaviour{
 	[HideInInspector]
 	public CPRAccountData CPRData;
 
-
 	[HideInInspector]
 	public GameObject Blockzilla, Blockman;
 	[HideInInspector]
 	public GameObject[] SmallHouses, MediumHouses, LargeHouses, Specials;
 
-	public GameObject UpgradeUI, DemolishUI, IncreaseWorkersUI, ContextMenuPanel;
-	public Sprite UpgradeSprite, SpawnSprite;
+	public Text pointsText;
 
-	public Text pointsText, MoneyText, DailyMoneyText, WeekDayText;
+	const int BottomlessPoints = 999999;
 
 	public int gamePoints = 0;
-
-	[HideInInspector]
-	public float dailyAmount = 0;
-
-	public Color moneyGreen, moneyRed;
+	int pointsBeforeUnlimited;
+	internal bool UnlimitedFunds { get; private set; }
+	internal Buildings.AbandonedLots AbandonedLots { get; } = new();
+	internal CityFinances Finances { get; } = new();
+	Buildings.WealthGrowth wealth;
+	internal float CityWealth => wealth != null && wealth.Average is { } average ? average : CityScale.Start;
+	internal float MeasureWealth() => wealth.Measure();
+	internal Treasury Treasury { get; private set; }
+	internal BuildingIncome Income { get; private set; }
+	internal BuildingReserve Reserve { get; } = new();
+	int shownCapacity;
+	internal Citizens.CityMood Mood { get; private set; }
 
 	public Color selectionAvailable, selectionUnavailable;
 
@@ -55,12 +59,31 @@ public class GameHandler : MonoBehaviour{
 		Application.targetFrameRate = 60;
 
 		Instance = this;
+		Treasury = new Treasury(Finances);
+		Mood = gameObject.AddComponent<Citizens.CityMood>();
+		gameObject.AddComponent<Citizens.SkyGloom>();
+		gameObject.AddComponent<PocketPlanet.Planet.Hellscape>();
+		gameObject.AddComponent<PlanetDistricts>();
+		wealth = gameObject.AddComponent<Buildings.WealthGrowth>();
+		gameObject.AddComponent<Buildings.StreetCondition>();
+		gameObject.AddComponent<Citizens.Jobs.LabourMarket>();
+		Income = gameObject.AddComponent<BuildingIncome>();
+		gameObject.AddComponent<Saving.CitySaver>();
+		gameObject.AddComponent<VersionLabel>();
+		gameObject.AddComponent<RainbowSky>();
+		gameObject.AddComponent<CityGuests>();
+		gameObject.AddComponent<BuildingArrival>();
+		gameObject.AddComponent<HeroArrival>();
+		gameObject.AddComponent<HappinessEvents>();
+		gameObject.AddComponent<AirAccidents>();
+		gameObject.AddComponent<FireworkNights>();
+		gameObject.AddComponent<FirstTips>();
+		gameObject.AddComponent<TipWatch>();
+		gameObject.AddComponent<DebugMenu>();
+		gameObject.AddComponent<CityVitals>();
+		gameObject.AddComponent<PointsForecast>();
 
-		pointsText.text = gamePoints.ToString();
-
-		UpgradeUI.SetActive(false);
-		DemolishUI.SetActive(false);
-		IncreaseWorkersUI.SetActive(false);
+		ShowPoints();
 
 		ConstructionHandler = FindObjectOfType<ConstructionHandler>();
         CitizenManager = FindObjectOfType<CitizenManager>();
@@ -76,18 +99,77 @@ public class GameHandler : MonoBehaviour{
 		MediumHouses = Resources.LoadAll<GameObject>("Buildings/MediumHouses");
 		LargeHouses = Resources.LoadAll<GameObject>("Buildings/LargeHouses");
 		Specials = Resources.LoadAll<GameObject>("Buildings/Special");
-
-		MoneyText.text = "Money: " + CPRData.currentBalance.ToString("N2");
-		ResetDailyMoney();
-
 	}
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 	void Update()
 	{
-		if(Input.GetKeyDown(KeyCode.Space))
+		if(!CityInterior.IsOpen && Input.GetKeyDown(KeyCode.Space))
 		{
 			AddGamePoints (10);
 		}
+	}
+#endif
+
+	void LateUpdate()
+	{
+		Finances.Sample(Time.time, CityWealth);
+		if (shownCapacity == Treasury.Capacity)
+			return;
+		ShowPoints();
+		CapacityChanged?.Invoke();
+	}
+
+	internal void SetUnlimitedFunds(bool unlimited)
+	{
+		if (unlimited == UnlimitedFunds)
+			return;
+		UnlimitedFunds = unlimited;
+		if (unlimited)
+		{
+			pointsBeforeUnlimited = gamePoints;
+			gamePoints = BottomlessPoints;
+		}
+		else
+		{
+			gamePoints = pointsBeforeUnlimited + EarnedWhileUnlimited;
+		}
+		ShowPoints();
+	}
+
+	int EarnedWhileUnlimited => gamePoints - BottomlessPoints;
+
+	/// <summary>What the player really has, whatever the debug menu shows.</summary>
+	internal int OwnPoints => UnlimitedFunds ? pointsBeforeUnlimited + EarnedWhileUnlimited : gamePoints;
+
+	internal void RestorePoints(int points)
+	{
+		gamePoints = Mathf.Max(0, points);
+		ShowPoints();
+	}
+
+	void ShowPoints()
+	{
+		shownCapacity = Treasury.Capacity;
+		pointsText.text = UnlimitedFunds ? "∞" : $"{gamePoints}/{shownCapacity}";
+	}
+
+	/// <summary>A price, or the vaults it takes before the player could save up for it.</summary>
+	internal string PriceTag(int cost)
+	{
+		int missing = Treasury.VaultsMissingFor(cost);
+		return missing == 0 || gamePoints >= cost ? $"{cost} pt" : missing == 1 ? "Needs 1 vault" : $"Needs {missing} vaults";
+	}
+
+	internal bool HasRoomForPoints => UnlimitedFunds || Treasury.Fitting(1, gamePoints) > 0;
+
+	/// <summary>Adds what the vaults have room for, and tells how much that was.</summary>
+	internal int EarnGamePoints(int points)
+	{
+		int fitting = UnlimitedFunds ? points : Treasury.Fitting(points, gamePoints);
+		if (fitting > 0)
+			AddGamePoints(fitting);
+		return fitting;
 	}
 
 	public void AddGamePoints(int points)
@@ -95,7 +177,7 @@ public class GameHandler : MonoBehaviour{
 		var gainedPoints = Mathf.Abs(points);
 
 		gamePoints += gainedPoints;
-		pointsText.text = gamePoints.ToString();
+		ShowPoints();
 
 		if (PointsRecieved != null)
 		{
@@ -107,151 +189,13 @@ public class GameHandler : MonoBehaviour{
 	{
 		var usedPoints = Mathf.Abs(points);
 
-		gamePoints = (int)Mathf.Clamp(gamePoints - usedPoints, 0, Mathf.Infinity);
-		pointsText.text = gamePoints.ToString();;
+		if (!UnlimitedFunds)
+			gamePoints = (int)Mathf.Clamp(gamePoints - usedPoints, 0, Mathf.Infinity);
+		ShowPoints();
 
 		if (PointsSpent != null)
 		{
 			PointsSpent(usedPoints);
-		}
-	}
-
-	//public void AddMoney(float money)
-	//{
-	//	CPRData.currentBalance += money;
-	//	if (CPRData.currentBalance< 0)
-	//		MoneyText.color = Color.red;
-	//	else 
-	//		MoneyText.color = Color.green;
-
-	//	MoneyText.text = "Money: " + CPRData.currentBalance.ToString("N2");
-	//}
-
-	//public void AddDailyMoney(float money)
-	//{
-	//	dailyAmount += money;
-
-	//	if (dailyAmount < 0)
-	//		DailyMoneyText.color = Color.red;
-	//	else
-	//		DailyMoneyText.color = Color.green;
-
-	//	DailyMoneyText.text = "Daily Money: " + dailyAmount.ToString("N2");
-	//}
-
-	//public void ResetDailyMoney()
-	//{
-	//	dailyAmount = 0;
-	//	DailyMoneyText.color = Color.grey;
-	//	DailyMoneyText.text = "Daily Money: " + dailyAmount.ToString("N2");
-	//}
-
-	public IEnumerator AddMoney(float money)
-	{
-		float tempVar = CPRData.currentBalance + money;
-	
-		if (money > 0)
-		{ 
-			while (CPRData.currentBalance < tempVar)
-			{ 
-				CPRData.currentBalance += money / 1 * Time.deltaTime;
-	
-				if (CPRData.currentBalance < 0)
-					MoneyText.color = moneyRed;
-				else 
-					MoneyText.color = moneyGreen;
-	
-				MoneyText.text = "Money: " + CPRData.currentBalance.ToString("N2");
-				yield return new WaitForEndOfFrame();
-			}
-			CPRData.currentBalance = tempVar;
-			MoneyText.text = "Money: " + CPRData.currentBalance.ToString("N2");
-		}
-		if (money < 0)
-		{ 
-			while (CPRData.currentBalance > tempVar)
-			{ 
-				CPRData.currentBalance += money / 1 * Time.deltaTime;
-	
-				if (CPRData.currentBalance < 0)
-					MoneyText.color = moneyRed;
-				else 
-					MoneyText.color = moneyGreen;
-	
-				MoneyText.text = "Money: " + CPRData.currentBalance.ToString("N2");
-				yield return new WaitForEndOfFrame();
-			}
-			CPRData.currentBalance = tempVar;
-			MoneyText.text = "Money: " + CPRData.currentBalance.ToString("N2");
-		}
-	}
-
-	public IEnumerator AddDailyMoney(float money)
-	{
-		float tempVar = dailyAmount + money;
-	
-		if (money > 0)
-		{ 
-			while (dailyAmount < tempVar)
-			{ 
-				dailyAmount += money / 1 * Time.deltaTime;
-	
-				if (dailyAmount < 0)
-					DailyMoneyText.color = moneyRed;
-				else 
-					DailyMoneyText.color = moneyGreen;
-	
-				DailyMoneyText.text = "Weekly Disposable: " + dailyAmount.ToString("N2");
-				yield return new WaitForEndOfFrame();
-			}
-			dailyAmount = tempVar;
-			DailyMoneyText.text = "Weekly Disposable: " + dailyAmount.ToString("N2");
-		}
-		if (money < 0)
-		{ 
-			while (dailyAmount > tempVar)
-			{ 
-				dailyAmount += money / 1 * Time.deltaTime;
-	
-				if (dailyAmount < 0)
-					DailyMoneyText.color = moneyRed;
-				else 
-					DailyMoneyText.color = moneyGreen;
-	
-				DailyMoneyText.text = "Weekly Disposable: " + dailyAmount.ToString("N2");
-				yield return new WaitForEndOfFrame();
-			}
-			dailyAmount = tempVar;
-			DailyMoneyText.text = "Weekly Disposable: " + dailyAmount.ToString("N2");
-		}
-	}
-
-	public IEnumerator ResetDailyMoney()
-	{
-		float tempVar = dailyAmount;
-		if (dailyAmount > 0)
-		{
-			while (dailyAmount > 0)
-			{
-				dailyAmount -= tempVar / 1 * Time.deltaTime;
-				DailyMoneyText.color = Color.black;
-				DailyMoneyText.text = "Weekly Disposable: " + dailyAmount.ToString("N2");
-				yield return new WaitForEndOfFrame();
-			}
-			dailyAmount = 0;
-			DailyMoneyText.text = "Weekly Disposable: " + dailyAmount.ToString("N2");
-		}
-		if (dailyAmount < 0)
-		{
-			while (dailyAmount < 0)
-			{
-				dailyAmount -= tempVar / 1 * Time.deltaTime;
-				DailyMoneyText.color = Color.black;
-				DailyMoneyText.text = "Weekly Disposable: " + dailyAmount.ToString("N2");
-				yield return new WaitForEndOfFrame();
-			}
-			dailyAmount = 0;
-			DailyMoneyText.text = "Weekly Disposable: " + dailyAmount.ToString("N2");
 		}
 	}
 }

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pocket Planet building art"
+  short_description: "Fit building art to city signs, wealth, and mood"
+  default_prompt: "Use $building-art to add or update a Pocket Planet building and its upgrade levels."

@@ -16,7 +16,7 @@ MonoBehaviour:
   DisplayName: Grassland
   Kind: 0
   NormalColor: {r: 0, g: 0.68235296, b: 0.18431373, a: 1}
-  DoomColor: {r: 0.22745098, g: 0.22745098, b: 0.22745098, a: 1}
+  DoomColor: {r: 0.5254902, g: 0.39607843, b: 0.18431373, a: 1}
   HallowedColor: {r: 0.16862746, g: 1, b: 0.3529412, a: 1}
   TemperatureRange: {x: 0, y: 1}
   MoistureRange: {x: 0, y: 1}

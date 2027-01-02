@@ -85,23 +85,17 @@ namespace Citizens.Actions{
 
 		protected void FindDirectionToTarget(Vector2 targetPosition)
         {
-            float dot = Vector2.Dot(targetPosition, Self.transform.right);
-			var rotation = Self.transform.GetChild (0).localRotation;
-
-            if (dot < 0)
-            {
-				rotation.eulerAngles = new Vector2(0,180f);
-                direction = WalkDirection.Left;
-            }
-            else
-            {
-				rotation.eulerAngles = new Vector2(0, 0);
-                direction = WalkDirection.Right;
-            }
-
-			//no need to get child every frame?
-			Self.transform.GetChild (0).localRotation = rotation;
+            Face(Vector2.Dot(targetPosition, Self.transform.right) < 0 ? WalkDirection.Left : WalkDirection.Right);
         }
+
+		void Face(WalkDirection facing)
+		{
+			direction = facing;
+			Turn(Self, facing);
+        }
+
+		internal static void Turn(CitizenBehaviour person, WalkDirection facing) =>
+			person.transform.GetChild(0).localRotation = Quaternion.Euler(0f, facing == WalkDirection.Left ? 180f : 0f, 0f);
 
         protected void MoveToTarget(float speedModifier)
         {
@@ -109,11 +103,34 @@ namespace Citizens.Actions{
 				Self.CurrentSubState = SubState.Moving;
 			}
 
-			FindDirectionToTarget(targetPosition.position);
-
-            Self.transform.RotateAround(Planet.PlanetObject.transform.position, Vector3.forward, (int)direction * 5 * Time.deltaTime * speedModifier);
-
+			var result = Self.Travel.Step(targetPosition, 5 * Time.deltaTime * speedModifier);
+			if (result == TravelResult.Unreachable)
+				OnUnreachable();
+			else if (result == TravelResult.TurnedAway)
+				OnTurnedAway();
+			else if (Self.Travel.Heading != 0)
+				Face(Self.Travel.Heading > 0 ? WalkDirection.Left : WalkDirection.Right);
         }
+
+		/// <summary>There is no way to the target from here.</summary>
+		protected virtual void OnUnreachable() => StopAction();
+
+		/// <summary>There is a way, but every waiting room on it is full.</summary>
+		protected virtual void OnTurnedAway()
+		{
+			Self.Travel.StayLocal();
+			StopAction();
+		}
+
+		protected void WaitOutside()
+		{
+			Self.CurrentSubState = SubState.Waiting;
+			if (Self.anim != null && Self.anim.isInitialized)
+				Self.anim.SetInteger("Movement", 0);
+		}
+
+		/// <summary>How far from the target a vehicle should stop.</summary>
+		internal virtual float StandOff => 0f;
 
 		public void StartRunning()
 		{
@@ -153,6 +170,8 @@ namespace Citizens.Actions{
 
 		protected void ForceTargetToHalt(CitizenBehaviour target)
 		{
+			if (target.CurrentAction is TalkAction talk && target.CurrentState == ActionState.Talking)
+				talk.ReleaseListener();
 			if (target.CurrentAction != null) {
 				target.CurrentAction.previousAction = target.CurrentAction;
 			}
@@ -161,36 +180,37 @@ namespace Citizens.Actions{
 			target.CurrentSubState = SubState.Waiting;
 		}
 
-		public void EnterBuilding(Building target)
+		public void EnterBuilding(Building target) => EnterBuilding(target, true);
+
+		protected void EnterBuilding(Building target, bool animate)
 		{
 			target.PeopleInside.Add(Self.gameObject);
 
 			Self.inBuilding = true;
 			Self.CurrentSubState = SubState.Waiting;
 
+			if (animate)
+				DoorstepWalk.In(Self, target);
 			Self.SetPersonActive(false);
 			isBusy = false;
 		}
 
 		public void ExitBuilding(Building target)
 		{
-            try
-            {
-                target.PeopleInside.Remove(Self.gameObject);
-
-            }
-            catch (System.Exception)
-            { }
-			
-
+			if (target != null)
+				target.PeopleInside.Remove(Self.gameObject);
 			Self.inBuilding = false;
 
 			Self.SetPersonActive(true);
+			DoorstepWalk.Out(Self, target);
 		}
 			
 		public virtual void PauseAction(bool value)
 		{
-            animator.SetBool("ActionPaused", value);
+			if (animator == null)
+				animator = Self.anim;
+			if (animator != null && animator.isInitialized)
+				animator.SetBool("ActionPaused", value);
             actionPaused = value;
 		}
 

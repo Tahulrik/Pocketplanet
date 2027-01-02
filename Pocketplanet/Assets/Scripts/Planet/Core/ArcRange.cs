@@ -25,6 +25,10 @@ namespace PocketPlanet.Planet
 
         public bool Overlaps(ArcRange other) => Contains(other.Start) || other.Contains(Start);
 
+        // How long the stretch is that both have in common.
+        public float SharedWith(ArcRange other) => Mathf.Clamp(
+            (Length + other.Length) / 2f - Distance(Center, other.Center, Circumference), 0f, Mathf.Min(Length, other.Length));
+
         public static float Wrap(float arc, float circumference)
         {
             var wrapped = arc % circumference;

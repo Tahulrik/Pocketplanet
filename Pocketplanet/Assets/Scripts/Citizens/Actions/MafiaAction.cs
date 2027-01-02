@@ -10,8 +10,9 @@ namespace Citizens.Actions
 
 		public delegate void MafiaCrime (GameObject GO);
 
-		protected float ExtortionWaitTime = 5f;
-		protected float RobbedMoney = 0f;
+		protected override void OnUnreachable() => ((Citizen_Criminal)Self).LayLow();
+
+		protected override void OnTurnedAway() => WaitOutside();
 
 		protected ParticleSystem Gunparticle;
 

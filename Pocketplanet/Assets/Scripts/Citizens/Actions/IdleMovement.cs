@@ -1,93 +1,52 @@
-﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using Buildings;
 
 namespace Citizens.Actions
 {
-    public class IdleMovement : CitizenAction
-    {
+	/// <summary>A walk without a goal. They turn around now and then, and always at the shore.</summary>
+	public class IdleMovement : FreeTime
+	{
+		float newDirectionTime;
+		float directionTimer;
 
-        float newDirectionTime = 10f;
-        float directionTimer = 0;
-        public override void ExecuteAction()
-        {
-			if (actionPaused) {
+		public IdleMovement(CitizenBehaviour self, float time)
+		{
+			Self = self;
+			animator = self.anim;
+			actionTimer = time;
+			Self.SetPersonActive(true);
+			GetNewDirection();
+		}
+
+		public override void ExecuteAction()
+		{
+			if (actionPaused)
+				return;
+			base.ExecuteAction();
+			timer += Time.deltaTime;
+			if (timer >= actionTimer)
+			{
+				StopAction();
 				return;
 			}
+			directionTimer += Time.deltaTime;
+			if (directionTimer >= newDirectionTime)
+				GetNewDirection();
+			Move(Self.CurrentMoveSpeed);
+		}
 
-            base.ExecuteAction();
+		void Move(float speedModifier)
+		{
+			Self.CurrentSubState = SubState.Moving;
+			if (!Self.Travel.Stroll((int)direction, LeisurelyDegrees * Time.deltaTime * speedModifier))
+				direction = (WalkDirection)(-(int)direction);
+			Face(direction);
+		}
 
-            if (actionPaused)
-            {
-                return;
-            }
-
-            directionTimer += Time.deltaTime;
-            if (directionTimer >= newDirectionTime)
-            {
-                GetNewDirection();
-            }
-
-
-            timer += Time.deltaTime;
-            if (timer >= actionTimer)
-            {
-                StopAction();
-            }
-
-            Move(Self.CurrentMoveSpeed);
-        }
-
-        protected void Move(float speedModifier)
-        {
-            if (Self.CurrentSubState != SubState.Moving)
-            {
-                Self.CurrentSubState = SubState.Moving;
-            }
-			animator.SetInteger ("Movement", 0);
-  
-            Self.transform.RotateAround(Planet.PlanetObject.transform.position, Vector3.forward, (int)direction * 3 * Time.deltaTime * speedModifier);
-
-        }
-
-        protected void GetNewDirection()
-        {
-			//Debug.Log (Self.name + " Getting new Direction");
-            var rand = Random.value;
-
-            if (rand >= 0.5)
-            {
-                direction = WalkDirection.Left;
-            }
-            else
-            {
-                direction = WalkDirection.Right;
-            }
-
+		void GetNewDirection()
+		{
+			direction = Random.value >= .5f ? WalkDirection.Left : WalkDirection.Right;
 			directionTimer = 0;
-            newDirectionTime = Random.Range(5f, 15f);
-        }
-
-
-        public IdleMovement(CitizenBehaviour self, float time)
-        {
-            Self = self;
-            ActionCompleted = false;
-
-            ObjectiveRange = 0.15f;
-
-            actionTimer = time;
-            newDirectionTime = Random.Range(5f, 15f);
-            Self.SetPersonActive(true);
-
-            animator = Self.anim;
-
-
-            ExecuteAction();
-        }
-    }
-
-
+			newDirectionTime = Random.Range(5f, 15f);
+		}
+	}
 }
-

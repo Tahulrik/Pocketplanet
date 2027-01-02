@@ -52,7 +52,7 @@ public static class UiShapes
 	}
 
 	// colorAt receives each pixel centre in the square from (-1, -1) to (1, 1).
-	static Sprite Create(Func<Vector2, Color> colorAt)
+	public static Sprite Create(Func<Vector2, Color> colorAt)
 	{
 		var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
 		var pixels = new Color[Size * Size];

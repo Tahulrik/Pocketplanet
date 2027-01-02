@@ -13,7 +13,6 @@ namespace PocketPlanet.Planet.Editor
         float testWidth = 1f;
         RowPreference testRow = RowPreference.Any;
         PlacementRuleKind testRule = PlacementRuleKind.LandOnly;
-        float testMaxSpan = 3f;
 
         PlanetHost Host => (PlanetHost)target;
 
@@ -39,8 +38,6 @@ namespace PocketPlanet.Planet.Editor
             testWidth = EditorGUILayout.FloatField("Width", Mathf.Max(0.05f, testWidth));
             testRow = (RowPreference)EditorGUILayout.EnumPopup("Row", testRow);
             testRule = (PlacementRuleKind)EditorGUILayout.EnumPopup("Rule", testRule);
-            if (testRule == PlacementRuleKind.Spanning)
-                testMaxSpan = EditorGUILayout.FloatField("Max span", testMaxSpan);
             if (EditorGUI.EndChangeCheck())
                 SceneView.RepaintAll();
 
@@ -52,7 +49,7 @@ namespace PocketPlanet.Planet.Editor
         }
 
         PlacementResult Check(IPlanet planet) =>
-            planet.Placement.Check(new Footprint(testWidth, testRow, PlacementRules.Create(testRule, testMaxSpan)), testArc);
+            planet.Placement.Check(new Footprint(testWidth, testRow, PlacementRules.Create(testRule)), testArc);
 
         void OnSceneGUI()
         {

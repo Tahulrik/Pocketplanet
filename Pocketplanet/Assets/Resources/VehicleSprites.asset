@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77257eec1b8fe2183248268294fea704, type: 3}
+  m_Name: VehicleSprites
+  m_EditorClassIdentifier: Assembly-CSharp::VehicleSprites
+  vehicles:
+  - {fileID: 21300000, guid: c47f5c9080697e449b6e065eebb592aa, type: 3}
+  - {fileID: 21300000, guid: 5fa9af5610a312342882bb84b4d72b00, type: 3}
+  - {fileID: 21300000, guid: 3c0b470977c5b4842998c58014f3d93e, type: 3}
+  - {fileID: 21300000, guid: e137502679a8d864ca51940ff716f13e, type: 3}
+  - {fileID: 21300000, guid: f6214be07eba9144f97bcfee94ead57a, type: 3}
+  - {fileID: 21300000, guid: 375e46388e05ff74287ee1ebaadd586e, type: 3}
+  - {fileID: 21300000, guid: 8a8309f634e74476a3d5f149442771dc, type: 3}
+  - {fileID: 21300000, guid: ff2dd5b805ae443c8e4c6d907a435bf3, type: 3}
+  - {fileID: 21300000, guid: 5ff13dfd409943fc80afc96b0e41474d, type: 3}
+  - {fileID: 21300000, guid: 6f7b5aad0a0d4289bacb94b748229ed9, type: 3}
+  - {fileID: 21300000, guid: 60f4932c52a140db8d7a8a30179f1787, type: 3}
+  - {fileID: 21300000, guid: 57a364acaeec4d30b1d7db4cb03b3939, type: 3}

@@ -3,7 +3,8 @@
     "rootNamespace": "PocketPlanet.PlayTests",
     "references": [
         "UnityEngine.TestRunner",
-        "UnityEditor.TestRunner"
+        "UnityEditor.TestRunner",
+        "PocketPlanet.Planet"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

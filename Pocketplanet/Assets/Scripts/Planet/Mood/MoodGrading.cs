@@ -4,9 +4,9 @@ namespace PocketPlanet.Planet
 {
     public readonly struct MoodGrading
     {
-        const float DoomSaturation = -40f;
+        const float DoomSaturation = -12f;
         const float HallowedSaturation = 35f;
-        static readonly Color DoomFilter = new Color(1f, 0.72f, 0.6f);
+        static readonly Color DoomFilter = new Color(1f, 0.88f, 0.8f);
         static readonly Color HallowedFilter = new Color(1f, 0.97f, 0.88f);
 
         public MoodGrading(float saturation, Color filter)

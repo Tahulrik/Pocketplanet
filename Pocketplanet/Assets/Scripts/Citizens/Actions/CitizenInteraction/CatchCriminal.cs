@@ -1,371 +1,270 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using Buildings;
-using System.Linq;
 
 namespace Citizens.Actions
 {
 	public class CatchCriminal : PublicServantAction {
 
-		//Temporary
-		CitizenBehaviour targetScript;
+		enum Stage { Pursuing, Arresting, Escorting, Booking, Returning }
 
-		Citizen_PublicServant_PoliceOfficer personScript;
+		const float BookingTime = 2f;
+		const float RecheckInterval = 1f;
+		const float ArrestReach = .5f;
 
-		bool startedFighting = false;
+		readonly Citizen_PublicServant_PoliceOfficer officer;
+		readonly Building_PublicService_PoliceStation station;
+		readonly ParticleSystem gunParticle;
 
-		ParticleSystem gunParticle;
+		CitizenBehaviour suspect;
+		Building searchedBuilding;
+		Stage stage;
+		bool calledOut;
+		float shotDelay;
+		Vector3 escortOffset;
 
-		bool startedChase = false;
-		bool chasingCriminal = false;
-		bool targetArrested = false;
-		bool attemptingArrest = false;
-        bool jailingTarget = false;
-		float timeToShoot = 5f;
-        float timeToJail = 2f;
+		public CatchCriminal(CitizenBehaviour self, CitizenBehaviour target)
+		{
+			Self = self;
+			animator = self.anim;
+			officer = self as Citizen_PublicServant_PoliceOfficer;
+			station = self.HomeBuilding as Building_PublicService_PoliceStation;
+			gunParticle = self.GetComponentInChildren<ParticleSystem>(true);
+			ExitBuilding(station);
+			Pursue(target);
+		}
 
+		internal bool Pursuing => stage == Stage.Pursuing && suspect != null && suspect.stats.CurrentStatus != Status.Arrested;
 
-        float catchTimer = 0f;
-        float jailTimer = 0f;
+		internal override bool BringsGuest => stage < Stage.Booking && suspect != null;
 
-		Building enteredBuilding;
+		internal override CitizenBehaviour Passenger => stage == Stage.Escorting ? suspect : null;
+
+		internal static bool IsPursued(CitizenBehaviour criminal, Component asker) => WorldObjects.People.Exists(person =>
+			person != asker && person is Citizen_PublicServant_PoliceOfficer && person.Errand is CatchCriminal chase && chase.suspect == criminal
+			&& chase.IsAnswering(criminal, asker));
 
 		public override void ExecuteAction ()
 		{
 			base.ExecuteAction();
+			if (actionPaused)
+				return;
+			if (stage < Stage.Booking && suspect == null || stage < Stage.Escorting &&
+				(suspect.stats.CurrentStatus == Status.Arrested || suspect is Citizen_Civilian { committedCrime: false }))
+				FindNextJob();
 
-			if (actionPaused) {
+			switch (stage)
+			{
+				case Stage.Pursuing: Chase(); break;
+				case Stage.Arresting: Arrest(); break;
+				case Stage.Escorting: Escort(); break;
+				case Stage.Booking: Book(); break;
+				case Stage.Returning: Return(); break;
+			}
+		}
+
+		void Pursue(CitizenBehaviour criminal)
+		{
+			LeaveSearchedBuilding();
+			if (Self.inBuilding)
+				ExitBuilding(station);
+			suspect = criminal;
+			station.Guests.Expect(Self);
+			CurrentActionTarget = criminal.gameObject;
+			targetPosition = criminal.transform.GetChild(0).GetChild(0);
+			calledOut = false;
+			shotDelay = NextShotDelay();
+			StartRunning();
+			Enter(Stage.Pursuing);
+		}
+
+		void FindNextJob()
+		{
+			if (!PursueNearest())
+				HeadHome(Stage.Returning);
+		}
+
+		bool PursueNearest()
+		{
+			var criminal = NearestCriminal();
+			if (criminal == null)
+				return false;
+			Pursue(criminal);
+			return true;
+		}
+
+		CitizenBehaviour NearestCriminal()
+		{
+			CitizenBehaviour nearest = null;
+			float distance = float.PositiveInfinity;
+			foreach (var person in WorldObjects.People)
+			{
+				if (person == null || person == suspect || !person.committedCrime || person.stats.CurrentStatus == Status.Arrested)
+					continue;
+				float remoteness = Reach.Remoteness(Self, person);
+				if (remoteness >= distance || !Reach.CanReach(Self, person) || !IsServed(person) || IsPursued(person, Self))
+					continue;
+				nearest = person;
+				distance = remoteness;
+			}
+			return nearest;
+		}
+
+		void Chase()
+		{
+			if (suspect.Travel.Riding)
+			{
+				MoveToTarget(Self.CurrentMoveSpeed);
 				return;
 			}
-
-
-			if (!targetArrested && !Self.inBuilding) {
-			   // Debug.Log ("Attempting chase");
-				var dist = Vector2.Distance (CurrentActionTarget.transform.root.position, Self.transform.root.position);
-				
-				if (dist < personScript.ViewRange) {
-					if (!startedChase) {
-						StartChase ();
-					}
-				} else {
-					//Should they stop running if getting out of view range?
-					
-					if (startedChase) {
-						startedChase = false;
-						StopRunning ();
-					}
-				}
+			if (GetDistanceToTarget(Self.gameObject, suspect.transform.position) < officer.ViewRange)
+				Confront();
+			if (!ReachedTarget(Self.gameObject, targetPosition.position))
+			{
+				MoveToTarget(Self.CurrentMoveSpeed);
+				return;
 			}
+			var hideout = suspect.Errand?.CurrentActionTarget;
+			if (suspect.inBuilding && hideout != null && hideout.TryGetComponent(out searchedBuilding))
+				EnterBuilding(searchedBuilding);
+			suspect.Errand?.PauseAction(true);
+			Enter(Stage.Arresting);
+		}
 
-
-
-
-			if (attemptingArrest) {
-                //Debug.Log("Attempting Arrest");
-
-                ArrestTarget(targetScript);
-                return;
-			}
-
-            if (jailingTarget)
-            {
-                JailTarget();
-                return;
-            }
-
-            if (chasingCriminal)
-            {
-                // Debug.Log("Chasing");
-
-                ChaseTarget();
-            }
-
-            //check if you have reached target location yet
-            if (ReachedTarget(Self.gameObject, targetPosition.transform.position))
-            {
-                //Debug.Log("Reached target");
-
-                if (!targetArrested) {
-                    //Debug.Log("At target position");
-
-                    if (targetScript.inBuilding) {
-                        //Debug.Log("Target inside building");
-
-                        enteredBuilding = targetScript.CurrentAction.CurrentActionTarget.GetComponent<Building> ();
-						EnterBuilding (enteredBuilding);
-					}
-					StartArrestAttempt (targetScript);
-				}
-				else if(returningHome)
-				{
-                   // Debug.Log("Going home");
-                    EnterBuilding(Self.HomeBuilding);
-					//if no more criminals
-					Building_PublicService_PoliceStation policeStation = Self.HomeBuilding as Building_PublicService_PoliceStation;
-					policeStation.InactiveOfficers.Add (Self.gameObject);
-                    //JailTarget ();
-                    jailingTarget = true;
-					//else set target as new criminal
-				}
-			}
+		protected override void OnUnreachable()
+		{
+			if (stage == Stage.Pursuing)
+				FindNextJob();
 			else
+				ReturnAtOnce();
+		}
+
+		protected override bool IsTakenOver => stage == Stage.Pursuing && IsPursued(suspect, Self);
+		protected override void TakeNextJob() => FindNextJob();
+
+		void Confront()
+		{
+			if (!calledOut)
 			{
-                //Debug.Log("Moving to target");
-
-                MoveToTarget(personScript.CurrentMoveSpeed);
+				calledOut = true;
+				AudioManager.Active?.Speak(Speech.Pursuit, Self);
 			}
+			shotDelay -= Time.deltaTime;
+			if (shotDelay > 0 || suspect.inBuilding || suspect.stats.CurrentStatus == Status.Incapacitated)
+				return;
+			shotDelay = NextShotDelay();
+			gunParticle.Play();
+			suspect.stats.TakeDamageFrom(officer.transform.position, officer.GunDamage);
 		}
-			
-		public override void StopAction()
+
+		static float NextShotDelay() => Random.Range(2.5f, 10f);
+
+		internal void LetGo()
 		{
-			ActionCompleted = true;
-			personScript.CurrentAction = null;
+			if (suspect == null || suspect.anim == null)
+				return;
+			if (stage == Stage.Arresting)
+				suspect.Errand?.PauseAction(false);
+			else if (stage == Stage.Escorting)
+				CellBlock.Release(suspect);
 		}
 
-
-		void StartChase()
+		void Arrest()
 		{
-			//Remember to clamp stamina, to avoid wierd float values
-			if (personScript.Stamina == personScript.MaxStamina) {
-
-				timeToShoot = Random.Range (2.5f, 10f);
-
-				startedChase = true;
-				chasingCriminal = true;
-				StartRunning ();
+			if (!Self.inBuilding && GetDistanceToTarget(Self.gameObject, targetPosition.position) > ArrestReach)
+			{
+				Enter(Stage.Pursuing);
+				return;
 			}
+			timer += Time.deltaTime;
+			if (timer < officer.TimeToCatch)
+				return;
+			suspect.stats.CurrentStatus = Status.Arrested;
+			if (suspect is Citizen_Civilian resident)
+				resident.Job?.Quit();
+			BringOutside(suspect);
+			LeaveSearchedBuilding();
+			escortOffset = Self.transform.InverseTransformPoint(suspect.transform.position);
+			AudioManager.Active?.Speak(Speech.Arrest, Self);
+			HeadHome(Stage.Escorting);
 		}
 
- 
-
-
-		void ChaseTarget()
+		void BringOutside(CitizenBehaviour criminal)
 		{
+			if (!criminal.inBuilding)
+				return;
+			if (searchedBuilding != null)
+				searchedBuilding.PeopleInside.Remove(criminal.gameObject);
+			criminal.inBuilding = false;
+			criminal.SetPersonActive(true);
+		}
 
-            //clamp stamina?
-            if (personScript.Stamina > 0)
-            {
-                personScript.Stamina -= Time.deltaTime;
-            }
-            else if (personScript.Stamina <= 0)
-            {
-                StopRunning();
-            }
-            //Depending on severity of crime
-            //Depending if criminal is armed or not
-            //Depending on Officer mood?
+		void LeaveSearchedBuilding()
+		{
+			if (Self.inBuilding && stage == Stage.Arresting)
+				ExitBuilding(searchedBuilding);
+			searchedBuilding = null;
+		}
 
-            //Do this at a random timer
-            timer += Time.deltaTime;
-			if (timer >= timeToShoot) {
-				if (targetScript.stats.CurrentStatus == Status.Dead) {
-                    GetNewTarget();
-					return;
-				}
+		void HeadHome(Stage next)
+		{
+			LeaveSearchedBuilding();
+			StopRunning();
+			CurrentActionTarget = station.gameObject;
+			targetPosition = station.transform;
+			Enter(next);
+		}
+
+		void Escort()
+		{
+			suspect.transform.position = Self.transform.TransformPoint(escortOffset);
+			if (!ArrivedHome())
+				return;
+			EnterBuilding(station);
+			station.Guests.Admit(suspect);
+			suspect = null;
+			Enter(Stage.Booking);
+		}
+
+		void Book()
+		{
+			timer += Time.deltaTime;
+			if (timer < BookingTime)
+				return;
+			FindNextJob();
+		}
+
+		void Return()
+		{
+			timer += Time.deltaTime;
+			if (timer >= RecheckInterval)
+			{
 				timer = 0;
-				timeToShoot = Random.Range (2.5f, 10f);
-				ShootAtTarget (targetScript);
+				if (PursueNearest())
+					return;
 			}
-		}
-		
-		void ShootAtTarget(CitizenBehaviour target)
-		{
-
-			//Raycast to check for hits
-			//Select a target to hit based on multiple factors?
-			gunParticle.Play ();
-
-
-			target.stats.TakeDamage(personScript.GunDamage);
-		}
-
-		void StartArrestAttempt(CitizenBehaviour target)
-		{
-            //Debug.Log("Starting Arrest");
-			targetScript.CurrentAction.PauseAction(true);
-
-			attemptingArrest = true;
-		}
-
-		void ArrestTarget(CitizenBehaviour target)
-		{
-			//Make sure target is no less than incapacitated
-			if (target.stats.CurrentStatus != Status.Incapacitated && target.stats.CurrentStatus != Status.Dead) {
-
-				catchTimer += Time.deltaTime;
-
-			//	if (Self.inBuilding && !targetScript.inBuilding) {
-				//	ExitBuilding (enteredBuilding);
-				//}
-
-				if (catchTimer >= personScript.TimeToCatch) {
-					target.stats.CurrentStatus = Status.Arrested;
-					
-					target.transform.parent = Self.transform;
-                   // target.transform.position = -Self.transform.right;
-					
-					targetArrested = true;
-					attemptingArrest = false;
-					returningHome = true;
-
-                    CurrentActionTarget = Self.HomeBuilding.gameObject;
-                    targetPosition = Self.HomeBuilding.transform;
-
-					GiveUpChase ();
-
-                    catchTimer = 0.0f;
-
-					if (personScript.inBuilding) {
-						ExitBuilding (enteredBuilding);
-						targetScript.CurrentAction.ExitBuilding (enteredBuilding);
-					}
-				}
-			}
-		}
-
-		void GiveUpChase()
-		{
-			if (startedChase) {
-
-				//Should the police officer give up completely, or still continue but without running.
-				returningHome = true;
-				startedChase = false;
-				chasingCriminal = false;
-
-				targetArrested = true;
-
-				targetPosition = Self.HomeBuilding.transform;
-				//Set movespeed to original
-				StopRunning();
-			}
-		}
-
-		void JailTarget()
-		{
-			try{
-				
-			
-		        jailTimer += Time.deltaTime;
-		       // Debug.Log("jailing");
-		        MonoBehaviour.Destroy (targetScript.gameObject);
-		        if (jailTimer > timeToJail)
-		        {
-		            //Debug.Log("jailed target");
-		    		if (!GetNewTarget ()) {
-			    		StopAction ();
-				    }
-		            jailTimer = 0f;
-		        }
-		        //Debug.Log("Jailed target" + targetScript.name);
-			}
-			catch(System.Exception) {
-				MonoBehaviour.Destroy (Self.gameObject);
-			}
-		}
-			
-		public override bool GetNewTarget()
-		{
-            ResetOfficerTargetValues();
-
-			Status status = Status.Incapacitated;
-			Vector3 currentPos = Self.transform.position;
-			while ((int)status <= 4) {
-				if ((int)status == 3) {
-					status++;
-					continue;
-				}
-				ILookup<Status, CitizenBehaviour> AllCitizens = WorldObjects.People.ToLookup(o  => o.stats.CurrentStatus);
-				IEnumerable<CitizenBehaviour> priorities = AllCitizens[status];
-
-				GameObject tMin = null;
-				float minDist = Mathf.Infinity;
-
-				foreach (var priority in priorities)
-				{
-					if(priority.committedCrime)
-					{
-						float dist = Vector3.Distance(priority.transform.position, currentPos);
-						if (dist < minDist)
-						{
-							tMin = priority.gameObject;
-							minDist = dist;
-						}
-					}
-				}
-				if (tMin != null) {
-					CurrentActionTarget = tMin;
-					targetScript = tMin.GetComponent<CitizenBehaviour> ();
-					targetPosition = tMin.transform.GetChild (0).GetChild (0);
-			
-                    if (Self.inBuilding) {
-						Building_PublicService_PoliceStation policeStation = Self.HomeBuilding as Building_PublicService_PoliceStation;
-						ExitBuilding (policeStation);
-					}
-                    //Debug.Log("more criminal targets ");
-					return true;
-				}
-				status++;
-			}	
-
-			targetPosition = Self.HomeBuilding.transform;
-			returningHome = true;
-           // Debug.Log("no more criminal targets ");
-            return false;
-		}
-
-        void ResetOfficerTargetValues()
-        {
-
-            ActionCompleted = false;
-
-            startedChase = false;
-            chasingCriminal = false;
-            targetArrested = false;
-            attemptingArrest = false;
-            startedFighting = false;
-            returningHome = false;
-            jailingTarget = false;
-
-
-            catchTimer = 0f;
-            ObjectiveRange = 0.15f;
-
-            targetScript = null;
-            targetPosition = null;
-        }
-
-        public CatchCriminal(CitizenBehaviour self, CitizenBehaviour target)
-		{
-			Self = self;
-			ActionCompleted = false;
-			try{
-				if(target == null)
-				{
-					GetNewTarget();
-				}
-
-				CurrentActionTarget = target.gameObject;
-				ObjectiveRange = 0.15f;
-
-				personScript = self.GetComponent<Citizen_PublicServant_PoliceOfficer> ();
-
-				targetScript = target;
-				targetPosition = CurrentActionTarget.transform.GetChild (0).GetChild(0);
-
-				personScript.SetPersonActive (true);
-
-				gunParticle = Self.GetComponentInChildren<ParticleSystem> ();
-
-				animator = personScript.anim;
-			}
-			catch(MissingReferenceException)
+			if (!Self.inBuilding)
 			{
-				MonoBehaviour.Destroy (Self.gameObject);
+				if (!ArrivedHome())
+					return;
+				EnterBuilding(station);
 			}
+			station.InactiveOfficers.Add(Self.gameObject);
+			StopAction();
 		}
 
-    }
+		bool ArrivedHome()
+		{
+			if (ReachedTarget(Self.gameObject, targetPosition.position))
+				return true;
+			MoveToTarget(Self.CurrentMoveSpeed);
+			return false;
+		}
 
+		void Enter(Stage next)
+		{
+			stage = next;
+			timer = 0;
+		}
+	}
 }
-

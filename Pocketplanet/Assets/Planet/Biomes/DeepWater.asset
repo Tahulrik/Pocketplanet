@@ -16,7 +16,7 @@ MonoBehaviour:
   DisplayName: DeepWater
   Kind: 1
   NormalColor: {r: 0.3882353, g: 0.7019608, b: 0.9490196, a: 1}
-  DoomColor: {r: 0.76862746, g: 0.1882353, b: 0.05882353, a: 1}
+  DoomColor: {r: 0.42352941, g: 0.43921569, b: 0.45490196, a: 1}
   HallowedColor: {r: 0.43529412, g: 0.827451, b: 1, a: 1}
   TemperatureRange: {x: 0, y: 1}
   MoistureRange: {x: 0, y: 1}

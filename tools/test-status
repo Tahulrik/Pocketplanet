@@ -1,0 +1,151 @@
+#!/usr/bin/env bash
+# The full test suite, run in the background on the latest pushed Development commit so no session waits for it. Prints one
+# line: whether a run is going, due or not due, and what the last run found.
+#
+#   tools/test-status           the one-line status
+#   tools/test-status --start   start a run if one is due
+#   tools/test-status --force   start a run unless one is going
+#
+# A run is due when Development has commits the last run did not test and at least 8 times the last run's
+# duration has passed since it started, or when the last run was aborted (its process is gone). Only one run
+# goes at a time, and it takes a place in the shared Unity queue (tools/unity-turn). A run is a detached process at below-normal priority, so it outlives the session that
+# started it. It tests a worktree of origin/Development with its own Unity Library (.superpowers/sdd/bg-tests,
+# git-ignored) and writes, in the main folder's Pocketplanet/Logs:
+#   test-status.txt     when, commit, duration, counts, the last commit where everything passed
+#   test-failures.md    what tools/run-tests printed: per platform results, compile errors, failed tests
+#   test-run.log        the run's own output, for when a run goes wrong (grep it, never read it whole)
+here="$(cd "$(dirname "$0")/.." && pwd -W)"
+main="$(dirname "$(git -C "$here" rev-parse --path-format=absolute --git-common-dir)")"
+logs="$main/Pocketplanet/Logs"
+status="$logs/test-status.txt"
+failures="$logs/test-failures.md"
+marker="$logs/test-run.running"
+bg="$main/.superpowers/sdd/bg-tests"
+. "$main/tools/unity-turn"
+due_factor=8
+branch=origin/Development
+platform_minutes=60
+turn_minutes=180
+longest_run=$(( (3 * platform_minutes + 2 * turn_minutes + 30) * 60 ))
+
+field() { [ -f "$status" ] && grep -m1 "^$1: " "$status" | cut -d' ' -f2-; }
+marker_field() { cut -d' ' -f"$1" "$marker"; }
+ago() { local s=$1; if ((s >= 3600)); then printf '%dh%02dm' $((s / 3600)) $((s % 3600 / 60)); else printf '%dm' $((s / 60)); fi; }
+clock() { date -d "@$1" '+%Y-%m-%d %H:%M'; }
+
+worker_alive() {
+  local pid=$1 age=$2
+  [ "$pid" = starting ] && ((age < 120)) && return
+  tasklist //FI "PID eq $pid" //NH 2>/dev/null | grep -qi 'bash.exe'
+}
+
+marker_state() {
+  [ -f "$marker" ] || { echo none; return; }
+  local age=$(( $(date +%s) - $(marker_field 1) ))
+  ((age < longest_run)) && worker_alive "$(marker_field 2)" "$age" && echo going || echo aborted
+}
+
+assess() {
+  case "$(marker_state)" in
+    going) verdict=running; why="since $(clock "$(marker_field 1)")"; return ;;
+    aborted) verdict=due; why="the last run was aborted"; return ;;
+  esac
+  if [ ! -f "$status" ]; then verdict=due; why="no run recorded yet"; return; fi
+  local commits elapsed wait
+  commits=$(git -C "$main" rev-list --count "$(field commit)..$branch" 2>/dev/null) || commits=1
+  elapsed=$(( $(date +%s) - $(field started) ))
+  wait=$(( due_factor * $(field duration) ))
+  if ((commits == 0)); then verdict="not due"; why="no new commits on Development"
+  elif ((elapsed < wait)); then verdict="not due"; why="$commits new commits, due in $(ago $((wait - elapsed)))"
+  else verdict=due; why="$commits new commits"; fi
+}
+
+last_run() {
+  [ -f "$status" ] || { echo "no run recorded"; return; }
+  echo "last run $(ago $(( $(date +%s) - $(field started) ))) ago at $(field commit), took $(ago "$(field duration)"): $(field counts); last green $(field green)"
+}
+
+print_status() { drop_dead_turns; assess; echo "$verdict: $why; $(last_run)"; }
+
+claim_marker() {
+  [ "$(marker_state)" = aborted ] && rm -f "$marker"
+  mkdir -p "$logs"
+  (set -C; echo "$(date +%s) starting" > "$marker") 2>/dev/null
+}
+
+launch() {
+  local worker="$main/tools/test-status" bash_exe pid
+  [ -f "$worker" ] || { rm -f "$marker"; echo "not started: $worker is missing (the main folder has no tools/test-status)"; return 1; }
+  bash_exe="$(cygpath -w /)bin\\bash.exe"
+  pid=$(powershell -NoProfile -Command "\$si = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{PriorityClass=[uint32]16384; ShowWindow=[uint16]0}; (Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine='\"$bash_exe\" \"$worker\" --run'; ProcessStartupInformation=\$si}).ProcessId")
+  pid=${pid//[^0-9]/}
+  [ -n "$pid" ] || { rm -f "$marker"; echo "not started: Windows did not create the process"; return 1; }
+  echo "$(marker_field 1) $pid" > "$marker"
+  echo "started: the results land in $status and $failures"
+}
+
+start() {
+  assess
+  if [ "$verdict" = running ] || { [ "$verdict" = "not due" ] && [ "$1" != force ]; }; then print_status; return; fi
+  claim_marker || { print_status; return; }
+  launch
+}
+
+prepare_worktree() {
+  git -C "$main" worktree prune
+  if [ -e "$bg/.git" ]; then
+    git -C "$bg" checkout -q --force --detach "$branch" && git -C "$bg" clean -fdq || return 1
+  else
+    git -C "$main" worktree add -q --detach "$bg" "$branch" || return 1
+  fi
+  [ "$(git -C "$bg" rev-parse --show-toplevel)" = "$bg" ] || return 1
+  git -C "$bg" lfs pull
+}
+
+platform_counts() {
+  grep -E '^(EditMode|PlayMode|Drawing): ' <<< "$1" \
+    | sed -E 's/^([A-Za-z]+): [A-Za-z()]+, ([0-9]+) tests, ([0-9]+) passed.*/\1 \3\/\2/; s/^([A-Za-z]+): (HUNG|OUT OF TIME|no results).*/\1 \2/' \
+    | awk 'NR > 1 { printf ", " } { printf "%s", $0 } END { print "" }'
+}
+
+write_results() {
+  local started=$1 commit=$2 code=$3 out=$4 duration green counts
+  duration=$(( $(date +%s) - started ))
+  green=$(field green); ((code == 0)) && green=$commit
+  counts=$(platform_counts "$out"); [ -n "$counts" ] || counts="no tests ran"
+  printf 'started: %s\nwhen: %s\ncommit: %s\nduration: %s\ncounts: %s\ngreen: %s\n' \
+    "$started" "$(clock "$started")" "$commit" "$duration" "$counts" "${green:-none}" > "$status"
+  printf '# Test failures\n\n%s, commit %s, took %s\n\n```text\n%s\n```\n' \
+    "$(clock "$started")" "$commit" "$(ago "$duration")" "$out" > "$failures"
+}
+
+run() {
+  exec > "$logs/test-run.log" 2>&1
+  local started commit out code
+  if prepare_worktree; then
+    UNITY_TURN_MINUTES=$turn_minutes take_unity_turn full-tests || { rm -f "$marker"; return; }
+    started=$(date +%s)
+    commit=$(git -C "$bg" rev-parse --short HEAD)
+    out=$(RUN_TESTS_PROJECT="$bg/Pocketplanet" RUN_TESTS_MINUTES=$platform_minutes "$bg/tools/run-tests" all)
+    code=$?
+  else
+    started=$(date +%s)
+    commit=$(git -C "$main" rev-parse --short "$branch")
+    out="the test worktree $bg could not be set up; see test-run.log"
+    code=1
+  fi
+  write_results "$started" "$commit" "$code" "$out"
+  rm -f "$marker"
+}
+
+# One compound command, read whole before it runs: a merge may rewrite this file while a run is going.
+{
+  case "$1" in
+    "") print_status ;;
+    --start) start ;;
+    --force) start force ;;
+    --run) run ;;
+    *) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  esac
+  exit
+}

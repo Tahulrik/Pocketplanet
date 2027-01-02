@@ -9,10 +9,12 @@ namespace PocketPlanet.Planet.Editor
         const string TreesName = "Trees";
         const string SkyName = "Sky";
         const string MountainsName = "Mountains";
+        const string FlowersName = "Flowers";
+        const string WildlifeName = "Wildlife";
         static readonly string[] MountainSprites = { "Mountain_01", "Mountain_02", "Mountain_03" };
+        static readonly string[] GreenMountainSprites = { "Mountain_Green_01", "Mountain_Green_02", "Mountain_Green_03" };
+        static readonly string[] DesertMountainSprites = { "Mountain_Desert_01", "Mountain_Desert_02", "Mountain_Desert_03" };
         const string NatureFolder = "Assets/Graphics/Nature";
-        const string CloudFolder = "Assets/Graphics/Planet";
-        const int CloudSpriteCount = 7;
 
         static readonly (string Biome, float Density, string[] Trees)[] FloraByBiome =
         {
@@ -64,12 +66,16 @@ namespace PocketPlanet.Planet.Editor
         {
             AddTrees(ReplaceChild(planetRoot, TreesName));
             AddMountains(ReplaceChild(planetRoot, MountainsName));
+            ReplaceChild(planetRoot, FlowersName).AddComponent<FlowerMeadow>();
+            ReplaceChild(planetRoot, WildlifeName).AddComponent<Wildlife>();
         }
 
         static void AddMountains(GameObject holder)
         {
             var view = new SerializedObject(holder.AddComponent<MountainView>());
             SetSprites(view.FindProperty("sprites"), MountainSprites.Select(m => $"{NatureFolder}/{m}.png"));
+            SetSprites(view.FindProperty("greenSprites"), GreenMountainSprites.Select(m => $"{NatureFolder}/{m}.png"));
+            SetSprites(view.FindProperty("desertSprites"), DesertMountainSprites.Select(m => $"{NatureFolder}/{m}.png"));
             view.ApplyModifiedPropertiesWithoutUndo();
         }
 
@@ -91,8 +97,6 @@ namespace PocketPlanet.Planet.Editor
         static void AddSky(GameObject holder, WorldMoodController mood)
         {
             var sky = new SerializedObject(holder.AddComponent<CloudSky>());
-            var cloudPaths = Enumerable.Range(1, CloudSpriteCount).Select(i => $"{CloudFolder}/Cloud_{i:000}.png");
-            SetSprites(sky.FindProperty("cloudSprites"), cloudPaths);
             sky.FindProperty("mood").objectReferenceValue = mood;
             sky.ApplyModifiedPropertiesWithoutUndo();
         }

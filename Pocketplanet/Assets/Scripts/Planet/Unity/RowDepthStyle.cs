@@ -54,12 +54,19 @@ namespace PocketPlanet.Planet
         {
             SortingGroupOf(gameObject).sortingOrder = RowDepth.SortingOrder(Row, kind);
             transform.localScale = baseScale * RowDepth.Scale(Row);
-            ApplyColors();
+            ApplyTint(RowDepth.Tint(Row));
         }
 
-        void ApplyColors()
+        public void SetBaseColor(SpriteRenderer sprite, Color color)
         {
-            var tint = RowDepth.Tint(Row);
+            baseColors[sprite] = color;
+            sprite.color = styled ? color * RowDepth.Tint(Row) : color;
+        }
+
+        public void Forget(SpriteRenderer sprite) => baseColors.Remove(sprite);
+
+        public void ApplyTint(Color tint)
+        {
             foreach (var pair in baseColors)
                 if (pair.Key != null)
                     pair.Key.color = pair.Value * tint;

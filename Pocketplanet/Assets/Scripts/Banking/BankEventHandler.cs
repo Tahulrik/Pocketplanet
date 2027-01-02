@@ -1,413 +1,252 @@
-﻿using System.Collections;
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using Buildings;
 
-/*public class BankEventHandler : MonoBehaviour {
+public sealed class BankEventHandler : MonoBehaviour
+{
+	const float FirstNewsSeconds = 3f;
+	const float NewsSeconds = 4f;
 
-	CPRAccountData data;
+	[SerializeField] int pointsPerDay = 3;
+	[SerializeField] float weeklyUsableAmount = 6000;
 
-	[HideInInspector]
-	public float averageMontlyIncome = 0, MontlyExpenses = 0;
-	private float minWaitTime = 0.4f;
-	private float maxWaitTime = 1.0f;
-	public int pointsPerDay = 3;
-	public float timescale = 1.0f;
-	public float timeBetweenEvents = 1;
+	readonly BankNews news = new();
+	readonly EventDelivery delivery = new();
+	BankReplay replay;
+	DateTime loadedDate;
+	PlayedDay played;
+	string pointsNote;
+	float nextNews;
+	bool processing;
 
-	public float weeklyUsableAmount;
-	float thisDailyUsable;
+	internal BankReplay Current => replay != null && replay.Started ? replay : null;
+	internal DailyEvents Events => delivery.Today;
+	public int DayCount => replay?.DayCount ?? 0;
+	public int DayNumber => replay?.DayNumber ?? 0;
+	public string Outcome { get; private set; }
+	public bool Simulating { get; private set; }
+	public event Action DayChanged;
 
-	bool runOnce = false;
+	/// <summary>A new day settles its points before anything else may fill the vaults.</summary>
+	internal bool OwesPoints => isActiveAndEnabled && !Simulating && DayCount > 0
+		&& (loadedDate < DateTime.Today || news.HasPoints);
 
-	int currentIndex = 0;
+	bool IsCityInView => isActiveAndEnabled && GameHandler.Instance != null && !CityInterior.IsOpen;
 
-	GameObject nextDayButton;
-
-	System.DateTime currentDay;
-
-	System.DateTime currectDayText;
-
-	public delegate void TransactionAction(float val);
-	public static event TransactionAction TransactionDone;
-
-
-	// Use this for initialization
-	void Start () 
+	IEnumerator Start()
 	{
-		data = FindObjectOfType<CPRAccountData>();
+		if (!TryGetComponent(out CPRAccountData account))
+			yield break;
+		replay = new BankReplay(new AccountLedger(account), (decimal)weeklyUsableAmount, pointsPerDay);
+		if (DayCount == 0)
+			yield break;
 
-		nextDayButton = GameObject.Find("NextDayButton");
-
-		currentDay = new System.DateTime(1970, 1, 1, 0, 0, 0, System.DateTimeKind.Utc);
-
-		currectDayText = new System.DateTime(2017, 4, 3, 0, 0, 0, System.DateTimeKind.Utc);
-
-		GameHandler.Instance.WeekDayText.text = currectDayText.DayOfWeek.ToString();
-
-	}
-	
-	// Update is called once per frame
-	void Update () 
-	{
-		Time.timeScale = timescale;
-		if (!runOnce && data.dataSaved)
+		// Shops, houses and the meteor siren register in their Start methods.
+		yield return null;
+		while (Saving.CitySaver.IsLoading)
+			yield return null;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+		if (GameHandler.Instance != null && TryCommandLineDay())
+			yield break;
+#endif
+		var interval = new WaitForSecondsRealtime(.5f);
+		float last = Time.time;
+		while (true)
 		{
-            StartCoroutine(SetAverageMontly());
+			float elapsed = Time.time - last;
+			last = Time.time;
+			if (loadedDate == default ? IsCityInView || BankDialog.IsOpen : IsCityInView && Application.isFocused)
+				LoadToday(DateTime.Today);
+			if (IsCityInView && !news.IsEmpty && Time.time >= nextNews)
+				TellNext();
+			else if (CanPlayEvents && delivery.Due(elapsed))
+				DeliverEvent();
+			yield return interval;
 		}
-	}
-
-	IEnumerator SetAverageMontly()
-	{
-		runOnce = true;
-        StartCoroutine(GameHandler.Instance.ResetDailyMoney());
-		averageMontlyIncome = GetAverageMonthlyIncome();
-		print("Expenses" + GetAverageMonthlyExpenses());
-		yield return new WaitForEndOfFrame();
-
-		StartCoroutine(NextDay());
-	}	
-
-
-
-	float GetAverageMonthlyIncome()
-	{
-
-		float amount = 0;
-		int months = 0;
-		int lastMonth = PrintDateTime(0).Month;
-
-		for (int x = 0; x < data.transactions.Length; x++)
-		{
-			if (data.transactions[x].Amount > 0)
-			{
-				if (PrintDateTime(x).Month < lastMonth || PrintDateTime(x).Month == 12 && lastMonth == 1)
-				{
-					months++;
-					lastMonth = PrintDateTime(x).Month;
-				}
-				amount += data.transactions[x].Amount;
-				if (months > 0)
-					break;
-			}
-		}
-		print("Income: " + amount / months);
-		return amount / months;
 	}
 
-	float GetAverageMonthlyExpenses()
+	bool CanPlayEvents => IsCityInView && news.IsEmpty && !Simulating && Application.isFocused
+		&& Time.timeScale > 0f && !GodMode.Enabled && !GodMode.ProtectCity;
+
+	void DeliverEvent()
 	{
-
-		float amount = 0;
-		int months = 0;
-		int lastMonth = PrintDateTime(0).Month;
-
-		for (int x = 0; x < data.transactions.Length; x++)
-		{
-			if (data.transactions[x].Amount < 0)
-			{
-				if (PrintDateTime(x).Month < lastMonth || PrintDateTime(x).Month == 12 && lastMonth == 1)
-				{
-					months++;
-					lastMonth = PrintDateTime(x).Month;
-				}
-				amount += data.transactions[x].Amount;
-				if (months > 0)
-					break;
-			}
-		}
-		return amount / months;
+		string effect = delivery.Deliver(GameHandler.Instance, replay.SavingsShare);
+		if (effect == null)
+			return;
+		Outcome = effect;
+		DayChanged?.Invoke();
 	}
 
-	System.DateTime PrintDateTime(int x)
+	internal void SetLogin(bool login)
 	{
-		var epoch = new System.DateTime(1970, 1, 1, 0, 0, 0, System.DateTimeKind.Utc);
-		long timeString = long.Parse(data.transactions[x].TransactionDateTimestamp);
-		return epoch.AddMilliseconds(timeString);	
+		if (Current == null || Simulating || login == Events.LoggedIn)
+			return;
+		Events.SetLogin(login, replay.SavingsShare);
+		DayChanged?.Invoke();
 	}
 
-	/*IEnumerator IterateOverAllTransactions()
+	void LoadToday(DateTime date)
 	{
-		float tempAmount = 0;
-		yield return new WaitForSeconds(2.0f);
-		for (int i = 0; i < data.transactions.Length; i++)
+		if (date <= loadedDate)
+			return;
+		loadedDate = date;
+		nextNews = Time.time + FirstNewsSeconds;
+		if (played.HasStarted && played.Covers(date))
 		{
-			if (PrintDateTime(i).Date != currentDay.Date)
-			{
-				GameHandler.Instance.AddDailyMoney(dailyUsableAmount);
-				tempAmount += data.transactions[i].Amount;
-				GameHandler.Instance.AddDailyMoney(tempAmount);
-				GameHandler.Instance.AddMoney(tempAmount);
-				GameHandler.Instance.ResetDailyMoney();
-				CalculateProperEvent(tempAmount / dailyUsableAmount * 100);
-				currentDay = PrintDateTime(i).Date;
-				tempAmount = 0;
-			}
-			else if (PrintDateTime(i).Date == currentDay.Date)
-			{
-				tempAmount += data.transactions[i].Amount + GameHandler.Instance.dailyAmount;
-				GameHandler.Instance.AddMoney(tempAmount);
-				GameHandler.Instance.AddDailyMoney(tempAmount);
-				tempAmount = 0;
-			}
-			else
-			{
-				print("This should nok happen");
-			}
-			yield return new WaitForSeconds(Random.Range(minWaitTime / Time.timeScale, maxWaitTime / Time.timeScale));
-		}	
-	}*/
-
-	/*public void NextDayFunction()
-	{
-		currectDayText = currectDayText.AddDays(1);
-		GameHandler.Instance.WeekDayText.text = currectDayText.DayOfWeek.ToString();
-		StartCoroutine(NextDay());
-	}
-
-	IEnumerator NextDay()
-	{
-		GameHandler.Instance.AddGamePoints(pointsPerDay);
-		nextDayButton.SetActive(false);
-		int transactionToday = 0;
-
-		currentDay = PrintDateTime(currentIndex);
-		for (int i = currentIndex; i < data.transactions.Length; i++)
-		{
-			if (PrintDateTime(i).Date == currentDay.Date)
-			{
-				transactionToday++;
-			}
-			else
-			{
-				currentIndex = i;
-				break;
-			}
-		}
-
-
-		if (currectDayText.DayOfWeek.ToString() == "Monday")
-		{
-			if(thisDailyUsable < 0)
-				StartCoroutine(GameHandler.Instance.AddDailyMoney(weeklyUsableAmount + Mathf.Abs(thisDailyUsable)));
-			else
-                StartCoroutine(GameHandler.Instance.AddDailyMoney(weeklyUsableAmount - Mathf.Abs(thisDailyUsable)));
-
-			thisDailyUsable = weeklyUsableAmount;
-		}
-
-		float dailyUsed = 0;
-
-		for (int i = transactionToday; i > 0; i--)
-		{ 
-			float transactionAmount = data.transactions[currentIndex-i].Amount;
-			thisDailyUsable += transactionAmount;
-			dailyUsed = (thisDailyUsable / weeklyUsableAmount) * 100;
-			yield return new WaitForSeconds(timeBetweenEvents / timescale);
-			StartCoroutine(GameHandler.Instance.AddDailyMoney(transactionAmount));
-			StartCoroutine(GameHandler.Instance.AddMoney(transactionAmount));
-			if (transactionAmount < 0)
-			{
-				print(dailyUsed);
-				CalculateNegativeEvent(dailyUsed);
-			}
-			else
-			{
-				float tempVal = (transactionAmount / weeklyUsableAmount) * 1000;
-				CalculatePositiveEvent(tempVal);
-			}
-			//CalculateProperEvent(dailyUsed);
-		}
-		nextDayButton.SetActive(true);
-	}
-
-	void CalculateNegativeEvent(float percent)
-	{ 
-		if (percent > 0)
-		{
-			GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.SmallHouses[Random.Range(0, GameHandler.Instance.SmallHouses.Length)], 1);
-		}
-		if (percent <= -10)
-		{
-			GameHandler.Instance.SpendGamePoint(1);
-		}
-		if (percent <= -15)
-		{
-			EventHandler.TriggerRobber();
-		}
-		if (percent <= -25)
-		{
-			EventHandler.TriggerMafia();
-		}
-		if (percent <= -50)
-		{
-			GameHandler.Instance.MeteorHandler.SpawnMeteor(Random.insideUnitCircle* Planet.Radius);
-		}
-		if (percent <= -250)
-		{
-			EventHandler.TriggerBlockZilla(EventCategory.Blockzilla, Random.insideUnitCircle* Planet.Radius, GameHandler.Instance.Blockzilla, false);
-		}
-		if (percent <= -300)
-		{
-			GameHandler.Instance.MeteorHandler.MeteorShower(Random.insideUnitCircle);
-		}
-	}
-	void CalculatePositiveEvent(float percent)
-	{ 
-		if (percent > 0)
-		{
-			GameHandler.Instance.AddGamePoints(1);
-		}
-		if (percent > 5)
-		{
-			GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.SmallHouses[Random.Range(0, GameHandler.Instance.SmallHouses.Length)], 1);
-		}
-		if (percent > 10)
-		{
-			int upgradedAmount = 0;
-			GameHandler.Instance.ConstructionHandler.UpgradeBuilding(BuildingSize.Small, GameHandler.Instance.MediumHouses[Random.Range(0, GameHandler.Instance.MediumHouses.Length)], ref upgradedAmount, 1);
-			if (upgradedAmount == 0)
-			{
-				GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.SmallHouses[Random.Range(0, GameHandler.Instance.SmallHouses.Length)], 2);
-			}
-			GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.Specials[Random.Range(0, GameHandler.Instance.Specials.Length)], 1);
-		}
-		if (percent > 15)
-		{
-			int upgradedAmount = 0;
-			GameHandler.Instance.ConstructionHandler.UpgradeBuilding(BuildingSize.Medium, GameHandler.Instance.LargeHouses[Random.Range(0, GameHandler.Instance.LargeHouses.Length)], ref upgradedAmount, 1);
-			if (upgradedAmount == 0)
-			{
-				GameHandler.Instance.ConstructionHandler.UpgradeBuilding(BuildingSize.Small, GameHandler.Instance.MediumHouses[Random.Range(0, GameHandler.Instance.MediumHouses.Length)], ref upgradedAmount, 1);
-				GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.MediumHouses[Random.Range(0, GameHandler.Instance.MediumHouses.Length)], 1);
-			}
-		}
-		if (percent > 25)
-		{
-			int upgradedAmount = 0;
-			GameHandler.Instance.ConstructionHandler.UpgradeBuilding(BuildingSize.Medium, GameHandler.Instance.LargeHouses[Random.Range(0, GameHandler.Instance.LargeHouses.Length)], ref upgradedAmount, 1);
-			if (upgradedAmount == 0)
-			{
-				GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.SmallHouses[Random.Range(0, GameHandler.Instance.SmallHouses.Length)], 1);
-				GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.MediumHouses[Random.Range(0, GameHandler.Instance.MediumHouses.Length)], 1);
-			}
-		}
-		if (percent > 50)
-		{
-			int upgradedAmount = 0;
-			GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.Specials[Random.Range(0, GameHandler.Instance.Specials.Length)], 2);
-			GameHandler.Instance.ConstructionHandler.UpgradeBuilding(BuildingSize.Small, GameHandler.Instance.MediumHouses[Random.Range(0, GameHandler.Instance.MediumHouses.Length)], ref upgradedAmount, 2);
-			if (upgradedAmount == 0)
-			{
-				GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.SmallHouses[Random.Range(0, GameHandler.Instance.SmallHouses.Length)], 2);
-			}
-		}
-		if (percent > 75)
-		{
-			GameHandler.Instance.AddGamePoints(2);
-			GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.LargeHouses[Random.Range(0, GameHandler.Instance.LargeHouses.Length)], 1);
-			GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.Specials[Random.Range(0, GameHandler.Instance.Specials.Length)], 1);
-		}
-		if (percent > 150)
-		{
-			EventHandler.TriggerBlockman(EventCategory.BlockMan, Random.insideUnitCircle * 2, GameHandler.Instance.Blockman, false);
-		}
-	}*/
-	/*void CalculateProperEvent(float percent)
-	{
-		if (percent < 0)
-		{
-			if (percent > -100)
-			{
-				GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.SmallHouses[Random.Range(0, GameHandler.Instance.SmallHouses.Length)], 1);
-			}
-			else if (percent <= -100 && percent > -110)
-			{
-				EventHandler.TriggerRobber();
-			}
-			else if (percent <= -110 && percent > -125)
-			{
-				GameHandler.Instance.MeteorHandler.SpawnMeteor(Random.insideUnitCircle* Planet.Radius);
-			}
-			else if (percent <= -125 && percent > -150)
-			{
-				GameHandler.Instance.MeteorHandler.SpawnMeteor(Random.insideUnitCircle* Planet.Radius);
-				EventHandler.TriggerRobber();
-			}
-			else if (percent <= -150 && percent > -200)
-			{
-				GameHandler.Instance.MeteorHandler.SpawnMeteor(Random.insideUnitCircle* Planet.Radius);
-				EventHandler.TriggerRobber();
-				EventHandler.TriggerMafia();
-			}
-			else if (percent <= -200 && percent > -400)
-			{
-				EventHandler.TriggerBlockZilla(EventCategory.Blockzilla, Random.insideUnitCircle* Planet.Radius, GameHandler.Instance.Blockzilla, false);
-				EventHandler.TriggerMafia();
-			}
-			else if (percent <= -400)
-			{
-				GameHandler.Instance.MeteorHandler.MeteorShower(Random.insideUnitCircle);
-			}
+			replay.Seek(played.Number);
+			if (Events.Positive == 0)
+				delivery.Begin(replay.SavingsShare);
 		}
 		else
+			CatchUp(played.NumbersUntil(date, DayCount), played.Next(date, DayCount));
+		ShowDay();
+	}
+
+	/// <summary>Plays the next bank day right away, like a new real day would. False before the first day has been played.</summary>
+	internal bool SkipDay()
+	{
+		if (Current == null || !played.HasStarted)
+			return false;
+		var next = played.Skip(DayCount);
+		CatchUp(new[] { next.Number }, next);
+		nextNews = Time.time;
+		ShowDay();
+		return true;
+	}
+
+	void ShowDay()
+	{
+		if (Current == null)
+			return;
+		Simulating = false;
+		DayChanged?.Invoke();
+	}
+
+	/// <summary>Missed transactions still affect the economy. Only days played get an event allocation.</summary>
+	void CatchUp(IEnumerable<int> numbers, PlayedDay reached)
+	{
+		var days = new List<(int, BudgetEvent)>();
+		var game = GameHandler.Instance;
+		foreach (int day in numbers)
+			if (replay.Seek(day))
+			{
+				days.Add((replay.Points, BudgetEvent.None));
+				game.Mood.FeelBudget(replay.MoraleChange);
+			}
+		news.Add(days, AwardFor(game, replay.Morale, game.MeasureWealth()));
+		delivery.Begin(replay.SavingsShare);
+		played = reached;
+		pointsNote = null;
+		Outcome = BudgetEffects.StatusOf(replay);
+	}
+
+	static DailyAward AwardFor(GameHandler game, int morale, float wealth) => DailyAward.For(morale, wealth)
+		+ DailyAward.OfInterest(Interest.On(game.gamePoints, game.Treasury.Bank))
+		+ DailyAward.OfScience(PlanetDistricts.Current?.Orbit.Stations.Laboratories ?? 0);
+
+	/// <summary>What a new day would bring if nothing changed. Null before the first day.</summary>
+	internal int? NextAward => Current == null || GameHandler.Instance == null ? null
+		: AwardFor(GameHandler.Instance, Current.Morale, GameHandler.Instance.CityWealth).Total;
+
+	void TellNext()
+	{
+		nextNews = Time.time + NewsSeconds;
+		var game = GameHandler.Instance;
+		if (news.IsAwardNext)
+			GiveAward(game);
+		else if (news.TakePoints() is var points && points != 0)
+			NotePoints(BudgetEffects.GivePoints(game, points));
+		else
+			Outcome = BudgetEffects.Join(Play(news.TakeEvent(), game), pointsNote);
+		DayChanged?.Invoke();
+	}
+
+	static string Play(BudgetEvent happening, GameHandler game) => BudgetEffects.Start(happening, game);
+
+	void GiveAward(GameHandler game)
+	{
+		var award = news.TakeAward();
+		int before = game.gamePoints;
+		string received = BudgetEffects.GivePoints(game, award.Total);
+		if (game.gamePoints > before)
+			CityAudio.Current?.Feedback(CityCue.Coins);
+		NotePoints($"Daily award {received}");
+		AwardToast.Show(transform, award, received);
+	}
+
+	void NotePoints(string note)
+	{
+		pointsNote = BudgetEffects.Join(pointsNote, note);
+		Outcome = BudgetEffects.Join(Outcome, note);
+	}
+
+	/// <summary>The morale on the day that was played last.</summary>
+	internal int LastMorale() => replay != null && played.HasStarted && replay.Seek(played.Number) ? replay.Morale : 0;
+
+	internal void Save(Saving.SavedValues to)
+	{
+		if (!played.HasStarted)
+			return;
+		played.Save(to);
+		news.Save(to);
+		delivery.Save(to);
+		to.Set("outcome", Outcome);
+		to.Set("pointsNote", pointsNote);
+	}
+
+	internal void Load(Saving.SavedValues from)
+	{
+		played = PlayedDay.Load(from).Believable(DateTime.Today);
+		news.Load(from);
+		delivery.Load(from);
+		Outcome = from.Text("outcome");
+		pointsNote = from.Text("pointsNote");
+	}
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+	bool TryCommandLineDay()
+	{
+		var args = Environment.GetCommandLineArgs();
+		int index = Array.IndexOf(args, "-simulateDay");
+		if (index < 0)
+			return false;
+		if (index + 1 < args.Length && int.TryParse(args[index + 1], out int day) && Simulate(day))
+			return true;
+		Debug.LogWarning($"-simulateDay expects a day from 1 to {DayCount}.");
+		return false;
+	}
+
+	public bool SimulateDay(int day)
+	{
+		if (!Application.isPlaying || !isActiveAndEnabled || Current == null || GameHandler.Instance == null ||
+			(CityInterior.IsOpen && !BankDialog.IsOpen))
+			return false;
+		if (!Simulate(day))
+			return false;
+		loadedDate = DateTime.Today;
+		return true;
+	}
+
+	/// <summary>Everything one day does, at once.</summary>
+	bool Simulate(int day)
+	{
+		if (processing || !replay.Seek(day))
+			return false;
+		processing = true;
+		try
 		{
-			Building_Normal_Residence[] allHouses = FindObjectsOfType<Building_Normal_Residence>();
-			if (percent < 50)
-			{
-				GameHandler.Instance.AddGamePoints(1);
-				GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.Specials[Random.Range(0, GameHandler.Instance.Specials.Length)], 1);
-				GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.SmallHouses[Random.Range(0, GameHandler.Instance.SmallHouses.Length)], 2);
-
-			}
-			else if (percent >= 50 && percent < 75)
-			{
-				GameHandler.Instance.AddGamePoints(2);
-				int upgradedAmount = 0;
-				GameHandler.Instance.ConstructionHandler.UpgradeBuilding(allHouses, BuildingSize.Small, GameHandler.Instance.MediumHouses[Random.Range(0, GameHandler.Instance.MediumHouses.Length)], ref upgradedAmount, 1);
-				GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.SmallHouses[Random.Range(0, GameHandler.Instance.SmallHouses.Length)], 3);
-				GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.Specials[Random.Range(0, GameHandler.Instance.Specials.Length)], 1);
-			}
-			else if (percent >= 75 && percent < 100)
-			{
-				GameHandler.Instance.AddGamePoints(3);
-				int upgradedAmount = 0;
-				GameHandler.Instance.ConstructionHandler.UpgradeBuilding(allHouses, BuildingSize.Medium, GameHandler.Instance.LargeHouses[Random.Range(0, GameHandler.Instance.LargeHouses.Length)], ref upgradedAmount, 1);
-				GameHandler.Instance.ConstructionHandler.UpgradeBuilding(allHouses, BuildingSize.Small, GameHandler.Instance.MediumHouses[Random.Range(0, GameHandler.Instance.MediumHouses.Length)], ref upgradedAmount, 2);
-				if (upgradedAmount == 0)
-				{
-					GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.SmallHouses[Random.Range(0, GameHandler.Instance.SmallHouses.Length)], 2);
-					GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.MediumHouses[Random.Range(0, GameHandler.Instance.MediumHouses.Length)], 1);
-				}
-				else
-				{
-					GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.SmallHouses[Random.Range(0, GameHandler.Instance.SmallHouses.Length)], 2);
-				}
-			}
-			else if (percent >= 100)
-			{
-				GameHandler.Instance.AddGamePoints(4);
-				int upgradedAmount = 0;
-				GameHandler.Instance.ConstructionHandler.UpgradeBuilding(allHouses, BuildingSize.Medium, GameHandler.Instance.LargeHouses[Random.Range(0, GameHandler.Instance.LargeHouses.Length)], ref upgradedAmount, 2);
-				GameHandler.Instance.ConstructionHandler.UpgradeBuilding(allHouses, BuildingSize.Small, GameHandler.Instance.MediumHouses[Random.Range(0, GameHandler.Instance.MediumHouses.Length)], ref upgradedAmount, 3);
-				GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.Specials[Random.Range(0, GameHandler.Instance.Specials.Length)], 2);
-				if (upgradedAmount == 0)
-				{
-					GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.SmallHouses[Random.Range(0, GameHandler.Instance.SmallHouses.Length)], 2);
-					GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.MediumHouses[Random.Range(0, GameHandler.Instance.MediumHouses.Length)], 1);
-					GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.LargeHouses[Random.Range(0, GameHandler.Instance.LargeHouses.Length)], 1);
-
-				}
-				else if (upgradedAmount == 1)
-				{
-					GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.SmallHouses[Random.Range(0, GameHandler.Instance.SmallHouses.Length)], 2);
-					GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.MediumHouses[Random.Range(0, GameHandler.Instance.MediumHouses.Length)], 1);
-				}
-				else
-				{
-					GameHandler.Instance.ConstructionHandler.CreateNewBuildingsAtRandomPosition(GameHandler.Instance.SmallHouses[Random.Range(0, GameHandler.Instance.SmallHouses.Length)], 2);
-				}
-			}
+			Simulating = true;
+			Saving.CitySaver.Stop("a bank day was simulated");
+			news.Clear();
+			Outcome = BudgetEffects.Apply(GameHandler.Instance, replay);
+			DayChanged?.Invoke();
+			return true;
 		}
-	}*/
-//}
+		finally
+		{
+			processing = false;
+		}
+	}
+#endif
+}

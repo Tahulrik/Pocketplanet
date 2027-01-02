@@ -1,63 +1,36 @@
-﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class TriggerButtonSetup : MonoBehaviour {
-
-	public delegate void MenuActivated(GameObject Self);
-
-	public static event MenuActivated CloseOthers;
-
+public class TriggerButtonSetup : MonoBehaviour
+{
+	static event System.Action<TriggerButtonSetup> Activated;
+	static readonly int Trigger = Animator.StringToHash("Trigger");
 
 	public GameObject Panel;
+	Animator panelAnimator;
 
-	bool isActivated = false;
-	Animator anim;
-
-	void OnEnable()
+	void Awake()
 	{
-		CloseOthers += ClosePanel;
+		panelAnimator = Panel.GetComponent<Animator>();
+		panelAnimator.speed = 4f;
+		GetComponent<Button>().onClick.AddListener(Toggle);
 	}
 
-	void OnDisable()
+	void OnEnable() => Activated += CloseOther;
+
+	void OnDisable() => Activated -= CloseOther;
+
+	void CloseOther(TriggerButtonSetup sender)
 	{
-		CloseOthers -= ClosePanel;
+		if (sender != this)
+			panelAnimator.SetBool(Trigger, false);
 	}
 
-
-	// Use this for initialization
-	void Start () {
-		anim = Panel.GetComponent<Animator> ();
-
-		var button = GetComponent<Button> ();
-
-		button.onClick.AddListener (() => ActivatePanelButton ());
-	}
-	
-	// Update is called once per frame
-	void Update () {
-		
-	}
-
-	void ClosePanel(GameObject other)
+	void Toggle()
 	{
-		if (other == gameObject) {
-			return;
-		}
-
-		anim.SetBool ("Trigger", false);
-	}
-		
-	void ActivatePanelButton()
-	{
-		var value = !isActivated;
-
-		anim.SetBool ("Trigger", value);
-		isActivated = value;
-
-		if (CloseOthers != null) {
-			CloseOthers (gameObject);
-		}
+		bool open = !panelAnimator.GetBool(Trigger);
+		panelAnimator.SetBool(Trigger, open);
+		if (open)
+			Activated?.Invoke(this);
 	}
 }

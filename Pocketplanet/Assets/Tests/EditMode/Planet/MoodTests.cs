@@ -28,10 +28,10 @@ namespace PocketPlanet.Planet.Tests
         [Test]
         public void Grading_Endpoints()
         {
-            Assert.AreEqual(-40f, MoodGrading.Evaluate(-1f).Saturation, 1e-4);
+            Assert.AreEqual(-12f, MoodGrading.Evaluate(-1f).Saturation, 1e-4);
             Assert.AreEqual(0f, MoodGrading.Evaluate(0f).Saturation, 1e-4);
             Assert.AreEqual(35f, MoodGrading.Evaluate(1f).Saturation, 1e-4);
-            AssertColor(new Color(1f, 0.72f, 0.6f), MoodGrading.Evaluate(-1f).Filter);
+            AssertColor(new Color(1f, 0.88f, 0.8f), MoodGrading.Evaluate(-1f).Filter);
             AssertColor(Color.white, MoodGrading.Evaluate(0f).Filter);
             AssertColor(new Color(1f, 0.97f, 0.88f), MoodGrading.Evaluate(1f).Filter);
         }

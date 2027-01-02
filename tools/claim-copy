@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# For the tools that start Unity in a copy of the project; source it, then: claim_copy "$dst" || exit 3
+# Refuses, before anything in the copy is touched, when a Unity has it open or another run has claimed it.
+# The claim (<copy>.claim, with the run's process id) is dropped when the script ends; one whose run died is taken over.
+claim_copy() {
+  local copy="$1" claim="$1.claim" lock="$1/Temp/UnityLockfile" owner
+  if [ -e "$lock" ] && ! { : >> "$lock"; } 2>/dev/null; then
+    echo "not started: a Unity has $copy open; wait for it or use another copy"
+    return 1
+  fi
+  mkdir -p "$(dirname "$copy")"
+  if ! mkdir "$claim" 2>/dev/null; then
+    owner="$(cat "$claim/pid" 2>/dev/null)"
+    if [ -z "$owner" ] || kill -0 "$owner" 2>/dev/null; then
+      echo "not started: another run (process ${owner:-unknown}) has claimed $copy; wait for it, or delete $claim if none is running"
+      return 1
+    fi
+  fi
+  echo $$ > "$claim/pid"
+  trap "rm -rf '$claim'" EXIT
+}

@@ -1,71 +1,82 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Citizens;
 
 namespace Buildings{
-	public class Building_Normal_Residence : Building_Normal {
+	public partial class Building_Normal_Residence : Building_Normal {
+		internal static readonly List<Building_Normal_Residence> All = new();
+		internal int Vacancies => Places - Inhabitants.Count(person => person != null);
+		/// <summary>How many people can live here, with the places its rooms add.</summary>
+		internal int Places => MaxInhabitants + Rooms.Places;
+		/// <summary>Plants without workers don't keep people out, or nobody would ever come to work there.</summary>
+		internal bool TakesResidents => IsOperational || Ready && Utilities != null && Utilities.LacksOnlyStaff;
+		HomeRooms rooms;
+		/// <summary>Rooms stay furnished when the house shrinks.</summary>
+		public HomeRooms Rooms
+		{
+			get
+			{
+				if (rooms == null)
+					Rooms = new HomeRooms(PlotRules.For(this).RoomsFor(buildingSize));
+				return rooms;
+			}
+			internal set
+			{
+				rooms = value;
+				rooms.SetHome(this);
+				rooms.GrowTo(PlotRules.For(this).RoomsFor(buildingSize));
+			}
+		}
 
 		public delegate void DispatchedUnit (bool value);
 
-		bool createdRobber = false;
-
-
-		public int MaxRobbers = 1;
-		public int currentRobbers = 0;
+		protected override void Start()
+		{
+			base.Start();
+			WindowWatch.Follow(this);
+		}
 
 		void OnEnable()
 		{
-            //Listen to crime events
-
-            ObjectSpawner.Released += Spawn;
+			All.Add(this);
 			EventHandler.CreateCivilian += EventCitizen;
-			EventHandler.CreateRobber += EventRobber;
 		}
 
 		void OnDisable()
 		{
-            ObjectSpawner.Released -= Spawn;
-
+			All.Remove(this);
             EventHandler.CreateCivilian -= EventCitizen;
-			EventHandler.CreateRobber -= EventRobber;
 		}
 
-		protected override void Start()
+		bool populated;
+
+		/// <summary>There is a place for somebody new.</summary>
+		internal void Welcome() => populated = false;
+
+		/// <summary>The work level the rooms here need from them, or 0 when somebody else who lives here has it.</summary>
+		internal int LevelNeededFrom(Citizen_Civilian resident)
 		{
-			if (!fromConstruction) {
-				SpawnCitizens ();
-			}	
-			base.Start ();
+			int needed = Rooms.HighestLevel;
+			if (needed == 1)
+				return 0;
+			foreach (var someone in Inhabitants)
+				if (someone != null && someone != resident.gameObject && someone.TryGetComponent<Citizen_Civilian>(out var other) && other.Wealth.Level >= needed)
+					return 0;
+			return needed;
 		}
 
 		protected override void Update ()
 		{
 			base.Update ();
+			if (populated || !TakesResidents || Saving.CitySaver.IsLoading)
+				return;
+			populated = true;
+			SpawnCitizens();
 		}
 
-		protected void CreateRobber()
-		{
-			GameObject newPerson = Instantiate (personPrefab) as GameObject;
-			var personScript = newPerson.GetComponent<Citizen> ();
-			var RobberScript = newPerson.AddComponent<Citizen_Criminal_Robber> ();
-
-			personScript.CreateSpecial (Special.SpecialType.Robber);
-
-			RobberScript.HomeBuilding = gameObject.GetComponent<Building> ();
-
-			newPerson.transform.position = gameObject.transform.position;
-
-			PeopleInside.Add (newPerson);
-
-			WorldObjects.People.Add (RobberScript);
-
-			Inhabitants.Add (newPerson);
-
-
-            RobberScript.RobbingSpeed = 3f;
-
-		}
+		internal Citizen_Criminal_Robber SpawnRobber() => Citizen_Criminal_Robber.SpawnAt(this);
 
 		protected virtual GameObject CreatePerson()
 		{
@@ -88,7 +99,6 @@ namespace Buildings{
 				citizenScript.CreateCitizen ();
 			}
 
-			PeopleInside.Add (newPerson);
 
 			newPerson.transform.position = gameObject.transform.position;
 			personScript.HomeBuilding = this;
@@ -98,6 +108,7 @@ namespace Buildings{
 			WorldObjects.Targets.Add (newPerson);
 
 			Inhabitants.Add (newPerson);
+			Hideout?.Recruit(civilian);
 
 			return newPerson;
 		}
@@ -106,34 +117,19 @@ namespace Buildings{
 		{
 
 			print ("Running event");
-            if (building == gameObject)
+            if (building == gameObject && IsOperational)
             {
-                if (Inhabitants.Count < MaxInhabitants)
+                if (Vacancies > 0)
                 {
                     CreatePerson();
                 }
             }
 		}
 
-		void EventRobber(GameObject building)
-		{
-            if(building == gameObject)
-			    CreateRobber ();
-		}
-
-		void Spawn(EventCategory type, Vector2 position, GameObject prefab, bool fromPlayer)
-        {
-            if(type == EventCategory.Robber)
-            {
-                CreateRobber();
-            }
-        }
-			
 		void InitializeCitizenStats(CitizenBehaviour citizen)
 		{
 			citizen.stats.MaxHealth = 25;
 			citizen.stats.Health = citizen.stats.MaxHealth;
-			citizen.stats.MoneyAmount = 50;
 
 			citizen.HomeBuilding = gameObject.GetComponent<Building_Normal_Residence>();
 
@@ -143,9 +139,9 @@ namespace Buildings{
 		protected override void SpawnCitizens()
 		{
 			base.SpawnCitizens ();
-			for (int i = 0; i < MaxInhabitants; i++)
+			for (int i = Vacancies; i > 0; i--)
 			{
-				if(WorldObjects.People.Count < WorldObjects.maxPeople)
+				if (!WorldObjects.IsCityFull)
 					//All people should start inside buildings
 					//print ("Spawn Citizen from " + gameObject.transform.position);
 				

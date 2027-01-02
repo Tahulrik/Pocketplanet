@@ -47,6 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   spawnRateInPercent: 5
   gender: 2
+  isMask: 1
   colorList: []
 --- !u!212 &212174826908896560
 SpriteRenderer:

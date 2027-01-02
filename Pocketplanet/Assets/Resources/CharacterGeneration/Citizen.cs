@@ -104,6 +104,7 @@ public class Citizen : MonoBehaviour
 		StartCoroutine(accesories.AssignGlasses());
 		StartCoroutine(accesories.AssignBodyAccessory());
 		StartCoroutine(accesories.AssignFaceAccessory());
+		CitizenStyle.Of(this).Begin();
 
 
 
@@ -113,6 +114,13 @@ public class Citizen : MonoBehaviour
     }
 
 
+
+	public void CreateWorker(Special.SpecialType job)
+	{
+		CreateCitizen();
+		InstantiateCorrectParticlePrefab(job);
+		gameObject.AddComponent<WorkUniform>().Wear(job);
+	}
 
     public void CreateSpecial(Special.SpecialType type)
 	{
@@ -127,6 +135,19 @@ public class Citizen : MonoBehaviour
 		StartCoroutine(body.AssignSpecial(type));
 
 	}
+
+    /// <summary>One certain special character, who doesn't count as a resident.</summary>
+    internal void CreateGuest(Special character)
+    {
+        specialType = character.type;
+        StartCoroutine(body.AssignBodyType());
+        StartCoroutine(body.AssignEyes());
+        CitizenManager.instance.SetLayer(this);
+        clothes.gameObject.SetActive(false);
+        accesories.gameObject.SetActive(false);
+        name = character.name;
+        character.SetSpecial(body.transform.GetChild(2).GetComponent<SpriteRenderer>());
+    }
 
     void InstantiateCorrectParticlePrefab(Special.SpecialType type)
 	{
@@ -147,12 +168,5 @@ public class Citizen : MonoBehaviour
 			particlePrefab = Instantiate(CitizenManager.instance.mafiaFireParticle, Vector3.zero, CitizenManager.instance.mafiaFireParticle.transform.rotation, particleTrans);
 			particlePrefab.transform.position = particlePrefab.transform.parent.position;
 		}
-		else if (type == Special.SpecialType.Blockman)
-		{
-			particlePrefab = Instantiate(CitizenManager.instance.blockmanParticle, Vector3.zero, CitizenManager.instance.blockmanParticle.transform.rotation, particleTrans);
-			particlePrefab.transform.position = particlePrefab.transform.parent.position;
-		}
-		else
-			return;
 	}
 }

@@ -10,26 +10,12 @@ namespace Citizens.Actions
 
 		public delegate void RobberCrime (GameObject GO);
 
-		public float RobAmount = 50f;
-		public float RobbedMoney = 0f;
+		/// <summary>How long it takes to get what they came for.</summary>
+		protected const float RobSeconds = 12f;
 
-		void OnEnable()
-		{
-			Building.OnDestroyed += CheckIfTargetWasDestroyed;
-		}
+		protected override void OnUnreachable() => ((Citizen_Criminal)Self).LayLow();
 
-		void Disable()
-		{
-			Building.OnDestroyed -= CheckIfTargetWasDestroyed;
-
-		}
-
-		void CheckIfTargetWasDestroyed(GameObject GO)
-		{
-			if (GO == Self.HomeBuilding) {
-				MonoBehaviour.Destroy (Self.gameObject);
-			}
-		}
+		protected override void OnTurnedAway() => WaitOutside();
 
 
 	}

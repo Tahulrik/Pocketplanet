@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using Buildings;
+using Citizens;
 using PocketPlanet.Planet;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -33,9 +34,15 @@ public static class ArcMenuCheck
             return "No standing interactive building found";
         Cam.FocusOn(building.transform);
         await Awaitable.WaitForSecondsAsync(2f);
+        float zoom = Cam.CurrentZoomAmount;
         Selector.Selection.Select(building);
-        await Awaitable.NextFrameAsync();
-        await Awaitable.NextFrameAsync();
+        float until = Time.unscaledTime + 0.6f;
+        do
+        {
+            await Awaitable.NextFrameAsync();
+            if (Cam.CurrentZoomAmount != zoom)
+                throw new System.Exception($"Building selection changed zoom from {zoom} to {Cam.CurrentZoomAmount}");
+        } while (Time.unscaledTime < until);
         return $"Selected {building.name}. zoomedIn={Cam.IsZoomedIn} {MenuReport()}";
     }
 
@@ -143,30 +150,28 @@ public static class ArcMenuCheck
         return $"UI raycast at '{button.name}' hits {hits.Count} ({string.Join(", ", hits.Select(h => h.gameObject.name))}) so Lean reports it as over GUI";
     }
 
-    public static async Task<string> Paging()
+    public static Task<string> ExpandUpgrade() => Expand("Upgrade");
+
+    public static Task<string> ExpandDemolish() => Expand("Demolish");
+
+    static async Task<string> Expand(string label)
     {
-        var catalog = Selector.Actions;
-        var providers = (List<IContextActionProvider>)typeof(ContextActionCatalog).GetField("providers", Private).GetValue(catalog);
-        var extra = new ManyActions(Selector.Selection.Current);
-        providers.Insert(0, extra);
-        try
-        {
-            Selector.Selection.Clear();
-            await Awaitable.NextFrameAsync();
-            Selector.Selection.Select(extra.Target);
-            await Awaitable.NextFrameAsync();
-            await Awaitable.NextFrameAsync();
-            var first = Labels();
-            Press(">");
-            await Awaitable.NextFrameAsync();
-            await Awaitable.NextFrameAsync();
-            var second = Labels();
-            return $"Page 1: {first}\nPage 2: {second}";
-        }
-        finally
-        {
-            providers.Remove(extra);
-        }
+        Press(label);
+        await Awaitable.NextFrameAsync();
+        await Awaitable.NextFrameAsync();
+        return MenuReport();
+    }
+
+    public static async Task<string> CitizenInfo()
+    {
+        var citizen = Object.FindObjectsByType<CitizenBehaviour>()
+            .First(c => c.GetComponent<AirborneAgent>() == null && WorldPicker.IsPickable(c.gameObject));
+        Cam.FocusOn(citizen.transform);
+        await Awaitable.WaitForSecondsAsync(2f);
+        Selector.Selection.Select(citizen.gameObject);
+        await Awaitable.NextFrameAsync();
+        await Awaitable.NextFrameAsync();
+        return await Expand("Info");
     }
 
     public static async Task<string> RestoreMenu()
@@ -183,7 +188,9 @@ public static class ArcMenuCheck
     public static async Task<string> Demolish()
     {
         var target = Selector.Selection.Current;
-        Press("Demolish");
+        if (!MenuRoot.GetComponentsInChildren<Button>().Any(b => b.name == "Confirm"))
+            await ExpandDemolish();
+        Press("Confirm");
         await Awaitable.NextFrameAsync();
         await Awaitable.NextFrameAsync();
         return $"After Demolish on {target.name}: selected={Selector.Selection.HasTarget} menu={MenuShown} highlight={HighlightShown}";
@@ -204,8 +211,8 @@ public static class ArcMenuCheck
         Selector.Selection.Select(blockman.gameObject);
         await Awaitable.NextFrameAsync();
         await Awaitable.NextFrameAsync();
-        var ring = MenuRoot.Find("Arc").GetComponent<Image>();
-        var before = $"Blockman airborne={blockman.GetComponent<AirborneAgent>() != null} ringFill={ring.fillAmount:0.00} {MenuReport()}";
+        var wedges = MenuRoot.GetComponentsInChildren<ArchGraphic>();
+        var before = $"Blockman airborne={blockman.GetComponent<AirborneAgent>() != null} wedges={wedges.Length} {MenuReport()}";
         Press("Follow");
         await Awaitable.WaitForSecondsAsync(0.5f);
         var afterFollow = $"after Follow: menu={MenuShown} highlight={HighlightShown} selected={Selector.Selection.Current?.name}";
@@ -270,17 +277,5 @@ public static class ArcMenuCheck
     }
 
     static void Press(string label) =>
-        MenuRoot.GetComponentsInChildren<Button>().First(b => b.name == label).onClick.Invoke();
-
-    sealed class ManyActions : IContextActionProvider
-    {
-        public ManyActions(GameObject target) => Target = target;
-
-        public GameObject Target { get; }
-
-        public bool Handles(GameObject target) => target == Target;
-
-        public IEnumerable<ContextAction> ActionsFor(GameObject target) =>
-            Enumerable.Range(1, 7).Select(i => new ContextAction($"A{i}", _ => { }));
-    }
+        MenuRoot.GetComponentsInChildren<Button>().First(b => b.name == label && b.interactable).onClick.Invoke();
 }

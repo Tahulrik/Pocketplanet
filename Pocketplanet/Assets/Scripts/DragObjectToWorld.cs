@@ -1,107 +1,134 @@
-﻿using Lean.Touch;
+using Buildings;
+using Lean.Touch;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class DragObjectToWorld : MonoBehaviour {
+public class DragObjectToWorld : MonoBehaviour
+{
+	const float NoneLeft = .5f;
 
-	[Tooltip("The prefab that will spawn when dragging this UI element")]
-	public GameObject SpawnType;
-	public EventCategory EventType;
-	public ObjectSpawner spawner;
+	[SerializeField] ObjectSpawner spawner;
+	[SerializeField] Image icon;
+	[SerializeField] Text price;
 
-	public bool canPlace = false;
-	public bool selected = false;
-
+	GameObject prefab;
 	ScrollRect scroller;
 	Image selection;
-	EventCost costScript;
+	EventCost cost;
+	ObjectSpawner placement;
+	EventCategory category;
+	CardFace face;
+	CanvasGroup look;
+	readonly Vector3[] corners = new Vector3[4];
+
+	internal CardInfo Info { get; private set; }
+	internal bool CanPlace { get; private set; }
+	internal int Price => cost.Cost;
+	internal bool IsFire => category == EventCategory.Fire;
+	internal bool NeedsHero => category == EventCategory.BlockMan && !HeroIdentity.CanChoose;
+	internal bool AlreadyHere { get; set; }
+	internal string PrefabName => prefab.name;
+	/// <summary>How many of a special building can be built.</summary>
+	internal int Available => GameHandler.Instance.Reserve.CountOf(prefab.name);
+	internal Vector2 TopOnScreen
+	{
+		get
+		{
+			((RectTransform)transform).GetWorldCorners(corners);
+			return (corners[1] + corners[2]) / 2f;
+		}
+	}
+
+	public void Bind(GameObject item, ScrollRect tray)
+	{
+		prefab = item;
+		Info = CardInfo.Of(item);
+		scroller = tray;
+		category = item.TryGetComponent<EventTypeTag>(out var tag) ? tag._EventType : EventCategory.Building;
+		cost = item.GetComponentInChildren<EventCost>();
+		selection = GetComponent<Image>();
+		HudFrame.Apply(selection, HudFrame.Dark, 9f);
+		face = new CardFace(transform, icon, item, Info.Name);
+		face.Show(item);
+		ShowAnyLook();
+		price.text = cost.Cost.ToString();
+		if (Info.IsReserved)
+			MakeCounter();
+		Refresh();
+	}
+
+	// The price tag has the symbol for points in its picture, which would make the number look like a price.
+	void MakeCounter()
+	{
+		HudFrame.Apply(price.transform.parent.GetComponent<Image>(), HudFrame.Light, 6f);
+		price.rectTransform.anchoredPosition = Vector2.zero;
+		price.rectTransform.sizeDelta = new Vector2(-20f, -18f);
+		look = transform.parent.gameObject.AddComponent<CanvasGroup>();
+	}
 
 	void OnEnable()
 	{
-		LeanTouch.OnFingerOld += OnFingerHeld;
-		LeanTouch.OnFingerUp += OnFingerUp;
-		GameHandler.PointsRecieved += CheckForPointAvailability;
-		GameHandler.PointsSpent += CheckForPointAvailability;
+		GameHandler.PointsRecieved += Refresh;
+		GameHandler.PointsSpent += Refresh;
+		Refresh();
 	}
 
 	void OnDisable()
 	{
-		LeanTouch.OnFingerOld -= OnFingerHeld;
-		LeanTouch.OnFingerUp -= OnFingerUp;
-		GameHandler.PointsRecieved -= CheckForPointAvailability;
-		GameHandler.PointsSpent -= CheckForPointAvailability;
+		GameHandler.PointsRecieved -= Refresh;
+		GameHandler.PointsSpent -= Refresh;
+		if (placement != null)
+			placement.CancelPlacement();
 	}
 
-	void Start()
+	public void BeginPlacement(LeanFinger finger)
 	{
-		selection = GetComponent<Image>();
-		scroller = GetComponentInParent<ScrollRect>();
-
-		if (SpawnType == null)
+		if (!isActiveAndEnabled || !CanPlace || placement != null)
 			return;
 
-		var tag = SpawnType.GetComponent<EventTypeTag>();
-		EventType = tag != null ? tag._EventType : EventCategory.Building;
-		costScript = SpawnType.GetComponentInChildren<EventCost>();
-
-		CheckForPointAvailability(GameHandler.Instance.gamePoints);
+		placement = Instantiate(spawner);
+		placement.currentType = category;
+		placement.SpawnFinger = finger;
+		placement.selection = selection;
+		placement.prefab = prefab;
+		placement.costScript = cost;
+		placement.gameObject.AddComponent<PlacementShadow>();
+		RangePreview.Attach(placement, prefab);
+		LayerPicker.Attach(placement, prefab);
+		scroller.enabled = false;
+		Refresh();
 	}
 
-	void OnFingerHeld(LeanFinger finger)
+	public void EndPlacement()
 	{
-		if (!canPlace || SpawnType == null || !IsFingerOverThisButton(finger))
-			return;
-
-		selected = true;
-		selection.color = Color.blue;
-		SetScrollingEnabled(false);
-		SpawnPlacementCursor(finger);
-	}
-
-	void OnFingerUp(LeanFinger finger)
-	{
-		if (!selected)
-			return;
-
-		selected = false;
-		SetScrollingEnabled(true);
-	}
-
-	bool IsFingerOverThisButton(LeanFinger finger)
-	{
-		if (!finger.IsOverGui)
-			return false;
-
-		var hits = LeanTouch.RaycastGui(finger.ScreenPosition);
-		if (hits.Count == 0)
-			return false;
-
-		var hit = hits[0].gameObject.transform;
-		return hit == transform || hit.IsChildOf(transform);
-	}
-
-	void SpawnPlacementCursor(LeanFinger finger)
-	{
-		var instance = Instantiate(spawner);
-		instance.currentType = EventType;
-		instance.SpawnFinger = finger;
-		instance.selection = selection;
-		instance.prefab = SpawnType;
-		instance.costScript = costScript;
-	}
-
-	void SetScrollingEnabled(bool value)
-	{
+		placement = null;
 		if (scroller != null)
-			scroller.enabled = value;
+			scroller.enabled = true;
+		ShowAnyLook();
+		Refresh();
 	}
 
-	public void CheckForPointAvailability(int points)
+	// A home is built with the look on its card, which is a random one each time.
+	void ShowAnyLook()
 	{
-		if (costScript == null)
+		if (!prefab.TryGetComponent<Building_Normal_Residence>(out var home))
+			return;
+		prefab = HomeCatalog.AnyLook(home).gameObject;
+		cost = prefab.GetComponentInChildren<EventCost>();
+		face.Show(prefab);
+	}
+
+	internal void Refresh(int delta = 0)
+	{
+		if (cost == null || GameHandler.Instance == null || selection == null)
 			return;
 
-		canPlace = GameHandler.Instance.gamePoints >= costScript.Cost;
-		selection.color = canPlace ? GameHandler.Instance.selectionAvailable : GameHandler.Instance.selectionUnavailable;
+		CanPlace = !AlreadyHere && GameHandler.Instance.gamePoints >= cost.Cost && (!Info.IsReserved || Available > 0 || GodMode.Enabled);
+		if (look != null)
+			look.alpha = CanPlace ? 1f : NoneLeft;
+		if (Info.IsReserved)
+			price.text = Available > 0 || !CanPlace ? $"×{Available}" : "Free";
+		selection.sprite = placement != null ? HudFrame.Selected : CanPlace ? HudFrame.Dark : HudFrame.Disabled;
+		price.color = CanPlace ? HudFrame.Ink : new Color32(171, 53, 47, 255);
 	}
 }

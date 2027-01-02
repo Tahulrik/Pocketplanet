@@ -1,0 +1,62 @@
+using System.Collections.Generic;
+using Citizens;
+
+namespace Buildings
+{
+	/// <summary>Customers are happier in a shop that gets deliveries from a factory. A shop that gets none has to close.</summary>
+	internal sealed class GoodsEffect : IEffectRule
+	{
+		readonly List<Building_Normal_Service> inReach = new();
+		readonly List<Building_Normal_Service> leftOut = new();
+
+		public void OnOthers(Candidate candidate, IReadOnlyList<Building> city, List<BuildingEffect> found)
+		{
+			if (candidate.Building is not Factory factory)
+				return;
+			FindShops(factory, candidate.Arc, city);
+			for (int i = 0; i < inReach.Count; i++)
+				if (!HasOtherSource(inReach[i], factory))
+				{
+					if (i < factory.MostCustomers)
+						found.Add(new BuildingEffect(inReach[i], EffectKind.Goods, $"+{factory.StockBonus}", true));
+					else if (!GoodsSupply.Covers(inReach[i]))
+						found.Add(new BuildingEffect(inReach[i], EffectKind.Goods, "+", true));
+				}
+			foreach (var shop in leftOut)
+				found.Add(new BuildingEffect(shop, EffectKind.Goods, BuildingEffect.None, false));
+		}
+
+		public void OnItself(Candidate candidate, IReadOnlyList<Building> city, List<BuildingEffect> found)
+		{
+			if (candidate.Building is Building_Normal_Service { IsShop: true } shop && !GoodsSupply.CoversAt(candidate.Arc, shop.Products))
+				found.Add(new BuildingEffect(null, EffectKind.Goods, BuildingEffect.None, false));
+			if (candidate.Building is not Factory factory)
+				return;
+			// They may stand on the other side of the planet, so the factory tells it too.
+			FindShops(factory, candidate.Arc, city);
+			if (leftOut.Count > 0)
+				found.Add(new BuildingEffect(null, EffectKind.Goods, $"{leftOut.Count} {(leftOut.Count == 1 ? "shop" : "shops")} without", false));
+		}
+
+		// The nearest come first, as the vans only serve a few. A shop that is closed already has nothing to lose.
+		void FindShops(Factory factory, float arc, IReadOnlyList<Building> city)
+		{
+			inReach.Clear();
+			leftOut.Clear();
+			foreach (var building in city)
+				if (building is Building_Normal_Service shop && factory.HasGoodsFor(shop))
+				{
+					if (factory.WouldReach(Reach.ArcOf(shop), arc))
+						inReach.Add(shop);
+					else if (!HasOtherSource(shop, factory) && GoodsSupply.Covers(shop))
+						leftOut.Add(shop);
+				}
+			inReach.Sort((a, b) => Drive(arc, a).CompareTo(Drive(arc, b)));
+		}
+
+		static float Drive(float arc, Building_Normal_Service shop) => Reach.Roads.Walk(arc, Reach.ArcOf(shop));
+
+		static bool HasOtherSource(Building_Normal_Service shop, Factory factory) =>
+			GoodsSupply.SuppliesAt(Reach.ArcOf(shop), shop.Products & factory.Product, factory);
+	}
+}

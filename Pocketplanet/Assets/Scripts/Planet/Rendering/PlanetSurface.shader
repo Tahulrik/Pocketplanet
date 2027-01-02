@@ -4,8 +4,14 @@ Shader "PocketPlanet/PlanetSurface"
     {
         [NoScaleOffset] _BiomeMap ("Biome Map", 2D) = "black" {}
         [NoScaleOffset] _Palette ("Palette", 2D) = "white" {}
+        [NoScaleOffset] _RoadMap ("Road frontage", 2D) = "black" {}
+        [NoScaleOffset] _SnowMap ("Snow on the road", 2D) = "black" {}
+        [NoScaleOffset] _StreetMap ("Wealth and happiness along the street", 2D) = "gray" {}
+        [NoScaleOffset] _Cracks ("Cracks from below", 2D) = "black" {}
+        _PlanetRadius ("Planet radius", Float) = 1
         _BiomeCount ("Biome Count", Float) = 1
         _Mood ("Mood", Range(-1, 1)) = 0
+        _Doom ("How bad the mood is, for the cracks", Range(0, 1)) = 0
     }
 
     SubShader
@@ -23,6 +29,8 @@ Shader "PocketPlanet/PlanetSurface"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Lava.hlsl"
+            #include "Street.hlsl"
 
             struct Attributes
             {
@@ -36,14 +44,22 @@ Shader "PocketPlanet/PlanetSurface"
                 float4 positionHCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 float2 disc : TEXCOORD1;
+                float gridScale : TEXCOORD2;
             };
 
             TEXTURE2D(_BiomeMap);
             TEXTURE2D(_Palette);
+            TEXTURE2D(_RoadMap);
+            TEXTURE2D(_SnowMap);
+            TEXTURE2D(_StreetMap);
+            TEXTURE2D(_Cracks);
 
             CBUFFER_START(UnityPerMaterial)
+                float4 _BiomeMap_TexelSize;
                 float _BiomeCount;
                 float _Mood;
+                float _Doom;
+                float _PlanetRadius;
             CBUFFER_END
 
             Varyings Vert(Attributes input)
@@ -52,12 +68,60 @@ Shader "PocketPlanet/PlanetSurface"
                 output.positionHCS = TransformObjectToHClip(input.positionOS.xyz);
                 output.uv = input.uv;
                 output.disc = input.disc;
+                // Quad corners have disc.x = ±1. The square biome grid extends past those corners.
+                output.gridScale = rcp(abs(input.uv.x - 0.5));
                 return output;
             }
 
             half4 PaletteColor(float u, float row)
             {
                 return SAMPLE_TEXTURE2D(_Palette, sampler_PointClamp, float2(u, (row + 0.5) / 3.0));
+            }
+
+            // Snow covers the street except for the tracks of the cars. Where the snow zone ends it gets patchy.
+            half3 SnowyStreet(half3 street, float depth, float turn, float cover)
+            {
+                float2 cell = floor(float2(turn * round(TWO_PI * _PlanetRadius / 0.03), depth / 0.012));
+                if (Scatter(float2(floor(cell.x / 3.0), cell.y)) >= cover) return street;
+
+                half3 snow = half3(0.94, 0.97, 1.0);
+                float ragged = (Scatter(float2(cell.x, 0.0)) - 0.5) * 0.008;
+                float fromLane = abs(abs(depth - 0.1755) - 0.044);
+                bool track = abs(fromLane - 0.019) + ragged < 0.009;
+                bool gutter = depth >= 0.062 && depth < 0.087 || depth >= 0.279;
+                if (track) snow = lerp(street, half3(0.60, 0.67, 0.78), 0.55);
+                else if (gutter) snow = half3(0.76, 0.84, 0.94);
+                return snow * lerp(1.0, 0.6, saturate(-_Mood));
+            }
+
+            half3 ShadePlanet(half3 color, float2 uv, float gridScale)
+            {
+                // Sample the hemisphere on quarter-block tiles so the light follows the biome grid.
+                float tiles = max(1.0, _BiomeMap_TexelSize.z) * 4.0;
+                float2 tile = (floor(uv * tiles) + 0.5) / tiles - 0.5;
+                float2 xy = tile * gridScale;
+                float z = sqrt(saturate(1.0 - dot(xy, xy)));
+                float sun = dot(float3(xy, z), float3(-0.36, 0.48, 0.8));
+                float rim = 1.0 - smoothstep(0.0, 0.55, z);
+                float diffuse = saturate(0.4 + 0.6 * sun - 0.22 * rim);
+                half light = floor(diffuse * 10.0 + 0.5) * 0.1h;
+                half3 shade = lerp(half3(0.53, 0.61, 0.77), half3(1.04, 1.04, 1.0), light);
+                return color * shade + half3(0.03, 0.05, 0.10) * (1.0 - z);
+            }
+
+            half3 SurfaceDetail(half3 ground, float2 disc, float radius, float edge)
+            {
+                float depth = (1.0 - radius) * _PlanetRadius;
+                if (depth >= 0.30) return ground;
+
+                float turn = frac(atan2(disc.y, disc.x) / TWO_PI + 1.0);
+                float road = SAMPLE_TEXTURE2D_LOD(_RoadMap, sampler_PointClamp, float2(turn, 0.5), 0).r;
+                if (road < 0.5) return ground;
+                float pixelWidth = edge * _PlanetRadius;
+                float2 look = SAMPLE_TEXTURE2D_LOD(_StreetMap, sampler_LinearRepeat, float2(turn, 0.5), 0).rg * 2.0 - 1.0;
+                half3 street = KeptStreet(Street(depth, turn, _PlanetRadius, pixelWidth), depth, turn, _PlanetRadius, look, pixelWidth);
+                float cover = SAMPLE_TEXTURE2D_LOD(_SnowMap, sampler_PointClamp, float2(turn, 0.5), 0).r;
+                return cover > 0.0 ? SnowyStreet(street, depth, turn, cover) : street;
             }
 
             half4 Frag(Varyings input) : SV_Target
@@ -75,7 +139,12 @@ Shader "PocketPlanet/PlanetSurface"
                 half4 normal = PaletteColor(u, 1);
                 half4 hallowed = PaletteColor(u, 2);
                 half4 color = _Mood < 0 ? lerp(normal, doom, -_Mood) : lerp(normal, hallowed, _Mood);
-                return half4(color.rgb, alpha);
+                half3 ground = ShadePlanet(color.rgb, input.uv, input.gridScale);
+                ground *= lerp(half3(1.0, 1.0, 1.0), half3(0.66, 0.60, 0.62), smoothstep(0.5, 1.0, _Doom));
+                float crack = SAMPLE_TEXTURE2D_LOD(_Cracks, sampler_PointClamp, input.disc * 0.5 + 0.5, 0).r;
+                if (crack > 0.0 && _Doom > 0.0)
+                    ground = CrackedGround(ground, crack, _Doom, distanceFromCenter * 0.5);
+                return half4(SurfaceDetail(ground, input.disc, distanceFromCenter, edge), alpha);
             }
             ENDHLSL
         }

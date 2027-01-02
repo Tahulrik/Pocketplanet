@@ -33,6 +33,7 @@ public class Accessories : MonoBehaviour
 	public float spawnRateInPercent;
 
 	public Gender gender;
+	public bool isMask;
 
 	int bodyAccTries = 0;
 

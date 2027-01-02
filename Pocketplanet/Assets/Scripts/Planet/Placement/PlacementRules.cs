@@ -4,17 +4,20 @@ namespace PocketPlanet.Planet
     {
         LandOnly,
         Coastal,
-        Spanning
+        Spanning,
+        Mountain,
+        MountainOrBeach,
+        Beach,
+        MountainBeachOrGrassland
     }
 
     public static class PlacementRules
     {
-        public static IPlacementRule Create(PlacementRuleKind kind, float maxSpan)
+        public static IPlacementRule Create(PlacementRuleKind kind)
         {
             switch (kind)
             {
                 case PlacementRuleKind.Coastal: return new CoastalRule();
-                case PlacementRuleKind.Spanning: return new SpanningRule(maxSpan);
                 default: return new LandOnlyRule();
             }
         }

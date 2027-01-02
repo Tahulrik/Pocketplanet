@@ -18,9 +18,7 @@ public class EventHandler : MonoBehaviour {
 
     public delegate void SendEvent(GameObject spawnBuilding);
 
-    public static event SendEvent CreateRobber;
     public static event SendEvent CreateCivilian;
-    public static event SendEvent CreateMafia;
 
 
 
@@ -29,6 +27,7 @@ public class EventHandler : MonoBehaviour {
     {
         ObjectSpawner.Released += TriggerBlockZilla;
 		ObjectSpawner.Released += TriggerBlockman;
+		ObjectSpawner.Released += TriggerCrime;
 		BlockZillaBehaviour.BlockZillaDeath += BlockzillaDiedEvent;
 		BlockZillaBehaviour.BlockZillaDespawn += BlockzillaDiedEvent;
 		BlockZillaBehaviour.BlockZillaSpawned += BlockZillaSpawn;
@@ -39,6 +38,7 @@ public class EventHandler : MonoBehaviour {
     {
         ObjectSpawner.Released -= TriggerBlockZilla;
 		ObjectSpawner.Released -= TriggerBlockman;
+		ObjectSpawner.Released -= TriggerCrime;
 		BlockZillaBehaviour.BlockZillaDeath -= BlockzillaDiedEvent;
 		BlockZillaBehaviour.BlockZillaDespawn -= BlockzillaDiedEvent;
 		BlockZillaBehaviour.BlockZillaSpawned -= BlockZillaSpawn;
@@ -50,8 +50,11 @@ public class EventHandler : MonoBehaviour {
 		instance = this;
 	}
 	
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
 	// Update is called once per frame
 	void Update () {
+        if (CityInterior.IsOpen)
+            return;
         if (Input.GetKeyDown(KeyCode.R))
         {
             TriggerRobber();
@@ -69,36 +72,27 @@ public class EventHandler : MonoBehaviour {
 			TriggerBlockZilla (EventCategory.Blockzilla,new Vector2(0f, 0f), blockzilla, false);
 		}
     }
+#endif
 
-    public static void TriggerMafia()
-    {
-        if (CreateMafia != null)
-        {
-            var availableBuildings = FindObjectsOfType<Building_Normal_Service_Restaurant_ItalianRestaurant>();
-            var spawnBuilding = availableBuildings[Random.Range(0, availableBuildings.Length)].gameObject;
+    public static void TriggerMafia() => CrimeEvents.StartExtortion();
 
-            CreateMafia(spawnBuilding);
-        }
-    }
+    public static void TriggerRobber() => CrimeEvents.StartRobbery(GameHandler.Instance.Finances);
 
-    public static void TriggerRobber()
-    {
-        //print("attempting spawn");
-        if (CreateRobber != null)
-        {
-            var availableBuildings = FindObjectsOfType<Building_Normal_Residence>();
-            var spawnBuilding = availableBuildings[Random.Range(0, availableBuildings.Length)].gameObject;
-            //print("spawner available");
-
-            CreateRobber(spawnBuilding);
-        }
-    }
+	static void TriggerCrime(EventCategory type, Vector2 position, GameObject prefab, bool fromPlayer)
+	{
+		if (type == EventCategory.Robber)
+			TriggerRobber();
+		else if (type == EventCategory.Mafia)
+			TriggerMafia();
+	}
 
     public static void TriggerCivilian()
     {
         if (CreateCivilian != null)
         {
             var availableBuildings = FindObjectsOfType<Building_Normal_Residence>();
+            if (availableBuildings.Length == 0)
+                return;
             var spawnBuilding = availableBuildings[Random.Range(0, availableBuildings.Length)].gameObject;
 
             CreateCivilian(spawnBuilding);
@@ -130,20 +124,31 @@ public class EventHandler : MonoBehaviour {
 
 	public static void TriggerBlockman(EventCategory type, Vector2 position, GameObject prefab, bool fromPlayer)
 	{
-		if (type == EventCategory.BlockMan) {
-			var blockman = Instantiate (prefab);
-
-			Destroy (blockman.GetComponent<SpriteRenderer> ());
-			blockman.GetComponent<Citizen> ().CreateSpecial (Special.SpecialType.Blockman);
-
-			var blockmanScript = blockman.AddComponent<Citizen_Blockman> ();
-
-			blockmanScript.RunningSpeed = 16;
-			blockmanScript.WalkingSpeed = 8;
-			blockmanScript.CurrentMoveSpeed = blockmanScript.WalkingSpeed;
-
-			blockman.transform.position = position;
+		if (type == EventCategory.BlockMan && (!fromPlayer || GodMode.Enabled) && HeroIdentity.Choose() is { } hero)
+		{
+			EventJingles.Play(Jingle.Hero);
+			ArrivalNotice.Show(null, hero.Title + " is among us", "Watch who changes during a disaster");
 		}
+	}
+
+	internal static Citizen_Blockman FlyOut(GameObject prefab, Vector2 position, Citizen.Gender gender)
+	{
+		var blockman = Instantiate (prefab);
+
+		Destroy (blockman.GetComponent<SpriteRenderer> ());
+		var citizen = blockman.GetComponent<Citizen>();
+		citizen.gender = gender;
+		string key = gender == Citizen.Gender.female ? "Blockwoman_002" : "Blockman_001";
+		citizen.CreateGuest(Resources.Load<Special>("CitizenParts/Special/" + key));
+
+		var blockmanScript = blockman.AddComponent<Citizen_Blockman> ();
+
+		blockmanScript.RunningSpeed = 16;
+		blockmanScript.WalkingSpeed = 8;
+		blockmanScript.CurrentMoveSpeed = blockmanScript.WalkingSpeed;
+
+		blockman.transform.position = position;
+		return blockmanScript;
 	}
 
 	public void BlockZillaSpawn(GameObject blockzilla)
@@ -156,28 +161,17 @@ public class EventHandler : MonoBehaviour {
 
 	void BlockzillaDiedEvent(GameObject blockzilla)
 	{
-		if (BlockzillaDead != null) {
-			if (!CheckForBlockzillaEvent ()) {
-				BlockzillaActive = false;
-				BlockzillaDead ();
-			}
-		}
+		if (CheckForBlockzillaEvent())
+			return;
+		BlockzillaActive = false;
+		BlockzillaDead?.Invoke();
 	}
 
 	public bool CheckForBlockzillaEvent()
 	{
-		var Blockzillas = GameObject.FindObjectsOfType<BlockZillaBehaviour> ();
-
-		foreach (BlockZillaBehaviour zilla in Blockzillas) {
-			if (zilla.Health > 0  && !zilla.isDespawning || zilla.isSpawning) {
+		foreach (var monster in FindObjectsByType<BlockZillaBehaviour>())
+			if (monster.IsThreat)
 				return true;
-			} else {
-				return false;
-			}
-		}
-
-
-
 		return false;
 	}
 

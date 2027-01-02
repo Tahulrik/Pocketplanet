@@ -21,6 +21,8 @@ namespace PocketPlanet.Planet
         {
             public GameObject Tree;
             public Transform GrowPivot;
+            public SpriteRenderer Body;
+            public float Flex;
             public SurfaceRow Row;
             public ArcRange Range;
             public float PlantedAt;
@@ -51,6 +53,16 @@ namespace PocketPlanet.Planet
 
         public int Count => trees.Count;
 
+        public IEnumerable<(Transform Tree, SurfaceRow Row)> Trees
+        {
+            get
+            {
+                foreach (var tree in trees)
+                    if (tree.Tree != null)
+                        yield return (tree.Tree.transform, tree.Row);
+            }
+        }
+
         void Start()
         {
             if (PlanetHost.Active == null)
@@ -66,7 +78,10 @@ namespace PocketPlanet.Planet
             ScheduleRegrowth();
 
             foreach (var row in SurfaceRows.FrontToBack)
+            {
                 planet.Surface.Row(row).OccupantAdded += ClearHandlerFor(row);
+                planet.Surface.Overlays(row).OccupantAdded += ClearHandlerFor(row);
+            }
         }
 
         void OnDestroy()
@@ -74,7 +89,10 @@ namespace PocketPlanet.Planet
             if (planet == null)
                 return;
             foreach (var row in SurfaceRows.FrontToBack)
+            {
                 planet.Surface.Row(row).OccupantAdded -= ClearHandlerFor(row);
+                planet.Surface.Overlays(row).OccupantAdded -= ClearHandlerFor(row);
+            }
         }
 
         void Update()
@@ -82,6 +100,7 @@ namespace PocketPlanet.Planet
             if (planet == null)
                 return;
             GrowSaplings();
+            SwayTrees();
             if (Time.time >= nextRegrowth)
             {
                 Regrow();
@@ -100,7 +119,7 @@ namespace PocketPlanet.Planet
 
         bool IsFreeForTree(float arc, SurfaceRow row)
         {
-            if (!planet.Surface.Row(row).IsFree(RangeAt(arc)))
+            if (!planet.Surface.IsBare(row, RangeAt(arc)))
                 return false;
             foreach (var tree in trees)
                 if (tree.Row == row && ArcRange.Distance(tree.Range.Center, arc, planet.Frame.Circumference) < minTreeSpacing)
@@ -114,13 +133,16 @@ namespace PocketPlanet.Planet
             if (sprites.Length == 0 || sprites[placement.Variant] == null)
                 return;
             var range = RangeAt(placement.Arc);
-            if (!planet.Surface.Row(placement.Row).IsFree(range))
+            if (!planet.Surface.IsBare(placement.Row, range))
                 return;
-            var tree = TreeFactory.Create(transform, sprites[placement.Variant], placement, planet.Frame);
+            var sprite = sprites[placement.Variant];
+            var tree = TreeFactory.Create(transform, sprite, placement, planet.Frame);
             var planted = new PlantedTree
             {
                 Tree = tree,
                 GrowPivot = tree.transform.Find(TreeFactory.GrowPivotName),
+                Body = tree.GetComponentInChildren<SpriteRenderer>(),
+                Flex = Wind.FlexDegrees(sprite.bounds.size),
                 Row = placement.Row,
                 Range = range,
                 PlantedAt = fullyGrown ? float.NegativeInfinity : Time.time
@@ -134,6 +156,14 @@ namespace PocketPlanet.Planet
             foreach (var tree in trees)
                 if (Time.time - tree.PlantedAt < growSeconds + 0.1f)
                     SetGrowth(tree);
+        }
+
+        void SwayTrees()
+        {
+            foreach (var tree in trees)
+                if (tree.Body != null && tree.Body.isVisible)
+                    tree.GrowPivot.localRotation =
+                        Quaternion.Euler(0f, 0f, -tree.Flex * Wind.Lean(tree.Range.Center, Time.time));
         }
 
         void SetGrowth(PlantedTree tree)
