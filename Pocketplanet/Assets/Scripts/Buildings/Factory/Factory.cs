@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Citizens;
+using Citizens.Jobs;
 using PocketPlanet.Planet;
 using UnityEngine;
 
@@ -16,6 +17,7 @@ namespace Buildings
 		[SerializeField] Sprite van;
 		readonly List<Building_Normal_Service> customers = new();
 		int nextCustomer;
+		float attendedUntil;
 
 		internal Goods Product { get; private set; } = Goods.Food;
 		internal Sprite Van => van;
@@ -25,7 +27,10 @@ namespace Buildings
 		internal int SmokeFiltered { get; set; }
 		/// <summary>Happiness for everybody who buys something in a shop it delivered to.</summary>
 		internal int StockBonus => BasicStockBonus + ExtraStockBonus;
-		public bool Running => IsOperational && !IsOnFire;
+		public bool Running => IsOperational && !IsOnFire && IsAttended;
+		internal override int Posts => 1;
+		/// <summary>Whether somebody works here, or has only just left for a meal.</summary>
+		bool IsAttended => IsStaffed || Time.time < attendedUntil;
 		public virtual int Nuisance => Mathf.RoundToInt(SmokeNuisance * (100 - SmokeFiltered) / 100f);
 
 		void OnEnable()
@@ -49,6 +54,15 @@ namespace Buildings
 				DeliveryVan.Park(this, i);
 		}
 
+		protected override void Update()
+		{
+			base.Update();
+			if (IsStaffed)
+				RunOn();
+		}
+
+		void RunOn() => attendedUntil = Time.time + JobRules.UnattendedSeconds;
+
 		int Vans => LevelRules.At(LevelRules.FactoryVans, Level);
 
 		private protected override void Grow()
@@ -67,29 +81,27 @@ namespace Buildings
 
 		internal void Make(Goods product) => Product = product;
 
-		Goods IGoodsSource.Product => Product;
-
-		bool IGoodsSource.Supplies(Building_Normal_Service shop, Goods goods) =>
-			(Product & goods) != 0 && Running && Reaches(shop);
-
 		bool IGoodsSource.SuppliesAt(float arc, Goods goods) =>
-			(Product & goods) != 0 && Running && WouldReach(arc, Reach.ArcOf(this));
+			Makes(goods) && Running && WouldReach(arc, Reach.ArcOf(this));
+
+		/// <summary>Whether the shop sells what it makes. A general store takes anything.</summary>
+		internal bool HasGoodsFor(Building_Normal_Service shop) => shop.IsShop && Makes(shop.Products);
+
+		bool Makes(Goods goods) => goods == Goods.None || (Product & goods) != 0;
 
 		/// <summary>Whether its vans would drive that far from another place.</summary>
 		internal bool WouldReach(float shopArc, float ownArc) => Reach.Roads.Walk(ownArc, shopArc) <= Range;
 
 		ArcRange IHasRange.ReachedFrom(float arc) => Reach.Roads.Within(arc, Range);
 
-		bool Reaches(Component shop) => Reach.IsWithinDrive(this, shop, Range);
-
-		/// <summary>The shops in range that sell its goods, the nearest first.</summary>
+		/// <summary>The shops in range that it has goods for, the nearest first.</summary>
 		internal IReadOnlyList<Building_Normal_Service> FindCustomers()
 		{
 			customers.Clear();
 			if (GameHandler.Instance == null || Reach.Land == null)
 				return customers;
 			foreach (var service in GameHandler.Instance.Finances.Services)
-				if (service != null && (service.Products & Product) != 0 && service.Open && Reaches(service))
+				if (service != null && HasGoodsFor(service) && service.Open && Reach.IsWithinDrive(this, service, Range))
 					customers.Add(service);
 			customers.Sort((a, b) => DriveTo(a).CompareTo(DriveTo(b)));
 			if (customers.Count > MostCustomers)

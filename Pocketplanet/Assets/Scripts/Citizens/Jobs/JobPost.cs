@@ -11,6 +11,7 @@ namespace Citizens.Jobs
 
 		public Building Place { get; }
 		public bool IsForEmergencies => Place is EmergencyStation;
+		public bool SuppliesShops => Place is Factory;
 		public Job Worker { get; private set; }
 		public Job Relief { get; private set; }
 		public int ExtraShifts { get; private set; }

@@ -85,7 +85,7 @@ namespace Buildings
 				return new BuildingNeed(NeedKind.Workers, NeedLevel.Short, $"{present} of {building.Posts} at work");
 			if (building is UtilityPlant plant && PlanetUtilities.For(PlanetHost.Active).HasClean(plant.Service))
 				return new BuildingNeed(NeedKind.Workers, NeedLevel.Short, "Nobody at work, a clean plant stands in");
-			if (building is UtilityPlant { IsOperational: true })
+			if (building is UtilityPlant { IsOperational: true } or Factory { Running: true })
 				return new BuildingNeed(NeedKind.Workers, NeedLevel.Short, "Nobody at work, stops soon");
 			return new BuildingNeed(NeedKind.Workers, NeedLevel.Missing,
 				building.Staff is { IsClosed: true } ? "Work slot closed" : building.Staff is { AnyoneHired: true } ? "Nobody at work yet" : "Nobody works here");
@@ -110,6 +110,6 @@ namespace Buildings
 
 		static BuildingNeed Stock(Building_Normal_Service shop) => GoodsSupply.Covers(shop)
 			? new BuildingNeed(NeedKind.Goods, StockLevel(shop.Stock.Count, shop.StockLimit), $"{shop.Stock.Count} of {shop.StockLimit} in stock")
-			: new BuildingNeed(NeedKind.Goods, NeedLevel.Missing, "No factory nearby makes its goods");
+			: new BuildingNeed(NeedKind.Goods, NeedLevel.Missing, "No working factory nearby makes its goods");
 	}
 }

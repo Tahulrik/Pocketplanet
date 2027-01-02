@@ -47,7 +47,12 @@ namespace Buildings
 			to.Set("product", Product.ToString());
 		}
 
-		private protected override void LoadUpgrades(SavedValues from) => Make(from.Choice("product", Product));
+		private protected override void LoadUpgrades(SavedValues from)
+		{
+			Make(from.Choice("product", Product));
+			// Its worker is still on the way.
+			RunOn();
+		}
 	}
 
 	public sealed partial class Bridge

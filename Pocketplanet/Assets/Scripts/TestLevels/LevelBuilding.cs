@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using Buildings;
 using PocketPlanet.Planet;
 
 namespace TestLevels
@@ -10,13 +11,16 @@ namespace TestLevels
 		public float Arc { get; }
 		public SurfaceRow? Row { get; }
 		public string Name { get; }
+		/// <summary>Only for a factory.</summary>
+		public Goods? Product { get; }
 
-		public LevelBuilding(string prefab, float arc, SurfaceRow? row = null, string name = null)
+		public LevelBuilding(string prefab, float arc, SurfaceRow? row = null, string name = null, Goods? product = null)
 		{
 			Prefab = prefab;
 			Arc = arc;
 			Row = row;
 			Name = name ?? prefab;
+			Product = product;
 		}
 	}
 }

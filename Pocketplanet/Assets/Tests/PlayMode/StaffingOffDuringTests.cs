@@ -8,11 +8,14 @@ using UnityEngine.TestRunner;
 
 namespace PocketPlanet.PlayTests
 {
-	/// <summary>Buildings run without employees, so that tests of other systems need no workers. JobTests switches it on.</summary>
+	/// <summary>Buildings run without employees and shops without factories, so that tests of other systems need neither. Tests of those switch them on.</summary>
 	public sealed class StaffingOffDuringTests : ITestRunCallback
 	{
-		public static void Switch(bool on) => Type.GetType("Citizens.Jobs.LabourMarket, Assembly-CSharp", true)
-			.GetProperty("StaffNeeded", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, on);
+		public static void Switch(bool on) => Set("Citizens.Jobs.LabourMarket", "StaffNeeded", on);
+		public static void SwitchGoods(bool on) => Set("Buildings.GoodsSupply", "Required", on);
+
+		static void Set(string type, string rule, bool on) => Type.GetType(type + ", Assembly-CSharp", true)
+			.GetProperty(rule, BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, on);
 
 		// An assembly can have only one callback, so this one also keeps tests away from the player's saved city.
 		public void RunStarted(ITest testsToRun) => Prepare(false);
@@ -21,6 +24,7 @@ namespace PocketPlanet.PlayTests
 		static void Prepare(bool playing)
 		{
 			Switch(playing);
+			SwitchGoods(playing);
 			foreach (string random in new[] { "BuildingArrival", "HeroArrival", "HappinessEvents", "AirAccidents", "OrbitalHazards", "FireworkNights", "EventDelivery" })
 				Type.GetType(random + ", Assembly-CSharp", true).GetProperty("IsOn", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, playing);
 			PlayersCity.Allow(playing);

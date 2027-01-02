@@ -18,6 +18,9 @@ namespace Citizens.Jobs
 			foreach (var office in Office.All)
 				if (Employs(office))
 					yield return office;
+			foreach (var factory in Factory.ActiveFactories)
+				if (Employs(factory))
+					yield return factory;
 			foreach (var attraction in AttractionBuilding.Active)
 				if (Employs(attraction))
 					yield return attraction;

@@ -18,9 +18,14 @@ namespace PocketPlanet.PlayTests
 		}
 
 		static void NeedStaff() => StaffingOffDuringTests.Switch(true);
+		static void NeedNoStaff() => StaffingOffDuringTests.Switch(false);
 
 		[TearDown]
-		public void NeedNoStaff() => StaffingOffDuringTests.Switch(false);
+		public void NeedNothing()
+		{
+			NeedNoStaff();
+			StaffingOffDuringTests.SwitchGoods(false);
+		}
 
 		static bool Trading(Component shop) => Get<bool>(shop, "Trading");
 		static object JobOf(Component person) => Get<object>(person, "Job");
@@ -194,12 +199,14 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator OnceAFactoryMakesItsGoods_AShopOutOfRangeCloses()
+		public IEnumerator AShopWithoutAFactoryInRange_StaysClosed()
 		{
 			yield return Build(Shop, Middle(Here) + 2);
 			var shop = Made;
 			yield return Staffed(shop);
 			Assert.IsTrue(Trading(shop));
+			StaffingOffDuringTests.SwitchGoods(true);
+			Assert.IsFalse(Trading(shop));
 			yield return Build("Factory", Middle(There));
 			yield return new WaitForSeconds(1);
 			Assert.IsFalse(Trading(shop));

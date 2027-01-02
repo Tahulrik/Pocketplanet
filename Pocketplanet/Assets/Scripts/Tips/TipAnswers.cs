@@ -29,9 +29,8 @@ internal sealed class TipAnswers
 	internal bool HasPlant(UtilityKind service) =>
 		Has<UtilityPlant>(plant => plant.Service == service) || Has<CleanPlant>(plant => plant.Service == service);
 
-	// A general store sells nothing in particular, so any factory shows that the player knows about them.
-	static bool Supplies(Factory factory, Building_Normal_Service shop) => shop.Products == Goods.None
-		|| (factory.Product & shop.Products) != 0 && factory.WouldReach(Reach.ArcOf(shop), Reach.ArcOf(factory));
+	static bool Supplies(Factory factory, Building_Normal_Service shop) =>
+		factory.HasGoodsFor(shop) && factory.WouldReach(Reach.ArcOf(shop), Reach.ArcOf(factory));
 
 	static bool Has<T>(Func<T, bool> matches = null) where T : Building => Stands(matches)
 		|| Object.FindObjectsByType<Building_ConstructionSite>().Any(site => site.buildingPrefab != null

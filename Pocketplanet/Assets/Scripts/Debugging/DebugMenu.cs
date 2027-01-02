@@ -76,6 +76,8 @@ public sealed class DebugMenu : MonoBehaviour
 			() => TestTime.Hour, hour => TestTime.Hour = hour));
 		rows.Add(new DebugToggle(list, "Buildings need staff", RowWidth,
 			() => LabourMarket.StaffNeeded, on => LabourMarket.StaffNeeded = on));
+		rows.Add(new DebugToggle(list, "Shops need factories", RowWidth,
+			() => GoodsSupply.Required, on => GoodsSupply.Required = on));
 		rows.Add(new DebugChoice<int>(list, "Happiness", RowWidth,
 			Levels.Select(level => (level.ToString(), level)).ToArray(),
 			() => game.Mood.Fixed, level => game.Mood.Fixed = level));

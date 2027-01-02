@@ -26,7 +26,7 @@ Doughnut shops from before this that had become a market or dealership keep thei
 Every shop and restaurant holds 10 items, and a new one starts full. Every customer takes one. A shop without any serves nobody and gives no happiness until the next one is there. Residents who can only reach sold out food shops get hungry as if there was none.
 
 - **Restocking:** every worker who is at work brings an item in every 15 seconds, so two workers are twice as fast. It stops without power, water, a worker or goods, and while the shop burns.
-- **Goods:** as before, goods that no factory makes need no factory. See [factory](factory.md).
+- **Goods:** they come from a [factory](factory.md) in range, which needs a worker of its own. Without one the shop is closed.
 - **Where to see it:** Info shows "Stock 7 / 10". The Goods need is green, yellow at half or less and red when empty.
 - Shops that sell nothing but cars lose an item only to people who fetch a car, not to those who look around.
 - In a save from before this rule every shop is full.
@@ -64,7 +64,7 @@ The [daily event table](daily-events.md) sets the scores and savings needed for 
 | Mock day | Effect | Rule |
 | --- | --- | --- |
 | 2 | Free random upgrade | First eligible transaction day from Thursday through Sunday, with money left below the weekly allowance |
-| 34 | Free upgrade for a missing service | At least the full weekly allowance remains. Fill missing food first, then car sales. If neither can be added, pick a random available upgrade. It never takes food or cars away. |
+| 34 | Free upgrade for a missing service | At least the full weekly allowance remains. Fill missing food first, then car sales. If neither can be added, pick a random available upgrade. It never takes food or cars away. Every free upgrade only offers what a factory in range supplies, or the shop would close. |
 | 4 | Demotion | Another net spending day while over budget. A shop loses the highest type it has ever been, also while it is something else at the moment, and has to earn it again. Without such a shop, flats or a tower lose a level on the same plot. |
 | 25 | Abandonment | On that further spending day, the deficit is at least three weekly allowances. A home or normal shop closes. |
 

@@ -10,11 +10,11 @@
 | --- | --- |
 | Starting Town | The old starting town in three layers: tool shop, six small homes, power, water. Points as in a new game |
 | Every Building | The town, more homes and one of every other building, also bunker, vault and generator |
-| Shops | The town, more homes and every shop and restaurant |
+| Shops | The town, more homes, every shop and restaurant, and a factory for each kind of goods |
 | Emergency Services | The town, more homes, hospital, police, fire station and missile silo |
 | Travel | Homes, harbor, airport and subway on two continents, and a bridge |
 
-All but the first start with 100 points.
+All but the first start with 100 points. Shops in the other levels stay closed until a [factory](factory.md) makes their goods. **Shops need factories** in the debug menu (F1) switches that off.
 
 ## Starting one
 

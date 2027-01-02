@@ -2,7 +2,6 @@
 using System;
 using System.Collections;
 using System.Linq;
-using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -48,18 +47,19 @@ namespace PocketPlanet.PlayTests
 			yield return Until(() => Extra(shop) == 0, 95);
 		}
 
-		static PropertyInfo Required => GameType("Buildings.GoodsSupply")
-			.GetProperty("Required", BindingFlags.Static | BindingFlags.NonPublic);
-
 		static bool Supplies(Component shop) => (bool)Call(GameType("Buildings.GoodsSupply"), "Covers", shop);
 
 		[TearDown]
-		public void StopRequiringGoods() => Required.SetValue(null, false);
+		public void NeedNothing()
+		{
+			StaffingOffDuringTests.Switch(false);
+			StaffingOffDuringTests.SwitchGoods(false);
+		}
 
 		[UnityTest]
 		public IEnumerator Factory_SuppliesOnlyShopsThatSellItsGoods()
 		{
-			Required.SetValue(null, true);
+			StaffingOffDuringTests.SwitchGoods(true);
 			yield return Build(Shop, Middle(Here) - 2);
 			var doughnuts = Made;
 			Assert.IsFalse(Supplies(doughnuts));
@@ -69,6 +69,67 @@ namespace PocketPlanet.PlayTests
 			Call(factory, "Make", Enum.Parse(GameType("Buildings.Goods"), "Electronics"));
 			Assert.IsFalse(Supplies(doughnuts));
 			Assert.IsEmpty((IEnumerable)Call(factory, "FindCustomers"));
+		}
+
+		[UnityTest]
+		public IEnumerator AGeneralStore_TakesWhateverAFactoryNearbyMakes_AndTheBankNeedsNone()
+		{
+			StaffingOffDuringTests.SwitchGoods(true);
+			yield return Build(Shop, Middle(Here) - 2);
+			var store = Made;
+			BecomeShop(store, "General store");
+			yield return Build("Building_Small_Bank", Middle(Here) - 4);
+			Assert.IsTrue(Supplies(Made));
+			yield return Build("Factory", Middle(There));
+			Assert.IsFalse(Supplies(store), "That one is overseas");
+			yield return Build("Factory", Middle(Here) + 2);
+			Assert.IsTrue(Supplies(store));
+			Call(Made, "Make", Enum.Parse(GameType("Buildings.Goods"), "Cars"));
+			Assert.IsTrue(Supplies(store));
+			CollectionAssert.Contains((IEnumerable)Call(Made, "FindCustomers"), store);
+		}
+
+		[UnityTest]
+		public IEnumerator AFactory_StandsStillWithoutItsWorker()
+		{
+			MovePlantsOutOfReach();
+			StaffingOffDuringTests.SwitchGoods(true);
+			StaffingOffDuringTests.Switch(true);
+			yield return Build(Shop, Middle(Here) - 2);
+			var shop = Made;
+			yield return Build("Factory", Middle(Here) + 2);
+			var factory = Made;
+			Assert.AreEqual(1, Get<int>(factory, "Posts"));
+			Assert.IsFalse(Get<bool>(factory, "Running"));
+			Assert.IsFalse(Supplies(shop));
+			Assert.AreEqual(0, Smoke(Home));
+			yield return PlaceHome(Middle(Here) + 1);
+			yield return Until(() => Get<bool>(factory, "Running"), 120, "Nobody came to work");
+			Assert.IsTrue(Supplies(shop));
+			UnityEngine.Object.Destroy(Home.gameObject);
+			foreach (var person in People("Citizen_Civilian"))
+				UnityEngine.Object.Destroy(person.gameObject);
+			UnityEngine.Object.Destroy(Made.gameObject);
+			yield return new WaitForSeconds(30);
+			Assert.IsTrue(Get<bool>(factory, "Running"), "It goes on for a while");
+			yield return Until(() => !Get<bool>(factory, "Running"), 90);
+			Assert.IsFalse(Supplies(shop));
+		}
+
+		[UnityTest]
+		public IEnumerator TheOnlyFreeCitizen_TakesTheFactory_AndStaysThereInsteadOfABetterShop()
+		{
+			MovePlantsOutOfReach();
+			StaffingOffDuringTests.Switch(true);
+			yield return Build("Shop_Wide", Middle(Here) - 2);
+			var shop = Made;
+			BecomeShop(shop, "Market");
+			yield return Build("Factory", Middle(Here) + 2);
+			var factory = Made;
+			yield return Until(() => Get<bool>(factory, "Running"), 120, "Nobody came to work");
+			Assert.IsFalse(Get<bool>(Get<object>(shop, "Staff"), "AnyoneHired"));
+			yield return new WaitForSeconds(200);
+			Assert.IsTrue(Get<bool>(Get<object>(factory, "Staff"), "AnyoneHired"), "They left after their shift");
 		}
 
 		[UnityTest]

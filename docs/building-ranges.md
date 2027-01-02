@@ -29,7 +29,7 @@ The camera zooms out until the widest range of the building fits, measured to it
 | Face | +5 | A kind of shop that the home or workplace did not have in range yet. On a new home everything that changes the mood there is one number | `ShopEffect`, `HappinessEffect` |
 | Pizza | +, None | A home gets its first food shop in range, or has none and goes hungry | `ShopEffect` |
 | Crate | +1 | Happier customers: one of the four nearest shops that sell what the factory makes, within 8 by road. Any further ones only get their goods, a plain + | `GoodsEffect` |
-| Crate | None | The shop would close, as some factory makes its goods but none supplies it. The factory also tells how many, as they may be far away | `GoodsEffect` |
+| Crate | None | The shop would be closed, as no factory supplies it. The factory also tells how many, as they may be far away | `GoodsEffect` |
 | The building's own icon | +, ++ | Help from a station, entrance or generator. ++ for a building nobody of the kind covers yet, + where there is one already | `CoverEffect`, the range of the building |
 
 A bunker entrance covers nobody where it leads to no bunker. It says "No bunker yet" in red there instead.

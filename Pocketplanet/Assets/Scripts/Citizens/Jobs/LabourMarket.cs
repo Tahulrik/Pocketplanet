@@ -152,6 +152,7 @@ namespace Citizens.Jobs
 
 		static bool ComesBefore(JobPost post, JobPost other) => post.Priority != other.Priority ? post.Priority > other.Priority
 			: post.IsForEmergencies != other.IsForEmergencies ? post.IsForEmergencies
+			: post.SuppliesShops != other.SuppliesShops ? post.SuppliesShops
 			: WorkLevel.Of(post.Place) > WorkLevel.Of(other.Place);
 
 		static bool CanServeEmergencies(Citizen_Civilian person, JobPost post) =>
@@ -184,8 +185,8 @@ namespace Citizens.Jobs
 				worker.StepOut();
 		}
 
-		// An emergency station only loses somebody whose home needs better work.
-		static bool MayLeave(JobPost post, Job worker) => !post.Place.IsVital && post.Rule != SlotRule.First && !post.IsKept(worker)
+		// An emergency station only loses somebody whose home needs better work. A factory loses nobody, as its shops would close.
+		static bool MayLeave(JobPost post, Job worker) => !post.Place.IsVital && !post.SuppliesShops && post.Rule != SlotRule.First && !post.IsKept(worker)
 			&& (!post.IsForEmergencies || worker.Person.Wealth.IsBelowHome);
 
 		JobPost FindBetterPost(JobPost current, Citizen_Civilian person)

@@ -37,6 +37,9 @@ namespace PocketPlanet.PlayTests
 		}
 
 		static void OpenMove(Component building) => Call(GameType("MoveSpotPicker"), "Open", building);
+		[TearDown]
+		public void NeedNoGoods() => StaffingOffDuringTests.SwitchGoods(false);
+
 		static void CloseMove() => Call(GameType("MoveSpotPicker"), "Close");
 
 		[UnityTest]
@@ -162,15 +165,18 @@ namespace PocketPlanet.PlayTests
 		[UnityTest]
 		public IEnumerator AFactory_BothersHomes_AndDecidesWhichShopsHaveGoods()
 		{
+			StaffingOffDuringTests.SwitchGoods(true);
 			var factory = BuildingOn(Prefab("Factory"));
 			float arc = ArcOf(Home);
 			yield return Build(Shop, arc + 1.5f);
 			var shop = Made;
+			CollectionAssert.Contains(Effects(shop, arc + 1.5f, null), "Goods None");
 			CollectionAssert.Contains(Effects(factory, arc + 3f, Home), "Happiness −10");
 			CollectionAssert.DoesNotContain(Effects(factory, arc + 4.5f, Home), "Happiness −10");
 			CollectionAssert.AreEqual(new[] { "Goods +1" }, Effects(factory, arc + 3f, shop));
-			CollectionAssert.Contains(Effects(factory, arc + Frame.Circumference / 2f, shop), "Goods None");
+			CollectionAssert.IsEmpty(Effects(factory, arc + Frame.Circumference / 2f, shop), "It had no goods before either");
 			yield return Build("Factory", arc + 3.5f);
+			CollectionAssert.Contains(Effects(Made, arc + Frame.Circumference / 2f, shop), "Goods None");
 			CollectionAssert.DoesNotContain(Effects(factory, arc + 3f, Home), "Happiness −10", "Only the worst smoke counts");
 			CollectionAssert.Contains(Effects(BuildingOn(Get<GameObject[]>(Game, "SmallHouses")[0]), arc, null), "Happiness −5", "The shop makes up for some of the smoke");
 			CollectionAssert.DoesNotContain(Effects(Made, arc + Frame.Circumference / 2f, Home), "Happiness +10", "Nobody gets back what they lost");

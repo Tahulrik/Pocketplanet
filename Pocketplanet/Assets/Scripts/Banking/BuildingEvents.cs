@@ -17,7 +17,7 @@ internal static class BuildingEvents
 				continue;
 			foreach (var choice in ShopType.All)
 			{
-				if (!shop.GainsFrom(choice, missing))
+				if (!shop.GainsFrom(choice, missing) || !GoodsSupply.CoversAt(Citizens.Reach.ArcOf(shop), choice.Products))
 					continue;
 				int score = Priority(choice.Products & missing);
 				if (score < best)
@@ -42,7 +42,7 @@ internal static class BuildingEvents
 	{
 		var missing = Goods.Food | Goods.Cars;
 		foreach (var service in services)
-			if (service != null && service.Open)
+			if (service != null && service.DoesBusiness)
 				missing &= ~ProductsSoon(service);
 		return missing;
 	}

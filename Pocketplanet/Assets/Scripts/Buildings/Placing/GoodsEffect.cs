@@ -3,7 +3,7 @@ using Citizens;
 
 namespace Buildings
 {
-	/// <summary>Customers are happier in a shop that gets deliveries from a factory. Once any factory makes their goods, a shop that gets none has to close.</summary>
+	/// <summary>Customers are happier in a shop that gets deliveries from a factory. A shop that gets none has to close.</summary>
 	internal sealed class GoodsEffect : IEffectRule
 	{
 		readonly List<Building_Normal_Service> inReach = new();
@@ -28,7 +28,7 @@ namespace Buildings
 
 		public void OnItself(Candidate candidate, IReadOnlyList<Building> city, List<BuildingEffect> found)
 		{
-			if (candidate.Building is Building_Normal_Service shop && !GoodsSupply.CoversAt(candidate.Arc, shop.Products))
+			if (candidate.Building is Building_Normal_Service { IsShop: true } shop && !GoodsSupply.CoversAt(candidate.Arc, shop.Products))
 				found.Add(new BuildingEffect(null, EffectKind.Goods, BuildingEffect.None, false));
 			if (candidate.Building is not Factory factory)
 				return;
@@ -44,7 +44,7 @@ namespace Buildings
 			inReach.Clear();
 			leftOut.Clear();
 			foreach (var building in city)
-				if (building is Building_Normal_Service shop && (shop.Products & factory.Product) != 0)
+				if (building is Building_Normal_Service shop && factory.HasGoodsFor(shop))
 				{
 					if (factory.WouldReach(Reach.ArcOf(shop), arc))
 						inReach.Add(shop);
@@ -57,6 +57,6 @@ namespace Buildings
 		static float Drive(float arc, Building_Normal_Service shop) => Reach.Roads.Walk(arc, Reach.ArcOf(shop));
 
 		static bool HasOtherSource(Building_Normal_Service shop, Factory factory) =>
-			GoodsSupply.SuppliesAt(Reach.ArcOf(shop), factory.Product, factory);
+			GoodsSupply.SuppliesAt(Reach.ArcOf(shop), shop.Products & factory.Product, factory);
 	}
 }

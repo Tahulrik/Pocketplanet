@@ -21,7 +21,11 @@ namespace PocketPlanet.PlayTests
 		static object[] Rooms(Component shop) => Get<IEnumerable>(shop, "InteriorRooms").Cast<object>().ToArray();
 
 		[TearDown]
-		public void NeedNoStaff() => StaffingOffDuringTests.Switch(false);
+		public void NeedNothing()
+		{
+			StaffingOffDuringTests.Switch(false);
+			StaffingOffDuringTests.SwitchGoods(false);
+		}
 
 		void Pick(object room, string pick)
 		{
@@ -61,10 +65,9 @@ namespace PocketPlanet.PlayTests
 			Call(Made, "Restock", each * 3f);
 			Assert.AreEqual(3, Count(Made), "Nobody works there");
 			StaffingOffDuringTests.Switch(false);
-			var required = GameType("Buildings.GoodsSupply").GetProperty("Required", Members);
-			required.SetValue(null, true);
+			StaffingOffDuringTests.SwitchGoods(true);
 			Call(Made, "Restock", each * 3f);
-			required.SetValue(null, false);
+			StaffingOffDuringTests.SwitchGoods(false);
 			Assert.AreEqual(3, Count(Made), "It has no goods");
 			Call(Made, "Restock", each * 50f);
 			Assert.AreEqual(10, Count(Made));

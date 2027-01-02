@@ -72,6 +72,8 @@ namespace TestLevels
 			}
 			var building = Object.Instantiate(prefab);
 			building.name = wanted.Name;
+			if (wanted.Product is { } product)
+				building.GetComponent<Factory>().Make(product);
 			PlanetOccupant.On(building, OccupantKind.Building).Settle(spot.Value);
 		}
 
