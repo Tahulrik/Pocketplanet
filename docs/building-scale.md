@@ -19,7 +19,9 @@ The electricity and water plants use the same single doorway and window modules 
 
 Keep starter buildings to one or two storeys. Leave room for the mounted sign on a business and keep homes unsigned. Use the same pictogram in menus and coverage via `BuildingIcons`.
 
-Run `AgentScripts/make-plot-art.py` to rebuild plots. Its home generators draw the four starter rooflines and five apartment profiles from `AgentScripts/Sources/Homes`. Match the floor counts in `FacadeMap`, the abandoned boards and the prefab colliders. Check door and window positions against `HomePlan` and `RoomPlans`.
+Run `AgentScripts/make-plot-art.py` to rebuild plots. `shop_fronts.py` gives each trade a facade in all three widths. The roof holds a cart billboard on the left and a rocking product above the middle, leaving the right edge for details such as flags and vents. `BuildingSign` reserves space for both edges. Rebuild the app icon with `AgentScripts/make-app-icon.ps1` when changing any of its buildings.
+
+The home generators draw the four starter rooflines and five apartment profiles from `AgentScripts/Sources/Homes`. Match the floor counts in `FacadeMap`, the abandoned boards and the prefab colliders. Check door and window positions against `HomePlan` and `RoomPlans`.
 
 ## Station sizes
 

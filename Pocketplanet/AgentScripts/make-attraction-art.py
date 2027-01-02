@@ -664,39 +664,41 @@ GLASS, GLASS_DARK, CONCRETE, CONCRETE_DARK = (108, 190, 206), (66, 136, 168), (2
 CASE = ("...HHH...", "...H.H...", "CCCCCCCCC", "CCCCCCCCC", "CCCLLCCCC", "DDDLLDDDD", "DDDDDDDDD")
 
 def office(storeys, garden=False, tower=False):
-    """A ground floor with two rooms beside the door, and the same storey again and again."""
     top = 25 + 15 * (storeys - 1)
     front = Front(92, top + (36 if tower else 18))
-    wall(front, 1, 3, 90, top - 2, GLASS_DARK, NIGHT, GLASS)
-    for x in (1,87):
-        front.box(x,4,4,top-4,CONCRETE)
+    wall(front, 1, 3, 90, 22, GLASS_DARK, NIGHT, GLASS)
     plinth(front, 0, 92, 32)
     for x in (4, 17, 62, 75):
         front.window(x, 8, x in (17, 62))
     double_door(front, 32, TEAL)
-    slab(front, 0, 24, 92, TEAL)
-    for storey in range(1, storeys):
-        floor = 25 + 15 * (storey - 1)
+    for x in (29, 59):
+        front.box(x, 3, 4, 21, CONCRETE)
+    slab(front, 0, 22, 92, TEAL)
+    for storey in range(storeys - 1):
+        floor = 25 + 15 * storey
+        left = 2 if storey % 2 else 6
+        wall(front, left, floor - 1, 84, 16, NIGHT, GLASS_DARK, GLASS)
         for column in range(5):
-            front.window(8 + column * 16, floor + 3, (storey * 3 + column * 2) % 5 < 2)
-        slab(front, 0, floor + 14, 92, STEEL)
-        for x in range(21,80,16):
-            front.block(x,floor+1,2,13,GLASS)
-    roof = top + 2
-    for left in (9,63):
-        front.box(left,roof,20,7,CONCRETE)
-        front.block(left+2,roof+2,16,3,SLATE)
-    front.box(38, roof, 17, 13, NIGHT)
-
+            x = 8 + column * 16
+            front.window(x, floor + 3, (storey + column) % 3 == 0)
+            if column < 4:
+                front.block(x + 13, floor, 2, 14, GLASS)
+        slab(front, left - 2, floor + 13, 88, CONCRETE)
+        front.block(left, floor + 12, 84, 1, GLASS)
+    for x in (21, 69):
+        front.box(x, 23, 3, top - 18, CONCRETE)
+    for i in range(3):
+        front.box(27 + 4*i, top + 5*i, 38 - 8*i, 7, TEAL)
+        front.block(28 + 4*i, top + 5*i + 5, 36 - 8*i, 1, GLASS)
+    front.box(35, top, 22, 11, NIGHT)
     if garden:
-        for x in (3, 20, 60, 76):
-            shrub(front, x, roof, 13)
+        for x in (5, 16, 64, 75):
+            shrub(front, x, top + 1, 12)
     if tower:
-        front.block(70, roof, 3, 30, INK)
-        front.block(71, roof, 1, 29, MIST)
-        front.box(67, roof + 29, 9, 4, RED)
-        front.block(8, roof + 5, 23, 3, INK)
-        front.block(9, roof + 6, 21, 1, clean.CELL_LIGHT)
+        for i in range(3):
+            front.box(33 + 4*i, top + 16 + 4*i, 26 - 8*i, 6, GLASS_DARK)
+        front.box(44, top + 28, 4, 7, CONCRETE)
+        front.box(43, top + 32, 6, 4, RED)
     return front
 
 
