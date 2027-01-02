@@ -45,6 +45,16 @@ public class Building_PublicService_MilitaryBase : EmergencyStation
 		foreach (var monster in Threats.Loose)
 			if (HasFreeCrew && Threats.IsLoose(monster))
 				SendOut(monster);
+		if (!HasFreeCrew || AlienShip.NearestThreat(transform.position) is not { } ship)
+			return;
+		foreach (var vehicle in Fleet.Vehicles)
+			if (vehicle is FighterJet { IsFree: true } jet)
+			{
+				var pilot = TakeCrewMember().GetComponent<Citizen_PublicServant_Soldier>();
+				pilot.CurrentAction = new MachineDuty(pilot, this);
+				jet.Scramble(pilot, ship);
+				break;
+			}
 	}
 
 	// One at a time, so they leave the gate in a row.

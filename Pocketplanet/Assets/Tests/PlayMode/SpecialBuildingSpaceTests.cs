@@ -50,6 +50,20 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator AFullPlanetStillGetsTwoVisitorsFromSpace()
+		{
+			yield return StreetOfHomes();
+			FullPlanet.Fill();
+			Assert.IsTrue(Arrives("Aliens"));
+			yield return null;
+			yield return null;
+			var ship = Find("Buildings.AlienShip");
+			Assert.IsTrue(ship.GetComponent<PlanetOccupant>().Overlaps);
+			Assert.AreEqual(0, Waiting("AlienShip"));
+			Assert.AreEqual(2, People("Citizen_Guest").Count(person => person.name.StartsWith("Alien_")));
+		}
+
+		[UnityTest]
 		public IEnumerator OnAFullPlanet_TheCircusStandsBehindTheBuildingsItOverlaps()
 		{
 			yield return StreetOfHomes();

@@ -68,6 +68,8 @@ internal sealed class GuestProfile
         new GuestProfile("Cheer people up, and buildings they visit get wealthier", "Guest_Pingu", "Guest_Kanguu") { Happiness = 4, SpreadsWealth = true, IsPair = true },
         new GuestProfile("Performs for people on the street and makes them happier", "Circus_Ringmaster", "Circus_Clown", "Circus_Strongman",
             "Circus_Acrobat", "Circus_Mime", "Circus_Magician") { Happiness = 3, MostMeetings = 8, Home = "Circus", IsGroup = true, IsTroupe = true },
+        new GuestProfile("Cheers up everyone they meet on their first trip to Earth", "Alien_Luma", "Alien_Orbi")
+            { Happiness = 5, Home = "AlienShip", IsGroup = true, IsTroupe = true },
         new GuestProfile("Buys shops he visits, and each of them loses a level", "Tronald Dump") { BuysShops = true }
     };
 

@@ -104,6 +104,16 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator AJetCanRepelARaiderWithoutAMonster()
+		{
+			yield return BuildBase(Middle(Here), "Helipad");
+			Assert.IsTrue((bool)Call(GameType("BuildingArrival"), "TryArrive", Get<object>(GameType("ArrivalGroup"), "Raid")));
+			var ship = (Component)Object.FindAnyObjectByType(GameType("Buildings.AlienShip"));
+			yield return Until(() => ship == null, 30);
+			yield return Until(() => !Get<bool>(Machine("FighterJet"), "IsOut"), 30);
+		}
+
+		[UnityTest]
 		public IEnumerator AJetCrossesTheSea_AndPassesInFrontOfTheMonsterAndBehindIt()
 		{
 			yield return BuildBase(Middle(Here), "Helipad");

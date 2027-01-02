@@ -21,6 +21,9 @@ namespace Military
 		protected SpriteRenderer Picture { get; private set; }
 		protected Building_PublicService_MilitaryBase Base { get; private set; }
 		protected BlockZillaBehaviour Monster { get; private set; }
+		AlienShip raider;
+		protected Component Enemy => raider != null ? raider : Monster;
+		protected bool InSight => raider != null ? raider.IsThreat : Threats.IsInSight(Monster);
 		protected float Arc { get; set; }
 		protected float Height { get; set; }
 
@@ -66,8 +69,21 @@ namespace Military
 
 		internal void Deploy(CitizenBehaviour soldier, BlockZillaBehaviour monster)
 		{
-			Driver = soldier;
+			raider = null;
 			Monster = monster;
+			Launch(soldier);
+		}
+
+		protected void Intercept(CitizenBehaviour pilot, AlienShip ship)
+		{
+			raider = ship;
+			Monster = null;
+			Launch(pilot);
+		}
+
+		void Launch(CitizenBehaviour soldier)
+		{
+			Driver = soldier;
 			ammunition = Magazine;
 			ExitArc = Arc = Reach.ArcOf(Base);
 			Height = 0f;
@@ -141,7 +157,7 @@ namespace Military
 					Show();
 				return;
 			}
-			isHeadingHome |= ammunition <= 0 || !crew.Exists || !FindMonster();
+			isHeadingHome |= ammunition <= 0 || !crew.Exists || !FindEnemy();
 			if (!isHeadingHome)
 				Attack();
 			else if (GoHome())
@@ -154,8 +170,11 @@ namespace Military
 				crew.MoveTo(transform.position);
 		}
 
-		bool FindMonster()
+		bool FindEnemy()
 		{
+			if (raider != null && raider.IsThreat)
+				return true;
+			raider = null;
 			if (IsWithinReach(Monster))
 				return true;
 			foreach (var monster in Threats.Loose)
@@ -173,7 +192,8 @@ namespace Military
 		protected void Fire()
 		{
 			ammunition--;
-			Shell.Fire(Weapon, transform.TransformPoint(Muzzle), Target.From(Arc, Monster), Base.Strengthen(Strength), Picture.sortingOrder);
+			var aim = raider != null ? Target.Ship(raider) : Target.From(Arc, Monster);
+			Shell.Fire(Weapon, transform.TransformPoint(Muzzle), aim, Base.Strengthen(Strength), Picture.sortingOrder);
 		}
 
 		void Arrive()

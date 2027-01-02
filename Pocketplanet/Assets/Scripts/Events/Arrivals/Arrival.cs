@@ -5,11 +5,14 @@ internal sealed class Arrival
     internal string Title { get; }
     internal string Detail { get; }
 
-    internal Arrival(string prefab, string title, string detail)
+    internal System.Action<Buildings.Building> Configure { get; }
+
+    internal Arrival(string prefab, string title, string detail, System.Action<Buildings.Building> configure = null)
     {
         Prefab = prefab;
         Title = title;
         Detail = detail;
+        Configure = configure;
     }
 
     internal string Path => "Buildings/Landmarks/" + Prefab;

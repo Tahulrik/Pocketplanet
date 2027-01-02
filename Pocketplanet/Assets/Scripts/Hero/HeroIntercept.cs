@@ -1,0 +1,44 @@
+using Buildings;
+using Citizens;
+using PocketPlanet.Planet;
+using UnityEngine;
+
+internal sealed class HeroIntercept
+{
+    const float Speed = 5f;
+    const float Punch = 8f;
+    AlienShip target;
+    float nextStrike;
+
+    internal bool Pursue(Citizen_Blockman hero)
+    {
+        if (target == null || !target.IsThreat)
+            target = AlienShip.NearestThreat(hero.transform.position);
+        if (target == null)
+            return false;
+        var point = target.Centre;
+        if (Time.time < nextStrike)
+            point += target.transform.right * Mathf.Sin(Mathf.PI * (nextStrike - Time.time) / hero.AttackCooldown);
+        if (FlyTo(hero.transform, point) && Time.time >= nextStrike)
+        {
+            nextStrike = Time.time + hero.AttackCooldown;
+            ComicPunch.Show(target.Centre, hero.transform.up);
+            target.Repel(Punch);
+        }
+        return true;
+    }
+
+    static bool FlyTo(Transform hero, Vector3 point)
+    {
+        var frame = Reach.Frame;
+        var here = frame.ToCoord(hero.position);
+        var there = frame.ToCoord(point);
+        float offset = ArcRange.SignedDelta(here.Arc, there.Arc, frame.Circumference);
+        float step = Speed * Time.deltaTime;
+        float arc = here.Arc + Mathf.Clamp(offset, -step, step);
+        float height = Mathf.MoveTowards(here.Height, Mathf.Abs(offset) > 2 ? 2 : there.Height, step);
+        hero.position = frame.ToWorld(new PlanetCoord(arc, height));
+        hero.rotation = frame.UprightRotation(arc);
+        return (hero.position - point).sqrMagnitude < .01f;
+    }
+}

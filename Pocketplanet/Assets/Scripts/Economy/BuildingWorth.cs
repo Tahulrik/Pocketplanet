@@ -33,7 +33,7 @@ internal static class BuildingWorth
 
     internal static int Of(Building building) => building switch
     {
-        Bridge or BunkerEntrance or RobotHangar or CleanPlant or AttractionBuilding or TimeMachine => 0,
+        Bridge or BunkerEntrance or RobotHangar or CleanPlant or AttractionBuilding or TimeMachine or AlienShip => 0,
         Building_Normal_Residence home => OfHome(home.buildingSize),
         Building_Normal_Service_Store shop => shop.Type.Level,
         EmergencyStation station => station.Level,

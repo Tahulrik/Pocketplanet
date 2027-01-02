@@ -4,6 +4,16 @@ import pictures
 icons = __import__("make-building-icons")
 symbols = dict(icons.ICONS, Shop=icons.cart, Hospital=icons.medicine, Factory=icons.office, TimeMachine=icons.clock)
 
+def alien(c):
+    c.polygon([(5, 5), (9, 3), (15, 3), (19, 5), (21, 12), (14, 20), (10, 20), (3, 12)], icons.LIME)
+    c.rect(8, 4, 14, 5, icons.GLASS)
+    for x in (6, 13):
+        c.rect(x, 9, x + 4, 13, icons.INK)
+        c.rect(x + 1, 9, x + 2, 10, icons.WHITE)
+    c.rect(10, 16, 13, 16, icons.MOSS)
+
+symbols["Alien"] = alien
+
 def sign(paint):
     f = Front(30, 28)
     f.box(1,0,28,28,NIGHT)

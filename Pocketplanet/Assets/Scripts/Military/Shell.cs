@@ -35,7 +35,9 @@ namespace Military
 
 		void Update()
 		{
-			if (target.Monster != null)
+			if (Time.deltaTime <= 0f)
+				return;
+			if (target.Enemy != null)
 				aim = target.Place;
 			if (model.Smokes)
 				trail.Add((place, Time.time));
@@ -49,8 +51,7 @@ namespace Military
 
 		void Burst()
 		{
-			if (Threats.IsInSight(target.Monster))
-				ArmyRules.Hurt(target.Monster, damage);
+			target.Hit(damage);
 			if (model.Blast > 0f)
 				Blast.At(place, model.Blast, order);
 			Destroy(gameObject);

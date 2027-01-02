@@ -133,6 +133,7 @@ sealed class SelectionNameplate
 		CleanFactory => "Clean factory",
 		Factory => "Factory",
 		TimeMachine => "Time machine",
+		AlienShip ship => ship.Hostile ? "Hostile UFO" : "Alien ship",
 		RobotHangar => "Robot hangar",
 		CleanPlant plant => plant.Title,
 		AttractionBuilding attraction => attraction.Title,

@@ -12,3 +12,13 @@
 - A building carries its type sign on the facade. `BuildingPlaque` positions it when the facade changes. `AgentScripts/make-building-signs.py` renders the symbols used by `BuildingIcons.Category` into `Resources/Signs`.
 - **Pictures** come from `AgentScripts/make-clean-plant-art.py`, the prefabs from `AgentScripts/MakeArrivals.cs`.
 - Tests switch `BuildingArrival.IsOn` off. In god mode the events menu calls one at once (`GodModeEvent`).
+
+## Visitors from space
+
+Both ships use the temporary placement rules. They prefer to hover near homes. While either ship is present, another does not arrive by chance. God mode offers both events.
+
+- **Alien visit** has a 1 in 25 chance at its minute check. Luma and Orbi visit for four minutes. Each explorer gives residents they meet 5 happiness. Tap the ship to see its flight deck. The ship waits for both guests to leave.
+- **UFO raid** has a 1 in 50 chance at its check. The ship stays 48 seconds and warns for three seconds before each of four attacks. The first and third try to abduct an exposed resident. The other attacks and those without an eligible pedestrian fire a laser for 25 building damage. A resident who gets to safety during the warning escapes. Protect city prevents both attacks.
+- A free Blockman or a piloted fighter jet can drive the UFO off. Two punches or four ordinary missiles deplete its 16 hull points. The ship remembers its hull, time and attacks used in a save. A pending shot gives a fresh warning on load.
+
+Run `python AgentScripts/make-alien-visit.py` from `Pocketplanet/` to rebuild the ship, sign and guest art.

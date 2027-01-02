@@ -25,6 +25,7 @@ public class Citizen_Blockman : CitizenBehaviour, IMonsterRival {
 	BlockmanDepth depth;
 	BlockmanAttacks attacks;
 	BlockmanKnockout knockout;
+	readonly HeroIntercept intercept = new();
 
 	bool IMonsterRival.IsStanding => !knockout.IsOut && stats.Health > 0;
 	Vector3 IMonsterRival.Place => transform.position;
@@ -107,7 +108,8 @@ public class Citizen_Blockman : CitizenBehaviour, IMonsterRival {
 
 		Vector3 previous = transform.position;
 		if (moveIdle) {
-			MoveIdle (CurrentMoveSpeed);
+			if (!intercept.Pursue(this))
+				MoveIdle (CurrentMoveSpeed);
 			if (stats.Health < stats.MaxHealth)
 				stats.Recover (HealingPerSecond * Time.deltaTime);
 

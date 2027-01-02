@@ -48,6 +48,7 @@ internal static class BuildingIcons
 		Office => "Office",
 		RobotHangar => "Robot",
 		TimeMachine => "TimeMachine",
+		AlienShip => "Alien",
 		Factory => "Factory",
 		Airport => "Airport",
 		Harbor => "Harbor",

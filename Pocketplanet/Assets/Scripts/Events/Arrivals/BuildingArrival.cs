@@ -81,6 +81,7 @@ internal sealed class BuildingArrival : MonoBehaviour
         var building = Instantiate(prefab).GetComponent<Building>();
         PlanetOccupant.On(building.gameObject, OccupantKind.Building).Settle(plot);
         WorldObjects.Targets.Add(building.gameObject);
+        arrival.Configure?.Invoke(building);
         ((IComesByItself)building).Appear();
         ArrivalNotice.Show(building, arrival.Title, arrival.Detail);
         Arrived?.Invoke();
@@ -91,7 +92,9 @@ internal sealed class BuildingArrival : MonoBehaviour
     {
         var planet = PlanetHost.Active.Planet;
         var footprint = PlanetFootprint.For(prefab);
-        float start = Random.value * planet.Frame.Circumference;
+        var homes = Building_Normal_Residence.All;
+        float start = prefab.TryGetComponent<AlienShip>(out _) && homes.Count > 0
+            ? Reach.ArcOf(homes[Random.Range(0, homes.Count)]) : Random.value * planet.Frame.Circumference;
         return (prefab.GetComponent<Building>().Posts > 0 ? planet.Placement.FindAnywhere(footprint, start, ResidentsReach()) : null)
             ?? planet.Placement.FindAnywhere(footprint, start);
     }

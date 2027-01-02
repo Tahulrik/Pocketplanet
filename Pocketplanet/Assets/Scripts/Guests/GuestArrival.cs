@@ -73,7 +73,7 @@ internal static class GuestArrival
 
     static Citizen_Guest Bring(GuestProfile profile, IGuestHome home)
     {
-        var keys = FreeKeys(profile).DefaultIfEmpty(profile.Keys[0]).ToList();
+        var keys = profile.IsTroupe ? profile.Keys : FreeKeys(profile).DefaultIfEmpty(profile.Keys[0]).ToList();
         if (!profile.ComesTogether)
             return Begin(keys[Random.Range(0, keys.Count)], profile, home);
         var first = Begin(keys[0], profile, home);

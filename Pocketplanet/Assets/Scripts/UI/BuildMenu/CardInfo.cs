@@ -93,6 +93,7 @@ public readonly struct CardInfo
 		BunkerEntrance => new CardInfo(CardCategory.Special, "Bunker entrance", "Shelter access"),
 		Building_PublicService_MissileSilo => new CardInfo(CardCategory.Special, "Missile silo", "Launch facilities"),
 		TimeMachine => new CardInfo(CardCategory.Special, "Time machine", "Visitors from another age"),
+		AlienShip => new CardInfo(CardCategory.Special, "Alien ship", "Friendly visitors from space"),
 		RobotHangar => new CardInfo(CardCategory.Special, "Giant robot", "A guardian on standby"),
 		Resort => new CardInfo(CardCategory.Special, "Resort", "Mountain, beach or countryside"),
 		_ => Unknown(building.name)

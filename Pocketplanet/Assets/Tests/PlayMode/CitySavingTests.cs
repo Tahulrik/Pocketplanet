@@ -65,6 +65,37 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator AReturningSaucerKeepsItsTwoGuests()
+		{
+			yield return Build("AlienShip", Middle(Here) + 2f);
+			yield return SaveAndOpen();
+			yield return null;
+			Assert.IsFalse(Get<bool>(Reopened("AlienShip"), "Hostile"));
+			Assert.AreEqual(2, People("Citizen_Guest").Count(guest => guest.name.StartsWith("Alien_")));
+		}
+
+		[UnityTest]
+		public IEnumerator AResidentTakenJustBeforeSavingDoesNotReturn()
+		{
+			Component person = null;
+			yield return Outside(Middle(Here), one => person = one);
+			yield return Until(() => person.transform.GetChild(0).gameObject.activeInHierarchy, 10);
+			Assert.IsTrue((bool)Call(GameType("BuildingArrival"), "TryArrive", Get<object>(GameType("ArrivalGroup"), "Raid")));
+			yield return null;
+			var ship = Reopened("AlienShip");
+			Put(person, ArcOf(ship));
+			int before = People("Citizen_Civilian").Length;
+			var raid = Get<object>(ship, "raid");
+			Call(raid, "Advance", 10f);
+			Assert.IsTrue(Get<bool>(raid, "Tractor"));
+			yield return SaveAndOpen();
+			yield return null;
+			Assert.AreEqual(before - 1, People("Citizen_Civilian").Length);
+			Assert.AreEqual(1, Get<int>(Get<object>(Reopened("AlienShip"), "raid"), "shots"));
+			Assert.IsFalse(People("Citizen_Guest").Any(guest => guest.name.StartsWith("Alien_")));
+		}
+
+		[UnityTest]
 		public IEnumerator WhatWaitsAndWhatOverlaps_ComesBack()
 		{
 			Call(Get<object>(Game, "Reserve"), "Add", "Zoo", 2);

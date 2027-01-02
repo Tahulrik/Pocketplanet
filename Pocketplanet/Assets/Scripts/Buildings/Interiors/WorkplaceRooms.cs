@@ -32,7 +32,7 @@ namespace Buildings
 			: silo.Slots.HasRoom ? "Add missiles from the Upgrade menu"
 			: silo.Slots.CanStillGrow ? "Upgrade the core to make room for missiles" : "Every bay holds a launch pad";
 
-		public override bool CanUpgrade => Art != WorkplaceArt.Hall;
+		public override bool CanUpgrade => Art != WorkplaceArt.Hall && building is not AlienShip;
 
 		public override string UpgradeLock => Suite?.Describe() ?? base.UpgradeLock;
 
@@ -133,6 +133,9 @@ namespace Buildings
 				case RobotHangar:
 					Protect(WorkplaceArt.Control, "Control room", "Blast shutters", "Shielded consoles");
 					Reinforce(WorkplaceArt.Stock, "Spare parts");
+					break;
+				case AlienShip:
+					Add(WorkplaceArt.Control, "Flight deck", "Exploring", RoomBenefit.Protection, "", 0, "", 0);
 					break;
 				case AttractionBuilding attraction:
 					FurnishAttraction(attraction.Key);

@@ -442,7 +442,28 @@ def magician():
     person.box(84, 88, 4, 6, CREAM)
     return person
 
-GUESTS = (("Guest_Stella", "Stella Nova", singer), ("Guest_Goldie", "Goldie Penny", investor),
+def explorer(skin, shade, suit):
+    person = Person(skin, shade, 27)
+    person.box(15, 18, 62, 18, skin)
+    for x in (20, 64):
+        person.box(x, 8, 6, 13, shade)
+        person.box(x-3, 1, 12, 12, GOLD)
+        person.box(x-1, 2, 5, 4, CREAM)
+    for x in (15, 51):
+        person.box(x, 41, 26, 22, INK)
+        person.box(x+5, 37, 16, 30, INK)
+        person.box(x+5, 43, 7, 7, CREAM)
+        person.box(x+15, 54, 4, 4, EYE)
+    person.box(40, 73, 12, 4, INK)
+    person.clothes(suit, INK, (68, 87, 120), INK)
+    person.box(7, 86, 78, 7, CREAM)
+    person.box(43, 93, 6, 25, INK)
+    person.box(58, 97, 13, 9, GOLD)
+    return person
+
+GUESTS = (("Alien_Luma", "Luma", lambda: explorer((148,238,172), (72,194,158), (105,92,190))),
+    ("Alien_Orbi", "Orbi", lambda: explorer((194,170,248), (140,107,205), (42,172,184))),
+    ("Guest_Stella", "Stella Nova", singer), ("Guest_Goldie", "Goldie Penny", investor),
     ("Guest_Bolt", "Professor Bolt", engineer), ("Guest_Fern", "Fern Wilder", naturalist),
     ("Guest_Archie", "Archie Beam", architect), ("Guest_Pip", "Pip Longway", walker),
     ("Guest_Baroness", "Baroness Monologue", villain), ("Guest_PlayerOne", "Player One", gamer),
@@ -478,7 +499,7 @@ def save(name, shown, person):
 
 def preview(path):
     people = [pictures.read(os.path.join(FOLDER, name + ".png")) for name in ("Doctor Who 11", "Ninja_01")]
-    people += [draw().rows for _, _, draw in GUESTS[8:]] + [pictures.read(os.path.join(FOLDER, "Tronald Dump.png"))]
+    people += [draw().rows for _, _, draw in GUESTS[10:]] + [pictures.read(os.path.join(FOLDER, "Tronald Dump.png"))]
     sky = (108, 164, 222, 255)
     lines = [[colour if colour[3] > 128 else sky for person in people for colour in list(person[row]) + [(0, 0, 0, 0)] * 14] for row in range(HEIGHT)]
     pictures.write(path, [[colour for colour in line for _ in range(2)] for line in lines for _ in range(2)])
