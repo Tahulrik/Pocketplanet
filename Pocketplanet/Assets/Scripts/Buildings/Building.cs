@@ -298,16 +298,16 @@ namespace Buildings
 			PeopleInside.Clear();
 		}
 
-		// Civilians look for another home. Everyone else goes with the building.
+		// Civilians move to another home or leave the city. Everyone else goes with the building.
 		public void RemoveCitizens()
 		{
 			foreach (var person in Inhabitants)
 			{
 				if (person == null)
 					continue;
-				if (Rehousing.Current != null && person.TryGetComponent<Citizen_Civilian>(out var resident))
+				if (person.TryGetComponent<Citizen_Civilian>(out var resident))
 				{
-					Rehousing.Current.Displace(resident);
+					Rehousing.Displace(resident);
 					continue;
 				}
 				WorldObjects.Targets.Remove(person);

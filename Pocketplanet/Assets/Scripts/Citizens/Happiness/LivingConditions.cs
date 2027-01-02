@@ -32,6 +32,8 @@ namespace Citizens
 			return lost;
 		}
 
+		internal HomeTrouble NoticeHome() => person.HomeNeed.Notice();
+
 		internal void NoticeShops(Buffs buffs)
 		{
 			if (ShopAppeal.Bonus(shops) < ShopAppeal.Most)

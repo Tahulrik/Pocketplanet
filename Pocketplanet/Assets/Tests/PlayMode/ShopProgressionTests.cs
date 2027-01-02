@@ -413,10 +413,10 @@ namespace PocketPlanet.PlayTests
 			yield return new WaitForSeconds(1.1f);
 			int happy = Get<int>(mood, "Happiness");
 			Assert.IsTrue((bool)Call(shop, "TryAbandon"));
+			Assert.IsFalse(guests.Take(2).Any(p => Get<bool>(p, "inBuilding")), "Nobody had time to go home yet");
 			yield return new WaitForSeconds(1.1f);
 			Assert.AreEqual(happy - 10, Get<int>(mood, "Happiness"));
 			Assert.IsEmpty(Get<IList>(shop, "PeopleInside"));
-			Assert.IsFalse(guests.Take(2).Any(p => Get<bool>(p, "inBuilding")));
 			CheckClosed(shop, stale);
 			Demolish(shop);
 			yield return new WaitForSeconds(1.1f);

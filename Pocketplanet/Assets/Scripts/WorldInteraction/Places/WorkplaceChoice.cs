@@ -20,7 +20,7 @@ internal sealed class WorkplaceChoice : IPlaceChoice
 		person.KeptAt != null ? ("Any job", () => person.KeptAt?.Release(person)) : null;
 
 	public IReadOnlyList<Building> FindPlaces() =>
-		Workplaces.All().Where(place => Fits(place) && LabourMarket.ScoreOf(person, place) > 0f).ToList();
+		Workplaces.All().Where(place => Fits(place) && Reach.Connected(person, place)).ToList();
 
 	public bool Fits(Building place) => place != null && Workplaces.HasSlots(place) && !place.Staff.IsClosed;
 

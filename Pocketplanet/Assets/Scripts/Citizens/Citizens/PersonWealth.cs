@@ -14,10 +14,18 @@ namespace Citizens
 		public int Level => !LabourMarket.StaffNeeded ? 1 : HasJob ? WorkLevel.Of(person.LastWorkplace) : 0;
 
 		// The end of a shift doesn't end the job.
-		bool HasJob => person.LastWorkplace is { } place && place != null && !place.IsAbandoned && place.Posts > 0;
+		bool HasJob => person.LastWorkplace is { } place && place != null && !place.IsAbandoned && place.Posts > 0
+			&& (person.Job != null || person.KeptAt != null || place.Staff is not { HasRoomForReturn: false });
 
-		/// <summary>Only the player sends somebody to work that would cost their home a room level.</summary>
-		public int LeastWork => person.HomeBuilding is Building_Normal_Residence home ? Mathf.Min(Level, home.LevelNeededFrom(person)) : 0;
+		/// <summary>Nobody who has a job is sent to lower work that doesn't pay for their home, except to a plant without workers.</summary>
+		public int LeastWork => Mathf.Min(Level, Rent);
+
+		/// <summary>The work their home needs from them.</summary>
+		int Rent => person.HomeBuilding is Building_Normal_Residence home ? home.LevelNeededFrom(person) : 0;
+
+		public bool CanPayRent => Level >= Rent;
+
+		public bool PaysRent(Building place) => WorkLevel.Of(place) >= Rent;
 
 		public bool Accepts(Building place) => WorkLevel.Of(place) >= LeastWork;
 

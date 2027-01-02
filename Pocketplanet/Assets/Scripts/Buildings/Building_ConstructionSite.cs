@@ -65,8 +65,6 @@ namespace Buildings{
 			building = newBuilding.GetComponent<Building> ();
 			if (InheritedRooms != null && building is Building_Normal_Residence house)
 				house.Rooms = InheritedRooms;
-			if (building is Building_Normal_Residence home && Rehousing.Current != null)
-				Rehousing.Current.Return(this, home);
 			if (InheritedWealth != null)
 				building.Wealth = InheritedWealth;
 			if (building is Bridge bridge && TryGetComponent<BridgeSite>(out var plan))

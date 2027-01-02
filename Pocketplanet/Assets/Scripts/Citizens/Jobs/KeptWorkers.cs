@@ -52,7 +52,7 @@ namespace Citizens.Jobs
 
 		static bool CanStart(Citizen_Civilian person, JobPost post) =>
 			Time.time >= person.RestedAt && VitalPosts.CanCome(person)
-			&& LabourMarket.ScoreOf(person, post.Place) > 0f
+			&& Reach.Connected(person, post.Place)
 			&& (!post.Place.IsVital || Reach.CanReach(person, post.Place));
 
 		static void Start(Citizen_Civilian person, JobPost post)

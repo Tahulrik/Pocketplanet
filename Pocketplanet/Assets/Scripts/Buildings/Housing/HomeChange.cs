@@ -5,7 +5,7 @@ using Citizens.Actions;
 
 namespace Buildings
 {
-	/// <summary>Moves a resident to another home that the player chose. Whoever has to make room looks for another one.</summary>
+	/// <summary>Moves a resident to another home that the player chose. Whoever has to make room gets another one, or leaves the city.</summary>
 	internal static class HomeChange
 	{
 		/// <summary>Every home they could move to.</summary>
@@ -13,11 +13,7 @@ namespace Buildings
 			Building_Normal_Residence.All.Where(home => IsOpenTo(person, home));
 
 		internal static bool IsOpenTo(Citizen_Civilian person, Building_Normal_Residence home) =>
-			MayLiveIn(person, home) && (PlacesFor(person, home) > 0 || ResidentsOf(home).Any());
-
-		/// <summary>Free places, with the one that is already kept for them.</summary>
-		internal static int PlacesFor(Citizen_Civilian person, Building_Normal_Residence home) =>
-			home.Vacancies + (Rehousing.Current != null && Rehousing.Current.IsPromised(person, home) ? 1 : 0);
+			MayLiveIn(person, home) && (home.Vacancies > 0 || ResidentsOf(home).Any());
 
 		internal static IEnumerable<Citizen_Civilian> ResidentsOf(Building_Normal_Residence home)
 		{
@@ -31,29 +27,27 @@ namespace Buildings
 		{
 			if (person == null || !MayLiveIn(person, home))
 				return false;
-			if (replaced is null ? PlacesFor(person, home) <= 0 : !TryMoveOut(replaced, home))
+			if (replaced is null ? home.Vacancies <= 0 : !home.Inhabitants.Remove(replaced.gameObject))
 				return false;
 			Settle(person, home);
+			if (replaced is not null)
+				MoveOut(replaced, home);
 			return true;
 		}
 
 		static bool MayLiveIn(Citizen_Civilian person, Building_Normal_Residence home) =>
 			home != null && home != person.HomeBuilding && home.TakesResidents && !home.IsOnFire && Reach.Connected(person, home);
 
-		static bool TryMoveOut(Citizen_Civilian resident, Building_Normal_Residence home)
+		static void MoveOut(Citizen_Civilian resident, Building_Normal_Residence home)
 		{
-			if (resident == null || Rehousing.Current == null || !home.Inhabitants.Remove(resident.gameObject))
-				return false;
-			Rehousing.Current.Displace(resident);
-			if (IsInside(resident, home))
+			bool wasInside = IsInside(resident, home);
+			Rehousing.Displace(resident);
+			if (wasInside)
 				resident.CurrentAction.StopAction();
-			return true;
 		}
 
-		static void Settle(Citizen_Civilian person, Building_Normal_Residence home)
+		internal static void Settle(Citizen_Civilian person, Building_Normal_Residence home)
 		{
-			if (Rehousing.Current != null)
-				Rehousing.Current.Forget(person);
 			var old = person.HomeBuilding;
 			if (old != null)
 				old.Inhabitants.Remove(person.gameObject);

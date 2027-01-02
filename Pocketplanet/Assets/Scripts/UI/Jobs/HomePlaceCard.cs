@@ -28,7 +28,8 @@ internal sealed class HomePlaceCard : IJobCard
 		get
 		{
 			var state = new HashCode();
-			state.Add(HomeChange.PlacesFor(person, home));
+			state.Add(home.Vacancies);
+			state.Add(Rehousing.FreePlaces);
 			foreach (var resident in HomeChange.ResidentsOf(home))
 				state.Add(resident);
 			return state.ToHashCode();
@@ -37,7 +38,7 @@ internal sealed class HomePlaceCard : IJobCard
 
 	public void Draw(JobSheet sheet)
 	{
-		int free = HomeChange.PlacesFor(person, home);
+		int free = home.Vacancies;
 		sheet.Heading($"{SelectionNameplate.BuildingName(home)}   ·   {(free > 0 ? $"{free} free" : "Full")}");
 		sheet.Title("Pick a place to live");
 		var tiles = new List<JobTile>();
@@ -45,16 +46,28 @@ internal sealed class HomePlaceCard : IJobCard
 			tiles.Add(new JobTile { Name = "Free place", Detail = "Moves in", Picture = SlotMarks.Hole, Choose = () => Choose(null) });
 		tiles.AddRange(HomeChange.ResidentsOf(home).Select(TileOf));
 		sheet.Tiles(tiles, page = Math.Min(page, (tiles.Count - 1) / JobSheet.TilesPerPage), TurnTo);
-		sheet.Text("Whoever moves out looks for another home");
+		sheet.Text("Whoever moves out gets another free home. Without one they leave the city");
 	}
 
-	JobTile TileOf(Citizen_Civilian resident) => new()
+	JobTile TileOf(Citizen_Civilian resident)
 	{
-		Name = CharacterNames.Of(resident.gameObject),
-		Detail = "Moves out",
-		Person = resident,
-		Choose = () => Choose(resident)
-	};
+		bool stays = FindsHome(resident);
+		return new JobTile
+		{
+			Name = CharacterNames.Of(resident.gameObject),
+			Detail = stays ? "Moves out" : "Leaves the city",
+			Person = resident,
+			Choose = () =>
+			{
+				if (FindsHome(resident) == stays)
+					Choose(resident);
+				else
+					menu.Redraw();
+			}
+		};
+	}
+
+	bool FindsHome(Citizen_Civilian resident) => Rehousing.FindHome(resident, emptied: person.HomeBuilding) != null;
 
 	void Choose(Citizen_Civilian replaced) => menu.Decide(null, () =>
 	{

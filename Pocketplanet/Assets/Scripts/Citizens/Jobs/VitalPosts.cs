@@ -7,8 +7,6 @@ namespace Citizens.Jobs
 	/// <summary>Staffs the plants the whole city depends on, if need be with somebody from another job.</summary>
 	internal static class VitalPosts
 	{
-		const float Jobless = 1000f;
-
 		public static void Fill(IReadOnlyList<JobPost> posts)
 		{
 			foreach (var post in posts)
@@ -28,23 +26,24 @@ namespace Citizens.Jobs
 		{
 			var plant = post.Place;
 			Citizen_Civilian best = null;
-			float bestScore = 0f;
+			int lowestCost = int.MaxValue;
 			foreach (var someone in WorldObjects.People)
 			{
 				if (someone is not Citizen_Civilian person || !CanCome(person) || !IsFree(person, post)
-					|| person.KeptAt != post && !person.Wealth.Accepts(plant)
-					|| !plant.IsOperational && !Reach.CanReach(person, plant))
+					|| !Reach.Connected(person, plant) || !plant.IsOperational && !Reach.CanReach(person, plant))
 					continue;
-				float score = LabourMarket.ScoreOf(person, plant);
-				if (score > 0f && person.Job == null)
-					score += Jobless;
-				if (score <= bestScore)
+				int cost = CostOfMoving(person, plant);
+				if (cost >= lowestCost)
 					continue;
 				best = person;
-				bestScore = score;
+				lowestCost = cost;
 			}
 			return best;
 		}
+
+		// A home nobody can pay for is worse than an empty shop.
+		static int CostOfMoving(Citizen_Civilian person, Building plant) =>
+			(person.Wealth.PaysRent(plant) ? 0 : 2) + (person.Job == null ? 0 : 1);
 
 		// An alarm can stop the trains while the plant across the sea stands still.
 		static bool IsOnTheWay(Job job) => CanCome(job.Person) && (job.AtWork || Reach.CanReach(job.Person, job.Place));

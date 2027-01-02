@@ -16,6 +16,8 @@ namespace Citizens
 		public ShoppingNeeds Needs { get; } = new();
 		PersonWealth wealth;
 		internal PersonWealth Wealth => wealth ??= new PersonWealth(this);
+		HomeNeed homeNeed;
+		internal HomeNeed HomeNeed => homeNeed ??= new HomeNeed(this);
 		bool waiting = false;
 		bool hadTimeOff;
 		const float OutingChance = 0.25f;

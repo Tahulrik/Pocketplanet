@@ -13,7 +13,10 @@ namespace Citizens
 			foreach (BuffKind kind in Enum.GetValues(typeof(BuffKind)))
 				good.Add((NameOf(kind), mood.Buffs.Of(kind)));
 			good.Add(("Budget", Math.Max(0, mood.Budget)));
-			var bad = new[] { ("Overspending", Math.Max(0, -mood.Budget)), ("Bad events", mood.Setbacks) };
+			var bad = new[]
+			{
+				("Overspending", Math.Max(0, -mood.Budget)), ("Bad events", mood.Setbacks), (HomeNeed.Describe(mood.HomeTrouble), mood.HomeCost)
+			};
 			return Line(good, "+") + Line(bad, "−");
 		}
 

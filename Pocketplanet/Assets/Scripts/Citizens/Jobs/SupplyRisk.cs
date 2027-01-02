@@ -84,7 +84,7 @@ namespace Citizens.Jobs
 			if (IsShut(plant))
 				return false;
 			var post = person == kept ? keeper : person == replaced || person.KeptAt == closing ? null : person.KeptAt;
-			return (post == null || post.Place == plant) && LabourMarket.ScoreOf(person, plant) > 0f;
+			return (post == null || post.Place == plant) && Reach.Connected(person, plant);
 		}
 
 		bool IsShut(UtilityPlant plant)

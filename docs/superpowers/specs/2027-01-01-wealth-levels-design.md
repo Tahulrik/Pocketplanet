@@ -9,17 +9,18 @@ Everything marked *default* was chosen by Claude or the coordinator and is not c
 ## A person
 
 - Their wealth level is always exactly the level of their workplace, 1 to 3. No job is level 0. It is no number of its own, and nothing else changes it. Workplaces without levels count as 1.
-- The end of a shift doesn't end a job. Somebody keeps it until they start elsewhere, can't get there any more, or the place is destroyed, abandoned or needs nobody.
-- The job system moves people between workplaces at every shift. So that this never costs the player a room, it doesn't send anybody to work below the level that keeps the rooms at home (*default*). The player can.
+- The end of a shift doesn't end a job. Somebody keeps it until they start elsewhere, can't get there any more, the place is destroyed, abandoned or needs nobody, or the player closed its posts or gave them to others.
+- Whoever loses their job gets another one of the same level, if there is one. Otherwise they take a lower one, which doesn't pay the rent. People who have a job, also between two shifts, aren't sent to lower work that doesn't pay for their home (*default*). Only a power or water plant takes them when nobody else can come. The player can always do it.
 - While no staff is needed (debug menu and most tests), everybody is at level 1.
 - `PersonWealth` works this out. `WorkLevel.Of(building)` is the level of a workplace.
 
 ## A home
 
 - It can be upgraded up to the level of its wealthiest resident. That holds for the building itself (house, flats, tower) and for each room.
-- When that level drops, the rooms drop with it at once. Ulrik: "the player must upgrade them again. They are not supposed to just get it back for free." So the level and its pick are gone, and the player picks and pays again. Work under way above it is stopped and paid back.
-- Nobody loses their home over it (*default*): people who no longer fit stay, and only nobody new comes. The building keeps its size.
-- Rooms in saved cities from before stay until the level in the home drops.
+- The level of a home never drops with the work of its residents, and nobody has to move out because of it. Ulrik on 2027-01-02: "It should incur a penalty the same way as if their house is too low level. Their job needs to be fixed. They cant pay rent and will become extremely unhappy." That is 40 (*default*) for everybody in a home whose best room is above the level of all its residents. Rooms at level 1 are free (*default*), or every jobless person in a new city would have it.
+- Whoever lost their home and lives in a worse one gets the same debuff, until they have one as good as the old one. They don't have it while their own level is no higher than the new home.
+- A level 1 home and a level 3 job are fine.
+- When a home is destroyed and no other one they can get to has a free place, they leave the city. Ulrik: "Thats how you can lose citizens, by losing buildings, which in turn will lead to open jobs, which in turn will lead to missing goods and services, which in turn will lead to more unhappiness. Its the exact spiral i would want."
 - A plant at level 3 runs alone, so its worker has to find another job.
 - The word comfort goes, with `RoomBenefit.Comfort` and `PersonMood.Comfort`.
 
@@ -40,7 +41,7 @@ Everything marked *default* was chosen by Claude or the coordinator and is not c
 
 | Was | Becomes |
 | --- | --- |
-| Wages, `JobRules.PayFor` | Gone. People choose work by its level and the distance |
+| Wages, `JobRules.PayFor` | Gone. People prefer work on a higher level, wherever they can get |
 | Room upgrades raise pay (`UpgradeSteps`) | Gone |
 | Prices of food and cars | Food is free for everybody. So are cars (*default*) |
 | Broke people go to the bank | Gone. The bank is one of the shops people drop in at |
@@ -66,6 +67,6 @@ Old keys `money` of people and shops are ignored. `wealthPoints` of a building i
 Ulrik on 2027-01-01: "I would like to also be able to select the upgrade. More people, or more happiness. Each tier will add on to the previous one". It replaces the fixed bonus per kind of room.
 
 - Every upgrade of a home room asks: one more resident, or happiness +2 for everybody who visits it, once (*default* amounts). The pop-up shows both with their numbers, and what was picked so far. A level 3 room holds two picks, in any mix.
-- A room saves its picks. A lost level takes its pick along.
+- A room saves its picks.
 - More people can't be picked while the city is full (100 people). The pop-up says that people keep the happiness after one visit.
 - Rooms in saved cities get people for bedrooms and guest rooms, and happiness for all others.

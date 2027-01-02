@@ -1,162 +1,78 @@
-using System.Collections.Generic;
 using Citizens;
-using PocketPlanet.Planet;
 using UnityEngine;
 
 namespace Buildings
 {
-	// Finds a new home for residents who lost theirs. They walk or ride there, or appear there once nobody can see them.
-	internal sealed class Rehousing : MonoBehaviour
+	/// <summary>Finds another home for residents who lost theirs. Without one they leave the city for good.</summary>
+	internal static class Rehousing
 	{
-		const float Interval = .5f;
-		readonly List<HomeSeeker> seekers = new();
-		readonly Dictionary<Building_Normal_Residence, int> openings = new();
-		float elapsed;
+		const float Dust = .12f;
 
-		internal static Rehousing Current { get; private set; }
-
-		void Awake() => Current = this;
-
-		void OnDestroy()
+		/// <summary>All free places in the city, also those somebody can't get to.</summary>
+		internal static int FreePlaces
 		{
-			if (Current == this)
-				Current = null;
+			get
+			{
+				int places = 0;
+				foreach (var home in Building_Normal_Residence.All)
+					if (IsOpen(home))
+						places += Mathf.Max(0, home.Vacancies);
+				return places;
+			}
 		}
 
 		/// <summary>This person has just lost their home.</summary>
-		public void Displace(Citizen_Civilian person)
+		internal static void Displace(Citizen_Civilian person)
 		{
+			if (person.HomeBuilding is Building_Normal_Residence lost)
+				person.HomeNeed.NoteLoss(lost);
 			person.mood.Suffer(HappinessRules.LostHome);
-			FindHomeFor(person);
+			FindHomeOrLeave(person);
 		}
 
-		void FindHomeFor(Citizen_Civilian person)
+		internal static void FindHomeOrLeave(Citizen_Civilian person)
 		{
+			var home = FindHome(person);
 			person.HomeBuilding = null;
-			seekers.RemoveAll(seeker => seeker.Person == person);
-			seekers.Add(new HomeSeeker(person));
-		}
-
-		/// <summary>For somebody who has a home again by other means.</summary>
-		public void Forget(Citizen_Civilian person) => seekers.RemoveAll(seeker => seeker.Person == person);
-
-		/// <summary>The site somebody waits for because their new home is built there.</summary>
-		public Building_ConstructionSite AwaitedBy(Citizen_Civilian person) => seekers.Find(seeker => seeker.Person == person)?.Site;
-
-		public void LetWait(Citizen_Civilian person, Building_ConstructionSite site)
-		{
-			FindHomeFor(person);
-			seekers[^1].Site = site;
-		}
-
-		public void Return(Building_ConstructionSite site, Building_Normal_Residence home)
-		{
-			foreach (var seeker in seekers)
-				if (seeker.Site == site)
-				{
-					seeker.Site = null;
-					if (home.Vacancies > 0)
-						seeker.Promised = home;
-				}
-		}
-
-		public void Offer(Building_Normal_Residence home)
-		{
-			foreach (var seeker in seekers)
-				if (home.Vacancies <= 0)
-					return;
-				else if (seeker.Site == null && !seeker.HasPromise)
-					seeker.Promised = home;
-		}
-
-		public bool IsPromised(Citizen_Civilian person, Building_Normal_Residence home) =>
-			seekers.Exists(seeker => seeker.Person == person && seeker.Promised == home);
-
-		public int PromisedPlaces(Building_Normal_Residence home)
-		{
-			int places = 0;
-			foreach (var seeker in seekers)
-				if (seeker.Person != null && seeker.Promised == home)
-					places++;
-			return places;
-		}
-
-		void Update()
-		{
-			elapsed += Time.deltaTime;
-			if (elapsed < Interval)
-				return;
-			elapsed = 0;
-			seekers.RemoveAll(seeker => seeker.Person == null);
-			if (seekers.Count > 0 && PlanetHost.Active != null)
-				Settle();
-		}
-
-		void Settle()
-		{
-			FindOpenings();
-			for (int i = seekers.Count - 1; i >= 0; i--)
-				if (seekers[i].Site == null && TryMove(seekers[i]))
-					seekers.RemoveAt(i);
-		}
-
-		void FindOpenings()
-		{
-			openings.Clear();
-			foreach (var home in Building_Normal_Residence.All)
-				if (IsOpen(home) && home.Vacancies is > 0 and var places)
-					openings[home] = places;
-		}
-
-		bool TryMove(HomeSeeker seeker)
-		{
-			UpdatePromise(seeker);
-			if (!seeker.HasPromise || !IsOpen(seeker.Promised) || !seeker.IsFree)
-				return false;
-			bool walking = CanTravel(seeker.Person, seeker.Promised);
-			if (!walking && (Camera.main == null || seeker.IsVisible(Camera.main)))
-				return false;
-			seeker.MoveIn(walking);
-			return true;
-		}
-
-		void UpdatePromise(HomeSeeker seeker)
-		{
-			if (seeker.HasPromise && !IsOpen(seeker.Promised) && !seeker.Promised.fromConstruction)
-				seeker.Promised = null;
-			if (openings.Count == 0 || seeker.HasPromise && CanTravel(seeker.Person, seeker.Promised))
-				return;
-			var home = FindHome(seeker.Person, connectedOnly: seeker.HasPromise);
 			if (home == null)
+			{
+				Leave(person);
 				return;
-			seeker.Promised = home;
-			if (--openings[home] == 0)
-				openings.Remove(home);
+			}
+			HomeChange.Settle(person, home);
+			person.mood.MoveIntoNewHome();
 		}
 
-		Building_Normal_Residence FindHome(Citizen_Civilian person, bool connectedOnly)
+		/// <summary>A free place they can get to, where they would be content if there is one. Null when they would have to leave.</summary>
+		/// <param name="emptied">A home that is about to have a free place.</param>
+		internal static Building_Normal_Residence FindHome(Citizen_Civilian person, Building emptied = null)
 		{
 			Building_Normal_Residence best = null;
-			bool bestConnected = false;
-			float bestDistance = float.PositiveInfinity;
-			foreach (var home in openings.Keys)
+			var bestFit = (isContent: false, closeness: float.NegativeInfinity);
+			foreach (var home in Building_Normal_Residence.All)
 			{
-				bool connected = CanTravel(person, home);
-				if (connectedOnly && !connected)
+				int places = home.Vacancies + (home == emptied ? 1 : 0);
+				if (home == person.HomeBuilding || !IsOpen(home) || places <= 0 || !Reach.Connected(person, home))
 					continue;
-				float distance = (home.transform.position - person.transform.position).sqrMagnitude;
-				if (best != null && (bestConnected && !connected || bestConnected == connected && distance >= bestDistance))
+				var fit = (person.HomeNeed.TroubleIn(home) == HomeTrouble.None, -(home.transform.position - person.transform.position).sqrMagnitude);
+				if (best != null && fit.CompareTo(bestFit) <= 0)
 					continue;
 				best = home;
-				bestConnected = connected;
-				bestDistance = distance;
+				bestFit = fit;
 			}
 			return best;
 		}
 
-		static bool IsOpen(Building_Normal_Residence home) => home.TakesResidents && !home.IsOnFire;
+		static bool IsOpen(Building_Normal_Residence home) => home.Ready && !home.IsOnFire;
 
-		static bool CanTravel(Citizen_Civilian person, Building home) =>
-			Reach.Connected(person, home);
+		static void Leave(Citizen_Civilian person)
+		{
+			person.Job?.Quit();
+			person.KeptAt?.Release(person);
+			if (!person.inBuilding && person.CurrentAction is not SpaceTrip)
+				GroundImpact.Play(person.transform, Dust);
+			WorldObjects.Targets.Remove(person.gameObject);
+			Object.Destroy(person.gameObject);
+		}
 	}
 }

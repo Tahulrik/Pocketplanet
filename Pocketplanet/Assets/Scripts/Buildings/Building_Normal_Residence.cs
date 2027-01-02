@@ -7,8 +7,7 @@ using Citizens;
 namespace Buildings{
 	public partial class Building_Normal_Residence : Building_Normal {
 		internal static readonly List<Building_Normal_Residence> All = new();
-		internal int Vacancies => Places - Inhabitants.Count(person => person != null) -
-			(Rehousing.Current != null ? Rehousing.Current.PromisedPlaces(this) : 0);
+		internal int Vacancies => Places - Inhabitants.Count(person => person != null);
 		/// <summary>How many people can live here, with the places its rooms add.</summary>
 		internal int Places => MaxInhabitants + Rooms.Places;
 		/// <summary>Plants without workers don't keep people out, or nobody would ever come to work there.</summary>
@@ -56,19 +55,7 @@ namespace Buildings{
 		/// <summary>There is a place for somebody new.</summary>
 		internal void Welcome() => populated = false;
 
-		int? wealthLevel;
-
-		/// <summary>The rooms drop when the people here get poorer. Nobody has to leave for it, but nobody new comes either.</summary>
-		internal void FollowResidents()
-		{
-			if (WealthStanding.HomeLimit(this) is not { } limit)
-				return;
-			if (limit < wealthLevel)
-				Rooms.Drop(limit);
-			wealthLevel = limit;
-		}
-
-		/// <summary>The level that keeps the rooms here as they are, or 0 when somebody else who lives here has it too.</summary>
+		/// <summary>The work that pays for the rooms here, or 0 when somebody else who lives here does.</summary>
 		internal int LevelNeededFrom(Citizen_Civilian resident)
 		{
 			int needed = Rooms.HighestLevel;
@@ -160,8 +147,6 @@ namespace Buildings{
 		protected override void SpawnCitizens()
 		{
 			base.SpawnCitizens ();
-			if (Rehousing.Current != null)
-				Rehousing.Current.Offer(this);
 			for (int i = Vacancies; i > 0; i--)
 			{
 				if (!WorldObjects.IsCityFull)

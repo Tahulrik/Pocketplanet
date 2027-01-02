@@ -27,7 +27,7 @@ namespace Citizens.Jobs
 				return $"Still at: {SelectionNameplate.BuildingName(other.Place)}";
 			if (Time.time < person.RestedAt)
 				return "Off shift · Resting";
-			return LabourMarket.ScoreOf(person, post.Place) > 0f ? "Off shift" : "No way to get there";
+			return Reach.Connected(person, post.Place) ? "Off shift" : "No way to get there";
 		}
 
 		public static string WorkOf(Citizen_Civilian person) =>

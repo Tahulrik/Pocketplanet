@@ -1,5 +1,3 @@
-using System.Linq;
-using Citizens;
 using PocketPlanet.Planet;
 using UnityEngine;
 
@@ -35,24 +33,10 @@ namespace Buildings
 			if (!completed)
 				return;
 			bool hasOtherSize = MaxInhabitants != plan.MaxInhabitants;
-			bool isSmaller = plan.MaxInhabitants < MaxInhabitants;
 			HouseFront.Become(this, plan);
-			if (isSmaller)
-				LetGoOfTheRest();
 			populated &= !hasOtherSize;
 			RefreshActions();
 			RefreshCondition();
-		}
-
-		void LetGoOfTheRest()
-		{
-			foreach (var resident in Inhabitants.Where(person => person != null && person.TryGetComponent<Citizen_Civilian>(out _))
-				.Skip(MaxInhabitants + Rooms.Places).ToList())
-			{
-				Inhabitants.Remove(resident);
-				if (Rehousing.Current != null)
-					Rehousing.Current.Displace(resident.GetComponent<Citizen_Civilian>());
-			}
 		}
 	}
 }

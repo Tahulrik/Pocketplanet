@@ -28,7 +28,10 @@ namespace Citizens
 		internal int Setbacks { get; private set; }
 		/// <summary>Below zero it is what overspending costs.</summary>
 		internal int Budget { get; private set; }
-		int Sum => CityScale.Start + Buffs.Total + Budget - Setbacks;
+		internal HomeTrouble HomeTrouble { get; private set; }
+		/// <summary>What the trouble with their home costs, for as long as it lasts.</summary>
+		internal int HomeCost => HomeTrouble == HomeTrouble.None ? 0 : HappinessRules.HomeTrouble;
+		int Sum => CityScale.Start + Buffs.Total + Budget - HomeCost - Setbacks;
 
 		void Awake() => untilCheck = Random.value * CheckSeconds;
 
@@ -49,6 +52,7 @@ namespace Citizens
 			untilCheck = CheckSeconds;
 			Suffer(life.NoticeTroubles(passed));
 			int before = Happiness;
+			HomeTrouble = life.NoticeHome();
 			life.NoticeShops(Buffs);
 			ShowChange(before);
 			life.NoticeSatellites(PlanetDistricts.Current?.Orbit.Satellites ?? 0, Buffs);
@@ -74,7 +78,7 @@ namespace Citizens
 			ShowSymbol(-cost);
 		}
 
-		/// <summary>Fainting and the mafia take away everything good. Only overspending and bad events stay.</summary>
+		/// <summary>Fainting and the mafia take away everything good. Only overspending, trouble with their home and bad events stay.</summary>
 		internal void LoseBuffs()
 		{
 			int before = Happiness;

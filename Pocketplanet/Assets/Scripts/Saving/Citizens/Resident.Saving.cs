@@ -21,6 +21,7 @@ namespace Citizens
 			to.Set("onDuty", Job is { AtWork: true });
 			mood.Save(to);
 			Needs.Save(to);
+			HomeNeed.Save(to);
 		}
 
 		internal void Load(SavedValues from)
@@ -30,6 +31,7 @@ namespace Citizens
 			errands = from.Whole("errands");
 			mood.Load(from);
 			Needs.Load(from);
+			HomeNeed.Load(from);
 			LoadHealth(from);
 		}
 

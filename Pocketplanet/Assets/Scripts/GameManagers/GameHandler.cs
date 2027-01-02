@@ -64,7 +64,6 @@ public class GameHandler : MonoBehaviour{
 		gameObject.AddComponent<PlanetDistricts>();
 		wealth = gameObject.AddComponent<Buildings.WealthGrowth>();
 		gameObject.AddComponent<Buildings.StreetCondition>();
-		gameObject.AddComponent<Buildings.Rehousing>();
 		gameObject.AddComponent<Citizens.Jobs.LabourMarket>();
 		Income = gameObject.AddComponent<BuildingIncome>();
 		gameObject.AddComponent<VersionLabel>();

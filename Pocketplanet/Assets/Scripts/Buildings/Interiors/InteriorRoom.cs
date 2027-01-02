@@ -109,8 +109,6 @@ namespace Buildings
 			ApplyUpgrade();
 		}
 
-		protected void StopWork() => IsUnderConstruction = false;
-
 		protected virtual void ApplyUpgrade() { }
 	}
 }

@@ -44,12 +44,6 @@ namespace Buildings
 			}
 		}
 
-		internal void Drop(int wealth)
-		{
-			foreach (var room in rooms)
-				room.Drop(wealth);
-		}
-
 		static HomeRoom Furnish(int index) => index switch
 		{
 			0 => Bedroom(index, "Bedroom"),

@@ -10,25 +10,9 @@ namespace Citizens.Jobs
 	{
 		const float Interval = .5f;
 
-		readonly struct Seeker
-		{
-			public readonly Citizen_Civilian Person;
-			public readonly float Arc;
-			public readonly PrivateCar Car;
-			public readonly int LeastWork;
-
-			public Seeker(Citizen_Civilian person)
-			{
-				Person = person;
-				Arc = Reach.ArcOf(person);
-				Car = PrivateCar.Of(person);
-				LeastWork = person.Wealth.LeastWork;
-			}
-		}
-
 		readonly List<Building> employers = new();
 		readonly List<JobPost> posts = new();
-		readonly List<Seeker> seekers = new();
+		readonly List<Citizen_Civilian> seekers = new();
 		float elapsed;
 
 		/// <summary>Off means every building runs without employees.</summary>
@@ -113,13 +97,15 @@ namespace Citizens.Jobs
 			return job.IsCutOff;
 		}
 
+		// Whoever can't pay the rent gets work that does, if there is any. Otherwise they take what is left.
 		// Closed buildings come before tired workers, or one spare citizen would only ever replace others.
 		bool Hire()
 		{
 			if (!posts.Exists(post => post.IsOpen || post.NeedsRelief))
 				return false;
 			FindSeekers();
-			return TryHire(open: true) || TryHire(open: false);
+			return TryHire(open: true, WouldPayRent) || TryHire(open: false, WouldPayRent)
+				|| TryHire(open: true, CanTake) || TryHire(open: false, CanTake);
 		}
 
 		void FindSeekers()
@@ -127,63 +113,43 @@ namespace Citizens.Jobs
 			seekers.Clear();
 			foreach (var person in WorldObjects.People)
 				if (person is Citizen_Civilian { Job: null, KeptAt: null } civilian && IsAvailable(civilian) && Time.time >= civilian.RestedAt)
-					seekers.Add(new Seeker(civilian));
+					seekers.Add(civilian);
 		}
 
 		internal static bool IsAvailable(Citizen_Civilian person) => person != null && person.stats != null
 			&& person.stats.CurrentStatus == Status.Alive && person.CurrentAction is not (SpaceTrip or Actions.BoardPlane);
 
-		bool TryHire(bool open)
+		bool TryHire(bool open, System.Func<Citizen_Civilian, JobPost, bool> suits)
 		{
 			if (seekers.Count == 0)
 				return false;
 			JobPost best = null;
 			Citizen_Civilian chosen = null;
-			float bestScore = 0f;
 			foreach (var post in posts)
 			{
-				if (best != null && post.Priority < best.Priority)
+				if (!post.Place.Ready || (open ? !post.IsOpen : !post.NeedsRelief) || best != null && !ComesBefore(post, best))
 					continue;
-				if (!post.Place.Ready || (open ? !post.IsOpen : !post.NeedsRelief))
+				if (seekers.Find(person => suits(person, post)) is not { } seeker)
 					continue;
-				bool outranks = best != null && post.Priority > best.Priority;
-				float arc = Reach.ArcOf(post.Place);
-				float appeal = JobRules.AppealOf(post.Place);
-				int level = WorkLevel.Of(post.Place);
-				foreach (var seeker in seekers)
-				{
-					if (level < seeker.LeastWork)
-						continue;
-					float score = Score(appeal, seeker.Arc, arc, seeker.Car);
-					if (score <= (outranks ? 0f : bestScore))
-						continue;
-					outranks = false;
-					best = post;
-					chosen = seeker.Person;
-					bestScore = score;
-				}
+				best = post;
+				chosen = seeker;
 			}
 			best?.Hire(chosen);
 			return best != null;
 		}
 
-		/// <summary>How much somebody would like to work there. Zero when no way leads there.</summary>
-		internal static float ScoreOf(Citizen_Civilian person, Building place) =>
-			Score(JobRules.AppealOf(place), Reach.ArcOf(person), Reach.ArcOf(place), PrivateCar.Of(person));
+		// The last worker of a place only leaves it for one that has nobody, unless the player wants that post filled first.
+		static bool WouldCloseForExtraHand(JobPost left, JobPost taken) => taken.Priority <= left.Priority
+			&& left.Place.Staff.Hired == 1 && taken.Place.Staff.AnyoneHired;
 
-		internal static float Score(float appeal, float from, float to, PrivateCar car)
-		{
-			float distance = Reach.Land.Walk(from, to);
-			if (float.IsPositiveInfinity(distance) && car != null)
-				distance = car.Distance(from, to);
-			if (float.IsPositiveInfinity(distance))
-			{
-				if (Reach.Transit is not { } transit || !transit.Connects(from, to))
-					return 0f;
-				distance = JobRules.OverseasDistance;
-			}
-			return JobRules.Score(appeal, distance);
-		}
+		static bool ComesBefore(JobPost post, JobPost other) => post.Priority != other.Priority
+			? post.Priority > other.Priority : WorkLevel.Of(post.Place) > WorkLevel.Of(other.Place);
+
+		static bool CanTake(Citizen_Civilian person, JobPost post) =>
+			person.Wealth.Accepts(post.Place) && Reach.Connected(person, post.Place);
+
+		static bool WouldPayRent(Citizen_Civilian person, JobPost post) =>
+			!person.Wealth.CanPayRent && person.Wealth.PaysRent(post.Place) && Reach.Connected(person, post.Place);
 
 		void BeginExtraShift(JobPost post)
 		{
@@ -195,26 +161,22 @@ namespace Citizens.Jobs
 				post.Dismiss(worker);
 				better.Hire(worker.Person);
 			}
-			else if (worker.Person.HomeBuilding == null || worker.Person.Needs.CanEat(worker.Person))
+			else if (worker.Person.Needs.CanEat(worker.Person))
 				worker.StepOut();
 		}
 
 		JobPost FindBetterPost(JobPost current, Citizen_Civilian person)
 		{
-			var car = PrivateCar.Of(person);
-			int least = person.Wealth.LeastWork;
 			JobPost best = null;
-			float from = Reach.ArcOf(current.Place);
-			float bestScore = JobRules.AppealOf(current.Place) * JobRules.SwitchMargin;
+			int bestLevel = WorkLevel.Of(current.Place);
 			foreach (var post in posts)
 			{
-				if (!post.IsOpen || !post.Place.Ready || post.Priority < current.Priority || WorkLevel.Of(post.Place) < least)
-					continue;
-				float score = Score(JobRules.AppealOf(post.Place), from, Reach.ArcOf(post.Place), car);
-				if (score <= bestScore)
+				int level = WorkLevel.Of(post.Place);
+				if (level <= bestLevel || !post.IsOpen || !post.Place.Ready || post.Priority < current.Priority || !CanTake(person, post)
+					|| WouldCloseForExtraHand(current, post))
 					continue;
 				best = post;
-				bestScore = score;
+				bestLevel = level;
 			}
 			return best;
 		}

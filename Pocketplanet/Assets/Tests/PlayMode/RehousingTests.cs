@@ -36,7 +36,6 @@ namespace PocketPlanet.PlayTests
         static List<GameObject> Residents(Component home) => (List<GameObject>)Get(home, "Inhabitants");
         static Component Person(GameObject resident) => resident.GetComponent("Citizen_Civilian");
         static bool LivesIn(GameObject person, Component home) => ReferenceEquals(Get(Person(person), "HomeBuilding"), home);
-        static bool Homeless(GameObject person) => (Object)Get(Person(person), "HomeBuilding") == null;
 
         static void Free(GameObject person)
         {
@@ -48,21 +47,7 @@ namespace PocketPlanet.PlayTests
         {
             for (float wait = 0; !done() && wait < seconds; wait += Time.unscaledDeltaTime)
                 yield return null;
-            Assert.IsTrue(done(), what + Waiting());
-        }
-
-        static string Waiting()
-        {
-            var text = "";
-            foreach (var seeker in (IEnumerable)Get(Game("Buildings.Rehousing").GetProperty("Current", Any).GetValue(null), "seekers"))
-            {
-                var person = (Component)Get(seeker, "Person");
-                var promised = (Component)Get(seeker, "Promised");
-                text += $"\nfree {Get(seeker, "IsFree")}, {Get(person, "CurrentState")}, {Get(person, "CurrentAction")}, stunned {Get(person, "isStunned")}, " +
-                    $"inside {Get(person, "inBuilding")}, on screen {Call(seeker, "IsVisible", Camera.main)}, site {Get(seeker, "Site")}, " +
-                    $"home {promised}, open {(promised != null ? Get(promised, "IsOperational") : null)}, at {person.transform.position}, home at {(promised != null ? promised.transform.position : default)}";
-            }
-            return text;
+            Assert.IsTrue(done(), what);
         }
 
         // A city with one home, so the test decides how much room there is.
@@ -89,9 +74,9 @@ namespace PocketPlanet.PlayTests
             yield return null;
             var resident = Residents(lost)[0];
             Call(lost, "Kill");
-            Assert.IsTrue(resident != null && Homeless(resident), "Still on the planet");
-            TakeOverCamera();
-            yield return Until(() => LookAway(resident) && LivesIn(resident, other), "Moved");
+            Assert.IsTrue(resident != null && LivesIn(resident, other));
+            yield return null;
+            Assert.IsTrue(resident != null, "Still in the city");
             Assert.AreEqual(1, Residents(other).Count(person => person == resident));
         }
 
@@ -117,26 +102,7 @@ namespace PocketPlanet.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator SomebodyHomelessMayTakeThePlaceKeptForThem()
-        {
-            yield return EmptyCity();
-            var lost = Home(Small);
-            var other = Home(Medium);
-            yield return Until(() => Residents(lost).Count == 1 && Residents(other).Count == 3, "Homes fill");
-            var resident = Residents(lost)[0];
-            Object.Destroy(Residents(other)[0]);
-            yield return null;
-            var rehousing = Game("Buildings.Rehousing").GetProperty("Current", Any).GetValue(null);
-            Call(rehousing, "Displace", Person(resident));
-            Call(rehousing, "Offer", other);
-            Assert.AreEqual(0, Get(other, "Vacancies"), "The place is kept");
-            Assert.IsTrue((bool)Change("TryMove", Person(resident), other, null));
-            Assert.IsTrue(LivesIn(resident, other));
-            Assert.AreEqual(0, Call(rehousing, "PromisedPlaces", other));
-        }
-
-        [UnityTest]
-        public IEnumerator WhoeverMakesRoomLooksForAnotherHome()
+        public IEnumerator WhoeverMakesRoomGetsTheFreeHome()
         {
             yield return EmptyCity();
             var old = Home(Small);
@@ -145,14 +111,30 @@ namespace PocketPlanet.PlayTests
             var resident = Residents(old)[0];
             var partner = Residents(other)[0];
             Assert.IsTrue((bool)Change("TryMove", Person(resident), other, Person(partner)));
-            Assert.IsTrue(LivesIn(resident, other) && Homeless(partner));
+            Assert.IsTrue(LivesIn(resident, other) && LivesIn(partner, old));
             Assert.AreEqual(3, Residents(other).Count);
             CollectionAssert.Contains(Residents(other), resident);
             CollectionAssert.DoesNotContain(Residents(other), partner);
         }
 
         [UnityTest]
-        public IEnumerator HomelessResidentsStayAndGetTheNextNewHome()
+        public IEnumerator WhoeverMakesRoomLeavesWithoutAFreeHome()
+        {
+            yield return EmptyCity();
+            var old = Home(Small);
+            var other = Home(Medium);
+            yield return Until(() => Residents(old).Count == 1 && Residents(other).Count == 3, "Homes fill");
+            var resident = Residents(old)[0];
+            var partner = Residents(other)[0];
+            Call(old, "StartFire");
+            Assert.IsTrue((bool)Change("TryMove", Person(resident), other, Person(partner)));
+            yield return null;
+            Assert.IsTrue(partner == null, "Left the city");
+            Assert.AreEqual(3, Residents(other).Count);
+        }
+
+        [UnityTest]
+        public IEnumerator WithoutAFreeHomeResidentsLeaveAndNewPeopleMoveIntoTheNextHome()
         {
             yield return EmptyCity();
             var lost = Home(Medium);
@@ -160,13 +142,11 @@ namespace PocketPlanet.PlayTests
             yield return Until(() => Residents(lost).Count == 3 && Residents(full).Count == 1, "Homes fill");
             var residents = Residents(lost).ToArray();
             Assert.IsTrue((bool)Call(lost, "TryAbandon"));
-            yield return new WaitForSeconds(2);
-            Assert.IsTrue(residents.All(person => person != null && Homeless(person)), "No room anywhere");
+            yield return null;
+            Assert.IsTrue(residents.All(person => person == null), "They left the city");
             Assert.AreEqual(1, Residents(full).Count);
             var built = Home(Medium);
-            TakeOverCamera();
-            yield return Until(() => LookAway(residents.FirstOrDefault(Homeless)) && residents.All(person => LivesIn(person, built)), "New home goes to the homeless", 40);
-            Assert.AreEqual(3, Residents(built).Count(person => person != null), "Nobody else moved in");
+            yield return Until(() => Residents(built).Count(person => person != null) == 3, "New people move in");
         }
 
         [UnityTest]
@@ -193,7 +173,7 @@ namespace PocketPlanet.PlayTests
         }
 
         [UnityTest]
-        public IEnumerator WhoeverNoLongerFitsLooksForAnotherHome()
+        public IEnumerator NobodyHasToMoveOutOfAHomeThatGetsSmaller()
         {
             yield return EmptyCity();
             var home = Home(Medium);
@@ -205,12 +185,12 @@ namespace PocketPlanet.PlayTests
             Set(Get(home, "Work"), "worked", 1000f);
             yield return null;
             yield return null;
-            Assert.AreEqual(1, people.Count(person => LivesIn(person, home)));
-            Assert.AreEqual(2, people.Count(Homeless));
+            Assert.AreEqual(3, people.Count(person => LivesIn(person, home)));
+            Assert.AreEqual(-2, Get(home, "Vacancies"));
         }
 
         [UnityTest]
-        public IEnumerator OverseasMovesWaitUntilNobodyIsLooking([Values] bool wholePlanet)
+        public IEnumerator WhoeverCantGetToAFreeHomeLeaves()
         {
             yield return EmptyCity();
             var lost = Home(Small);
@@ -227,35 +207,14 @@ namespace PocketPlanet.PlayTests
                 .First(arc => !(bool)Call(land, "SameLand", arc, homeArc) && !(bool)Call(land, "IsSea", arc));
             var coord = Activator.CreateInstance(Game2("PocketPlanet.Planet.PlanetCoord"), far, 0f);
 
-            Free(resident);
-            Call(lost, "Kill");
-            Assert.IsFalse((bool)Get(Person(resident), "isStunned"));
-            TakeOverCamera();
-            Vector3 overseas = Place(frame, coord);
             Object.Destroy(Residents(other)[0]);
-            for (float wait = 0; wait < 3; wait += Time.deltaTime)
-            {
-                Free(resident);
-                resident.transform.position = overseas;
-                Look(overseas);
-                yield return null;
-            }
-            Assert.IsTrue(Homeless(resident), "Stays while in view");
-            Assert.AreEqual(0, Get(other, "Vacancies"), "The place is kept");
-            Call(other, "StartFire");
-            yield return new WaitForSeconds(1);
-            Assert.AreEqual(1, Get(other, "Vacancies"), "A burning home is given up");
-            Call(other, "StopFire");
-            if (wholePlanet)
-                Camera.main.orthographicSize = 31;
-            yield return Until(() =>
-            {
-                Look(wholePlanet ? Vector3.zero : -overseas);
-                if (Homeless(resident))
-                    Free(resident);
-                return LivesIn(resident, other);
-            }, "Moves unseen");
-            Assert.IsTrue((bool)Get(Person(resident), "inBuilding"), "Arrives indoors");
+            yield return null;
+            Free(resident);
+            resident.transform.position = Place(frame, coord);
+            Call(lost, "Kill");
+            yield return null;
+            Assert.IsTrue(resident == null);
+            Assert.AreEqual(1, Get(other, "Vacancies"));
         }
 
         static Type Game2(string name) => AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(name)).First(t => t != null);
@@ -272,32 +231,17 @@ namespace PocketPlanet.PlayTests
             return result is Vector3 place ? (Vector2)place : result;
         }
 
-        // The game keeps returning its own camera to the whole planet, where everyone is on screen.
-        static void TakeOverCamera()
-        {
-            var game = Camera.main;
-            var own = new GameObject("Test camera") { tag = "MainCamera" }.AddComponent<Camera>();
-            own.orthographic = true;
-            own.orthographicSize = 3;
-            game.tag = "Untagged";
-        }
-
-        static bool LookAway(GameObject person)
-        {
-            if (person != null)
-                Look(-person.transform.position);
-            return true;
-        }
-
-        static void Look(Vector3 at) => Camera.main.transform.position = new Vector3(at.x, at.y, -15);
-
         [UnityTest]
         public IEnumerator DemolitionFlingsEveryoneOut()
         {
             yield return EmptyCity();
             var home = Home(Medium);
             var inside = (IList)Get(home, "PeopleInside");
-            yield return Until(() => inside.Count == 3, "Everyone is home");
+            var free = Home(Medium);
+            yield return Until(() => inside.Count == 3 && Residents(free).Count == 3, "Everyone is home");
+            foreach (var resident in Residents(free))
+                Object.Destroy(resident);
+            yield return null;
             var people = inside.Cast<GameObject>().ToArray();
             Call(home, "Kill");
             Assert.IsTrue(people.All(person => !(bool)Get(Person(person), "inBuilding") && person.transform.GetChild(0).gameObject.activeSelf));

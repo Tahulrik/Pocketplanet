@@ -32,7 +32,6 @@ namespace Saving
 				links.Name(person, record);
 				record.Set("arc", Reach.Land.Shore(Reach.ArcOf(person)));
 				links.Refer(record, "home", person.HomeBuilding);
-				links.Refer(record, "site", Rehousing.Current.AwaitedBy(person));
 				looks.Save(person.GetComponent<Citizen>(), record);
 				links.Refer(record, LastWorkplace, person.LastWorkplace);
 				SavedJobs.SaveKept(person, record, links);
@@ -65,6 +64,15 @@ namespace Saving
 			foreach (var record in from.Records.OrderBy(SavedJobs.IsRelief))
 				load.Attempt(() => Employ(record, load.Links));
 			load.Attempt(KeepOldHappiness);
+			load.Attempt(SettleHomeless);
+		}
+
+		// Older saves hold people without a home.
+		static void SettleHomeless()
+		{
+			foreach (var person in WorldObjects.People.OfType<Citizen_Civilian>().ToArray())
+				if (person != null && person.HomeBuilding == null)
+					Rehousing.FindHomeOrLeave(person);
 		}
 
 		static void KeepOldHappiness()
@@ -85,8 +93,6 @@ namespace Saving
 			person.Load(record);
 			person.LastWorkplace = links.Find<Building>(record, LastWorkplace);
 			SavedJobs.LoadKept(person, record, links);
-			if (person.HomeBuilding == null)
-				Rehousing.Current.LetWait(person, links.Find<Building_ConstructionSite>(record, "site"));
 		}
 
 		static void Employ(SavedValues record, SavedLinks links)

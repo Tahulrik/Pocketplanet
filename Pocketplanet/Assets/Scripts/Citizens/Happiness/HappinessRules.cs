@@ -18,6 +18,8 @@ namespace Citizens
 		internal const int Robbed = 10;
 		internal const int LostHome = 15;
 		internal const int LostJob = 5;
+		/// <summary>Lasts for as long as somebody can't pay the rent, or lives in a worse home than the one they lost.</summary>
+		internal const int HomeTrouble = 40;
 
 		/// <summary>A lasting problem that was gone for this long counts again when it comes back.</summary>
 		internal const float SecondsToGetOverIt = 120f;

@@ -110,7 +110,7 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator ShelteredResident_WaitsForTheWayOut_AndPrefersAHomeOnTheSameLand()
+		public IEnumerator ShelteredResident_GetsAHomeOnTheSameLand_AndWaitsForTheWayOut()
 		{
 			yield return PlaceHome(Middle(There));
 			Set(Made, "MaxInhabitants", 50);
@@ -123,18 +123,16 @@ namespace PocketPlanet.PlayTests
 			var visit = Make("SeekShelter", person, District("Entrances"), Frame, Made, bunker);
 			Set(person, "CurrentAction", visit);
 			yield return Until(() => Get<bool>(visit, "Inside"), 10);
-			Call(Home, "RemoveCitizens");
-			Object.Destroy(Home.gameObject);
-			yield return new WaitForSeconds(3);
-			Assert.IsTrue(Get<bool>(visit, "Inside"));
-			Assert.IsTrue(Get<Component>(person, "HomeBuilding") == null);
 			yield return PlaceHome(Middle(Here) + 3);
 			var near = Made;
 			Set(near, "MaxInhabitants", 50);
-			yield return new WaitForSeconds(3);
-			Call(District("Emergency"), "AllClear");
-			yield return Until(() => Get<Component>(person, "HomeBuilding") != null, 60);
+			Call(Home, "RemoveCitizens");
+			Object.Destroy(Home.gameObject);
 			Assert.AreSame(near, Get<Component>(person, "HomeBuilding"));
+			yield return new WaitForSeconds(3);
+			Assert.IsTrue(Get<bool>(visit, "Inside"));
+			Call(District("Emergency"), "AllClear");
+			yield return Until(() => !Get<bool>(visit, "Inside"), 60);
 		}
 
 		[UnityTest]

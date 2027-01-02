@@ -61,8 +61,6 @@ namespace Buildings
 
 		void Advance(Building building, float seconds, bool recovers)
 		{
-			if (building is Building_Normal_Residence home)
-				home.FollowResidents();
 			if (fixedPoints == null)
 				building.Wealth.Follow(WealthStanding.Of(building) is { } level ? WealthStanding.PointsOf(level)
 					: Average ?? CityScale.Start, seconds, recovers);

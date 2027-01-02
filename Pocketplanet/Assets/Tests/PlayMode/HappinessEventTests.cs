@@ -146,17 +146,16 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator LosingAHome_CostsFifteen_AndANewOneGivesTen()
+		public IEnumerator LosingAHome_CostsFifteen_AndTheNewOneGivesTen()
 		{
 			Component person = null;
 			yield return Resident(found => person = found);
+			yield return PlaceHome(Middle(Here) + 3);
+			Set(Made, "MaxInhabitants", 50);
 			Become(person, 10);
 			Call(Home, "Kill");
-			Assert.AreEqual(-5, Happiness(person), "Demolished, so nobody saw a disaster");
-			LetGo(person);
-			yield return PlaceHome(Middle(Here) + 3);
-			yield return Until(() => Get<Component>(person, "HomeBuilding") == Made, 60);
-			Assert.AreEqual(5, Happiness(person));
+			Assert.AreSame(Made, Get<Component>(person, "HomeBuilding"));
+			Assert.AreEqual(5, Happiness(person), "Demolished, so nobody saw a disaster");
 		}
 
 		[UnityTest]

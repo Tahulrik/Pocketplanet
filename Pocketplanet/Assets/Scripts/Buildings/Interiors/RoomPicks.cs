@@ -36,7 +36,6 @@ namespace Buildings
 		}
 
 		public void Plan(RoomPick pick) => next = pick;
-		public void DropPlan() => next = null;
 
 		/// <summary>Makes the pick for a new level, and returns it. Loading repeats the upgrades, whose picks are known then.</summary>
 		public RoomPick? Reach(int level, RoomPick usual)
@@ -48,13 +47,6 @@ namespace Buildings
 			while (made.Count < level - 1)
 				made.Add(pick);
 			return pick;
-		}
-
-		/// <summary>Takes away the picks of the levels above this one.</summary>
-		public void FallTo(int level)
-		{
-			if (made.Count > level - 1)
-				made.RemoveRange(level - 1, made.Count - (level - 1));
 		}
 
 		public IEnumerable<int> Write()

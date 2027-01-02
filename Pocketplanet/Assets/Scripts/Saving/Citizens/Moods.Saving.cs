@@ -10,6 +10,7 @@ namespace Citizens
 		const string SavedBuffs = "buffs";
 		const string SavedSetbacks = "setbacks";
 		const string FromBudget = "fromBudget";
+		const string FromHome = "homeTrouble";
 		const string StarLeft = "spaceLeft";
 
 		OldMood old;
@@ -20,6 +21,7 @@ namespace Citizens
 			to.Set(SavedBuffs, Buffs.Write());
 			to.Set(SavedSetbacks, Setbacks);
 			to.Set(FromBudget, Budget);
+			to.Set(FromHome, (int)HomeTrouble);
 			if (IsBackFromSpace)
 				to.Set(StarLeft, starUntil - Time.time);
 			life?.Save(to);
@@ -30,6 +32,7 @@ namespace Citizens
 			MeetLife();
 			life?.Load(from);
 			Budget = from.Whole(FromBudget);
+			HomeTrouble = (HomeTrouble)from.Whole(FromHome);
 			Setbacks = from.Whole(SavedSetbacks);
 			if (from.Has(SavedBuffs))
 				Buffs.Read(from.Text(SavedBuffs));

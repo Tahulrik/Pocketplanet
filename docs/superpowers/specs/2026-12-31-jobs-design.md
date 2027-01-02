@@ -8,7 +8,7 @@ Status: rules decided by Ulrik on 2026-12-31. Entries marked *default* are choic
 - Shops and similar buildings need an employee to be open. A sign hangs on the door when nobody is there to work.
 - A worker is occupied for a full day. Then someone else takes over, so the building is always staffed. With nobody to take over, the worker stays and gets unhappier.
 - People must be able to get to work. Whoever no longer can, for example because a subway station is gone, loses the job.
-- Distance doesn't rule a job out, but the closest and most valuable work comes first.
+- Distance doesn't matter for a job. Ulrik on 2027-01-02: "Job distance should not be calculated, as long as they can reach it." Work on a higher level comes first.
 - Better upgraded buildings give their workers more wealth.
 - A shop is closed without an active factory for its goods in range. Its worker earns nothing meanwhile. Factories are planned, not built.
 
@@ -17,8 +17,8 @@ Status: rules decided by Ulrik on 2026-12-31. Entries marked *default* are choic
 - Employers: shops, restaurants and banks with one post, emergency stations with `MaxWorkers` posts. *Default:* power and water plants, silos, subway stations, terminals and resorts run without staff. An unstaffed plant would black out the homes that its workers come from.
 - *Default:* a work day is 180 seconds. Each extra shift costs 10 happiness, up to 30. It ends when they are relieved. After work someone rests 60 seconds before the next job.
 - Once a shift is over, a rested jobless citizen is hired as relief and walks or rides in. The old worker leaves when the relief arrives. If nobody can be found, the extra shift begins at once, and the search goes on. Open posts are filled before tired workers are relieved. Otherwise one spare citizen would only ever replace others.
-- *Default:* a worker nobody relieves moves to an open post that scores at least a quarter better. Without this, a fire station built in a fully employed city would never get anyone.
-- Hiring picks the pair of open post and jobless citizen with the highest score: pay divided by (1 + distance / 12). Distance is the walk from where they are now. Another connected continent counts as 48, once around the planet.
+- *Default:* a worker nobody relieves moves to an open post on a higher level. Without this, a fire station built in a fully employed city would never get anyone. The last worker of a place only leaves for one that has nobody yet, or the extra hands of a better shop would close the others.
+- Hiring takes the open post with the highest priority, then the highest level, and the first jobless citizen with a way to get there.
 - *Default:* pay is 20 money per shift, 40 at an emergency station, plus half of that for each upgrade step. Steps: shop branches, room levels above the first, a station's core upgrade. It is paid continuously while the building does business and comes from the city, not from the till. Building wealth is not an upgrade the player buys, so it doesn't count.
 - The job is lost when the building is gone, abandoned, or unreachable for 30 seconds from where the worker is. Someone who is cut off from home while at work keeps the job and can afterwards only find work on that side. Existing connections decide, not a temporary traffic stop.
 - A worker keeps the post while fainted, in hospital or in a shelter. The post is empty meanwhile.
@@ -34,7 +34,7 @@ Status: rules decided by Ulrik on 2026-12-31. Entries marked *default* are choic
 - `Staff`: the posts of one building, held by `Building.Staff`, null for buildings that employ nobody. `Building.Posts` says how many.
 - `JobPost`: worker, relief, seconds worked, extra shifts. `Citizen_Civilian.Job` points back to it, for a relief too.
 - `WorkVisit`: a `BuildingVisit` without a time limit. `Citizen_Civilian.GetNewTask` starts it after errands. `BuildingVisit` gets a virtual `CanStay`, today's check by default.
-- `JobRules`: all numbers, pay and score.
+- `JobRules`: all numbers.
 - `GoodsSupply`: shops ask it whether their goods are covered. The [factory](2026-12-31-factory-design.md) registers as `IGoodsSource`. *Default:* a kind of goods needs a factory only while some factory makes it, running or not. Applied strictly, every shop would close until the city has a factory for each kind. `Required` switches to the strict rule.
 - `Building_Normal_Service.Trading`: `Open`, staffed and supplied. Customers use it. `Open` keeps its meaning for upgrades and budget events.
 - `VacancySign`: the sign on the door, placed from `FacadeMap.Door`.

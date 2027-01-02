@@ -39,7 +39,7 @@ namespace Buildings
 
 		void Board(GameObject visitor)
 		{
-			if (visitor.GetComponent<CitizenBehaviour>().CurrentAction is not AttractionTrip trip)
+			if (!visitor.TryGetComponent(out CitizenBehaviour person) || person.CurrentAction is not AttractionTrip trip)
 				return;
 			int first = Random.Range(0, rides.Length);
 			for (int i = 0; i < rides.Length; i++)

@@ -32,7 +32,7 @@ public class CitizenActionProvider : IContextActionProvider
 		{
 			return $"{citizen.stats.CurrentStatus} · {civilian.Wealth.Describe()}\n{citizen.CurrentState} · " +
 				$"{ShopReport.Meals(civilian)} · {(civilian.Car is { } car ? $"Car {car.Whereabouts}" : "No car")}\n" +
-				$"Happiness {CityScale.Signed(citizen.mood.Happiness)}{(citizen.HomeBuilding == null ? " · No home" : "")}{HappinessReport.Of(citizen.mood)}{Citizens.Jobs.StaffReport.Of(civilian)}" +
+				$"Happiness {CityScale.Signed(citizen.mood.Happiness)}{HappinessReport.Of(citizen.mood)}{Citizens.Jobs.StaffReport.Of(civilian)}" +
 				(citizen.CurrentAction is SeekShelter { Inside: true } stay ? $"\nSheltered{(stay.IsOutOfFood ? " · No food left" : "")}" : "") +
 				(citizen.mood.IsBackFromSpace ? "\nBack from space" : "");
 		}

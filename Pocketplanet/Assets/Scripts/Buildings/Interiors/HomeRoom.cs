@@ -5,7 +5,7 @@ namespace Buildings
 {
 	public enum RoomKind { Bedroom, Study, LivingRoom, Kitchen }
 
-	/// <summary>A room that adds what the player picked for each of its levels, as far as the people living there are wealthy enough.</summary>
+	/// <summary>A room that adds what the player picked for each of its levels.</summary>
 	public sealed class HomeRoom : InteriorRoom, IPickRoom
 	{
 		static readonly RoomPick[] choices = { RoomPick.People, RoomPick.Happiness };
@@ -39,34 +39,11 @@ namespace Buildings
 			return true;
 		}
 
-		/// <summary>People who got poorer lose what their level doesn't allow any more, for good.</summary>
-		internal void Drop(int wealth)
-		{
-			int highest = HighestFor(wealth);
-			if (IsUnderConstruction && Level >= highest)
-			{
-				StopWork();
-				Picks.DropPlan();
-				PayBack(GameHandler.Instance);
-			}
-			if (Level <= highest)
-				return;
-			Level = highest;
-			Picks.FallTo(Level);
-		}
-
 		// A save from before the picks gets what suits the room.
 		protected override void ApplyUpgrade()
 		{
 			if (Picks.Reach(Level, UsualPick) == RoomPick.People && Home != null)
 				Home.Welcome();
-		}
-
-		// It was theirs already, so it comes back even when the vaults are full.
-		static void PayBack(GameHandler game)
-		{
-			if (!game.UnlimitedFunds)
-				game.AddGamePoints(Price);
 		}
 	}
 }

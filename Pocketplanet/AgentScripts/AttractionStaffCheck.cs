@@ -95,18 +95,18 @@ public static class AttractionStaffCheck
     // Moves somebody who can get there from another job, as the player would.
     static void Send(Building place)
     {
-        var score = typeof(Building).Assembly.GetType("Citizens.Jobs.LabourMarket").GetMethod("ScoreOf", Any);
+        var connected = typeof(Building).Assembly.GetType("Citizens.Reach").GetMethod("Connected", Any);
         var homes = (System.Func<float, bool>)typeof(Building).Assembly.GetType("BuildingArrival").GetMethod("ResidentsReach", Any).Invoke(null, null);
         var arc = typeof(Building).Assembly.GetType("Citizens.Reach").GetMethod("ArcOf", Any);
         foreach (var each in Object.FindObjectsByType<AttractionBuilding>())
             Say($"{each.name} stands where residents get to: {homes((float)arc.Invoke(null, new object[] { each }))}");
-        float Of(Citizen_Civilian person) => (float)score.Invoke(null, new object[] { person, place });
+        bool CanCome(Citizen_Civilian person) => (bool)connected.Invoke(null, new object[] { person, place });
         var people = Object.FindObjectsByType<Citizen_Civilian>(FindObjectsInactive.Include).Where(person => person.HomeBuilding != null).ToList();
         foreach (var each in Object.FindObjectsByType<AttractionBuilding>())
-            Say($"{each.name}: {people.Count(person => (float)score.Invoke(null, new object[] { person, each }) > 0)} of {people.Count} people can get there");
+            Say($"{each.name}: {people.Count(person => (bool)connected.Invoke(null, new object[] { person, each }))} of {people.Count} people can get there");
         Say($"without a job {people.Count(person => Get(person, "Job") == null)}");
         // Nobody lives on the casino's island in this level, so somebody is brought over.
-        var chosen = people.Where(person => Get(person, "Job") == null).OrderByDescending(Of).First();
+        var chosen = people.Where(person => Get(person, "Job") == null).OrderByDescending(CanCome).First();
         chosen.CurrentAction?.StopAction();
         chosen.transform.position = place.transform.position;
         Say($"{chosen.name} had job {Get(Get(chosen, "Job"), "Place")}, kept: " + Post(place).GetType().GetMethod("TryKeep", Any).Invoke(Post(place), new object[] { chosen }));

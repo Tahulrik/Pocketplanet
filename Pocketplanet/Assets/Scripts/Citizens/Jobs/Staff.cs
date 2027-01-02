@@ -25,14 +25,18 @@ namespace Citizens.Jobs
 			}
 		}
 
-		public bool AnyoneHired
+		public bool AnyoneHired => Hired > 0;
+
+		/// <summary>How many posts have a worker, also while they are on their way.</summary>
+		public int Hired
 		{
 			get
 			{
+				int hired = 0;
 				foreach (var post in posts)
 					if (post.Worker != null)
-						return true;
-				return false;
+						hired++;
+				return hired;
 			}
 		}
 
@@ -45,6 +49,18 @@ namespace Citizens.Jobs
 					if (!post.IsClosed)
 						return false;
 				return posts.Count > 0;
+			}
+		}
+
+		/// <summary>Whether somebody without a fixed post can come back here. The player can close every post or give it to others.</summary>
+		public bool HasRoomForReturn
+		{
+			get
+			{
+				foreach (var post in posts)
+					if (post.HasRoom)
+						return true;
+				return posts.Count == 0;
 			}
 		}
 
