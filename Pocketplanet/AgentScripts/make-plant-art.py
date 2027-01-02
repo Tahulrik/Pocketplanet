@@ -12,9 +12,6 @@ IRON = (MIST, STEEL, SLATE)
 CONCRETE = ((238, 240, 232), (208, 216, 214), (160, 174, 180))
 TANK = (BLUE[1], BLUE[0], BLUE[2])
 RED, RED_DARK, TEAL, WINE = (234, 86, 79), (180, 72, 67), (29, 138, 135), (145, 61, 77)
-BOLT = ("......#######.", ".....#######..", "....#######...", "....#######...", "...#######....", "...#######....", "..#######.....",
-    ".#############", "..############", "......#######.", ".....#######..", ".....######...", "....#####.....", "....####......", "...###........",
-    "...##.........", "..#...........")
 DROP = ("......##......", "......##......", ".....####.....", ".....####.....", "....######....", "....######....", "...########...",
     "..OOOOOOOOOO..", ".OOWWWOOOOOOO.", ".OOWWWOOOOOOO.", ".OOWWWOOOOOOO.", ".OOOOOOOOOOOO.", ".OOOOOOOOOOOO.", "...OOOOOOOO...", "...OOOOOOOO...")
 
@@ -86,7 +83,7 @@ def sign(front, lines, colours, x=20, y=27):
     front.stamp(x + 3, y + 2, lines, colours)
 
 def power_sign(front):
-    sign(front, BOLT, {"#": AMBER})
+    sign(front, POWER_BOLT, {"#": AMBER})
 
 def water_sign(front, *at):
     sign(front, DROP, {"#": BLUE[1], "O": BLUE[0], "W": CREAM}, *at)

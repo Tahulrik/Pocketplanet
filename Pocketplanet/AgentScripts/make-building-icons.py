@@ -2,7 +2,7 @@
 # from the top left, a dark outline and around it a light rim that keeps the shape clear of the dark cards.
 import sys
 sys.dont_write_bytecode = True
-art = __import__("make-plot-art")
+from blockwork import POWER_BOLT, art
 
 SIZE, SCALE, SIGN_SCALE = 24, 4, 3
 INK, CREAM, SHADE, WHITE = (35, 44, 72), (255, 246, 216), (221, 202, 166), (255, 255, 255)
@@ -309,16 +309,7 @@ def resort(c):
     c.polygon([(15, 17), (20, 17), (20, 19), (15, 19)], GREEN)
 
 def power(c):
-    c.rect(7, 2, 12, 3, WHITE)
-    c.rect(10, 1, 16, 2, WHITE)
-    c.polygon([(6, 5), (18, 5), (17, 11), (20, 22), (4, 22), (7, 11)], SILVER)
-    c.polygon([(15, 5), (18, 5), (17, 11), (20, 22), (16, 22), (14, 11)], STEEL)
-    c.rect(6, 5, 17, 5, SLATE)
-    c.grid(8, 8, ("....###", "...###.", "..###..", ".###...", "#######", "...###.", "..###..", ".###...", ".##....", ".#....."), {"#": GOLD})
-    for x, y in [place for place, colour in c.pixels.items() if colour == GOLD]:
-        for place in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-            if c.pixels.get(place) in (SILVER, STEEL):
-                c.pixels[place] = INK
+    c.grid(4, 3, POWER_BOLT, {"#": GOLD})
 
 def water(c):
     c.disc(12, 14.5, 7.4, BLUE)

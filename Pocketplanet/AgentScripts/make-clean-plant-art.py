@@ -15,9 +15,6 @@ ROCK, ROCK_LIGHT, ROCK_DARK, CRACK = (134, 142, 152), (172, 180, 184), (100, 108
 WATER, FOAM, DEEP = (76, 158, 208), (202, 240, 248), (46, 112, 170)
 WOOD, WOOD_LIGHT, WOOD_DARK = (172, 112, 68), (212, 152, 96), (120, 74, 54)
 RED = (200, 72, 62)
-BIG_BOLT = ("......IIIIIII.", ".....IIIIIII..", "....IIIIIII...", "....IIIIIII...", "...IIIIIII....", "...IIIIIII....", "..IIIIIII.....",
-    ".IIIIIIIIIIIII", "..IIIIIIIIIIII", "......IIIIIII.", ".....IIIIIII..", ".....IIIIII...", "....IIIII.....", "....IIII......", "...III........",
-    "...II.........", "..I...........")
 BIG_DROP = ("......DD......", "......DD......", ".....DDDD.....", ".....DDDD.....", "....DDDDDD....", "....DDDDDD....", "...DDDDDDDD...",
     "..OOOOOOOOOO..", ".OOWWWOOOOOOO.", ".OOWWWOOOOOOO.", ".OOWWWOOOOOOO.", ".OOOOOOOOOOOO.", ".OOOOOOOOOOOO.", "...OOOOOOOO...", "...OOOOOOOO...")
 
@@ -112,7 +109,7 @@ def solar_farm():
             front.block(leg + 1, 30, 1, 12, STEEL)
     for spot in ROOF_PANELS:
         panel(front, *spot)
-    house(front, 32, SUN_WALL, TEAL, BIG_BOLT, {"I": AMBER})
+    house(front, 32, SUN_WALL, TEAL, POWER_BOLT, {"#": AMBER})
     for x in (2,18,93,110):
         shrub(front,x,3,12)
     for x in (32,88):
@@ -152,7 +149,7 @@ def wind_farm():
     footing(front, 88, 32)
     shrub(front, 22)
     shrub(front, 92)
-    house(front, 30, WIND_WALL, GREEN, BIG_BOLT, {"I": AMBER})
+    house(front, 30, WIND_WALL, GREEN, POWER_BOLT, {"#": AMBER})
     for x in (30,86):
         front.box(x,3,4,26,CREAM)
     for x in (32,72):
