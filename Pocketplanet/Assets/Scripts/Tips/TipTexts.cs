@@ -37,7 +37,7 @@ internal static class TipTexts
 			"He is out to ruin your hero's day, and the two will settle it in a duel. Luckily somebody brave already lives here, or nobody could stand up to him!"),
 		TipKind.Hideout => Answered("A secret address", "Police", handled,
 			"Criminals have taken over a room, and the people who live or work in there join them. Give police within range a level 3 Dispatch room, then tap this building and pay 1 point to clear it out.",
-			"Crooks are recruiting behind this door. Your officers have the Radio room they need for a raid, so select the building and send them in. Excellent preparation!"),
+			"Crooks are recruiting behind this door. Your police have the level 3 Dispatch room that a raid takes, so select the building and send them in. Excellent preparation!"),
 		TipKind.Guest => Answered("A famous face", "Attraction", handled,
 			"Your guest suite has its first celebrity, who stays for a few minutes. Every one of them has a different effect on town, so tap them and pick Info. Attractions would keep them around longer.",
 			"A star has checked in at your resort! Most bring a talent and a few cause trouble, which Info tells you when you tap them. Your attractions give them a reason to stay longer. What a wonderful host!"),

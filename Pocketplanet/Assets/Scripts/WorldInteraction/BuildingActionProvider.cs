@@ -31,7 +31,7 @@ public class BuildingActionProvider : IContextActionProvider
 			{
 				if (!site.Clear())
 				{
-					menu.ShowInfo("Needs 1 point and a free police crew in range with Dispatch level 3.");
+					menu.ShowInfo("Needs 1 point and a free police crew in range with a level 3 Dispatch room.");
 					return;
 				}
 				menu.Close();
@@ -39,7 +39,7 @@ public class BuildingActionProvider : IContextActionProvider
 			},
 				UpgradePrice.Label(CriminalHideout.OperationPrice), closesMenu: false, icon: BuildingIcons.Load("Police"),
 				availableWhen: () => site.Active)
-				.AskFirst($"Special operation · {site.Name}\nNeeds a free police crew with a Radio room in range.\nStop recruitment and remove protection?");
+				.AskFirst($"Special operation · {site.Name}\nNeeds a free police crew in range with a level 3 Dispatch room.\nStop recruitment and remove protection?");
 		if (building is AlienShip { Hostile: false } ship)
 			yield return new ContextAction("Follow UFO", _ => CameraRig.Controller.Follow(ship.Facade.transform),
 				icon: ActionIcons.Follow, availableWhen: () => ship != null && ship.Ready);

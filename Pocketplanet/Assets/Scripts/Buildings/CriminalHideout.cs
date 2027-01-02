@@ -39,7 +39,7 @@ namespace Buildings
 				return null;
 			var site = Establish(chosen, Random.Range(0, chosen.InteriorRooms.Count));
 			EventJingles.Play(family ? Jingle.FamilyHideout : Jingle.CriminalDen);
-			ArrivalNotice.Show(chosen, site.Name, "Tap to locate. Police need a Radio room.");
+			ArrivalNotice.Show(chosen, site.Name, "Tap to locate. Police need Dispatch level 3.");
 			Appeared?.Invoke(site);
 			return site.Name;
 		}
