@@ -2,6 +2,10 @@
 
 The Unity project is in `Pocketplanet/`. See [CLAUDE.md](CLAUDE.md) for editor commands and gesture checks.
 
+## Completing a task
+
+Merge completed work into `Development` and push it before reporting the task done. Verify that `origin/Development` contains the commit and all required files. Keep unrelated work separate. Remove clean temporary worktrees created for the task once the merge is verified. If a merge or push is blocked, report the blocker and where the work is saved.
+
 ## Building art
 
 Use the [building-art skill](.agents/skills/building-art/SKILL.md) when adding or changing buildings and their upgrades. Give each nonresidential building a pictogram mounted on the building. Leave homes unsigned. Show both wealth and happiness, including on windowless buildings and in underground rooms. Only show people who are actually there.
