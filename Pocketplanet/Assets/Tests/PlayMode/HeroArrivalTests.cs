@@ -11,16 +11,23 @@ namespace PocketPlanet.PlayTests
 {
 	public class HeroArrivalTests : TownTest
 	{
-		static readonly DateTime FirstDay = new(2027, 1, 30);
-
-		static int DaysNeeded => Get<int>(GameType("HeroRules"), "Days");
+		static float Threshold => Get<float>(GameType("HeroRules"), "Happiness");
 		static int Heroes => Object.FindObjectsByType(GameType("HeroIdentity")).Length;
 		Component Arrival => Game.GetComponent(GameType("HeroArrival"));
+		object Mood => Get<object>(Game, "Mood");
 
-		void CountDays(int from, int count)
+		void CheckAt(float happiness)
 		{
-			for (int day = from; day < from + count; day++)
-				Call(Arrival, "CountDay", FirstDay.AddDays(day));
+			Set(Mood, "average", happiness);
+			Call(Arrival, "Check");
+		}
+
+		IEnumerator OneManAndOneWoman()
+		{
+			yield return StreetOfHomes();
+			var people = People("Citizen_Civilian");
+			for (int i = 0; i < people.Length; i++)
+				Set(people[i].GetComponent(GameType("Citizen")), "gender", Enum.ToObject(GameType("Citizen+Gender"), i % 2));
 		}
 
 		static void GodMode(bool on) => GameType("GodMode").GetProperty("Enabled", Members).SetValue(null, on);
@@ -42,58 +49,46 @@ namespace PocketPlanet.PlayTests
 			}
 		}
 
-		[TestCase(20, 80f, 75f, true)]
-		[TestCase(19, 100f, 100f, false)]
-		[TestCase(50, 79f, 100f, false)]
-		[TestCase(50, 100f, 74f, false)]
-		public void ACity_HasToBeBigHappyAndWealthy(int buildings, float happiness, float wealth, bool enough) =>
-			Assert.AreEqual(enough, Call(GameType("HeroRules"), "AreMet", buildings, happiness, wealth));
-
 		[UnityTest]
-		public IEnumerator HeComesOnTheLastDay_AndOnlyOnce()
+		public IEnumerator HappinessAloneBringsBothHeroes_AndOnlyOnce()
 		{
-			CountDays(0, DaysNeeded - 1);
+			yield return OneManAndOneWoman();
+			CheckAt(Threshold - 1f);
 			Assert.AreEqual(0, Heroes);
-			CountDays(DaysNeeded - 1, 1);
-			yield return null;
-			Assert.AreEqual(1, Heroes);
+			CheckAt(Threshold);
+			Assert.AreEqual(2, Heroes);
+			CheckAt(Threshold);
+			Assert.AreEqual(2, Heroes);
 		}
 
 		[UnityTest]
-		public IEnumerator OneDay_CountsOnce()
+		public IEnumerator CheatsEarnNothing()
 		{
-			for (int i = 0; i < DaysNeeded * 2; i++)
-				CountDays(0, 1);
-			yield return null;
+			yield return OneManAndOneWoman();
+			GodMode(true);
+			CheckAt(100f);
+			GodMode(false);
+			var level = Mood.GetType().GetProperty("Fixed", Members);
+			level.SetValue(Mood, 100);
+			CheckAt(100f);
+			level.SetValue(Mood, null);
 			Assert.AreEqual(0, Heroes);
 		}
 
 		[UnityTest]
-		public IEnumerator ASkippedDay_CountsAgainOnTheSameDate()
+		public IEnumerator ACityThatEarnedThem_GetsThemBack_HoweverUnhappyItIs()
 		{
-			for (int i = 0; i < DaysNeeded; i++)
-			{
-				Assert.AreEqual(0, Heroes);
-				Call(Arrival, "BeginDay");
-				CountDays(0, 1);
-			}
-			yield return null;
-			Assert.AreEqual(1, Heroes);
-		}
-
-		[UnityTest]
-		public IEnumerator ACityThatEarnedHim_GetsHimBack()
-		{
-			CountDays(0, DaysNeeded);
+			yield return OneManAndOneWoman();
+			CheckAt(Threshold);
 			var saved = Make("Saving.SavedValues");
 			Call(Arrival, "Save", saved);
 			foreach (Component hero in Object.FindObjectsByType(GameType("HeroIdentity")))
 				Object.Destroy(hero);
 			yield return null;
 			Assert.AreEqual(0, Heroes);
+			Set(Mood, "average", -50f);
 			Call(Arrival, "Load", saved);
-			yield return null;
-			Assert.AreEqual(1, Heroes);
+			Assert.AreEqual(2, Heroes);
 		}
 
 		[UnityTest]
@@ -210,13 +205,12 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator GrantingAHeroDoesNotAdvanceTheEarnedReward()
+		public IEnumerator GrantingAHeroEarnsNothing()
 		{
 			Assert.IsNotNull(Call(GameType("HeroIdentity"), "Choose"));
-			CountDays(0, DaysNeeded - 1);
+			CheckAt(Threshold - 1f);
 			var saved = Make("Saving.SavedValues");
 			Call(Arrival, "Save", saved);
-			Assert.AreEqual(DaysNeeded - 1, Call(saved, "Whole", "days", 0));
 			Assert.IsFalse((bool)Call(saved, "Flag", "earned"));
 			yield return null;
 		}

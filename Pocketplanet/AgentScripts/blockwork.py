@@ -10,6 +10,9 @@ INK, NIGHT, SLATE, STEEL, MIST = (41, 52, 81), (53, 71, 105), (82, 103, 136), (1
 CREAM, SHADE, AMBER, PALE = (255, 246, 216), (206, 185, 166), (255, 190, 74), (255, 229, 149)
 COOL = {"K": (66, 119, 152), "M": (54, 87, 119), "O": (119, 201, 214), "P": (202, 246, 238), "Q": (171, 230, 223)}
 WARM = {"K": (237, 146, 82), "M": (186, 102, 68), "O": AMBER, "P": CREAM, "Q": PALE}
+POWER_BOLT = ("......#######.", ".....#######..", "....#######...", "....#######...", "...#######....", "...#######....", "..#######.....",
+    ".#############", "..############", "......#######.", ".....#######..", ".....######...", "....#####.....", "....####......", "...###........",
+    "...##.........", "..#...........")
 WINDOW = ("AAAAAAAAAAAA", "AKKKKKHKKKKA", "AMMMMMHMMMMA", "HHHHHHHHHHHH", "AKOOPPHOOOOA", "AKOPPOHOOOOA", "AKPPQQHQQQQA", "AKQQQQHQQQQA",
     "AKQQQQHQQQQA", "AAAAAAAAAAAA")
 DOOR = ("AAAAAAAAAAAAAA", "AAAAAAAAAAAAAA", "AAKKKKKKKKKKAA", "AAMMMMMMMMMMAA", "AAKOOOPPOOOOAA", "AAKOOPPOOOOOAA", "AAKOPPOOOOOOAA",

@@ -1,28 +1,23 @@
-using System;
-using System.Linq;
+using System.Collections.Generic;
 using Buildings;
 using Citizens;
-using PocketPlanet.Planet;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
-/// <summary>Brings Blockman to a city that has done very well for long enough. He is the greatest reward in the game.</summary>
+/// <summary>Brings Blockman and Blockwoman to a city that is happy enough. They are the greatest reward in the game.</summary>
 internal sealed class HeroArrival : MonoBehaviour
 {
-
     /// <summary>Tests switch it off, so that nobody turns up in the middle of one.</summary>
     internal static bool IsOn { get; set; } = true;
 
-    readonly HeroProgress progress = new();
     float untilCheck = HeroRules.CheckSeconds;
+    bool earned;
     CityMood mood;
     WealthGrowth wealth;
 
     // What the debug menu pretends is not an achievement.
     bool IsPretending => GodMode.Enabled || GodMode.ProtectCity || mood.Fixed.HasValue || wealth.Fixed.HasValue;
 
-    bool IsFlourishing => !IsPretending && mood.IsKnown && wealth.Average is { } average
-        && HeroRules.AreMet(wealth.Buildings.Count(building => building != null && building.Ready), mood.Average, average);
+    bool IsHappy => !IsPretending && mood.IsKnown && mood.Average >= HeroRules.Happiness;
 
     bool IsWatching => IsOn && !Saving.CitySaver.IsLoading && !CityInterior.IsOpen;
 
@@ -36,47 +31,39 @@ internal sealed class HeroArrival : MonoBehaviour
     {
         if (!IsWatching)
             return;
+        // The average still holds a pretended happiness for a moment after it is released.
+        if (!earned && IsPretending)
+            untilCheck = HeroRules.CheckSeconds;
         untilCheck -= Time.deltaTime;
         if (untilCheck > 0f)
             return;
         untilCheck += HeroRules.CheckSeconds;
-        if (progress.Heroes < 2)
-            Check();
+        Check();
+    }
+
+    internal void Check()
+    {
+        earned |= IsHappy;
         EnsureHeroes();
     }
 
-    /// <summary>A day skipped in the debug menu can count like a real one, at once or at a later check.</summary>
-    internal void BeginDay()
-    {
-        progress.BeginDay();
-        if (IsWatching)
-            Check();
-    }
-
-    void Check()
-    {
-        if (IsFlourishing)
-            CountDay(DateTime.Today);
-    }
-
-    internal void CountDay(DateTime today)
-    {
-        progress.Count(today);
-        EnsureHeroes();
-    }
-
-    internal void Save(Saving.SavedValues to) => progress.Save(to);
+    internal void Save(Saving.SavedValues to) => to.Set("earned", earned);
 
     internal void Load(Saving.SavedValues from)
     {
-        progress.Load(from);
+        earned = from.Flag("earned");
         EnsureHeroes();
     }
 
     void EnsureHeroes()
     {
-        while (HeroIdentity.Count < progress.Heroes && HeroIdentity.Choose() is { } hero)
-            if (!Saving.CitySaver.IsLoading)
-                ArrivalNotice.Show(null, hero.Title + " is among us", "Watch who changes during a disaster");
+        if (!earned)
+            return;
+        var arrived = new List<HeroIdentity>();
+        while (HeroIdentity.Choose() is { } hero)
+            arrived.Add(hero);
+        if (arrived.Count > 0 && !Saving.CitySaver.IsLoading)
+            ArrivalNotice.Show(null, arrived.Count == 1 ? arrived[0].Title + " is among us" : "Two heroes are among us",
+                "Watch who changes during a disaster");
     }
 }

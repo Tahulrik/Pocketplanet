@@ -1,11 +1,10 @@
-using System;
 using System.Linq;
 using System.Reflection;
 using Buildings;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-// Lets a city earn Blockman at once: Arrive brings him, Visit taps the notice, State tells what there is.
+// Lets a city earn its heroes at once: Arrive brings them, State tells what there is.
 public static class HeroCheck
 {
     const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
@@ -14,20 +13,8 @@ public static class HeroCheck
     public static string Arrive()
     {
         var arrival = Object.FindAnyObjectByType(Game.GetType("HeroArrival"));
-        int days = (int)Game.GetType("HeroRules").GetField("Days", Any).GetRawConstantValue();
-        for (int day = 0; day < days; day++)
-        {
-            arrival.GetType().GetMethod("CountDay", Any).Invoke(arrival, new object[] { DateTime.Today.AddDays(day) });
-            if (day == days - 2 && Heroes > 0)
-                return "FAILED: a day too early";
-        }
-        return State();
-    }
-
-    public static string Visit()
-    {
-        var notice = Object.FindAnyObjectByType(Game.GetType("ArrivalNotice"));
-        notice.GetType().GetMethod("Visit", Any).Invoke(notice, null);
+        arrival.GetType().GetField("earned", Any).SetValue(arrival, true);
+        arrival.GetType().GetMethod("Check", Any).Invoke(arrival, null);
         return State();
     }
 
@@ -49,5 +36,5 @@ public static class HeroCheck
         return "god mode " + enabled.GetValue(null);
     }
 
-    static int Heroes => Object.FindObjectsByType<Citizen_Blockman>().Length;
+    static int Heroes => Object.FindObjectsByType(Game.GetType("HeroIdentity")).Length;
 }
