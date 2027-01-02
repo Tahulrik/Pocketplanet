@@ -48,6 +48,7 @@ public class Building_PublicService_PoliceStation : CallStation {
 			if (person != null && person.committedCrime && person.stats.CurrentStatus != Status.Arrested)
 				Answer(person.gameObject);
 		}
+		AnswerOutbreak();
 	}
 
 	protected override bool IsAnswered(GameObject target) =>

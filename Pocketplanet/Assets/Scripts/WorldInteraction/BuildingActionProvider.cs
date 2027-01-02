@@ -260,6 +260,8 @@ public class BuildingActionProvider : IContextActionProvider
 	{
 		if (building is AlienShip ship)
 			return ship.Report;
+		if (building is BlockulaMansion mansion)
+			return mansion.Report + "\n" + Condition(building);
 		string status = building.IsOnFire && building.IsUnderWork ? "On fire, work is paused" : building.IsOnFire ? "On fire" : building.IsUnderRepair ? "Under repair"
 			: building is Bridge { IsBroken: true } ? "Broken"
 			: building is Building_Normal_Service { Open: true, DoesBusiness: false } ? "No goods" : building is Building_Normal_Service { Open: true, HasStock: false } ? "Sold out" : building.IsOperational ? "Operational" : "Inactive";

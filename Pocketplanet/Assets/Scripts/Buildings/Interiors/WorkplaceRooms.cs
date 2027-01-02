@@ -137,6 +137,10 @@ namespace Buildings
 				case AlienShip:
 					Add(WorkplaceArt.Control, "Flight deck", "Exploring", RoomBenefit.Protection, "", 0, "", 0);
 					break;
+				case BlockulaMansion:
+					Reinforce(WorkplaceArt.ReadingRoom, "Count’s library");
+					Protect(WorkplaceArt.StarRoom, "Moon tower", "Oak shutters", "Iron shutters");
+					break;
 				case AttractionBuilding attraction:
 					FurnishAttraction(attraction.Key);
 					break;

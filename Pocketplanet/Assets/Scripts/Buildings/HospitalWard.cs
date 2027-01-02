@@ -14,6 +14,8 @@ namespace Buildings
 		protected override void Finish(CitizenBehaviour patient)
 		{
 			patient.isStunned = false;
+			if (patient is Citizen_Civilian resident)
+				resident.Sickness?.Cure();
 			patient.stats.Recover(patient.stats.MaxHealth);
 		}
 

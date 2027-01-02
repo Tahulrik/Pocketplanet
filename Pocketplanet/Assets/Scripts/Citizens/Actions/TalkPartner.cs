@@ -32,7 +32,7 @@ namespace Citizens.Actions
 		}
 
 		internal static bool IsFree(CitizenBehaviour person) =>
-			person is Citizen_Civilian { IsInvited: false, CurrentState: ActionState.Idle } &&
+			person is Citizen_Civilian { IsInvited: false, Sickness: null, CurrentState: ActionState.Idle } &&
 			person.CurrentAction is null or FreeTime { actionPaused: false } &&
 			!person.inBuilding && !person.Travel.Riding && CitizenVoices.CanSpeak(person);
 	}

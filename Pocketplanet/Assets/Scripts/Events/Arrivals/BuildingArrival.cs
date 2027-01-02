@@ -36,7 +36,8 @@ internal sealed class BuildingArrival : MonoBehaviour
         foreach (var group in ArrivalGroup.All)
             if (Random.value < CheckSeconds / 60f / group.Minutes && IsExpected(group) && TryArrive(group))
                 return;
-        GuestArrival.TryByChance();
+        if (!StreetEvents.TryByChance())
+            GuestArrival.TryByChance();
     }
 
     internal static bool IsExpected(ArrivalGroup group) =>

@@ -69,6 +69,7 @@ namespace Citizens.Actions{
 			? WalkDirection.Left : WalkDirection.Right);
 
 		bool CanListen() => listener != null && !listener.inBuilding && !listener.Travel.Riding &&
+			listener is not Citizen_Civilian { Sickness: not null } &&
 			listener.CurrentAction is not (HomeVisit or WorkVisit or SeekShelter or { actionPaused: true });
 
 		void WalkToSpot()

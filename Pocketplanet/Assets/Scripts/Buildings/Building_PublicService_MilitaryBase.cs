@@ -45,6 +45,7 @@ public class Building_PublicService_MilitaryBase : EmergencyStation
 		foreach (var monster in Threats.Loose)
 			if (HasFreeCrew && Threats.IsLoose(monster))
 				SendOut(monster);
+		AnswerOutbreak();
 		if (!HasFreeCrew || AlienShip.NearestThreat(transform.position) is not { } ship)
 			return;
 		foreach (var vehicle in Fleet.Vehicles)

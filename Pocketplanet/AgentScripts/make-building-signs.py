@@ -14,6 +14,27 @@ def alien(c):
 
 symbols["Alien"] = alien
 
+def blockula(c):
+    c.polygon([(1,5),(8,9),(9,6),(12,9),(15,6),(16,9),(22,5),(21,15),(16,14),(12,19),(8,14),(2,15)], icons.ROSE)
+    c.rect(10,11,10,12,icons.WHITE)
+    c.rect(13,11,13,12,icons.WHITE)
+
+def zombie(c):
+    c.rect(5, 4, 18, 19, icons.GREEN)
+    c.rect(5, 4, 15, 7, icons.MOSS)
+    c.rect(7, 10, 10, 12, icons.CREAM)
+    c.rect(14, 9, 17, 12, icons.LEMON)
+    c.rect(8, 15, 15, 17, icons.INK)
+    c.rect(12, 15, 13, 16, icons.WHITE)
+
+def wolf(c):
+    c.polygon([(3,3),(10,7),(14,7),(21,3),(19,15),(12,21),(5,15)], icons.SLATE)
+    c.rect(7, 10, 9, 12, icons.GOLD)
+    c.rect(14, 10, 16, 12, icons.GOLD)
+    c.rect(10, 15, 13, 17, icons.INK)
+
+symbols.update(Blockula=blockula, Zombie=zombie, Wolf=wolf)
+
 def sign(paint):
     f = Front(30, 28)
     f.box(1,0,28,28,NIGHT)

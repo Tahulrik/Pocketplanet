@@ -37,6 +37,7 @@ namespace Buildings
 				BunkerEntrance => Panel(middle, .47f, .22f, .15f),
 				Zoo or ThemePark or Circus => Panel(door.center.x, door.yMax + .035f),
 				AlienShip => Panel(middle, .25f, .20f, .14f),
+				BlockulaMansion => Panel(middle, .245f),
 				Casino => Panel(middle, art switch { "Casino2" => 1.08f, "Casino3" => 1.57f, _ => .58f }),
 				AttractionBuilding when art == "StarObservatory" => Panel(middle, .455f),
 				AttractionBuilding => Panel(door.xMin - .07f, .085f, .14f, .11f),

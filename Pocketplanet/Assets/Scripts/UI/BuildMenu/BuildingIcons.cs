@@ -49,6 +49,7 @@ internal static class BuildingIcons
 		RobotHangar => "Robot",
 		TimeMachine => "TimeMachine",
 		AlienShip => "Alien",
+		BlockulaMansion => "Blockula",
 		Factory => "Factory",
 		Airport => "Airport",
 		Harbor => "Harbor",

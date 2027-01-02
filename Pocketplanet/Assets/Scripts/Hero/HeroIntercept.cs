@@ -15,7 +15,7 @@ internal sealed class HeroIntercept
         if (target == null || !target.IsThreat)
             target = AlienShip.NearestThreat(hero.transform.position);
         if (target == null)
-            return false;
+            return StopZombie(hero);
         var point = target.Centre;
         if (Time.time < nextStrike)
             point += target.transform.right * Mathf.Sin(Mathf.PI * (nextStrike - Time.time) / hero.AttackCooldown);
@@ -25,6 +25,16 @@ internal sealed class HeroIntercept
             ComicPunch.Show(target.Centre, hero.transform.up);
             target.Repel(Punch);
         }
+        return true;
+    }
+
+    static bool StopZombie(Citizen_Blockman hero)
+    {
+        var patient = ZombieSickness.Nearest(hero.transform.position, float.PositiveInfinity);
+        if (patient == null)
+            return false;
+        if (FlyTo(hero.transform, patient.transform.position))
+            patient.Sickness.KnockOut();
         return true;
     }
 

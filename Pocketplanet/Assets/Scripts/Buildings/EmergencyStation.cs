@@ -203,6 +203,16 @@ public abstract partial class EmergencyStation : Building_PublicService, ICovers
 		fleet.Retire();
 	}
 
+	protected void AnswerOutbreak()
+	{
+		if (!HasFreeCrew || ZombieSickness.Nearest(transform.position, ServiceRange, this) is not { } target)
+			return;
+		var officer = TakeCrewMember().GetComponent<CitizenBehaviour>();
+		officer.CurrentAction = new Citizens.Actions.SubdueZombie(officer, this, target);
+	}
+
+	internal void ReturnFromPatrol(CitizenBehaviour officer) => Resting.Add(officer.gameObject);
+
 	protected virtual GameObject TakeCrewMember()
 	{
 		Roster.Settle(Resting);

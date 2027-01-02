@@ -15,6 +15,8 @@ namespace Citizens
 		internal void Save(SavedValues to)
 		{
 			to.Set("health", stats.Health);
+			Sickness?.Save(to);
+			to.Set("werewolf", Wolf != null);
 			to.Set("rest", Mathf.Max(0f, RestedAt - Time.time));
 			to.Set("errands", errands);
 			to.Set("atHome", inBuilding && CurrentAction is HomeVisit);
@@ -32,14 +34,18 @@ namespace Citizens
 			mood.Load(from);
 			Needs.Load(from);
 			HomeNeed.Load(from);
+			if (from.Whole("infection") > 0)
+				ZombieSickness.Restore(this, from);
+			else if (from.Flag("werewolf"))
+				Wolf = new Werewolf(this);
 			LoadHealth(from);
 		}
 
-		// Whoever had fainted has come round.
+		// An infected patient still needs a full hospital stay after loading.
 		void LoadHealth(SavedValues from)
 		{
 			float health = from.Number("health", stats.MaxHealth);
-			stats.Health = Mathf.Min(health > 0f ? health : stats.MaxHealth * WakingShare, stats.MaxHealth);
+			stats.Health = Mathf.Min(health > 0f || Sickness != null ? health : stats.MaxHealth * WakingShare, stats.MaxHealth);
 			stats.CheckHealthStatus();
 			stats.CallForHelp();
 		}

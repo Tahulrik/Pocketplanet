@@ -43,7 +43,7 @@ public sealed class HouseInterior : MonoBehaviour
 		Building_Normal_Service_Store or Building_Normal_Service_Bank or Building_Normal_Service_Restaurant or UtilityPlant or
 		Building_PublicService_Hospital or Building_PublicService_PoliceStation or Building_PublicService_FireDepartment or Building_PublicService_MilitaryBase or
 		Building_PublicService_MissileSilo or Resort or Factory or SubwayStation or Terminal or RobotHangar or
-		CleanPlant or AttractionBuilding or Office or AlienShip { Hostile: false };
+		CleanPlant or AttractionBuilding or Office or BlockulaMansion or AlienShip { Hostile: false };
 
 	internal static bool Available(Building house) =>
 		house != null && Supports(house) && house.isActiveAndEnabled && !house.IsOnFire && !house.fromConstruction &&
