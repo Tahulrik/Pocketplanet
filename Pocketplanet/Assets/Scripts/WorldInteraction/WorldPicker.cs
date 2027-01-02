@@ -57,6 +57,8 @@ public static class WorldPicker
 		{
 			if (node.TryGetComponent<CloudFormation>(out _))
 				return null;
+			if (node.TryGetComponent<VesselTarget>(out var vessel))
+				return vessel.Available ? vessel.Journey.gameObject : null;
 			if (node.TryGetComponent<CitizenBehaviour>(out _) || node.TryGetComponent<Building>(out _)
 				|| node.TryGetComponent<MoveStand>(out _) || ActorActionProvider.IsActor(node.gameObject))
 				return node.gameObject;
@@ -75,10 +77,16 @@ public static class WorldPicker
 		return target.TryGetComponent<SortingGroup>(out var group) ? group.sortingOrder : sprite.sortingOrder;
 	}
 
+	internal static bool HiddenWithRoad(GameObject target) =>
+		!RoadLayer.Visible && (target.TryGetComponent<RoadLayer>(out _)
+			|| target.TryGetComponent<CitizenBehaviour>(out var person) && person.HiddenOnBridge);
+
 	public static bool IsPickable(GameObject target)
 	{
-		if (target == null || !target.activeInHierarchy)
+		if (target == null || !target.activeInHierarchy || HiddenWithRoad(target))
 			return false;
+		if (target.TryGetComponent<VesselTarget>(out var vessel))
+			return vessel.Available;
 		if (target.TryGetComponent<Building>(out _) || target.TryGetComponent<Building_ConstructionSite>(out _)
 			|| target.TryGetComponent<MoveStand>(out _))
 			return !target.TryGetComponent<PlanetOccupant>(out var occupant) || occupant.IsReserved;
@@ -90,7 +98,7 @@ public static class WorldPicker
 	}
 
 	public static bool IsVisible(SpriteRenderer sprite) =>
-		sprite != null && sprite.enabled && sprite.gameObject.activeInHierarchy && sprite.sprite != null && sprite.color.a > 0f;
+		sprite != null && sprite.enabled && !sprite.forceRenderingOff && sprite.gameObject.activeInHierarchy && sprite.sprite != null && sprite.color.a > 0f;
 
 	public static Bounds VisibleBounds(GameObject target)
 	{
@@ -100,6 +108,8 @@ public static class WorldPicker
 
 	public static Bounds CollectVisibleSprites(GameObject target, List<SpriteRenderer> sprites)
 	{
+		if (target.TryGetComponent<RouteMiniature>(out var journey))
+			target = journey.VisibleModel;
 		target.GetComponentsInChildren(sprites);
 		var foundation = target.transform.Find(BuildingFoundation.ChildName);
 		Bounds bounds = new Bounds(target.transform.position, Vector3.zero);

@@ -12,9 +12,10 @@
 #   tools/release written   whether the changelog tells what changed in the started version
 #   tools/release version   the version of this checkout's last commit
 #   tools/release check     whether the started version is built and ready for master
+#   tools/release device major|minor|patch   bump the main working copy for tools/build, without a merge or tag
 #
 # The version is bundleVersion in ProjectSettings.asset, which the game reads as Application.version. Android also wants a
-# whole number that rises with every version: 1.2.3 is 10203. The main folder's checked-out branch is never touched.
+# whole number that rises with every version: 1.2.3 is 10203. No command switches the main folder's branch.
 
 {
 export MSYS_NO_PATHCONV=1
@@ -46,6 +47,18 @@ write_version() {
   IFS=. read -r major minor patch <<< "$2"
   sed -b -i -e "s/^  bundleVersion: [^\r]*/  bundleVersion: $2/" \
     -e "s/^  AndroidBundleVersionCode: [^\r]*/  AndroidBundleVersionCode: $((major * 10000 + minor * 100 + patch))/" "$1/$settings"
+}
+
+device_version() {
+  local current version
+  [ "$here" = "$main" ] || fail "Run tools/release device in the main folder."
+  case "$1" in major|minor|patch) ;; *) fail "Usage: tools/release device major|minor|patch" ;; esac
+  current="$(sed -n 's/^  bundleVersion: \([^\r]*\).*/\1/p' "$main/$settings")"
+  [[ "$current" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Cannot read the working copy's version."
+  version="$(next_version "$1" "$current")" || exit 1
+  write_version "$main" "$version" || fail "Could not write v$version."
+  tell_open_editor
+  echo "Local device version: v$current -> v$version. Build with tools/build."
 }
 
 choose_version() {
@@ -192,6 +205,7 @@ tell_open_editor() {
 }
 
 case "$1" in
+  device) device_version "$2" ;;
   start) start "$2" ;;
   version) version_at "$here" HEAD ;;
   changes) changes ;;

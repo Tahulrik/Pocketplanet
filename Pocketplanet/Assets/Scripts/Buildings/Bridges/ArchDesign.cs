@@ -4,7 +4,7 @@ namespace Buildings
 {
 	internal sealed class ArchDesign : BridgeDesign
 	{
-		const float OrdinaryRise = 1.35f, RibWidth = .05f, HangerGap = .42f, PierInset = .3f;
+		const float OrdinaryRise = 1.35f, RibWidth = .07f, HangerGap = .42f, PierInset = .3f;
 
 		readonly float rise;
 
@@ -17,14 +17,14 @@ namespace Buildings
 		protected override Color32 Structure(float along, float height)
 		{
 			if (height <= RoadBottom)
-				return Pier(along < 0f ? along + Half - PierInset : along - Half + PierInset, height, .13f);
+				return BridgePier.At(along < 0f ? along + Half - PierInset : along - Half + PierInset, height, .14f);
 			float share = along / Half;
 			float crown = rise * (1f - share * share);
 			float steepness = 2f * rise * share / Half;
 			var rib = Rib(Mathf.Abs(height - crown) / Mathf.Sqrt(1f + steepness * steepness), RibWidth);
 			if (rib.a > 0 || height > crown)
 				return rib;
-			return Mathf.Abs(Every(along + HangerGap / 2f, HangerGap) - HangerGap / 2f) < Pixel ? Ink : Clear;
+			return Mathf.Abs(Every(along + HangerGap / 2f, HangerGap) - HangerGap / 2f) < .015f ? Ink : Clear;
 		}
 	}
 }

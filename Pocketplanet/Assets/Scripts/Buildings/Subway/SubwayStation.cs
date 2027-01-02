@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using Citizens;
 using PocketPlanet.Planet;
+using UnityEngine;
 
 namespace Buildings
 {
@@ -22,6 +24,22 @@ namespace Buildings
 				string stairs = $"Stairs {(1f - LevelRules.At(LevelRules.StairSeconds, Level + 1) / StairSeconds) * 100f:0}% faster";
 				bool canLengthen = PlanetDistricts.Current is not { } city || city.Subway.ExtraCarriages < LevelRules.MostExtraCarriages;
 				return stairs + (canLengthen ? "\nTrains 1 carriage longer" : "\nTrains are at their longest");
+			}
+		}
+
+		readonly List<GameObject> waiting = new();
+		static Subway Line => PlanetDistricts.Current != null ? PlanetDistricts.Current.Subway : null;
+		internal TransitStop Stop => Line?.StopOf(this);
+		internal override WaitingRoom WaitingRoom => Stop?.Room;
+
+		internal override IReadOnlyList<GameObject> Occupants
+		{
+			get
+			{
+				waiting.Clear();
+				if (Stop is { } stop)
+					WaitingPeople.Collect(Line.Rides, stop, waiting);
+				return waiting;
 			}
 		}
 

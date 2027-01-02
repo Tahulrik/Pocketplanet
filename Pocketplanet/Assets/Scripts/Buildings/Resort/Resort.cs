@@ -159,7 +159,6 @@ namespace Buildings
 			if (!completed)
 				return;
 			Rise();
-			AudioManager.Active?.At(Cue.Build, transform.position, .42f);
 			RefreshActions();
 			RefreshCondition();
 		}

@@ -71,7 +71,11 @@ namespace Buildings
 				return;
 			worked += seconds * WorkTimes.Pace(WorkNeeded);
 			if (worked >= WorkNeeded)
+			{
 				FinishWork();
+				if (HouseInterior.InspectedRoom == this)
+					CityAudio.Current?.Feedback(CityCue.Celebrate);
+			}
 		}
 
 		/// <summary>It comes with a building that is not there yet, and so takes no upgrade.</summary>

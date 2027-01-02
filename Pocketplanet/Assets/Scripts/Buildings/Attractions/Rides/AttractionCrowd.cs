@@ -12,11 +12,20 @@ namespace Buildings
 		readonly List<MiniRider> riders = new();
 		Building attraction;
 		Ride[] rides;
+		bool anyActive;
 
 		void Awake()
 		{
 			attraction = GetComponent<Building>();
 			rides = GetComponentsInChildren<Ride>(true);
+			RefreshRides();
+		}
+
+		internal void RefreshRides()
+		{
+			anyActive = false;
+			foreach (var ride in rides)
+				anyActive |= ride.isActiveAndEnabled;
 		}
 
 		// After the rides have moved.
@@ -30,7 +39,7 @@ namespace Buildings
 				}
 				else
 					riders[i].Advance(Time.deltaTime);
-			if (rides.Length == 0)
+			if (!anyActive)
 				return;
 			foreach (var visitor in attraction.PeopleInside)
 				if (visitor != null && !IsRiding(visitor))
@@ -68,6 +77,14 @@ namespace Buildings
 		{
 			foreach (var rider in riders)
 				if (rider.Is(visitor))
+					return true;
+			return false;
+		}
+
+		internal bool HasRider(Ride ride)
+		{
+			for (int seat = 0; seat < ride.Seats; seat++)
+				if (IsTaken(ride, seat))
 					return true;
 			return false;
 		}

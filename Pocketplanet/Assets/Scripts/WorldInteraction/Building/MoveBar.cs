@@ -15,6 +15,7 @@ internal sealed class MoveBar
 			$"Drag the planet to its new place · takes {WorkTimes.Describe(seconds)}");
 		bar.AddButton("Cancel", -1f, HudFrame.Light, cancel);
 		confirm = bar.AddButton($"Move here · {GameHandler.Instance.PriceTag(MoveRules.Price)}", 1f, HudFrame.Selected, move);
+		DeclinedSound.Attach(confirm);
 		confirmLabel = confirm.GetComponentInChildren<Text>();
 	}
 

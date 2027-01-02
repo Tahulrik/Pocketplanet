@@ -34,12 +34,15 @@ namespace Citizens.Actions
 			Pursue(target);
 		}
 
+		internal bool Pursuing => stage == Stage.Pursuing && suspect != null && suspect.stats.CurrentStatus != Status.Arrested;
+
 		internal override bool BringsGuest => stage < Stage.Booking && suspect != null;
 
 		internal override CitizenBehaviour Passenger => stage == Stage.Escorting ? suspect : null;
 
-		internal static bool IsPursued(CitizenBehaviour criminal) => WorldObjects.People.Exists(person =>
-			person is Citizen_PublicServant_PoliceOfficer && person.Errand is CatchCriminal chase && chase.suspect == criminal);
+		internal static bool IsPursued(CitizenBehaviour criminal, Component asker) => WorldObjects.People.Exists(person =>
+			person != asker && person is Citizen_PublicServant_PoliceOfficer && person.Errand is CatchCriminal chase && chase.suspect == criminal
+			&& chase.IsAnswering(criminal, asker));
 
 		public override void ExecuteAction ()
 		{
@@ -98,7 +101,7 @@ namespace Citizens.Actions
 				if (person == null || person == suspect || !person.committedCrime || person.stats.CurrentStatus == Status.Arrested)
 					continue;
 				float remoteness = Reach.Remoteness(Self, person);
-				if (remoteness >= distance || !Reach.CanReach(Self, person) || !IsServed(person) || IsPursued(person))
+				if (remoteness >= distance || !Reach.CanReach(Self, person) || !IsServed(person) || IsPursued(person, Self))
 					continue;
 				nearest = person;
 				distance = remoteness;
@@ -134,6 +137,9 @@ namespace Citizens.Actions
 			else
 				ReturnAtOnce();
 		}
+
+		protected override bool IsTakenOver => stage == Stage.Pursuing && IsPursued(suspect, Self);
+		protected override void TakeNextJob() => FindNextJob();
 
 		void Confront()
 		{

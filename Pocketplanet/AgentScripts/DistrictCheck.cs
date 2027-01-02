@@ -12,6 +12,13 @@ using Object = UnityEngine.Object;
 
 public static class DistrictCheck
 {
+    static void Complete(Building_PublicService_MissileSilo silo)
+    {
+        const System.Reflection.BindingFlags any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+        var work = silo.GetType().GetProperty("Work", any).GetValue(silo);
+        work.GetType().GetMethod("Resume", any).Invoke(work, new object[] { 1f });
+    }
+
     static LeanTouch touch;
     static Vector2 center;
     static async Task Step(bool set, float amount)
@@ -203,6 +210,7 @@ public static class DistrictCheck
             Check(GameObject.Find("Orbit"),"Full upward pull");
             Check(!GameObject.Find("Communications satellite"),"No launch without a pad");
             Check(silo.TryInstall(SiloPart.RocketPad,game),"Rocket pad installed");
+            Complete(silo);
             await Awaitable.WaitForSecondsAsync(.4f);
             before = game.gamePoints;
             Check(!city.Orbit.Launch(silo),"No launch without a rocket");

@@ -38,8 +38,6 @@ internal sealed class MoveSpotPicker : MonoBehaviour
 		active = null;
 	}
 
-	bool InOneLayer => !building.TryGetComponent<IStandsAcrossLayers>(out _);
-
 	void Choose(Building chosen)
 	{
 		building = chosen;
@@ -48,8 +46,7 @@ internal sealed class MoveSpotPicker : MonoBehaviour
 		pose = FacadePose.Of(chosen.gameObject, chosen.Facade);
 		refusal = new HudTooltip(transform);
 		bar = new MoveBar(transform, SelectionNameplate.BuildingName(chosen), MoveRules.SecondsFor(chosen), Close, Confirm);
-		if (InOneLayer)
-			LayerPicker.Open(gameObject, () => search.Plot.Range.Length > 0f ? search.Plot.Row : null);
+		LayerPicker.Open(gameObject, () => search.Plot.IsValid && search.Plot.Range.Length > 0f ? search.Plot.Row : null);
 		effects = EffectPreview.Open(chosen);
 	}
 
@@ -74,7 +71,7 @@ internal sealed class MoveSpotPicker : MonoBehaviour
 	{
 		var plot = search.Plot;
 		bool fits = search.Objection == PlacementReason.None;
-		SurfaceRow? row = InOneLayer ? plot.Row : null;
+		SurfaceRow? row = building.TryGetComponent<IStandsAcrossLayers>(out _) ? null : plot.Row;
 		shadow.Show(Reach.Frame.ToWorld(new PlanetCoord(plot.Range.Center, 0f)), row, building.LookAt(plot), pose, fits);
 		if (fits)
 			refusal.Hide();
@@ -87,6 +84,8 @@ internal sealed class MoveSpotPicker : MonoBehaviour
 	{
 		if (building != null && building.TryMove(search.Plot, GameHandler.Instance))
 			Close();
+		else
+			CityAudio.Current?.Feedback(CityCue.Reject);
 	}
 
 	void OnDestroy()

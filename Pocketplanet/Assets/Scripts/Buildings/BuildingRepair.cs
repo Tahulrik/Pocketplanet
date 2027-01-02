@@ -52,6 +52,8 @@ namespace Buildings
             mended = building.Health;
             if (building.Health >= building.MaxHealth)
                 End(true);
+            else
+                AudioManager.Active?.ConstructionAt(transform.position);
         }
 
         void End(bool completed)

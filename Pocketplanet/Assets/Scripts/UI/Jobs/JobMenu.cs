@@ -51,6 +51,7 @@ internal sealed class JobMenu
 	void Carry(Action choice, bool leave)
 	{
 		choice();
+		CityAudio.Current?.Feedback(CityCue.Accept);
 		if (leave)
 			Back();
 		else

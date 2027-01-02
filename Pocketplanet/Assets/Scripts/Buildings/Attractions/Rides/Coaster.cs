@@ -18,6 +18,7 @@ namespace Buildings
 		[SerializeField] bool[] covered;
 		[SerializeField] SpriteRenderer[] cars;
 
+		AttractionBuilding park;
 		float top;
 		float place;
 		float boarding = BoardingSeconds;
@@ -33,6 +34,7 @@ namespace Buildings
 
 		void Awake()
 		{
+			park = GetComponentInParent<AttractionBuilding>();
 			foreach (var point in track)
 				top = Mathf.Max(top, point.y);
 			place = Length;
@@ -50,7 +52,11 @@ namespace Buildings
 		void Update()
 		{
 			if (IsBoarding)
+			{
 				boarding -= Time.deltaTime;
+				if (!IsBoarding)
+					ParkAudio.Outside(park, CityCue.CoasterLift, transform.position, 6);
+			}
 			else
 				Move();
 			for (int i = 0; i < cars.Length; i++)
@@ -59,7 +65,14 @@ namespace Buildings
 
 		void Move()
 		{
+			float previous = SpeedAt((int)place);
 			place = Mathf.Clamp(place + heading * SpeedAt((int)place) * Time.deltaTime, Length, Last);
+			if (previous < 60 && SpeedAt((int)place) >= 60)
+			{
+				bool occupied = park && park.TryGetComponent<AttractionCrowd>(out var crowd) && crowd.HasRider(this);
+				var cue = heading < 0 && occupied ? CityCue.CoasterCheers : CityCue.Coaster;
+				ParkAudio.Outside(park, cue, cars[cars.Length / 2].transform.position, 5);
+			}
 			if (place >= Last)
 				heading = -1;
 			else if (heading < 0 && place <= Length)

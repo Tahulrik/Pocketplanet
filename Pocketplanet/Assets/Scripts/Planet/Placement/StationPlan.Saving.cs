@@ -17,11 +17,16 @@ namespace PocketPlanet.Planet
 
         int Order(int dock) => IsDocked(dock) ? arrivals[dock] : int.MaxValue - Places + dock;
 
-        public void Restore(int dock, StationPart part)
+        public bool TryRestore(int dock, StationPart part)
         {
+            if (dock < 0 || dock >= Places || stages[dock] != Stage.Empty)
+                return false;
+            if (dock == CoreDock ? part != StationPart.Core : !IsWing(part))
+                return false;
             parts[dock] = part;
             stages[dock] = Stage.Docked;
             arrivals[dock] = ++arrived;
+            return true;
         }
     }
 }

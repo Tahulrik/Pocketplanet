@@ -103,8 +103,11 @@ namespace Citizens.Actions{
 				Self.CurrentSubState = SubState.Moving;
 			}
 
-			if (!Self.Travel.Step(targetPosition, 5 * Time.deltaTime * speedModifier))
+			var result = Self.Travel.Step(targetPosition, 5 * Time.deltaTime * speedModifier);
+			if (result == TravelResult.Unreachable)
 				OnUnreachable();
+			else if (result == TravelResult.TurnedAway)
+				OnTurnedAway();
 			else if (Self.Travel.Heading != 0)
 				Face(Self.Travel.Heading > 0 ? WalkDirection.Left : WalkDirection.Right);
         }
@@ -112,8 +115,12 @@ namespace Citizens.Actions{
 		/// <summary>There is no way to the target from here.</summary>
 		protected virtual void OnUnreachable() => StopAction();
 
-		/// <summary>How far from the target a vehicle should stop.</summary>
-		internal virtual float StandOff => 0f;
+		/// <summary>There is a way, but every waiting room on it is full.</summary>
+		protected virtual void OnTurnedAway()
+		{
+			Self.Travel.StayLocal();
+			StopAction();
+		}
 
 		protected void WaitOutside()
 		{
@@ -121,6 +128,9 @@ namespace Citizens.Actions{
 			if (Self.anim != null && Self.anim.isInitialized)
 				Self.anim.SetInteger("Movement", 0);
 		}
+
+		/// <summary>How far from the target a vehicle should stop.</summary>
+		internal virtual float StandOff => 0f;
 
 		public void StartRunning()
 		{

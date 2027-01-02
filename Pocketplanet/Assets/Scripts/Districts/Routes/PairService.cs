@@ -7,8 +7,6 @@ using PocketPlanet.Planet;
 /// <summary>Joins terminals of one kind in pairs, and runs the route of every pair.</summary>
 internal abstract class PairService
 {
-    const float ShortestCourse = 3f;
-
     readonly Predicate<CitizenBehaviour> mayRide;
     readonly List<PairRoute> routes = new();
     readonly List<Terminal> free = new();
@@ -22,6 +20,7 @@ internal abstract class PairService
 
     protected IPlanet Planet { get; }
     protected abstract TransitSettings Settings { get; }
+    protected abstract float ShortestCourse { get; }
     internal IReadOnlyList<PairRoute> Routes => routes;
 
     protected abstract bool Serves(Terminal terminal);

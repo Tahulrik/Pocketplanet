@@ -10,14 +10,16 @@ internal sealed class RoomWealth : MaskableGraphic
 	WealthPattern pattern;
 	int step = (int)WealthLevel.Comfortable * FadeSteps;
 	int seed;
+	bool industrial;
 
-	public static RoomWealth Create(RectTransform picture, int seed)
+	public static RoomWealth Create(RectTransform picture, int seed, bool industrial = false)
 	{
 		var rect = OverlayFactory.CreateRect(picture, "Wealth");
 		rect.sizeDelta = picture.rect.size;
 		var layer = rect.gameObject.AddComponent<RoomWealth>();
 		layer.raycastTarget = false;
 		layer.seed = seed;
+		layer.industrial = industrial;
 		return layer;
 	}
 
@@ -34,7 +36,7 @@ internal sealed class RoomWealth : MaskableGraphic
 	{
 		mesh.Clear();
 		var room = rectTransform.rect;
-		pattern ??= new WealthPattern(Mathf.FloorToInt(room.width / Block), Mathf.FloorToInt(room.height / Block), seed);
+		pattern ??= new WealthPattern(Mathf.FloorToInt(room.width / Block), Mathf.FloorToInt(room.height / Block), seed, industrial);
 		foreach (var mark in pattern.Marks)
 		{
 			float strength = 1 - Mathf.Abs((float)step / FadeSteps - (int)mark.Level);

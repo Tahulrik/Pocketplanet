@@ -43,6 +43,36 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator SwitchingRows_HidesTheBridgeWithoutClosingTheCrossing()
+		{
+			var rows = BuildRowSelection.Active;
+			var original = rows.Current;
+			try
+			{
+				rows.Select(SurfaceRow.Middle);
+				yield return BuildBridge();
+				var facade = Get<SpriteRenderer>(bridge, "Facade");
+				var sign = facade.transform.Find("Building type").GetComponent<SpriteRenderer>();
+				Assert.IsTrue(sign.forceRenderingOff);
+				foreach (var row in SurfaceRows.FrontToBack)
+				{
+					rows.Select(row);
+					yield return null;
+					Assert.AreEqual(row != SurfaceRow.Front, facade.forceRenderingOff);
+					Assert.AreEqual(facade.forceRenderingOff, sign.forceRenderingOff);
+					Assert.AreEqual(row == SurfaceRow.Front, Call(GameType("WorldPicker"), "IsPickable", bridge.gameObject));
+					Assert.IsTrue(VehiclesCross);
+				}
+				rows.Select(SurfaceRow.Front);
+				Assert.IsFalse(facade.forceRenderingOff);
+			}
+			finally
+			{
+				rows.Select(original);
+			}
+		}
+
+		[UnityTest]
 		public IEnumerator PeopleCross_OnlyOnceTheWalkwayIsDone()
 		{
 			yield return BuildBridge();

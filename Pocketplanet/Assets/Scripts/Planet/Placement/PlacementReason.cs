@@ -15,7 +15,11 @@ namespace PocketPlanet.Planet
         NoBeach,
         NoSea,
         AlreadyBridged,
+        NoResortGround,
         NoSnow,
-        NoCountryside
+        NoCountryside,
+        BridgeAtHarbor,
+        HarborAtLanding,
+        BridgeNeedsFront
     }
 }

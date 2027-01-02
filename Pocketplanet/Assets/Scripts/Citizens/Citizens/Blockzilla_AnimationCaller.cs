@@ -48,13 +48,17 @@ public class Blockzilla_AnimationCaller : MonoBehaviour {
 		PlanetDistricts.Current?.Impact(transform.position, StompAttackRange, BlockzillaRules.StepOnBuilding);
 	}
 
-	public void ChargeBreath() => BlockzillaBreath.Charge(mouth);
+	public void ChargeBreath()
+	{
+		BlockzillaBreath.Charge(mouth);
+		AudioManager.Active?.At(Cue.Charge, mouth.position, .22f);
+	}
 
 	public void AttackParticle ()
 	{
 		BlockzillaBreath.Fire(mouth);
 		StrikeAhead(BlockzillaBreath.Reach);
-		AudioManager.Active?.At(Cue.Swipe, transform.position, .5f, pitch: .7f);
+		AudioManager.Active?.At(Cue.Plasma, mouth.position, .4f, pitch: .88f);
 	}
 
 	void StrikeAhead(float reach)
@@ -84,6 +88,6 @@ public class Blockzilla_AnimationCaller : MonoBehaviour {
 	public void SpitFireball(float distance)
 	{
 		Fireball.Spit(mouth.position, transform.root, Facing * distance);
-		AudioManager.Active?.At(Cue.Swipe, mouth.position, .3f, pitch: 1.3f);
+		AudioManager.Active?.At(Cue.Fireball, mouth.position, .32f);
 	}
 }

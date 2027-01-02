@@ -35,6 +35,8 @@ A missile silo costs 12 points and starts as an empty base that neither fires no
 
 All bays may hold the same part. The right bay fills first, then the left one and the roof. Parts stay until the silo is demolished or destroyed. **Info** lists what is installed.
 
+Inside the silo, **Bays** shows the installed modules and the next open or locked bay. The player can confirm an installation, core expansion or spaceplane conversion here using the same prices and rules as the street menu. An upgrade that reaches 100% while the player is inside finishes when they return to the city.
+
 Upgrades take time behind a green scaffold, one at a time, like those of any other building: 90 seconds for the second bay, 150 for the third, 45 for a part and 60 for a spaceplane pad. The question before it names the time, a tap on the silo shows the progress, a fire pauses it, and god mode keeps it under 10 seconds. The scaffold stands around the bay that changes, or around the bunker for the third one. Missiles that are there already keep firing, and the stock stays as it is until a new launcher adds its own four.
 
 [New silo](superpowers/previews/silo-bays-new.png) · [Launch](superpowers/previews/silo-bays-launch.png) · [Missiles and a rocket](superpowers/previews/silo-bays-full.png) · [Upgrade menu](superpowers/previews/silo-bays-menu.png) · [Inside](superpowers/previews/silo-bays-inside.png)
@@ -57,7 +59,7 @@ The silo's **Info** shows how many satellites and station wings are up, and what
 
 ### Space station
 
-The first station rocket builds the core. It makes nobody happier by itself, only people who visit it. Each later one adds a wing, up to four in any mix:
+The first station rocket builds the core. Its solar arrays and water tanks serve the station alone and leave all four docks free. In older saves, any solar wing is removed and its dock becomes available. It makes nobody happier by itself, only people who visit it. Each later one adds a wing, up to four in any mix:
 
 - **Habitation:** room for the four visitors of one spaceplane.
 - **Garden:** visitors come home 15 happier for each dome.
@@ -65,9 +67,8 @@ The first station rocket builds the core. It makes nobody happier by itself, onl
 - **Laboratory:** 1 point more in every daily award.
 - **Defense laser:** burns one meteor on its side of the planet, then recharges for 120 seconds. A new one arrives empty. It fires before the silos do, so it saves missiles.
 - **Medical bay:** two beds. A visitor without a job who had bad events stays until they are forgotten, one point every 10 seconds.
-- **Solar panels:** power for the whole city while no power plant works. They save the fuel of the underground generators.
 
-**Crew.** The core has two work slots, and nothing on the station works until somebody is there. One of the two is enough, however many wings there are. The slots belong to the nearest silo with a spaceplane pad that people can reach, and are in its **Mission control** room. The crew is hired, relieved and replaced like all other staff. They wait in the hall and fly with the spaceplane like visitors, but stay when it leaves, and come down with a later one when their shift is over. They get no extra happiness for the trip. A station without a habitation wing takes one plane below its core. Without a crew, shields are down, gardens don't count and visitors can't come. In a blackout no plane flies, so solar panels only help when somebody is already up there.
+**Crew.** The core has two work slots, and nothing on the station works until somebody is there. One of the two is enough, however many wings there are. The slots belong to the nearest silo with a spaceplane pad that people can reach, and are in its **Mission control** room. The crew is hired, relieved and replaced like all other staff. They wait in the hall and fly with the spaceplane like visitors, but stay when it leaves, and come down with a later one when their shift is over. They get no extra happiness for the trip. A station without a habitation wing takes one plane below its core. Without a crew, shields are down, gardens don't count and visitors can't come. Spaceplanes need power and water at the silo to take off.
 
 When the core is destroyed, a capsule brings everybody aboard back to their silo. A lost medical bay does the same for its patients.
 
@@ -94,7 +95,7 @@ A meteor that meets the station takes a shield that is up first, then the newest
 
 [Plane on its pad](superpowers/previews/spaceplane-pad.png) · [Windows](superpowers/previews/spaceplane-windows.png) · [Waiting room](superpowers/previews/spaceplane-waiting-room.png) · [Liftoff](superpowers/previews/spaceplane-liftoff.png) · [At the station](superpowers/previews/spaceplane-docked.png) · [Crash](superpowers/previews/spaceplane-crash.png)
 
-`StationPlan` holds the rules, `SpaceStation` the picture and hits of one station, `SpaceStations` the two of them, and `OrbitFleet` the flights. `Spaceport` flies one plane, `SpaceLounge` is the waiting room its passengers come from, `BoardPlane` and `SpaceTrip` are its passengers' actions, and `Berth` is the wing it keeps. `StationShield` draws the bubble, and `CrashLanding` puts people on the ground. `CrewBases` gives a station the silo its crew flies from, `StationCabin` holds who stays aboard, `StationSystems` the beds and lasers, `LaserDefence` picks the meteors and `SolarPower` is the backup for `PlanetUtilities`. The designs are the [space station](superpowers/specs/2026-12-31-space-station-design.md) and the [crew and modules](superpowers/specs/2027-01-02-station-crew-and-modules-design.md).
+`StationPlan` holds the rules, `SpaceStation` the picture and hits of one station, `SpaceStations` the two of them, and `OrbitFleet` the flights. `Spaceport` flies one plane, `SpaceLounge` is the waiting room its passengers come from, `BoardPlane` and `SpaceTrip` are its passengers' actions, and `Berth` is the wing it keeps. `StationShield` draws the bubble, and `CrashLanding` puts people on the ground. `CrewBases` gives a station the silo its crew flies from, `StationCabin` holds who stays aboard, `StationSystems` the beds and lasers and `LaserDefence` picks the meteors. The designs are the [space station](superpowers/specs/2026-12-31-space-station-design.md) and the [crew and modules](superpowers/specs/2027-01-02-station-crew-and-modules-design.md).
 
 All structures, occupancy and upgrades use the live city session.
 

@@ -46,7 +46,7 @@ namespace Citizens.Jobs
 			(person.Wealth.SuitsHome(plant) ? 0 : 2) + (person.Job == null ? 0 : 1);
 
 		// An alarm can stop the trains while the plant across the sea stands still.
-		static bool IsOnTheWay(Job job) => CanCome(job.Person) && (job.AtWork || Reach.CanReach(job.Person, job.Place));
+		static bool IsOnTheWay(Job job) => CanCome(job.Person) && (job.AtWork || Reach.CanCommute(job.Person, job.Place));
 
 		static bool IsFree(Citizen_Civilian person, JobPost post) => (person.KeptAt == null || person.KeptAt == post) && (person.Job is not { } job
 			|| job.Place == null || !job.Place.IsVital && job.Place.CanRelease(person));

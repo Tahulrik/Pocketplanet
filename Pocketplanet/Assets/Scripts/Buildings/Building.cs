@@ -37,7 +37,7 @@ namespace Buildings
 		public List<GameObject> Inhabitants = new List<GameObject>();
 
 		public List<GameObject> PeopleInside = new List<GameObject>();
-		/// <summary>Everyone the Inside view shows, which includes people waiting to leave by plane.</summary>
+		/// <summary>Everyone the Inside view shows, which includes people waiting to leave by train, ship or plane.</summary>
 		internal virtual IReadOnlyList<GameObject> Occupants => PeopleInside;
 		internal virtual WaitingRoom WaitingRoom => null;
 		internal WorkplaceRooms Workplace { get; set; }
@@ -116,6 +116,7 @@ namespace Buildings
 	        Planet.RotateObjectToSurface(gameObject);
 	        Utilities = PlanetUtilities.For(PlanetHost.Active);
 	        SettleIfUnplaced();
+	        BuildingPlaque.Fit(this);
 	        WindowLights.Follow(this);
 	        RoofSnow.Follow(this);
 	        WealthFacade.Follow(this);
@@ -138,6 +139,8 @@ namespace Buildings
 			SettleRooms();
 			Health -= amount * (1f - DamageReduction / 100f);
 			SettleRooms();
+			if (Health > 0 && stage != BuildingDamage.StageOf(this) && this is not Bridge)
+				CityAudio.Current?.At(CityCue.Shatter, transform.position, .19f, 2);
 			if (wasWhole || stage != BuildingDamage.StageOf(this))
 				ConditionChanged?.Invoke(this);
 			if (cracks == null)
@@ -251,7 +254,7 @@ namespace Buildings
 				GameHandler.Instance?.AbandonedLots.Remove(this);
 			}
 			LeaveCity();
-			AudioManager.Active?.At(Cue.Stomp, transform.position, .37f, pitch: .7f);
+			CityAudio.Current?.At(CityCue.Rubble, transform.position, .32f, .75f);
 
 			if (!IsAbandoned)
 			{
@@ -405,9 +408,13 @@ namespace Buildings
 
 		public void RemoveFireHealth(int value)
 		{
+			if (IsOnFire)
+				CityAudio.Current?.Track(CityCue.Hose, transform.position, .17f);
 			CurrentFireHealth -= value * Time.deltaTime;
 
 			if (CurrentFireHealth <= 0) {
+				if (IsOnFire)
+					CityAudio.Current?.At(CityCue.Steam, transform.position, .2f, 2);
 				StopFire ();
 			}
 		}

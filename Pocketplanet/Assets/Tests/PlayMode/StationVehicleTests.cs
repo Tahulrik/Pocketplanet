@@ -32,6 +32,51 @@ namespace PocketPlanet.PlayTests
 			found(patient);
 		}
 
+		static AudioSource Siren => GameObject.Find("AudioManager").GetComponents<AudioSource>()
+			.Single(source => source.clip && source.clip.name.EndsWith("Siren", StringComparison.Ordinal));
+
+		[UnityTest]
+		public IEnumerator APoliceCarSoundsItsSirenOnlyDuringPursuit()
+		{
+			Time.timeScale = 1;
+			yield return Build(Police, Middle(Here) + 2);
+			Equip(Made, "Garage");
+			var robber = (Component)Call(Home, "SpawnRobber");
+			yield return null;
+			Put(robber, Middle(Here) - 3);
+			var siren = Siren;
+			Set(robber, "committedCrime", true);
+			yield return Until(() => siren.volume > 0, 10);
+			Assert.AreEqual("PoliceSiren", siren.clip.name);
+			Assert.IsFalse(siren.loop);
+			yield return Until(() => StatusOf(robber) == "Arrested" && Vehicles.Any(v => Get<bool>(v, "IsMoving")), 30);
+			yield return new WaitForSecondsRealtime(.2f);
+			Assert.Zero(siren.volume);
+		}
+
+		[UnityTest]
+		public IEnumerator AFireEngineAndAmbulanceShareOneSiren()
+		{
+			yield return Build(FireStation, Middle(Here) + 2);
+			Equip(Made, "Garage");
+			yield return Build(Hospital, Middle(Here) + 3);
+			Equip(Made, "Garage");
+			Component patient = null;
+			yield return Outside(Middle(Here) - 2, one => patient = one);
+			Time.timeScale = 1;
+			var siren = Siren;
+			Call(Stats(patient), "TakeDamage", 80f);
+			yield return Until(() => siren.volume > 0, 10);
+			Assert.AreEqual("AmbulanceSiren", siren.clip.name);
+			Call(Home, "StartFire");
+			yield return Until(() => Vehicles.Count(v => Get<bool>(v, "IsMoving")) == 2, 5);
+			Assert.AreSame(siren, Siren);
+			Assert.AreEqual("AmbulanceSiren", siren.clip.name);
+			yield return Until(() => siren.volume == 0, 5);
+			yield return new WaitForSecondsRealtime(.4f);
+			Assert.Zero(siren.volume);
+		}
+
 		[UnityTest]
 		public IEnumerator AModule_NeedsTheBiggerBuilding_AndIsPaidOnce()
 		{
@@ -122,9 +167,15 @@ namespace PocketPlanet.PlayTests
 			Equip(station, "Garage");
 			yield return Build(Shop, Middle(Here) - 2);
 			var shop = Made;
+			var siren = Siren;
 			Call(shop, "StartFire");
-			yield return Until(() => Vehicles.Any(one => Get<bool>(one, "IsMoving")), 20);
+			yield return Until(() => siren.volume > 0, 20);
+			Assert.IsTrue(Vehicles.Any(one => Get<bool>(one, "IsMoving")));
+			Assert.AreEqual("FireTruckSiren", siren.clip.name);
 			yield return Until(() => !Get<bool>(shop, "IsOnFire"), 90);
+			yield return Until(() => Vehicles.Any(one => Get<bool>(one, "IsMoving")), 20);
+			yield return null;
+			Assert.Zero(siren.volume);
 			yield return Until(() => Vehicles.All(one => Get<bool>(one, "IsFree")), 60);
 		}
 
@@ -138,11 +189,18 @@ namespace PocketPlanet.PlayTests
 			yield return new WaitForSeconds(5);
 			Assert.IsEmpty(People("Citizen_PublicServant_Paramedic"));
 			Equip(hospital, "Helipad");
+			var sources = GameObject.Find("AudioManager").GetComponents<AudioSource>();
+			bool RotorAudible() => sources.Any(s => s.loop && s.clip && s.clip.name == "Rotor" && s.volume > 0);
+			yield return Until(RotorAudible, 30);
+			Assert.IsTrue(Vehicles.Any(one => Get<bool>(one, "IsMoving")));
+			Assert.Zero(Siren.volume);
 			yield return Until(() => InBeds(hospital) == 1, 90);
 			yield return Until(() => InBeds(hospital) == 0, 30);
 			Assert.AreEqual("Alive", StatusOf(patient));
 			Assert.IsTrue(OnLand(patient, Here));
 			yield return Until(() => Vehicles.All(one => Get<bool>(one, "IsFree")), 30);
+			yield return new WaitForSecondsRealtime(.3f);
+			Assert.IsFalse(RotorAudible());
 		}
 
 		[UnityTest]

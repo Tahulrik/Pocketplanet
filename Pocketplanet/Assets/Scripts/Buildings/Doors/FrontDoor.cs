@@ -45,6 +45,8 @@ namespace Buildings
 
         public void Hold()
         {
+            if (holders == 0 && openness == 0)
+                CityAudio.Current?.At(CityCue.Door, transform.position, .13f, 4);
             holders++;
             enabled = true;
         }

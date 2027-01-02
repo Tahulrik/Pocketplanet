@@ -22,16 +22,16 @@ namespace Citizens
 		static Sprite plus;
 		static Sprite minus;
 
-		Transform person;
+		CitizenBehaviour person;
 		SpriteRenderer picture;
 		float age;
 
 		internal static void Show(CitizenBehaviour person, int change)
 		{
-			if (change == 0 || person == null || person.inBuilding)
+			if (change == 0 || person == null || person.inBuilding || person.HiddenOnBridge)
 				return;
 			var symbol = new GameObject("Happiness " + (change > 0 ? "up" : "down")).AddComponent<HappinessSymbol>();
-			symbol.Begin(person.transform, change > 0 ? Plus : Minus);
+			symbol.Begin(person, change > 0 ? Plus : Minus);
 		}
 
 		static Sprite Plus => plus != null ? plus : plus = UiShapes.Create(point =>
@@ -50,12 +50,12 @@ namespace Citizens
 			return color;
 		}
 
-		void Begin(Transform owner, Sprite sprite)
+		void Begin(CitizenBehaviour owner, Sprite sprite)
 		{
 			person = owner;
 			picture = gameObject.AddComponent<SpriteRenderer>();
 			picture.sprite = sprite;
-			var front = CitizenLayers.Visible(owner).LastOrDefault();
+			var front = CitizenLayers.Visible(owner.transform).LastOrDefault();
 			if (front != null)
 			{
 				picture.sortingLayerID = front.sortingLayerID;
@@ -79,7 +79,9 @@ namespace Citizens
 		void Place()
 		{
 			float progress = age / Seconds;
-			transform.SetPositionAndRotation(person.position + person.up * (StartHeight + Rise * progress), person.rotation);
+			picture.enabled = !person.HiddenOnBridge;
+			var body = person.transform;
+			transform.SetPositionAndRotation(body.position + body.up * (StartHeight + Rise * progress), body.rotation);
 			picture.color = new Color(1f, 1f, 1f, Mathf.InverseLerp(1f, SolidShare, progress));
 		}
 	}

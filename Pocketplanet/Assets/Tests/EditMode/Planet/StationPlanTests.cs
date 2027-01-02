@@ -87,7 +87,7 @@ namespace PocketPlanet.Planet.Tests
 
         [Test]
         public void AnyMixOfWingsFillsTheFourDocks([Values(StationPart.Habitation, StationPart.Garden, StationPart.Shield,
-            StationPart.Laboratory, StationPart.Laser, StationPart.MedicalBay, StationPart.SolarPanels)] StationPart kind)
+            StationPart.Laboratory, StationPart.Laser, StationPart.MedicalBay)] StationPart kind)
         {
             Add(StationPart.Core);
             Add(StationPart.Garden);
@@ -137,6 +137,17 @@ namespace PocketPlanet.Planet.Tests
             Add(StationPart.Core);
             Assert.AreEqual(3, plan.FreeDocks);
             Assert.IsFalse(plan.TryDock(dock), "A new core does not receive an old wing");
+            Assert.AreEqual(4, plan.FreeDocks);
+        }
+
+        [Test]
+        public void RetiredSolarWingsCannotBeSentOrRestored()
+        {
+            Add(StationPart.Core);
+            const StationPart retired = (StationPart)7;
+            Assert.IsFalse(plan.CanSend(retired));
+            Assert.IsFalse(plan.TrySend(retired, out _));
+            Assert.IsFalse(plan.TryRestore(1, retired));
             Assert.AreEqual(4, plan.FreeDocks);
         }
 

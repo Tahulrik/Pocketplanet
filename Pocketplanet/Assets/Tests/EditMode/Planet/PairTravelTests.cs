@@ -61,11 +61,11 @@ namespace PocketPlanet.Planet.Tests
             var from = ship.Stops[0].Street == 11f ? ship.Stops[0] : ship.Stops[1];
             var to = ship.Stops[0] == from ? ship.Stops[1] : ship.Stops[0];
             var alone = ship.TripSeconds(from, to);
-            for (int i = 0; i < 12; i++)
+            for (int i = 0; i < 8; i++)
                 ship.Begin(i, 1, from, to);
             ship.Advance(1.5f);
-            Assert.AreEqual(8, from.Waiting.Count);
-            Assert.AreEqual(alone + 4f * ship.AverageWait(from, to), ship.TripSeconds(from, to), 1e-3f);
+            Assert.AreEqual(4, from.Waiting.Count);
+            Assert.AreEqual(alone + 2f * ship.AverageWait(from, to), ship.TripSeconds(from, to), 1e-3f);
         }
 
         [Test]

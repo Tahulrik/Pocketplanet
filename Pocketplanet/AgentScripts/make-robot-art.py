@@ -49,46 +49,82 @@ STEELS, TEALS, CREAMS, RUSTS = (STEEL, STEEL_L, STEEL_D), (TEAL, TEAL_L, TEAL_D)
 HIP, KNEE, SHOULDER, ELBOW, NECK, WAIST = (20, 40), (20, 20), (45, 80), (50, 60), (0, 90), (0, 45)
 
 
+def armor(p,x,y,right,top,colors):
+    base,light,dark=colors
+    p.rect(x,y,right,top,O).rect(x+3,y+3,right-3,top-3,base)
+    p.rect(x+3,top-7,right-3,top-3,light).rect(x+3,y+3,right-3,y+7,dark)
+    return p.rect(right-7,y+6,right-3,top-6,dark)
+
 def thigh():
-    return Part("Thigh", HIP).slab(10, 15, 30, 45, STEELS)
+    p = armor(Part("Thigh",HIP),10,15,30,45,STEELS)
+    return p.rect(11,26,29,31,O)
 
 def shin():
-    return Part("Shin", KNEE).slab(5, 0, 35, 25, TEALS)
+    p = armor(Part("Shin",KNEE),5,0,35,25,TEALS)
+    p.rect(5,0,35,5,O).rect(9,5,31,9,STEEL_L)
+    return p.rect(13,14,27,22,O).rect(16,16,24,20,GOLD)
 
 def torso():
-    p = Part("Torso", WAIST).slab(-35, 45, 35, 90, CREAMS).slab(-35, 35, 35, 50, TEALS)
-    return p.rect(-15, 55, 15, 85, RUST).rect(-10, 60, 10, 80, GLASS)
+    p = armor(Part("Torso", WAIST),-35,40,35,90,CREAMS)
+    armor(p,-30,35,30,51,TEALS)
+    p.rect(-10,36,10,50,O).rect(-6,40,6,46,STEEL_L)
+    for x in (-30,19):
+        for y in (57,65,73):
+            p.rect(x,y,x+11,y+4,STEEL_D)
+    p.rect(-18,53,18,87,O).rect(-15,56,15,84,RUST)
+    return p.rect(-11,59,11,81,GLASS)
 
 def pack():
-    p = Part("Pack", WAIST)
-    return p.slab(-50, 75, -25, 110, STEELS).slab(25, 75, 50, 110, STEELS)
+    p=Part("Pack",WAIST)
+    for x in (-50,25):
+        armor(p,x,75,x+25,110,STEELS)
+        p.rect(x+6,91,x+19,99,O).rect(x+8,93,x+17,97,GOLD)
+    return p
 
 def head():
-    p = Part("Head", NECK).slab(-30, 90, 30, 140, CREAMS)
-    p.rect(-35, 105, -30, 135, TEAL).rect(30, 105, 35, 155, TEAL).rect(-5, 125, 5, 145, RUST)
-    return p.rect(-25, 105, 25, 120, GLASS)
+    p = armor(Part("Head", NECK),-30,90,30,140,CREAMS)
+    for x in (-35,24):
+        p.rect(x,103,x+11,127,O).rect(x+3,106,x+8,124,TEAL)
+    p.rect(27,123,32,151,O).rect(24,145,35,155,O).rect(27,148,32,153,RUST_L)
+    p.rect(-10,126,10,143,O).rect(-6,130,6,140,RUST)
+    p.rect(-26,103,26,125,O).rect(-22,106,22,121,GLASS)
+    for x in (-10,-2,6):
+        p.rect(x,94,x+4,100,STEEL_D)
+    return p
 
 def visor():
-    return Part("Visor", NECK).rect(-25, 105, 25, 120, GLOW).rect(-25, 105, 25, 110, GLOW_D)
+    p = Part("Visor",NECK)
+    for x in (-19,6):
+        p.rect(x,106,x+13,120,GLOW_D).rect(x,110,x+13,120,GLOW)
+        p.rect(x+2,115,x+7,120,GLOW_L)
+    return p
 
 def core():
-    return Part("Core", WAIST).rect(-10, 60, 10, 80, GLOW).rect(-5, 65, 5, 75, GLOW_L)
+    p=Part("Core", WAIST).rect(-10,60,10,80,GLOW_D).rect(-7,63,7,77,GLOW)
+    return p.rect(-3,62,3,78,GLOW_L).rect(-8,67,8,73,GLOW_L)
 
 def upper_arm():
-    return Part("UpperArm", SHOULDER).slab(40, 50, 55, 75, STEELS).slab(35, 65, 65, 95, RUSTS)
+    p=armor(Part("UpperArm",SHOULDER),40,50,55,75,STEELS)
+    armor(p,35,65,65,95,RUSTS)
+    return p.rect(41,74,59,85,O).rect(44,77,56,82,GOLD)
 
 def forearm():
-    p = Part("Forearm", ELBOW).slab(40, 20, 60, 35, STEELS)
-    return p.slab(35, 30, 65, 60, CREAMS).rect(35, 40, 65, 45, TEAL)
+    p=armor(Part("Forearm",ELBOW),39,20,61,38,STEELS)
+    armor(p,35,32,65,60,CREAMS)
+    return p.rect(38,40,62,48,TEAL).rect(48,21,52,29,O)
 
 def shield():
-    p = Part("Shield", (50, 45)).slab(25, 10, 75, 80, TEALS).rect(30, 15, 70, 75, CREAM)
-    p.rect(40, 35, 60, 55, (76, 158, 196, 255)).rect(40, 45, 50, 55, (82, 176, 104, 255))
-    return p.rect(55, 35, 60, 45, (82, 176, 104, 255))
+    p=armor(Part("Shield",(50,45)),25,10,75,80,TEALS)
+    armor(p,31,17,69,73,CREAMS)
+    p.rect(36,31,64,59,O).rect(39,34,61,56,GLOW_D)
+    p.rect(39,43,50,56,TEAL).rect(50,34,56,44,TEAL)
+    return p.rect(43,63,57,67,RUST)
 
 def blade():
-    p = Part("Blade", (50, 25)).rect(45, 15, 55, 35, RUST).rect(35, 15, 65, 20, GOLD)
-    return p.rect(45, -50, 55, 15, GLOW).rect(50, -50, 55, 15, GLOW_L)
+    p=Part("Blade",(50,25)).rect(45,15,55,35,RUST)
+    p.rect(42,-46,58,18,O).rect(45,-50,55,-42,O)
+    p.rect(45,-43,55,15,GLOW).rect(50,-43,55,15,GLOW_L).rect(48,-47,52,-40,GLOW)
+    return p.rect(32,12,68,22,O).rect(35,15,65,19,GOLD)
 
 
 BAY, WIDE, ROOF = 65, 90, 180
@@ -99,7 +135,9 @@ def stripes(p, y):
 
 def gantry():
     p = Part("RobotGantry", (0, 0)).framed(-BAY - 2, 5, BAY + 2, ROOF - 10, (BACK, BACK, BACK_D))
-    for y in (55, 105):
+    for x in range(-60,61,20):
+        p.rect(x,12,x+3,164,BACK_D)
+    for y in (55, 105, 150):
         p.rect(-BAY, y, BAY, y + 5, BACK_D)
     p.framed(-WIDE, ROOF - 15, WIDE, ROOF, STEELS)
     stripes(p, ROOF - 10)

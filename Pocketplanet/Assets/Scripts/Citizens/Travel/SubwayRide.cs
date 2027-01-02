@@ -21,7 +21,7 @@ namespace Citizens
 			Lead = lead;
 			errand = lead.CurrentAction;
 			riders.Add(new SubwayRider(lead));
-			if (errand is PublicServantAction { Passenger: { } passenger } && passenger != null)
+			if (PassengerOf(lead) is { } passenger)
 				riders.Add(new SubwayRider(passenger));
 		}
 
@@ -30,6 +30,11 @@ namespace Citizens
 		internal TransitTrip Trip => trip;
 		internal bool IsOver => trip.Stage == TripStage.Done;
 		public float ExitArc => trip.Exit.Street;
+
+		internal static int PartySize(CitizenBehaviour lead) => PassengerOf(lead) == null ? 1 : 2;
+
+		static CitizenBehaviour PassengerOf(CitizenBehaviour lead) =>
+			lead.CurrentAction is PublicServantAction { Passenger: { } passenger } && passenger != null ? passenger : null;
 
 		/// <summary>Null when the trip can't be made any more.</summary>
 		internal static SubwayRide Begin(TransitNetwork network, CitizenBehaviour lead, TravelPlan plan,

@@ -155,6 +155,7 @@ internal sealed class SlotPanel
 		if (risk == null)
 		{
 			Chosen.SetRule(next);
+			CityAudio.Current?.Feedback(CityCue.Accept);
 		}
 		Risk = risk;
 		changed();

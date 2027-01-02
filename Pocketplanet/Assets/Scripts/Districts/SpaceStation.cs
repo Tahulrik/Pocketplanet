@@ -4,6 +4,7 @@ using Citizens;
 using Citizens.Jobs;
 using PocketPlanet.Planet;
 using UnityEngine;
+using UnityEngine.Rendering;
 using Object = UnityEngine.Object;
 
 internal sealed partial class SpaceStation
@@ -44,7 +45,6 @@ internal sealed partial class SpaceStation
     /// <summary>Whether its modules do anything.</summary>
     internal bool Works => Exists && IsStaffed;
     internal bool Welcomes => Works && HasHabitation;
-    internal bool GivesPower => plan.Count(StationPart.SolarPanels) > 0 && Works;
     /// <summary>Right after the city was opened the crew may still be on its way.</summary>
     internal int Laboratories => Works || Base != null && Base.HasCrewFor(this) ? plan.Count(StationPart.Laboratory) : 0;
     bool NeedsCrewFlights => Base != null && LabourMarket.StaffNeeded;
@@ -189,7 +189,6 @@ internal sealed partial class SpaceStation
 
     string Extras => (VisitBoost > 0 ? $"\nGardens: +{VisitBoost} per trip" : "")
         + (plan.Count(StationPart.Shield) is var shields and > 0 ? $"\nShields: {shields}" : "")
-        + (GivesPower ? "\nSolar panels: power when no plant works" : "")
         + (Laboratories is var laboratories and > 0 ? $"\nLaboratories: +{laboratories * PointRates.PerLaboratory} per daily award" : "")
         + Modules.Describe();
 
@@ -222,13 +221,14 @@ internal sealed partial class SpaceStation
         var part = plan.PartAt(dock);
         var picture = new GameObject(StationArt.NameOf(part)).AddComponent<SpriteRenderer>();
         picture.sprite = StationArt.Picture(part);
-        picture.sortingOrder = CoreOrder + (dock == StationPlan.CoreDock ? 0 : 1);
+        picture.gameObject.AddComponent<SortingGroup>().sortingOrder = CoreOrder + (dock == StationPlan.CoreDock ? 0 : 1);
         modules[dock] = picture.transform;
         picture.transform.SetParent(body, false);
         picture.transform.localPosition = StationArt.Dock(dock);
         picture.transform.localScale = Vector3.one * FoldedScale;
         Modules.Add(dock, part, charge);
         windows[dock] = StationWindows.For(part, picture);
+        StationFinish.Fit(part, picture);
     }
 
     static void Discard(Transform part)

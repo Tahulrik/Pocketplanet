@@ -53,7 +53,7 @@ internal sealed class WealthPattern
 
 	public IReadOnlyList<WealthMark> Marks => marks;
 
-	public WealthPattern(int width, int height, int seed)
+	public WealthPattern(int width, int height, int seed, bool industrial = false)
 	{
 		this.width = width;
 		this.height = height;
@@ -62,7 +62,7 @@ internal sealed class WealthPattern
 		AddPoor();
 		AddModest();
 		AddComfortable();
-		AddWealthy();
+		AddWealthy(industrial);
 	}
 
 	void AddAbysmal()
@@ -147,14 +147,23 @@ internal sealed class WealthPattern
 		AddTrim(0, CreamShade, Cream, CreamLight, level);
 	}
 
-	void AddWealthy()
+	void AddWealthy(bool industrial)
 	{
 		const WealthLevel level = WealthLevel.Wealthy;
 		Add(0, 0, width, height, Shine, level);
-		AddDrape(0, level);
-		AddDrape(width - width / 13, level);
 		AddTrim(height - 4, GoldShade, Gold, GoldLight, level);
 		AddTrim(0, GoldShade, Gold, GoldLight, level);
+		if (industrial)
+		{
+			foreach (int x in new[] { 1, width - 4 })
+			{
+				Add(x, 3, 3, height - 7, GoldShade, level);
+				Add(x + 1, 3, 1, height - 7, GoldLight, level);
+			}
+			return;
+		}
+		AddDrape(0, level);
+		AddDrape(width - width / 13, level);
 		AddChandelier(level);
 	}
 

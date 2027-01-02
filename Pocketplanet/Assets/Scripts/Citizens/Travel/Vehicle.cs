@@ -27,6 +27,8 @@ namespace Citizens
 		float? kerb;
 		float height;
 		bool isMoving;
+		bool crossing;
+		float departed;
 		bool isRetired;
 
 		internal VehicleModel Model { get; private set; }
@@ -50,6 +52,8 @@ namespace Citizens
 				Rotor.Fit(vehicle, vehicle.picture);
 				AirTraffic.Enter(vehicle);
 			}
+			else
+				RoadLayer.Attach(vehicle.gameObject);
 			return vehicle;
 		}
 
@@ -176,9 +180,13 @@ namespace Citizens
 			foreach (var rider in riders)
 				rider.Board(this);
 			isMoving = true;
+			crossing = false;
+			departed = Time.time;
 			picture.enabled = true;
 			picture.sortingOrder = FlightOrder;
 			Show();
+			if (!Model.Flies && errand is not PublicServantAction)
+				CityAudio.Current?.At(CityCue.Toot, transform.position, .09f, 22);
 		}
 
 		float StreetHeight => Model.Flies ? 0f : RoadLanes.Kerb;
@@ -232,6 +240,12 @@ namespace Citizens
 			else
 				Drive();
 			Show();
+			if (!isMoving)
+				return;
+			if (Model.Flies)
+				CityAudio.Current?.Track(CityCue.Rotor, transform.position, .13f);
+			else
+				RoadSound();
 		}
 
 		// A parked car would hang over the gap.
@@ -241,6 +255,13 @@ namespace Citizens
 				return;
 			arc = Ground(arc);
 			Show();
+		}
+
+		void RoadSound()
+		{
+			if (goal && errand is PublicServantAction { ActionCompleted: false, actionPaused: false } response)
+				CityAudio.Current?.Respond(response, transform.position);
+			CityAudio.Current?.Track(CityCue.Traffic, transform.position, .105f, Mathf.Lerp(.8f, 1.06f, Time.time - departed));
 		}
 
 		CitizenBehaviour Lead => riders[0].Person == Driver ? Driver : null;
@@ -266,6 +287,10 @@ namespace Citizens
 			float heading = Reach.Roads.Heading(arc, ExitArc);
 			height = RoadLanes.Steer(height, heading, left, Time.deltaTime);
 			Advance(heading, Mathf.Min(step, left));
+			bool onBridge = Reach.Roads.IsCrossing(arc);
+			if (onBridge && !crossing)
+				CityAudio.Current?.At(CityCue.Bridge, transform.position, .15f, 4);
+			crossing = onBridge;
 		}
 
 		void Fly()

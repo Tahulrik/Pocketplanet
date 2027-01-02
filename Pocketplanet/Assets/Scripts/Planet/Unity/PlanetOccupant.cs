@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 
 namespace PocketPlanet.Planet
 {
-    public class PlanetOccupant : MonoBehaviour, IPlanetOccupant
+    public class PlanetOccupant : MonoBehaviour, IPlanetOccupant, IShoreOccupant
     {
         [SerializeField] OccupantKind kind;
         [SerializeField] string[] tags = new string[0];
@@ -40,6 +40,7 @@ namespace PocketPlanet.Planet
         }
 
         public bool IsReserved => track != null;
+        public bool HasHarbor => TryGetComponent<IHarborSite>(out var site) && site.IsHarbor;
         public bool OnMountain => onMountain;
         public SurfaceRow Row => row;
 
@@ -130,6 +131,7 @@ namespace PocketPlanet.Planet
             if (!TryGetComponent<SortingGroup>(out var group))
                 group = gameObject.AddComponent<SortingGroup>();
             group.sortingOrder = RowDepth.AcrossLayers;
+            RoadLayer.Attach(gameObject);
         }
 
         RowDepthKind DepthKind => kind == OccupantKind.ConstructionSite ? RowDepthKind.Scaffold : RowDepthKind.Building;

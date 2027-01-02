@@ -45,8 +45,8 @@ namespace TestLevels
 				"Building_Normal_Store_Electric", "Building_Special_ItalianRestaurant")),
 			EmergencyServices => Town.Concat(Homes(8, City)).Concat(Near(City, "Special_Building_Hospital_White", "Special_Building_Politi",
 				"Special_Building_BrandStation", "Special_Building_Missile_Silo")),
-			Travel => Town.Concat(Homes(4, City)).Concat(Near(City, "Harbor", "Airport", "SubwayStation"))
-				.Concat(Homes(4, OtherLand)).Concat(Near(OtherLand, "Harbor", "Airport", "SubwayStation")).Concat(Near(Sea, "Bridge")),
+			Travel => Town.Concat(Near(Sea, "Bridge")).Concat(Homes(4, City)).Concat(Near(City, "Harbor", "Airport", "SubwayStation"))
+				.Concat(Homes(4, OtherLand)).Concat(Near(OtherLand, "Harbor", "Airport", "SubwayStation")),
 			_ => throw new System.ArgumentException($"There is no test level called {level}.")
 		};
 

@@ -15,6 +15,8 @@ namespace Citizens.Actions
 
 		protected override void OnUnreachable() => MonoBehaviour.Destroy(Self.gameObject);
 
+		protected override void OnTurnedAway() => WaitOutside();
+
 
 	}
 

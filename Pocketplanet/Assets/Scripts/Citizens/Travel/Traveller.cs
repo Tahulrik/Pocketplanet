@@ -9,13 +9,17 @@ namespace Citizens
 		const float Close = .2f;
 		const float ShortWalk = .8f;
 		const float PlanInterval = .5f;
+		const float LocalSeconds = 20f;
 
 		readonly CitizenBehaviour person;
+		readonly Doorway doorway = new();
 		readonly CarTrip trip = new();
 		Transform goal;
 		CitizenBehaviour goalPerson;
 		TravelPlan plan;
 		float nextPlan;
+		float nextTry;
+		float localUntil;
 
 		internal Traveller(CitizenBehaviour person) => this.person = person;
 
@@ -25,35 +29,38 @@ namespace Citizens
 		/// <summary>Their own way to get around, or null on foot.</summary>
 		internal Vehicle Vehicle { get; set; }
 		internal bool Riding => Ride != null;
+		/// <summary>Whether they stand outside, with every waiting room on their way full.</summary>
+		internal bool IsTurnedAway => doorway.IsShut && !Riding;
+		internal bool StaysLocal => Time.time < localUntil;
 
-		/// <summary>One frame of travel. False when there is no way to the target.</summary>
-		internal bool Step(Transform target, float degrees)
+		/// <summary>One frame of travel.</summary>
+		internal TravelResult Step(Transform target, float degrees)
 		{
 			var land = Reach.Land;
 			if (land == null)
-				return false;
+				return TravelResult.Unreachable;
 			if (Riding || degrees <= 0f)
-				return true;
+				return TravelResult.OnTheWay;
 			Follow(target);
 			float from = Reach.ArcOf(person);
 			float to = goalPerson != null ? Reach.ArcOf(goalPerson) : Reach.ArcOf(goal);
 			if (land.IsSea(to) && land.Walk(from, to) < Close)
-				return false;
+				return TravelResult.Unreachable;
 			if (Vehicle != null)
 			{
 				float distance = Vehicle.Model.Distance(from, to);
 				if (float.IsInfinity(distance))
-					return false;
+					return TravelResult.Unreachable;
 				if (distance > ShortWalk || !land.SameLand(from, to))
 				{
 					Vehicle.Carry(person, goal, goalPerson);
-					return true;
+					return TravelResult.OnTheWay;
 				}
 			}
 			if (land.IsSea(from))
 			{
 				Walk(from, to, degrees);
-				return true;
+				return TravelResult.OnTheWay;
 			}
 			var car = PrivateCar.Of(person);
 			ChooseWay(car, from, to, Distance(degrees) / Time.deltaTime);
@@ -64,18 +71,18 @@ namespace Citizens
 				{
 					trip.SetOff(car, person, goal);
 					nextPlan = 0f;
-					return true;
+					return TravelResult.OnTheWay;
 				}
 			}
 			if (!plan.Possible)
-				return false;
+				return TravelResult.Unreachable;
 			if (!plan.Rides)
 				Walk(from, to, degrees);
 			else if (land.Walk(from, plan.Board.Street) > Close)
 				Walk(from, plan.Board.Street, degrees);
-			else if (!Reach.Transit.Board(person, plan))
-				nextPlan = 0f;
-			return true;
+			else
+				return GoInside();
+			return TravelResult.OnTheWay;
 		}
 
 		void ChooseWay(PrivateCar car, float from, float to, float unitsPerSecond)
@@ -87,12 +94,43 @@ namespace Citizens
 			{
 				if (wasFetching || Time.time >= nextPlan)
 					Plan(from, to, unitsPerSecond);
-				trip.Decide(car, from, to, plan.Seconds, unitsPerSecond);
+				bool shunsRides = StaysLocal && !Reach.Land.SameLand(from, to);
+				trip.Decide(car, from, to, shunsRides ? float.PositiveInfinity : plan.Seconds, unitsPerSecond);
 				if (trip.IsFetching)
 					nextPlan = 0f;
 			}
 			if (trip.IsFetching && Time.time >= nextPlan)
 				Plan(from, car.Arc, unitsPerSecond);
+		}
+
+		TravelResult GoInside()
+		{
+			if (Time.time >= nextTry)
+			{
+				nextTry = Time.time + PlanInterval;
+				if (doorway.Admits(person, plan.Board))
+				{
+					if (Reach.Transit.Board(person, plan))
+						doorway.Enter(person, plan.Board);
+					nextPlan = nextTry = 0f;
+					return TravelResult.OnTheWay;
+				}
+				if (!doorway.IsShut)
+					nextPlan = nextTry = 0f;
+			}
+			if (!doorway.IsShut)
+				return TravelResult.OnTheWay;
+			Heading = 0f;
+			doorway.Wait(person);
+			return TravelResult.TurnedAway;
+		}
+
+		/// <summary>Gives up on travelling for a while, so they find something to do where they are.</summary>
+		internal void StayLocal()
+		{
+			localUntil = Time.time + LocalSeconds;
+			doorway.Forget(person);
+			goal = null;
 		}
 
 		/// <summary>One frame in a fixed direction. False at the shore, where they stay put.</summary>
@@ -115,14 +153,15 @@ namespace Citizens
 				return;
 			goal = target;
 			goalPerson = target.GetComponentInParent<CitizenBehaviour>(true);
-			nextPlan = 0f;
+			nextPlan = nextTry = 0f;
+			doorway.Forget(person);
 		}
 
 		void Plan(float from, float to, float unitsPerSecond)
 		{
 			var transit = Reach.Transit;
 			plan = transit != null
-				? transit.Plan(person, from, to, unitsPerSecond)
+				? doorway.Plan(transit, person, from, to, unitsPerSecond)
 				: TravelPlan.Walk(Reach.Land.Walk(from, to) / unitsPerSecond);
 			nextPlan = plan.Possible ? Time.time + PlanInterval : 0f;
 		}

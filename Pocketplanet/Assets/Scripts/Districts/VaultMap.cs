@@ -8,12 +8,14 @@ internal sealed class VaultMap
 
     readonly PlanetDistricts city;
     readonly VaultPicture cellar;
+    readonly UndergroundFinish finish;
     readonly BuriedPictures<Vault, VaultPicture> pictures;
 
     internal VaultMap(RectTransform root, PlanetDistricts city)
     {
         this.city = city;
         cellar = VaultPicture.OfBank(root);
+        finish = UndergroundFinish.Add(cellar.Root, "Vault");
         pictures = new(city.Planet.Frame, () => VaultPicture.Extra(root));
     }
 
@@ -29,6 +31,7 @@ internal sealed class VaultMap
     void DrawCellar()
     {
         var bank = city.Bank;
+        finish.Owner = bank;
         cellar.Root.gameObject.SetActive(bank != null);
         if (bank == null)
             return;

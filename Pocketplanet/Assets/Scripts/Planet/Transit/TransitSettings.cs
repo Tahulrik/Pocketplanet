@@ -12,6 +12,9 @@ namespace PocketPlanet.Planet
         public int Carriages = 2;
         public int WindowsPerCarriage = 3;
 
+        public int LoadsPerWaitingRoom = 2;
+
         public int Windows => Carriages * WindowsPerCarriage;
+        public int WaitingPlaces => LoadsPerWaitingRoom * Windows;
     }
 }

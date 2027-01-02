@@ -4,7 +4,6 @@ from blockwork import *
 WALL, GROOVE, COLUMN, COLUMN_DARK = (243, 205, 141), (188, 121, 98), (255, 223, 154), (223, 171, 119)
 COIN, COIN_DARK, WINE = (255, 213, 85), (230, 144, 48), (145, 61, 77)
 WIDTH, HEIGHT = 64, 53
-LETTERS = ("####...##..#...#.#..#", "#...#.#..#.##..#.#.#.", "#...#.#..#.#.#.#.##..", "####..####.#..##.#.#.", "#...#.#..#.#...#.#..#", "####..#..#.#...#.#..#")
 
 def steps(front):
     for step in range(2):
@@ -48,7 +47,6 @@ def roof(front):
     for tooth in range(2, 62, 5):
         front.block(tooth, 33, 3, 2, CREAM)
     front.box(16, 29, 32, 11, NIGHT)
-    front.stamp(21, 31, LETTERS, {"#": CREAM})
     front.box(27, 41, 10, 10, COIN)
     for x in (27, 36):
         for y in (41, 50):

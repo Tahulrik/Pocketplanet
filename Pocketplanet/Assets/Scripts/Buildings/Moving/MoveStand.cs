@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 namespace Buildings
 {
 	/// <summary>The scaffolding at one end of a move: around the building that leaves, or on the plot that waits for it.</summary>
-	internal sealed class MoveStand : MonoBehaviour, IWorkInProgress
+	internal sealed class MoveStand : MonoBehaviour, IWorkInProgress, IHarborSite
 	{
 		const float InFront = .01f;
 		static readonly Color Faint = new(1f, 1f, 1f, .35f);
@@ -19,6 +19,7 @@ namespace Buildings
 		public float Progress => move != null ? move.Progress : 1f;
 		public float SecondsLeft => move != null ? move.SecondsLeft : 0f;
 		public Building Building { get; private set; }
+		bool IHarborSite.IsHarbor => Building is Harbor;
 		public PlanetOccupant Plot { get; private set; }
 
 		/// <summary>Around a building, which keeps its own plot until it leaves.</summary>
@@ -30,6 +31,8 @@ namespace Buildings
 				RowDepthStyle.Apply(stand.gameObject, style.Row, RowDepthKind.Scaffold);
 			else
 				stand.gameObject.AddComponent<SortingGroup>().sortingOrder = RowDepth.AcrossLayers;
+			if (building is Bridge)
+				RoadLayer.Attach(stand.gameObject);
 			stand.picture.enabled = false;
 			return stand;
 		}

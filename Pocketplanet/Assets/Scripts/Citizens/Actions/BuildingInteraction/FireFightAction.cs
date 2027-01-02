@@ -16,6 +16,8 @@ namespace Citizens.Actions
 
 		ParticleSystem waterParticle;
 
+		internal bool HeadingToFire => !startedFighting && targetBuildingScript != null && targetBuildingScript.IsOnFire;
+
 		internal override float StandOff => targetBuildingScript != null && targetBuildingScript.IsOnFire ? HoseReach : 0f;
 
 		public override void ExecuteAction ()
@@ -57,6 +59,18 @@ namespace Citizens.Actions
 			}
 		}
 
+		internal bool Answers(GameObject fire, Component asker) =>
+			CurrentActionTarget == fire && IsAnswering(fire.transform, asker);
+
+		internal static bool IsAnswered(GameObject fire, Component asker) => WorldObjects.People.Exists(person =>
+			person != asker && person is Citizen_PublicServant_FireFighter && person.Errand is FireFightAction fight && fight.Answers(fire, asker));
+
+		protected override bool IsTakenOver => IsAnswered(CurrentActionTarget, Self);
+		protected override void TakeNextJob() => GetNewTarget(WorldObjects.BuildingsOnFire);
+
+		// Nobody crosses the sea for a fire that has its crew.
+		bool IsLeftToOthers(GameObject fire) => !Reach.SameLand(Self, fire.transform) && IsAnswered(fire, Self);
+
 		protected override void OnUnreachable()
 		{
 			if (CurrentActionTarget == Self.HomeBuilding.gameObject)
@@ -74,7 +88,7 @@ namespace Citizens.Actions
 				if (fire == null || !IsServed(fire.transform) || !Reach.CanReach(Self, fire.transform))
 					continue;
 				float remoteness = Reach.Remoteness(Self, fire.transform);
-				if (remoteness >= distance)
+				if (remoteness >= distance || IsLeftToOthers(fire))
 					continue;
 				nearest = fire;
 				distance = remoteness;

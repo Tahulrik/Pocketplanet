@@ -113,6 +113,10 @@ def solar_farm():
     for spot in ROOF_PANELS:
         panel(front, *spot)
     house(front, 32, SUN_WALL, TEAL, BIG_BOLT, {"I": AMBER})
+    for x in (2,18,93,110):
+        shrub(front,x,3,12)
+    for x in (32,88):
+        front.box(x,3,4,26,TEAL)
     return front
 
 def solar_shine(step):
@@ -149,6 +153,10 @@ def wind_farm():
     shrub(front, 22)
     shrub(front, 92)
     house(front, 30, WIND_WALL, GREEN, BIG_BOLT, {"I": AMBER})
+    for x in (30,86):
+        front.box(x,3,4,26,CREAM)
+    for x in (32,72):
+        shrub(front,x,28,16)
     return front
 
 BLADE, TURN = 27, 8
@@ -177,94 +185,49 @@ def wind_blades(step):
     return front
 
 
-def rocks(front, x, y, width, height):
-    front.block(x, y, width, height, INK)
-    for row in range(y + 1, y + height - 1, 7):
-        high, shift = min(6, y + height - 1 - row), (row * 5) % 9
-        for start in range(x + 1 - shift, x + width - 1, 13):
-            left, right = max(x + 1, start), min(x + width - 1, start + 12)
-            if right <= left:
-                continue
-            front.block(left, row, right - left, high, ROCK)
-            front.block(left, row + high - 1, right - left, 1, ROCK_LIGHT)
-            front.block(left, row, right - left, 1, ROCK_DARK)
-            if right - left > 7:
-                front.block(left + 3, row + 2, 3, 1, CRACK)
-
-FALL = (17, 5, 10, 62)
-WHEEL = (48, 24)
-
 def waterworks():
-    front = Front(WIDTH + 8, 78)
-    rocks(front, 1, 2, 30, 30)
-    rocks(front, 3, 31, 26, 24)
-    rocks(front, 7, 54, 21, 16)
-    for x, y, width in ((6, 69, 23), (1, 54, 7), (0, 31, 5)):
-        shrub(front, x, y, width)
-    x, y, width, height = FALL
-    front.block(x - 1, y - 1, width + 2, height + 3, INK)
-    front.block(x, y, width, height, WATER)
-    front.block(26, 46, 42, 6, INK)
-    front.block(27, 47, 40, 2, WOOD)
-    front.block(27, 49, 40, 2, WATER)
-    front.block(27, 50, 40, 1, FOAM)
-    for post in (31, 62):
-        front.block(post, 3, 4, 44, INK)
-        front.block(post + 1, 3, 2, 43, WOOD)
-        front.block(post + 1, 3, 1, 43, WOOD_LIGHT)
-    front.block(0, 0, 72, 9, INK)
-    for stone in range(1, 70, 9):
-        front.block(stone, 1, 8, 4, ROCK)
-        front.block(stone, 4, 8, 1, ROCK_LIGHT)
-    front.block(16, 5, 54, 3, WATER)
-    front.block(16, 7, 54, 1, FOAM)
-    house(front, 72, SPRING_WALL, TEAL, BIG_DROP, {"D": (185, 244, 244), "O": (89, 189, 213), "W": CREAM})
-    front.round(112, 30, 13, 15, ((150, 222, 232), (76, 158, 188), (46, 106, 142)))
-    front.block(111, 43, 15, 2, INK)
-    front.block(113, 45, 11, 1, INK)
-    return front
+    f = Front(132,78)
+    footing(f,0,132)
+    for x, height in ((3,49),(39,58)):
+        f.box(x+3,4,27,height+2,SLATE)
+        f.round(x,9,33,height-6,(FOAM,WATER,DEEP))
+        for y in (8,17,height+1):
+            f.box(x-1,y,35,5,MIST)
+            f.block(x+1,y+3,31,1,CREAM)
+        f.box(x+3,height+5,27,6,STEEL)
+        f.box(x+11,height+10,11,4,TEAL)
+        f.box(x+12,23,9,height-24,DEEP)
+        f.block(x+13,24,7,height-32,FOAM)
+        for y in range(24,height-3,5):
+            f.block(x+21,y,4,1,NIGHT)
+        f.box(x+5,3,7,10,STEEL)
+        f.box(x+22,3,7,10,STEEL)
+    for x,y,w,h in ((14,62,7,11),(14,68,46,6),(55,68,7,7),(70,13,16,6),(75,14,6,28),(75,37,14,6)):
+        f.box(x,y,w,h,MIST)
+        f.block(x+1,y+1,w-2,1,SLATE)
+    house(f,72,SPRING_WALL,TEAL,BIG_DROP,{"D":FOAM,"W":CREAM,"O":WATER})
+    for x in (74,101):
+        f.box(x+12,29,4,18,STEEL)
+        panel(f,x,44)
+    for x in (3,26,54,76,114):
+        shrub(f,x,3,13)
+    return f
 
-def falling_water(step):
-    x, y, width, height = FALL
-    front = Front(width, height)
-    front.block(0, 0, width, height, WATER)
-    for column, shift, long in ((1, 0, 6), (4, 7, 4), (8, 3, 5)):
-        for row in range(-12, height, 12):
-            front.block(column, row + (shift - step * 3) % 12, 1, long, FOAM)
-    for column, shift in ((2, 5), (6, 1)):
-        for row in range(-12, height, 12):
-            front.block(column, row + (shift - step * 3) % 12, 1, 5, DEEP)
-    front.block(0, 0, width, 2 + step % 2, FOAM)
-    return front
-
-RIM = 18
-
-def water_wheel(step):
-    size = RIM * 2 + 7
-    front, middle = Front(size, size), size // 2
-    for x in range(size):
-        for y in range(size):
-            far = math.hypot(x - middle, y - middle)
-            if RIM - 5 <= far <= RIM + .5:
-                front.dot(x, y, INK if far > RIM - .6 or far < RIM - 4 else WOOD_LIGHT if y - middle > abs(x - middle) else WOOD)
-    for spoke in range(8):
-        angle = math.radians(spoke * 45 - step * 45 / 5)
-        for along in range(0, (RIM + 3) * 4):
-            far = along / 4
-            for across, colour in ((-1, INK), (1, INK), (0, WOOD_DARK if far > RIM - 2 else WOOD)):
-                front.dot(round(middle + far * math.cos(angle) - across * math.sin(angle)),
-                    round(middle + far * math.sin(angle) + across * math.cos(angle)), colour)
-    front.box(middle - 3, middle - 3, 7, 7, STEEL)
-    front.block(middle - 2, middle, 3, 3, MIST)
-    return front
-
+def filter_bubbles(step):
+    f = Front(132,78)
+    for x,h in ((3,49),(39,58)):
+        for i in range(4):
+            y = 22+(step*3+i*8)%(h-21)
+            f.block(x+3+(i%2)*4,y,2,2,FOAM)
+            f.block(x+25-i%3,y,2,2,CELL_LIGHT)
+    return f
 
 def image(front):
     rows = [[(0, 0, 0, 0) if colour is CLEAR else (*colour, 255) for colour in row for _ in range(CELL)] for row in front.rows]
     return [row for row in rows for _ in range(CELL)]
 
 LOOPS = (("SolarShine", solar_shine, 7, (.5, 0)), ("WindBlades", wind_blades, TURN, (.5, .5)),
-    ("FallingWater", falling_water, 4, (0, 0)), ("WaterWheel", water_wheel, 5, (.5, .5)))
+    ("FilterBubbles", filter_bubbles, 4, (0, 0)))
 HOUSES = (("SolarFarm", solar_farm), ("WindFarm", wind_farm), ("SpringWaterworks", waterworks))
 
 def lay(canvas, front, left, bottom):
@@ -298,8 +261,7 @@ def preview(path):
         lay(canvas, wind_blades(turn * 3 % TURN), at + x - BLADE - 2, 8 + height + 1 - BLADE - 2)
     at += WIDTH + 12
     lay(canvas, waterworks(), at, 8)
-    lay(canvas, falling_water(1), at + FALL[0], 8 + FALL[1])
-    lay(canvas, water_wheel(2), at + WHEEL[0] - RIM - 3, 8 + WHEEL[1] - RIM - 3)
+    lay(canvas, filter_bubbles(1), at, 8)
     at += WIDTH + 16
     for name in ("Resources/StationFronts/WaterPlant2.png", "Graphics/Blockwork/Police.png"):
         at = stand(canvas, name, at, 8)

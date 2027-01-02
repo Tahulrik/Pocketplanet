@@ -4,20 +4,35 @@ using UnityEngine;
 
 namespace Buildings
 {
-	// The full-size ship or plane at a terminal, with whoever sits in it behind the windows.
+	// A ship or plane seen from the side, with whoever sits in it behind the windows.
 	internal sealed class Vessel
 	{
+		const int GearOrder = -10, CabinOrder = -9, FaceOrder = -8, HullOrder = -7;
+
 		readonly Vector2[] seats;
 		readonly FigureCrowd riders;
+		readonly GameObject gear;
 
-		public Vessel(Transform root, RowDepthStyle style, Vector2[] seats, int faceOrder)
+		public Vessel(Transform root, RowDepthStyle style, VesselLook look, int orderShift)
 		{
 			Root = root;
-			this.seats = seats;
-			riders = new FigureCrowd(root, style, faceOrder);
+			seats = look.Seats;
+			if (look.Gear != null)
+				gear = SlopePart.Add(root, style, "Gear", look.Gear, GearOrder + orderShift, Vector2.zero).gameObject;
+			SlopePart.Add(root, style, "Cabin", look.Cabin, CabinOrder + orderShift, Vector2.zero);
+			SlopePart.Add(root, style, "Hull", look.Hull, HullOrder + orderShift, Vector2.zero);
+			riders = new FigureCrowd(root, style, FaceOrder + orderShift);
 		}
 
 		public Transform Root { get; }
+
+		public void LowerGear(float extension)
+		{
+			if (gear == null)
+				return;
+			gear.SetActive(extension > 0f);
+			gear.transform.localPosition = Vector3.up * (.14f * (1f - extension));
+		}
 
 		public void Seat(TransitTrain vehicle)
 		{

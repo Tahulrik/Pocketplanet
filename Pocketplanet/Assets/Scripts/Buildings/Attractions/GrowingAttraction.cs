@@ -16,10 +16,12 @@ namespace Buildings
 		internal override IWorkCover RaiseCover(ScaffoldPurpose purpose) =>
 			purpose == ScaffoldPurpose.Upgrade ? Growth.RaiseScaffold() : base.RaiseCover(purpose);
 
-		string IGrows.NextBenefit => WhatComesNext
+		internal virtual string Benefit => WhatComesNext
 			+ $"\nGuests stay {Citizens.Citizen_Guest.SecondsPerVisit * LevelRules.At(AppealPerLevel, Growth.Level + 1):0} s longer for it";
+		string IGrows.NextBenefit => Benefit;
 		float IGrows.RoomFrontHeight => Facade.sprite.rect.height;
-		Sprite IGrows.FrontAt(int level) => StationFront.Raised(Key, level);
+		Sprite IGrows.FrontAt(int level) => FrontAt(level);
+		internal virtual Sprite FrontAt(int level) => StationFront.Raised(Key, level);
 		ArcRange? IGrows.NextReach(float arc) => null;
 
 		private protected abstract string WhatComesNext { get; }
@@ -27,6 +29,7 @@ namespace Buildings
 		void IGrows.Grow()
 		{
 			Growth.Raise();
+			Expanded();
 			ShowParts();
 		}
 
@@ -36,7 +39,9 @@ namespace Buildings
 			ShowParts();
 		}
 
-		void ShowParts()
+		internal virtual void Expanded() { }
+
+		internal virtual void ShowParts()
 		{
 			foreach (var part in GetComponentsInChildren<LevelPart>(true))
 				part.gameObject.SetActive(part.Level == Growth.Level);

@@ -364,20 +364,44 @@ def look(c):
     c.polygon([(7.5, 11.5), (9, 13), (4, 19), (2, 22), (4, 15)], ROSE)
 
 def office(c):
-    c.rect(5, 2, 18, 21, CREAM)
-    c.rect(17, 2, 18, 21, SHADE)
-    for y in (4, 8, 12):
-        for x in (7, 11, 15):
-            c.rect(x, y, x + 1, y + 1, SKY)
-    c.rect(10, 16, 13, 21, BROWN)
+    c.rect(8,3,15,7,AMBER)
+    c.rect(10,5,13,7,INK)
+    c.rect(3,8,20,20,BROWN)
+    c.rect(3,7,20,12,GOLD)
+    c.rect(3,13,20,14,EARTH)
+    c.rect(10,12,13,15,WHITE)
 
 def attraction(c):
-    c.polygon([(12, 3), (21, 12), (3, 12)], RED)
-    c.polygon([(12, 3), (14.5, 12), (9.5, 12)], CREAM)
-    c.rect(4, 12, 19, 21, CREAM)
-    c.rect(18, 12, 19, 21, SHADE)
-    c.rect(10, 14, 13, 21, BROWN)
-    c.rect(12, 1, 15, 2, LIME)
+    c.polygon([(12,1),(15,8),(23,8),(17,14),(19,22),(12,17),(5,22),(7,14),(1,8),(9,8)], GOLD)
+    c.rect(11,7,12,11,LEMON)
+    c.rect(8,10,10,11,LEMON)
+
+def cart(c):
+    c.rect(2,4,6,6,GOLD)
+    for i in range(10):
+        c.rect(5+i//3,5+i,7+i//3,5+i,CREAM)
+    for i in range(7):
+        c.rect(7+i//3,7+i,21-i//3,7+i,SKY)
+    for x in (11,16):
+        c.rect(x,7,x+1,13,BLUE)
+    c.rect(8,10,20,10,BLUE)
+    c.rect(8,14,19,15,CREAM)
+    for x in (10,18):
+        c.disc(x,19,2,GOLD)
+
+def medicine(c):
+    c.rect(11,3,12,21,GOLD)
+    c.disc(12,4,2.4,LEMON)
+    for x,y,w in ((6,6,10),(5,8,3),(6,10,11),(16,12,3),(9,14,9),(7,16,3),(9,18,5)):
+        c.rect(x,y,x+w-1,y+1,LIME)
+    c.rect(14,5,18,8,GREEN)
+    c.dots(INK,(17,6))
+
+def clock(c):
+    c.disc(12,12,9,SKY)
+    c.disc(12,12,7,CREAM)
+    c.rect(11,6,12,12,INK)
+    c.rect(12,11,16,12,INK)
 
 def rainbow(c):
     for outer, colour in ((10.4, RED), (8.6, GOLD), (6.8, GREEN), (5, BLUE)):
@@ -441,7 +465,8 @@ SIGN_INK = {".": (0, 0, 0, 0), "o": (41, 52, 81), "w": CREAM, "g": (88, 184, 112
 def enlarge(image, scale):
     return [b"".join(bytes(colour if len(colour) == 4 else colour + (255,)) * scale for colour in row) for row in image for _ in range(scale)]
 
-for name, paint in ICONS.items():
-    art.save(f"Resources/Icons/{name}.png", enlarge(icon(paint), SCALE), "Resources/ShopSigns/Market.png")
-sign = [[SIGN_INK[key] for key in row] for row in STORE_SIGN.split()]
-art.save("Resources/ShopSigns/Store.png", enlarge(sign, SIGN_SCALE), "Resources/ShopSigns/Market.png")
+if __name__ == "__main__":
+    for name, paint in ICONS.items():
+        art.save(f"Resources/Icons/{name}.png", enlarge(icon(paint), SCALE), "Resources/ShopSigns/Market.png")
+    sign = [[SIGN_INK[key] for key in row] for row in STORE_SIGN.split()]
+    art.save("Resources/ShopSigns/Store.png", enlarge(sign, SIGN_SCALE), "Resources/ShopSigns/Market.png")

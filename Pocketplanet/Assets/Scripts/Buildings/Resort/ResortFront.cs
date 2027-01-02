@@ -8,6 +8,7 @@ namespace Buildings
 		{
 			resort.ResetFacadeEffects();
 			resort.Facade.sprite = picture;
+			BuildingPlaque.Fit(resort);
 			var box = resort.GetComponentInChildren<BoxCollider2D>();
 			box.size = picture.bounds.size;
 			box.offset = picture.bounds.center;

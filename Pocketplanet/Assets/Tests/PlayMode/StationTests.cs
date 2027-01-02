@@ -83,6 +83,37 @@ namespace PocketPlanet.PlayTests
 			yield return null;
 		}
 
+		[UnityTest]
+		public IEnumerator EachDockShowsWealthAndHappinessIndependently()
+		{
+			Install(SiloPart.RocketPad);
+			Add(StationPart.Core);
+			Add(StationPart.Habitation);
+			Add(StationPart.Garden);
+			Add(StationPart.MedicalBay);
+			Add(StationPart.Laboratory);
+			Assert.AreEqual(5, Body.transform.childCount);
+			foreach (Transform part in Body.transform)
+			{
+				var hull = part.GetComponent<SpriteRenderer>().sprite;
+				var finish = part.GetComponent(GameType("StationFinish"));
+				var metal = part.Find("Hull finish").GetComponent<SpriteRenderer>();
+				var sills = part.Find("Cabin sills").GetComponent<SpriteRenderer>();
+				Call(finish, "Show", -100f, 100f);
+				Assert.AreEqual(hull.name + "Worn", metal.sprite.name);
+				Assert.AreEqual(hull.name + "Bloom", sills.sprite.name);
+				Assert.AreEqual(hull.bounds, metal.sprite.bounds);
+				Assert.AreEqual(hull.bounds, sills.sprite.bounds);
+				Call(finish, "Show", 100f, -100f);
+				Assert.AreEqual(hull.name + "Gold", metal.sprite.name);
+				Assert.AreEqual(hull.name + "Shut", sills.sprite.name);
+				Call(finish, "Show", 10f, 10f);
+				Assert.IsFalse(metal.gameObject.activeSelf);
+				Assert.IsFalse(sills.gameObject.activeSelf);
+			}
+			yield return null;
+		}
+
 		static Vector2 Extent()
 		{
 			var parts = Body.GetComponentsInChildren<SpriteRenderer>();
@@ -153,6 +184,26 @@ namespace PocketPlanet.PlayTests
 			CollectionAssert.AreEqual(arcs, stations.Select(ArcOf).ToArray());
 			CollectionAssert.AreEqual(new[] { 1, 0 }, stations.Select(station => Get<int>(station, "Wings")).ToArray());
 			Call(loaded, "Remove");
+			yield return null;
+		}
+
+		[UnityTest]
+		public IEnumerator AFormerSolarDockIsFreeAndTheNextLaserKeepsItsCharge()
+		{
+			var saved = Make("Saving.SavedValues");
+			var set = saved.GetType().GetMethod("Set", new[] { typeof(string), typeof(string) });
+			set.Invoke(saved, new object[] { "docks", "0 1 3" });
+			set.Invoke(saved, new object[] { "parts", "0 7 5" });
+			set.Invoke(saved, new object[] { "charges", "0 0 0.75" });
+			Call(Orbit, "Load", saved);
+			Assert.AreEqual(1, Wings);
+			Assert.AreEqual(2, Body.transform.childCount);
+			Assert.AreEqual(.75f, (float)Call(Get<object>(Station, "Modules"), "ChargeAt", 3));
+			Assert.IsFalse(Get<System.Collections.Generic.IReadOnlyList<StationPart>>(Stations, "Loads").Contains((StationPart)7));
+			var plan = Get<StationPlan>(Station, "plan");
+			Assert.AreEqual(3, plan.FreeDocks);
+			Assert.IsTrue(plan.TrySend(StationPart.Laboratory, out int dock));
+			Assert.AreEqual(1, dock);
 			yield return null;
 		}
 
@@ -232,7 +283,8 @@ namespace PocketPlanet.PlayTests
 			Assert.IsNull(Body);
 			Add(StationPart.Core);
 			Assert.IsTrue(Exists);
-			Assert.AreEqual(1, Body.GetComponentsInChildren<SpriteRenderer>().Length);
+			Assert.AreEqual(1, Body.transform.childCount);
+			Assert.AreEqual("Core", Body.transform.GetChild(0).GetComponent<SpriteRenderer>().sprite.name);
 		}
 
 		[UnityTest]

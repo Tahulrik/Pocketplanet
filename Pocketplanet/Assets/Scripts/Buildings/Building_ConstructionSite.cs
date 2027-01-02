@@ -4,7 +4,7 @@ using UnityEngine;
 using PocketPlanet.Planet;
 
 namespace Buildings{
-	public partial class Building_ConstructionSite : MonoBehaviour, IWorkInProgress {
+	public partial class Building_ConstructionSite : MonoBehaviour, IWorkInProgress, IHarborSite {
 
 		const float BuildingCompletionAmount = 100f;
 		public static int ActiveCount { get; private set; }
@@ -20,6 +20,7 @@ namespace Buildings{
 		GameObject currentBuilding;
 
 		public GameObject buildingPrefab;
+		bool IHarborSite.IsHarbor => buildingPrefab != null && buildingPrefab.TryGetComponent<Harbor>(out _);
 		public HomeRooms InheritedRooms { private get; set; }
 		internal BuildingWealth InheritedWealth { private get; set; }
 		internal bool IsUpgrade { get; set; }
@@ -45,7 +46,10 @@ namespace Buildings{
 			else
 				ConstructionCrane.Raise(this);
 			if (buildingPrefab.TryGetComponent<Bridge>(out _))
+			{
 				BridgeSite.Dress(this);
+				RoadLayer.Attach(gameObject);
+			}
 
 		}
 
@@ -56,6 +60,8 @@ namespace Buildings{
 			BuildingProgress += Time.deltaTime * Speed;
 			if (BuildingProgress >= BuildingCompletionAmount)
 				ConstructBuilding();
+			else if (buildingSpeed > 0)
+				AudioManager.Active?.ConstructionAt(transform.position);
 		}
 
 		void ConstructBuilding()
@@ -93,7 +99,10 @@ namespace Buildings{
 		{
 			building.BuildingConstructed ();
 			Finished?.Invoke();
-			AudioManager.Active?.At(Cue.Build, transform.position, .42f);
+			if (IsUpgrade)
+				CityAudio.Current?.At(CityCue.Celebrate, transform.position, .24f, 1.8f);
+			else
+				AudioManager.Active?.At(Cue.Build, transform.position, .42f);
 			Destroy (gameObject);
 		}
 	}

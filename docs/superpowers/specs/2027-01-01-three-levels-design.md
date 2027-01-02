@@ -94,7 +94,7 @@ Level 1 stays exactly what it is today: one plant of each kind supplies the whol
 Ulrik on 2027-01-01, after seeing the first version: the bank should start much smaller, the plants should look industrial and the last power plant nuclear.
 
 - **Bank**: one storey, then the front it used to start with, then two storeys more. The plot is as wide as before (`width` of its `PlanetFootprint`), so cities keep their places and the mountains of a new one don't move.
-- **Power plant**: one banded chimney and a boiler, then two taller chimneys and a turbine hall, then two cooling towers and a reactor. Coal smoke is gray, the cooling towers give white steam.
+- **Power plant**: a brick boiler house with one chimney, then two taller chimneys and a turbine hall, then two cooling towers and a reactor. Coal smoke is gray, the cooling towers give white steam.
 - **Water plant**: a pump house with one tank, then two big tanks with pipes, then a water tower beside a tank.
 - A bank or plant that stands in a saved city at level 1 gets the new small front. What it does stays the same.
 

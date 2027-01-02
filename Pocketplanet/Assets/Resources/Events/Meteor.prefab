@@ -3295,6 +3295,7 @@ GameObject:
   - component: {fileID: 212226586105208084}
   - component: {fileID: 114093406924931836}
   - component: {fileID: 114787637200418152}
+  - component: {fileID: 114787637200418153}
   - component: {fileID: 58967636344756960}
   - component: {fileID: 50468473299264114}
   - component: {fileID: 82597081882820452}
@@ -3370,7 +3371,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 2706294ec4fa24bf1aa58690ef77cdd5, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -3411,6 +3412,23 @@ MonoBehaviour:
   HitRadius: 1
   BaseDamage: 5
   isDestroyed: 0
+--- !u!114 &114787637200418153
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1144623950090188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1cbbf95acaa4b6a8bbfe3fab2d3ff0e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::MeteorTail
+  frames:
+  - {fileID: 21300000, guid: a46a41a382a18017d1e7825e3a7e9e28, type: 3}
+  - {fileID: 21300000, guid: 85e0ba8f008e0fc298bb92d4fbb6b603, type: 3}
+  - {fileID: 21300000, guid: 2e5abea5d624669cb43bb08170f3ff4a, type: 3}
+  - {fileID: 21300000, guid: 0725a714cf4b2bc3929f3955a55c858c, type: 3}
 --- !u!58 &58967636344756960
 CircleCollider2D:
   m_ObjectHideFlags: 0
@@ -3634,7 +3652,7 @@ ParticleSystem:
   emitterVelocityMode: 1
   looping: 1
   prewarm: 0
-  playOnAwake: 1
+  playOnAwake: 0
   useUnscaledTime: 0
   autoRandomSeed: 1
   startDelay:
@@ -10236,7 +10254,7 @@ ParticleSystem:
   emitterVelocityMode: 1
   looping: 1
   prewarm: 0
-  playOnAwake: 1
+  playOnAwake: 0
   useUnscaledTime: 0
   autoRandomSeed: 1
   startDelay:

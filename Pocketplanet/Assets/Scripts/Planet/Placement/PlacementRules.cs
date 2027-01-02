@@ -8,7 +8,7 @@ namespace PocketPlanet.Planet
         Mountain,
         MountainOrBeach,
         Beach,
-        MountainBeachOrLand
+        MountainBeachOrGrassland
     }
 
     public static class PlacementRules

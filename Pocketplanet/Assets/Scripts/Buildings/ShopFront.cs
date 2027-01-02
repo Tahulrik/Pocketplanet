@@ -28,6 +28,7 @@ namespace Buildings
 			float fit = Mathf.Min(1, width / sprite.bounds.size.x);
 			shop.ResetFacadeEffects();
 			facade.sprite = sprite;
+			BuildingPlaque.Fit(shop);
 			facade.transform.localScale = scale * fit;
 			box.size = (Vector2)sprite.bounds.size * fit;
 			box.offset = (Vector2)sprite.bounds.center * fit;

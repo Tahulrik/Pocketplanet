@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace Buildings
 {
-	// The ship or plane between two terminals, small enough to tell apart from everything on the surface.
+	// The small ship or plane between two terminals.
+	[DefaultExecutionOrder(-10)]
 	internal sealed class RouteMiniature : MonoBehaviour
 	{
 		// Behind a bridge, which is drawn in the same order.
@@ -11,16 +12,37 @@ namespace Buildings
 
 		PairRoute route;
 		PlanetFrame frame;
-		SpriteRenderer picture;
+		MiniatureLook look;
+		RowDepthStyle firstRow, secondRow;
+
+		internal bool IsShip { get; private set; }
+		internal bool HasVehicle => route.Vehicle != null && !route.IsOver;
+		internal VesselLook Model { get; private set; }
+		GameObject atTerminal;
+		internal GameObject VisibleModel => atTerminal != null && atTerminal.activeInHierarchy ? atTerminal : gameObject;
+
+		internal void AtTerminal(Transform model)
+		{
+			atTerminal = model.gameObject;
+			if (transform.position != model.position)
+				transform.position = model.position;
+		}
 
 		internal static void Launch(PairRoute route, PlanetFrame frame)
 		{
 			var miniature = new GameObject(route.First.Vehicle + " miniature").AddComponent<RouteMiniature>();
 			miniature.route = route;
 			miniature.frame = frame;
-			miniature.picture = miniature.gameObject.AddComponent<SpriteRenderer>();
-			miniature.picture.sprite = route.First.Miniature;
-			miniature.picture.sortingOrder = route.First.MiniatureOrder;
+			miniature.firstRow = route.First.GetComponent<RowDepthStyle>();
+			miniature.secondRow = route.Second.GetComponent<RowDepthStyle>();
+			miniature.IsShip = route.First is Harbor;
+			miniature.Model = route.First.BoardingArea.LookOf(route);
+			miniature.look = route.First.CreateMiniature(miniature.gameObject, miniature.Model);
+			VesselTarget.Attach(miniature.gameObject, miniature);
+			route.First.BoardingArea.Journey = miniature;
+			route.Second.BoardingArea.Journey = miniature;
+			route.First.RefreshActions();
+			route.Second.RefreshActions();
 		}
 
 		void LateUpdate()
@@ -30,31 +52,47 @@ namespace Buildings
 				Destroy(gameObject);
 				return;
 			}
-			var vehicle = route.Vehicle;
-			picture.enabled = vehicle != null && !PlanetDistricts.IsUnderground;
-			if (!picture.enabled)
-				return;
-			if (route.Fall is { } fall)
-				Show(fall.Place - frame.Center, fall.Heading, route.Travelled);
+			if (route.Vehicle is not { At: null } || PlanetDistricts.IsUnderground)
+				look.Hide();
+			else if (route.Fall is { } fall)
+				Show(fall);
 			else
-				Follow(vehicle);
+				Follow(route.Vehicle);
+		}
+
+		void Show(CrashDive fall)
+		{
+			float travelled = route.Travelled;
+			transform.position = (Vector3)fall.Place + Vector3.forward * Depth;
+			look.Show(route.Vehicle, fall.Place - frame.Center, fall.Heading, Mathf.Min(travelled, route.Course.Length - travelled), Color.white);
 		}
 
 		void Follow(TransitTrain vehicle)
 		{
 			var course = route.Course;
 			float travelled = course.Fold(vehicle.Arc);
-			Show(course.At(travelled), route.IsOutbound ? course.DirectionAt(travelled) : -course.DirectionAt(travelled), travelled);
+			float fromFirst = travelled - course.FirstApproach, fromSecond = course.Length - course.SecondApproach - travelled;
+			// A terminal that is gone shows no full-size ship, so then the miniature sails on to the end.
+			if (IsShip && (fromFirst <= 0f && route.Uses(route.First) || fromSecond <= 0f && route.Uses(route.Second)))
+			{
+				look.Hide();
+				return;
+			}
+			var place = course.At(travelled);
+			transform.position = (Vector3)(frame.Center + place) + Vector3.forward * Depth;
+			look.Show(vehicle, place, route.IsOutbound ? course.DirectionAt(travelled) : -course.DirectionAt(travelled),
+				Mathf.Min(fromFirst, fromSecond), TintAt(fromFirst, fromSecond));
 		}
 
-		void Show(Vector2 place, Vector2 heading, float travelled)
+		Color TintAt(float fromFirst, float fromSecond)
 		{
-			transform.position = (Vector3)(frame.Center + place) + Vector3.forward * Depth;
-			transform.rotation = Quaternion.FromToRotation(Vector3.right, heading);
-			// Whatever is drawn from the side keeps its roof away from the planet.
-			picture.flipY = Vector2.Dot(Vector2.Perpendicular(heading), place) < 0f;
-			float toTerminal = Mathf.Min(travelled, route.Course.Length - travelled);
-			transform.localScale = Vector3.one * Mathf.Clamp01(toTerminal / TerminalView.HandoverDistance);
+			// On short sea crossings both shores can be in view at once.
+			float fade = Mathf.Min(1.5f, (fromFirst + fromSecond) * .5f);
+			float distance = Mathf.Min(fromFirst, fromSecond);
+			var row = fromFirst < fromSecond ? firstRow : secondRow;
+			if (row == null || distance >= fade || fade <= 0f)
+				return Color.white;
+			return Color.Lerp(RowDepth.Tint(row.Row), Color.white, Mathf.SmoothStep(0f, 1f, distance / fade));
 		}
 	}
 }

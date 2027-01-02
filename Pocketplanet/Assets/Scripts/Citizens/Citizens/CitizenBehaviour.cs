@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using Citizens.Actions;
 using Buildings;
+using PocketPlanet.Planet;
 
 namespace Citizens
 {
@@ -145,6 +146,19 @@ namespace Citizens
 			}
 
             //print(name + " has action " + CurrentAction);
+		}
+
+		internal bool HiddenOnBridge { get; private set; }
+
+		void LateUpdate()
+		{
+			bool hide = !RoadLayer.Visible && Reach.Land is { HasCrossings: true } land
+				&& isActive && !inBuilding && !Travel.Riding && land.IsCrossing(Reach.Frame.ToCoord(transform.position).Arc)
+				&& !TryGetComponent<AirborneAgent>(out _);
+			if (hide == HiddenOnBridge)
+				return;
+			HiddenOnBridge = hide;
+			RoadLayer.HideRenderers(gameObject, hide);
 		}
 
 		//Find a solution for this problem

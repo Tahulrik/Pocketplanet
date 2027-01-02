@@ -95,6 +95,14 @@ namespace PocketPlanet.Planet
         /// <summary>Water that blocks the way. A planet without any land has none.</summary>
         public bool IsSea(float arc) => lands.Count > 0 && sea[profile.IndexOf(arc)];
 
+        public bool HasCrossings => crossings.Count > 0;
+
+        public bool IsCrossing(float arc)
+        {
+            int index = profile.IndexOf(arc);
+            return water[index] && !sea[index];
+        }
+
         /// <summary>1 or -1, or 0 when they are there or can't walk there. From the sea it leads ashore first.</summary>
         public float Heading(float from, float to)
         {

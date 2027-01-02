@@ -52,12 +52,45 @@ namespace PocketPlanet.Planet.Tests
         }
 
         [Test]
-        public void WhatStandsOnTheShore_LeavesRoomForABridge()
+        public void OrdinaryShoreBuildings_LeaveRoomForABridge()
         {
             var (placement, surface) = Planet("LLLL~~~~LLLL");
-            surface.Row(SurfaceRow.Front).TryAdd(new FakeOccupant("harbor"), new ArcRange(1f, 1f, 6f));
+            surface.Row(SurfaceRow.Front).TryAdd(new FakeOccupant("house"), new ArcRange(1f, 1f, 6f));
             surface.Row(SurfaceRow.Front).TryAdd(new FakeOccupant("beach"), new ArcRange(4f, 1f, 6f));
             Assert.IsTrue(placement.Check(Bridge, 3f).IsValid);
+        }
+
+        sealed class HarborPlot : FakeOccupant, IShoreOccupant
+        {
+            public HarborPlot() : base("harbor") { }
+            public bool HasHarbor => true;
+        }
+
+        [TestCase(1.5f)]
+        [TestCase(4.5f)]
+        public void OnlyAFrontHarborConflictsWithTheBridge(float at)
+        {
+            var (placement, surface) = Planet("LLLL~~~~LLLL");
+            var harbor = new Footprint(1f, RowPreference.Any, new LandOnlyRule(), onBeach: true, harbor: true);
+            var plot = placement.Check(harbor, at, SurfaceRow.Front);
+            Assert.IsTrue(plot.IsValid);
+            var port = new HarborPlot();
+            var front = surface.Row(SurfaceRow.Front);
+            Assert.IsTrue(front.TryAdd(port, plot.Range));
+            Assert.AreEqual(PlacementReason.HarborAtLanding, placement.Check(Bridge, 3f).Reason);
+            Assert.IsTrue(front.Remove(port));
+            Assert.IsTrue(surface.Row(SurfaceRow.Back).TryAdd(port, plot.Range));
+            var crossing = placement.Check(Bridge, 3f);
+            Assert.IsTrue(crossing.IsValid);
+            Assert.AreEqual(SurfaceRow.Front, crossing.Row);
+            Assert.AreEqual(PlacementReason.BridgeNeedsFront, placement.Check(Bridge, 3f, SurfaceRow.Middle).Reason);
+            var span = new FakeOccupant("bridge");
+            Assert.IsTrue(front.TryAdd(span, crossing.Range));
+            Assert.IsTrue(front.IsFree(plot.Range));
+            Assert.AreEqual(PlacementReason.BridgeAtHarbor, placement.Check(harbor, at, SurfaceRow.Front).Reason);
+            Assert.AreEqual(SurfaceRow.Middle, placement.Check(harbor, at).Row);
+            Assert.IsTrue(front.Remove(span));
+            Assert.IsTrue(placement.Check(harbor, at, SurfaceRow.Front).IsValid);
         }
 
         [Test]

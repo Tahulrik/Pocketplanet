@@ -76,6 +76,41 @@ namespace PocketPlanet.PlayTests
         }
 
         [UnityTest]
+        public IEnumerator BlockzillaDistinguishesWoundsFromDefeat()
+        {
+            yield return Load("Main");
+            Spawn("TriggerBlockZilla", "Blockzilla", "Blockzilla", Vector2.up);
+            yield return new WaitForSeconds(3.2f);
+            var monster = (Component)Object.FindAnyObjectByType(System.Type.GetType("BlockZillaBehaviour, Assembly-CSharp"));
+            monster.SendMessage("TakeDamage", 5f);
+            Assert.Greater(Voice("Grunt").volume, 0);
+            Assert.AreEqual(0, Voice("Defeat").volume);
+            monster.SendMessage("TakeDamage", 1000000f);
+            yield return null;
+            Assert.Greater(Voice("Defeat").volume, 0);
+        }
+
+        [UnityTest]
+        public IEnumerator ConstructionFollowsActiveWorkInView()
+        {
+            yield return Load("Main");
+            var controller = Object.FindAnyObjectByType(System.Type.GetType("CameraController, Assembly-CSharp"));
+            controller.GetType().GetField("CurrentZoomAmount").SetValue(controller, .8f);
+            var site = Object.Instantiate(Resources.Load<GameObject>("ConstructionSites/Building_Constructionsite_Medium"));
+            site.transform.position = Camera.main.ViewportToWorldPoint(new Vector3(.5f, .5f, 10));
+            var work = site.GetComponent("Building_ConstructionSite");
+            work.GetType().GetField("buildingPrefab").SetValue(work, Resources.Load<GameObject>("Buildings/MediumHouses/Building_Medium"));
+            yield return new WaitForSecondsRealtime(.8f);
+            var tools = Voice("Construction");
+            Assert.IsTrue(tools.loop);
+            Assert.Greater(tools.volume, 0);
+            work.GetType().GetField("buildingSpeed").SetValue(work, 0f);
+            yield return new WaitForSecondsRealtime(.5f);
+            Assert.AreEqual(0, tools.volume);
+            Object.Destroy(site);
+        }
+
+        [UnityTest]
         public IEnumerator HeroFliesTowardTheSurvivingMonster()
         {
             yield return Load("Main");

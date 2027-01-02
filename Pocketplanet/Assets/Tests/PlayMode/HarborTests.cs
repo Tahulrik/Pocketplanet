@@ -43,6 +43,45 @@ namespace PocketPlanet.PlayTests
 			found(person);
 		}
 
+		GameObject DockedShip()
+		{
+			var ship = here.transform.Find("Boarding area/Ship");
+			if (ship == null || !ship.gameObject.activeInHierarchy)
+				ship = there.transform.Find("Boarding area/Ship");
+			Assert.IsTrue(ship != null && ship.gameObject.activeInHierarchy);
+			return ship.gameObject;
+		}
+
+		[UnityTest]
+		public IEnumerator FollowFromTheDock_KeepsTheShipAboveTheMapUntilArrival()
+		{
+			yield return TwoHarbors();
+			var route = RouteOf(here);
+			yield return Until(() => Get<TransitTrain>(route, "Vehicle")?.At != null, 30);
+			yield return null;
+			var dock = DockedShip();
+			Assert.IsTrue((bool)Call(GameType("Followable"), "Is", dock));
+			var hull = dock.transform.Find("Hull").GetComponent<SpriteRenderer>().sprite;
+			var rig = Get<Component>(Game, "CameraController");
+			Call(rig, "Follow", dock.transform);
+			var target = Get<Transform>(rig, "followTarget");
+			var ship = target.Find("Vessel");
+			yield return Until(() => ship.gameObject.activeInHierarchy && Frame.ToCoord(target.position).Height < -.7f, 50);
+			Assert.AreSame(hull, ship.Find("Hull").GetComponent<SpriteRenderer>().sprite);
+			Assert.Less(ship.localScale.y, 1f);
+			Assert.AreEqual(ship.localScale.y, Mathf.Abs(ship.localScale.x));
+			Assert.AreSame(target.gameObject, Call(GameType("WorldPicker"), "Pick", (Vector2)target.position, .01f));
+			Assert.AreEqual(0f, Get<float>(rig, "PannedHeight"), .001f);
+			Assert.IsFalse(Get<bool>(GameType("PlanetDistricts"), "IsUnderground"));
+			Assert.Less(Vector2.Distance(Camera.main.transform.position, target.position), .1f);
+			yield return Until(() => Get<TransitTrain>(route, "Vehicle").At != null, 50);
+			yield return null;
+			var arrival = DockedShip();
+			Assert.AreNotSame(dock, arrival);
+			Assert.Less(Vector2.Distance(arrival.transform.position, target.position), .01f);
+			Call(rig, "StopFollowing");
+		}
+
 		[UnityTest]
 		public IEnumerator Errand_CrossesTheSeaByShip()
 		{

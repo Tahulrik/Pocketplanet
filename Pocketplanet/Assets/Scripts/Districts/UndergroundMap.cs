@@ -202,11 +202,12 @@ internal sealed class UndergroundMap
             tube.localRotation = frame.UprightRotation(tunnel.Gap.Center);
         }
         foreach (var entry in track.OccupantsIn(new ArcRange(0,frame.Circumference,frame.Circumference)))
-            if (entry.Occupant is PlanetOccupant building && HasLaunchBay(building))
+            if (entry.Occupant is PlanetOccupant building && building.TryGetComponent<Building_PublicService_MissileSilo>(out var silo))
             {
                 var shaft = Panel(structures, "Launch bay", 0, 0, Mathf.Min(900, entry.Range.Length * 830), 800,
                     Color.white, DistrictArt.Tile(15));
                 Place(shaft.rectTransform, entry.Range.Center, .48f);
+                UndergroundFinish.Add(shaft.rectTransform, "Silo").Owner = silo;
             }
         foreach (var b in network.Shelters)
         {
@@ -216,11 +217,9 @@ internal sealed class UndergroundMap
                 Place(cabin.Root, b.Arc, Bunker.Depth);
                 cabins.Add(b, cabin);
             }
+            cabins[b].Finish.Owner = entrances.WayOut(b, null)?.Entrance;
         }
     }
-
-    static bool HasLaunchBay(PlanetOccupant building) =>
-        building.TryGetComponent<Building_PublicService_MissileSilo>(out _);
 
     bool Contains(Bunker bunker)
     {

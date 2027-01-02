@@ -30,6 +30,24 @@ namespace PocketPlanet.PlayTests
 		public void RestoreTime() => Time.timeScale = 1f;
 
 		[UnityTest]
+		public IEnumerator TheSkiSlopeIsHeardUpCloseAndFadesWhenItCloses()
+		{
+			Component resort = null;
+			yield return Open(r => resort = r);
+			var camera = Object.FindAnyObjectByType(GameType("CameraController"));
+			camera.GetType().GetMethod("FocusOn", new[] { typeof(Transform) }).Invoke(camera, new object[] { resort.transform });
+			yield return new WaitForSecondsRealtime(2);
+			var sounds = GameObject.Find("AudioManager").GetComponents<AudioSource>();
+			AudioSource Loop(string name) => sounds.Single(s => s.clip && s.clip.name == name);
+			Assert.Greater(Loop("Ski").volume, 0);
+			Assert.AreEqual(0, Loop("Country").volume);
+			Assert.AreEqual(0, Loop("Beach").volume);
+			resort.gameObject.SetActive(false);
+			yield return new WaitForSecondsRealtime(.8f);
+			Assert.AreEqual(0, Loop("Ski").volume);
+		}
+
+		[UnityTest]
 		public IEnumerator VisitorsRideUpAndSkiDown_ThenEverythingStandsStill()
 		{
 			Component resort = null;

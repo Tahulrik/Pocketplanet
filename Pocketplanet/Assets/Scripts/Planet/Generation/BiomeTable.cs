@@ -5,6 +5,7 @@ namespace PocketPlanet.Planet
 {
     public class BiomeTable
     {
+        public const string GrasslandId = "Grassland";
         public const string ShallowWaterId = "ShallowWater";
         public const string DeepWaterId = "DeepWater";
         public const int MaxBiomes = 254;
@@ -36,6 +37,8 @@ namespace PocketPlanet.Planet
         public byte DeepWater { get; }
 
         public bool IsLand(byte index) => index < biomes.Count && biomes[index].Kind == BiomeKind.Land;
+
+        public bool IsGrassland(byte index) => index < biomes.Count && biomes[index].Id == GrasslandId;
 
         public byte ClassifyLand(float temperature, float moisture)
         {

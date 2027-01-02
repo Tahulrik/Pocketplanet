@@ -19,12 +19,12 @@ namespace PocketPlanet.Planet
         public bool Contains(TransitStop stop) => stop != null && stops.Contains(stop);
 
         /// <summary>Null when another stop is already there: trains couldn't tell them apart.</summary>
-        public TransitStop Add(float arc, float? street = null)
+        public TransitStop Add(float arc, float? street, int places)
         {
             foreach (var other in stops)
                 if (ArcRange.Distance(other.Arc, arc, Circumference) < MinimumSpacing)
                     return null;
-            var stop = new TransitStop(ArcRange.Wrap(arc, Circumference), street ?? ArcRange.Wrap(arc, Circumference));
+            var stop = new TransitStop(ArcRange.Wrap(arc, Circumference), street ?? ArcRange.Wrap(arc, Circumference), places);
             var index = stops.FindIndex(s => s.Arc > stop.Arc);
             stops.Insert(index < 0 ? stops.Count : index, stop);
             return stop;

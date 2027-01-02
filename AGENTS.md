@@ -2,6 +2,10 @@
 
 The Unity project is in `Pocketplanet/`. See [CLAUDE.md](CLAUDE.md) for editor commands and gesture checks.
 
+## Building art
+
+Use the [building-art skill](.agents/skills/building-art/SKILL.md) when adding or changing buildings and their upgrades. Give each nonresidential building a pictogram mounted on the building. Leave homes unsigned. Show both wealth and happiness, including on windowless buildings and in underground rooms. Only show people who are actually there.
+
 ## Adversarial review
 
 The lead must start a fresh read-only subagent for [adversarial review](.claude/skills/adversarial-review/SKILL.md) at each high-risk stage, even when doing the work locally.

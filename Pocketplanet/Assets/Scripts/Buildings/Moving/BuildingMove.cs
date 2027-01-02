@@ -42,8 +42,10 @@ namespace Buildings
 		void Work()
 		{
 			worked += Time.deltaTime * WorkTimes.Pace(seconds);
+			if (worked < seconds)
+				AudioManager.Active?.ConstructionAt(transform.position);
 			// Nothing jumps away from under the eyes of a player who looks inside.
-			if (worked >= seconds && HouseInterior.Observed != building && building.CanLeaveNow)
+			else if (HouseInterior.Observed != building && building.CanLeaveNow)
 				Arrive();
 		}
 

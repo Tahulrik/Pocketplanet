@@ -22,7 +22,7 @@ namespace Buildings
 		}
 
 		// Height of the roof above the ground, in the units of the artwork.
-		static float RoofOf(string facade) => facade == "Restaurant" ? .29f : facade.EndsWith("_Wide") ? .74f : .44f;
+		internal static float RoofOf(string facade) => facade == "Restaurant" ? .29f : facade.EndsWith("_Wide") ? .74f : .44f;
 
 		static void Mount(Building owner, SpriteRenderer facade, Transform mounted, Sprite art)
 		{
@@ -30,7 +30,12 @@ namespace Buildings
 			sign.gameObject.SetActive(true);
 			sign.sprite = art;
 			var ground = facade.sprite.bounds;
-			sign.transform.localPosition = new Vector3(ground.center.x, ground.min.y + RoofOf(facade.sprite.name));
+			const float billboardSpace = .21f;
+			float space = ground.size.x - billboardSpace;
+			float scale = Mathf.Min(1, space / (art.bounds.size.x * 1.1f));
+			sign.GetComponent<SignWobble>().Fit(scale);
+			float centre = Mathf.Max(ground.center.x, ground.min.x + billboardSpace + art.bounds.size.x * scale * .55f);
+			sign.transform.localPosition = new Vector3(centre, ground.min.y + RoofOf(facade.sprite.name));
 			if (owner.TryGetComponent<RowDepthStyle>(out var row))
 				row.SetBaseColor(sign, Color.white);
 		}

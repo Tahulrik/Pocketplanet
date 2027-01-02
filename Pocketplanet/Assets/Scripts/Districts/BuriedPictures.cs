@@ -31,6 +31,7 @@ internal sealed class BuriedPictures<TRoom, TPicture> where TRoom : BuriedBuildi
             picture = create();
             Place(picture, room.Arc, BuriedBuilding.Depth);
             pictures.Add(room, picture);
+            UndergroundFinish.Add(picture.Root, room is Vault ? "Vault" : "Generator", room);
         }
         picture.Root.gameObject.SetActive(!room.IsUnderConstruction);
         return picture;

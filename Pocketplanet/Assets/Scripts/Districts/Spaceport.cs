@@ -213,6 +213,7 @@ internal sealed class Spaceport
             return;
         clock = 0;
         stage = Stage.Docked;
+        CityAudio.Current?.At(CityCue.Dock, plane.Centre, .23f, 1.5f, CityLayer.Orbit);
         place = plane.Centre;
         for (int i = passengers.Count - 1; i >= 0; i--)
             if (station.TryKeep(passengers[i]))

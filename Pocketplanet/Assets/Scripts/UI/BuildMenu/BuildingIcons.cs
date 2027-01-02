@@ -15,35 +15,35 @@ internal static class BuildingIcons
 	public static Sprite Of(GameObject prefab)
 	{
 		if (prefab.TryGetComponent<Building>(out var building))
-			return Of(building);
+			return Category(building) is { } icon ? Load(icon) : null;
 		return prefab.TryGetComponent<Bunker>(out _) ? Load("Bunker")
 			: prefab.TryGetComponent<Vault>(out _) ? Load("Vault")
 			: prefab.TryGetComponent<Generator>(out _) ? Load("Generator") : null;
 	}
 
-	static Sprite Of(Building building) => building switch
+	internal static string Category(Building building) => building switch
 	{
-		Building_Normal_Residence => Load("House"),
-		Building_Normal_Service_Store => Shop,
-		Building_Normal_Service_Bank => Load("Bank"),
-		Building_Normal_Service_Restaurant => Load("Restaurant"),
-		Building_PublicService_Hospital => Load("Hospital"),
-		Building_PublicService_FireDepartment => Load("Fire"),
-		Building_PublicService_PoliceStation => Load("Police"),
-		Building_PublicService_MilitaryBase => Load("Military"),
-		Building_PublicService_MissileSilo => Load("Silo"),
-		UtilityPlant plant => Load(plant.Service == UtilityKind.Power ? "Power" : "Water"),
-		CleanPlant plant => Load(plant.Service == UtilityKind.Power ? "Power" : "Water"),
-		AttractionBuilding => Load("Attraction"),
-		Office => Load("Office"),
-		RobotHangar => Load("Robot"),
-		Factory => Load("Factory"),
-		Airport => Load("Airport"),
-		Harbor => Load("Harbor"),
-		SubwayStation => Load("Subway"),
-		Bridge => Load("Bridge"),
-		BunkerEntrance => Load("Entrance"),
-		Resort => Load("Resort"),
+		Building_Normal_Residence => "House",
+		Building_Normal_Service_Store => "Shop",
+		Building_Normal_Service_Bank => "Bank",
+		Building_Normal_Service_Restaurant => "Restaurant",
+		Building_PublicService_Hospital => "Hospital",
+		Building_PublicService_FireDepartment => "Fire",
+		Building_PublicService_PoliceStation => "Police",
+		Building_PublicService_MilitaryBase => "Military",
+		Building_PublicService_MissileSilo => "Silo",
+		UtilityPlant plant => plant.Service == UtilityKind.Power ? "Power" : "Water",
+		CleanPlant plant => plant.Service == UtilityKind.Power ? "Power" : "Water",
+		AttractionBuilding => "Attraction",
+		Office => "Office",
+		RobotHangar => "Robot",
+		Factory => "Factory",
+		Airport => "Airport",
+		Harbor => "Harbor",
+		SubwayStation => "Subway",
+		Bridge => "Bridge",
+		BunkerEntrance => "Entrance",
+		Resort => "Resort",
 		_ => null
 	};
 }

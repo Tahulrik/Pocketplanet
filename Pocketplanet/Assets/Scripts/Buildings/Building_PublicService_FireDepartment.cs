@@ -35,8 +35,7 @@ public class Building_PublicService_FireDepartment : CallStation {
 			Answer(fires[i]);
 	}
 
-	protected override bool IsAnswered(GameObject target) => WorldObjects.People.Exists(person =>
-		person is Citizen_PublicServant_FireFighter && person.Errand is FireFightAction fight && fight.CurrentActionTarget == target);
+	protected override bool IsAnswered(GameObject target) => FireFightAction.IsAnswered(target, this);
 
 	protected override void Dispatch(GameObject target) => DispatchFireFighter(gameObject, target);
 

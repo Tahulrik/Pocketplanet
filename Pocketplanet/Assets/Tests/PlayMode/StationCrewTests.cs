@@ -71,14 +71,12 @@ namespace PocketPlanet.PlayTests
 		public IEnumerator NothingWorksUntilSomebodyIsInTheCore()
 		{
 			yield return Invite(1);
-			PrepareStation(StationPart.Garden, StationPart.SolarPanels);
+			PrepareStation(StationPart.Garden);
 			Assert.AreEqual(2, Get<int>(silo, "Posts"));
 			Assert.IsFalse(Staffed(Station));
-			Assert.IsFalse(Get<bool>(Station, "GivesPower"));
 			Assert.AreEqual(0, Get<int>(Station, "VisitBoost"));
 			yield return FlyUp(Hire(0, people[0]), people[0]);
 			Assert.IsTrue(Staffed(Station), "One of the two is enough");
-			Assert.IsTrue(Get<bool>(Station, "GivesPower"));
 			Assert.AreEqual(15, Get<int>(Station, "VisitBoost"));
 			ReturnHome();
 			Assert.IsTrue(Hidden(people[0]), "The plane leaves without them");

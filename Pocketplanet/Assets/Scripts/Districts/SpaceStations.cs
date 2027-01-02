@@ -11,7 +11,7 @@ internal sealed partial class SpaceStations
 
     static readonly StationPart[] CoreOnly = { StationPart.Core };
     static readonly StationPart[] AllParts = { StationPart.Core, StationPart.Habitation, StationPart.Garden, StationPart.Shield,
-        StationPart.Laboratory, StationPart.Laser, StationPart.MedicalBay, StationPart.SolarPanels };
+        StationPart.Laboratory, StationPart.Laser, StationPart.MedicalBay };
 
     readonly PlanetFrame frame;
     readonly SpaceStation[] stations = new SpaceStation[Limit];

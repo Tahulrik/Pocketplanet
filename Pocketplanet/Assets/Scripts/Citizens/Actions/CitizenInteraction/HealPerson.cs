@@ -23,6 +23,8 @@ namespace Citizens.Actions
 			Approach(target.GetComponent<CitizenBehaviour>());
 		}
 
+		internal bool Responding => stage == Stage.Approaching && NeedsCare(patient) || stage == Stage.Carrying && patient != null;
+
 		internal override CitizenBehaviour Passenger => stage == Stage.Carrying ? patient : null;
 
 		internal override bool BringsGuest => stage != Stage.Returning && NeedsBed(patient);
@@ -30,9 +32,9 @@ namespace Citizens.Actions
 		// Crew and robbers are patched up where they are.
 		internal static bool NeedsBed(CitizenBehaviour person) => person is Citizen_Civilian;
 
-		internal static bool IsAttended(CitizenBehaviour person) => WorldObjects.People.Exists(other =>
-			other is Citizen_PublicServant_Paramedic && other.Errand is HealPerson care
-			&& care.stage != Stage.Returning && care.patient == person);
+		internal static bool IsAttended(CitizenBehaviour person, Component asker) => WorldObjects.People.Exists(other =>
+			other != asker && other is Citizen_PublicServant_Paramedic && other.Errand is HealPerson care
+			&& care.stage != Stage.Returning && care.patient == person && care.IsAnswering(person, asker));
 
 		// Blockman flies out of a medic's reach.
 		internal static bool NeedsCare(CitizenBehaviour person) => person != null && person.stats != null && !person.inBuilding
@@ -94,7 +96,7 @@ namespace Citizens.Actions
 				if (person == Self || !NeedsCare(person) || person.stats.CurrentStatus != status)
 					continue;
 				float remoteness = Citizens.Reach.Remoteness(Self, person);
-				if (remoteness >= distance || !Citizens.Reach.CanReach(Self, person) || !IsServed(person) || IsAttended(person))
+				if (remoteness >= distance || !Citizens.Reach.CanReach(Self, person) || !IsServed(person) || IsAttended(person, Self))
 					continue;
 				nearest = person;
 				distance = remoteness;
@@ -169,6 +171,9 @@ namespace Citizens.Actions
 			else
 				ReturnAtOnce();
 		}
+
+		protected override bool IsTakenOver => stage == Stage.Approaching && IsAttended(patient, Self);
+		protected override void TakeNextJob() => FindNextPatient();
 
 		void HeadToHospital(Stage next)
 		{

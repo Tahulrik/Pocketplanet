@@ -159,7 +159,7 @@ namespace Military
 		{
 			PlaceUpright();
 			burner.Burn(Picture.sortingOrder, isLifting);
-			AudioManager.Active?.Fly(transform.position, ArmyRules.JetSpeed, rocket: true);
+			CityAudio.Current?.At(CityCue.Jet, transform.position, .22f, 5);
 		}
 	}
 }

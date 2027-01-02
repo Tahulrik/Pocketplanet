@@ -14,6 +14,7 @@ internal sealed class PairRoute : ITransitCarrier
     const float AtTerminal = 1e-3f;
     const float ReplacementSeconds = 20f;
     const float FlungApart = .25f;
+    const float NumbersPerUnit = 10f;
 
     readonly PlanetFrame frame;
     readonly RideList rides;
@@ -32,6 +33,7 @@ internal sealed class PairRoute : ITransitCarrier
         this.frame = frame;
         Course = course;
         First = first;
+        Second = second;
         speed = settings.Speed;
         plainSeats = settings.Windows;
         firstStreet = Reach.ArcOf(first);
@@ -42,9 +44,13 @@ internal sealed class PairRoute : ITransitCarrier
         rides = new RideList(Network, mayRide, PlaceOf);
     }
 
+    /// <summary>Follows from where the two terminals stand, so it is the same after loading.</summary>
+    internal int Number => Mathf.RoundToInt((firstStreet + secondStreet) * NumbersPerUnit);
+
     public TransitNetwork Network { get; }
     internal Course Course { get; }
     internal Terminal First { get; }
+    internal Terminal Second { get; }
     internal IReadOnlyList<SubwayRide> Rides => rides.All;
     internal TransitTrain Vehicle => Network.Trains.Count > 0 ? Network.Trains[0] : null;
 
@@ -63,6 +69,9 @@ internal sealed class PairRoute : ITransitCarrier
         float travelled = Course.Fold(Vehicle.Arc);
         return terminal == First ? travelled : Course.Length - travelled;
     }
+
+    /// <summary>The last stretch before a terminal, where the full-size ship is shown.</summary>
+    internal float ApproachTo(Terminal terminal) => terminal == First ? Course.FirstApproach : Course.SecondApproach;
 
     /// <summary>Whether it sails or flies from the first terminal to the second.</summary>
     internal bool IsOutbound => Vehicle is { } vehicle && vehicle.Arc <= Course.Length == vehicle.Direction > 0;

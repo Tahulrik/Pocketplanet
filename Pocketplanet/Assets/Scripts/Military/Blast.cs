@@ -26,7 +26,7 @@ namespace Military
 			blast.turn = Random.value * Mathf.PI;
 			blast.drawing = EffectMesh.Create(blast.transform, "Blast", order);
 			blast.Draw();
-			AudioManager.Active?.At(Cue.Impact, place, .34f, .08f);
+			CityAudio.Current?.At(CityCue.Blast, place, .22f, .8f);
 		}
 
 		void Update()

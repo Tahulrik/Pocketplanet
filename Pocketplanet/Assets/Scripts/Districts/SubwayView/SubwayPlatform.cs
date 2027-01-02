@@ -14,10 +14,8 @@ internal sealed class SubwayPlatform
     const float FigureSpacing = 84;
     const float RowShift = 23;
     const int FiguresPerSide = 5;
-    static readonly Color32 Tile = new(206, 216, 208, 255);
-    static readonly Color32 Shade = new(176, 192, 188, 255);
-    static readonly Color32 Slab = new(131, 140, 152, 255);
-    static readonly Color32 Step = new(226, 184, 110, 255);
+    static readonly Color32 Shade = new(61, 83, 116, 255);
+    static readonly Color32 Step = new(148, 172, 194, 255);
 
     readonly RectTransform people;
     readonly Text board;
@@ -27,20 +25,18 @@ internal sealed class SubwayPlatform
 
     internal RectTransform Root { get; }
     internal TransitStop Stop { get; }
+    internal UndergroundFinish FinishArt { get; }
 
     internal SubwayPlatform(Transform parent, TransitStop stop)
     {
         Stop = stop;
         Root = OverlayFactory.CreateRect(parent, "Station");
         Panel(Root, "Outline", 0, 0, Width + 32, HalfHeight * 2 + 32, Ink);
-        Panel(Root, "Wall", 0, 0, Width, HalfHeight * 2, Tile);
-        for (float y = -HalfHeight + 70; y < HalfHeight; y += 70)
-            Panel(Root, "Tiles", 0, y, Width, 6, Shade);
         Stairwell();
+        var wall = Panel(Root, "Wall", 0, 0, Width, HalfHeight * 2, Color.white, Resources.Load<Sprite>("MetroHall"));
+        FinishArt = UndergroundFinish.Add(wall.rectTransform, "Subway");
         Track(SubwayMap.UpperTrack);
         Track(SubwayMap.LowerTrack);
-        Panel(Root, "Platform", 0, Floor - 16, Width - 60, 32, Slab);
-        Panel(Root, "Edge", 0, Floor - 4, Width - 60, 8, Gold);
         people = OverlayFactory.CreateRect(Root, "People");
         var plate = Frame(Root, "Departures", 0, HalfHeight + 74, 440, 96, HudFrame.Dark);
         board = Label(plate.transform, "", 44, Gold, 5);
@@ -111,7 +107,7 @@ internal sealed class SubwayPlatform
         float height = SubwayMap.Top * 1000;
         Panel(Root, "Shaft outline", 0, HalfHeight + height / 2, 212, height, Ink);
         Panel(Root, "Shaft", 0, HalfHeight + height / 2, 180, height, Shade);
-        for (float y = Floor + 20; y < HalfHeight + height - 40; y += 44)
-            Panel(Root, "Step", 0, y, 180, 20, Step);
+        for (float y = HalfHeight + 20; y < HalfHeight + height - 40; y += 40)
+            Panel(Root, "Step", 0, y, 160, 20, Step);
     }
 }

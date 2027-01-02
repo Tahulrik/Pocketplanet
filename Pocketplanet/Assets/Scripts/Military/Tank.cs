@@ -72,6 +72,8 @@ namespace Military
 				return;
 			Height = RoadLanes.Steer(Height, heading, left, Time.deltaTime);
 			Advance(step);
+			if (step != 0)
+				CityAudio.Current?.Track(CityCue.Treads, transform.position, .18f);
 		}
 
 		protected override void Park() => Picture.enabled = false;

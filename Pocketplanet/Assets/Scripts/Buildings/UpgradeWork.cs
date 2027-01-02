@@ -43,6 +43,8 @@ namespace Buildings
         void Work()
         {
             worked += Time.deltaTime * WorkTimes.Pace(seconds);
+            if (worked < seconds)
+                AudioManager.Active?.ConstructionAt(transform.position);
             // The open interior shows the old rooms, so the result waits until the player steps out.
             if (Progress >= 1 && HouseInterior.Observed != building)
                 End(true);
@@ -52,6 +54,13 @@ namespace Buildings
         {
             scaffold.TakeDown(completed);
             Destroy(this);
+            if (completed)
+            {
+                if (building is Building_Normal_Residence home && home.Planned && HomeCatalog.LevelOf(home.Planned) <= HomeCatalog.LevelOf(home))
+                    AudioManager.Active?.At(Cue.Build, transform.position, .42f);
+                else
+                    CityAudio.Current?.At(CityCue.Celebrate, transform.position, .24f, 1.8f);
+            }
             ended(completed);
         }
     }

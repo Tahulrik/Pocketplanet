@@ -72,9 +72,11 @@ Everything here follows `WorldMoodController`, the smoothed happiness. Nothing c
 
 They change only after happiness moved by 5, so a chat doesn't open and close shutters. `WindowDressing` draws them in front of the lit glass. `WindowMood.IsOpen` says whether someone could look out of a window.
 
+The small subway station has planters beside the stairs. After the station grows, its windows get the same shutters and flower boxes as other buildings. The time machine shows its condition around its doorway. These details leave travel times and train capacity unchanged.
+
 ## The ground below the street
 
-The underground follows the same mood as the surface.
+The underground follows the same mood as the surface. `UndergroundFinish` shows blooming or wilted planters independently of wealth. Wealth changes the wall finish and trim. Platforms, launch shafts and bank cellars follow the corresponding building. A shelter follows the nearest connected entrance. Without one it uses city wealth, as do independent generators and vaults. Underground rooms add no separate weight to the city's wealth average.
 
 - **Worse:** the earth turns to ash and cracks open from deep down towards the street. They start as thin dark splits, get wider and fill with lava that slowly pulses. The deepest earth glows.
 - **Better:** the earth stays plain brown, roots grow under the grass and crystals appear and twinkle.

@@ -24,6 +24,8 @@ internal sealed class Subway : ITransitCarrier
         rides = new RideList(Network, mayRide, PlaceOf);
     }
 
+    internal TransitStop StopOf(SubwayStation station) => stops.GetValueOrDefault(station);
+
     public bool Board(CitizenBehaviour person, TravelPlan plan) => rides.Board(person, plan);
 
     internal void Tick(float seconds)

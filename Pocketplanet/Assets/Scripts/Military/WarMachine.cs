@@ -58,6 +58,8 @@ namespace Military
 			machine.Picture = machine.gameObject.AddComponent<SpriteRenderer>();
 			machine.Picture.sprite = picture;
 			machine.Picture.enabled = false;
+			if (!machine.Flies)
+				RoadLayer.Attach(machine.gameObject);
 			AirTraffic.Enter(machine);
 			return machine;
 		}

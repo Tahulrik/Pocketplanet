@@ -449,7 +449,6 @@ MonoBehaviour:
   buildingSize: 3
   SoundHolder: {fileID: 1632358959552050, guid: 8fdbd7f77b9a9124c8671334eeaa13c5, type: 3}
   fullFront: {fileID: 21300000, guid: 0da57f6a44104da180ac7e921139a5d4, type: 3}
-  miniature: {fileID: 21300000, guid: 337e8ba5149f4155a5212140d4249b57, type: 3}
 --- !u!114 &575453826467130441
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -463,17 +462,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Buildings.BoardingArea
   platform: {fileID: 21300000, guid: be1fa6bad4bc410a8c4daa2cb42e81b6, type: 3}
-  hull: {fileID: 21300000, guid: 7d396dcf6d3e477ab49dff24ae5d2481, type: 3}
-  cabin: {fileID: 21300000, guid: 2753a6f66ae440549d4c5487e10023db, type: 3}
+  fleet:
+  - hulls:
+    - {fileID: 21300000, guid: 7d396dcf6d3e477ab49dff24ae5d2481, type: 3}
+    cabin: {fileID: 21300000, guid: 2753a6f66ae440549d4c5487e10023db, type: 3}
+    gear: {fileID: 0}
+    seats:
+    - {x: -0.245, y: 0.2}
+    - {x: -0.085, y: 0.2}
+    - {x: 0.075, y: 0.2}
+    - {x: 0.235, y: 0.2}
   platformPlace: {x: 0.79, y: -0.08}
-  queueStart: {x: 0.6, y: 0.05}
-  queueSpacing: 0.09
-  queuePlaces: 6
   vesselPlace: {x: 1.45, y: -0.06}
-  departure: {x: 0.7, y: 0}
-  seats:
-  - {x: -0.245, y: 0.2}
-  - {x: -0.085, y: 0.2}
-  - {x: 0.075, y: 0.2}
-  - {x: 0.235, y: 0.2}
   bySea: 1

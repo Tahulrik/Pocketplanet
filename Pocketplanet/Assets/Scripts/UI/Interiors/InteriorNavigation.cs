@@ -23,33 +23,34 @@ internal sealed class InteriorNavigation
 	public void Resize(Rect frame) => view.KeepInReach(frame);
 
 	/// <summary>Returns whether the view changed. The view only moves once the building is fully open.</summary>
-	public bool Update(Rect frame, bool open)
+	public bool Update(Rect frame, bool open, bool outdoors)
 	{
 		var before = Area(frame);
 		bool swiped = swipe.Update(LeanTouch.Fingers) != 0;
-		pinch.Update(view.Zoom);
-		var dragged = drag.Update(!open || pinch.Held);
+		pinch.Update(outdoors ? 1 : view.Zoom);
+		var dragged = drag.Update(!open || outdoors || pinch.Held);
 		Leaves = pinch.Committed || open && (swiped || Input.GetKeyDown(BuildRowDesktopInput.CycleKey));
-		if (open)
+		if (open && !outdoors)
 		{
 			if (pinch.Zooming && !swipe.Recognised)
 				view.ZoomTo(frame, pinch.Zoom, pinch.Centre);
 			view.Move(frame, dragged);
-			ReadWheel(frame);
 		}
+		if (open)
+			ReadWheel(frame, outdoors);
 		return before != Area(frame);
 	}
 
-	void ReadWheel(Rect frame)
+	void ReadWheel(Rect frame, bool outdoors)
 	{
 		float wheel = Input.mouseScrollDelta.y;
 		if (wheel == 0 || Held)
 			return;
 		bool paused = Time.unscaledTime - lastWheel > WheelPause;
 		lastWheel = Time.unscaledTime;
-		if (BuildRowDesktopInput.IsLayerWheelHeld || wheel < 0 && view.Zoom <= 1 && paused)
+		if (BuildRowDesktopInput.IsLayerWheelHeld || wheel < 0 && (outdoors || view.Zoom <= 1) && paused)
 			Leaves = true;
-		else
+		else if (!outdoors)
 			view.ZoomTo(frame, view.Zoom * Mathf.Pow(1 - WheelStep, -wheel), Input.mousePosition);
 	}
 }

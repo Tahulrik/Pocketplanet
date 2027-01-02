@@ -73,6 +73,61 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator Plane_IsTheSameOneAtBothAirports()
+		{
+			yield return TwoAirports();
+			Assert.IsNotNull(HullAt(here));
+			Assert.AreSame(HullAt(here), HullAt(there));
+		}
+
+		static Sprite HullAt(Component airport) =>
+			Get<Sprite>(Call(Get<object>(airport, "BoardingArea"), "LookOf", RouteOf(airport)), "Hull");
+
+		[UnityTest]
+		public IEnumerator AirbornePlane_ShrinksWithItsPassengersAndKeepsItsPaint()
+		{
+			Component person = null;
+			yield return Shopper(one => person = one);
+			var hull = HullAt(here);
+			yield return Until(() => Aboard(person), 60);
+			Time.timeScale = 1;
+			var route = RouteOf(here);
+			yield return Until(() => Get<Vector2?>(route, "Underway") != null
+				&& (float)Call(route, "DistanceTo", here) > .5f, 15);
+			yield return null;
+			var airborne = GameObject.Find("Plane miniature/Vessel");
+			Assert.IsNotNull(airborne);
+			var plane = airborne.transform;
+			Assert.IsTrue((bool)Call(GameType("Followable"), "Is", plane.parent.gameObject));
+			Assert.AreSame(hull, plane.Find("Hull").GetComponent<SpriteRenderer>().sprite);
+			Assert.AreSame(Get<Sprite>(Call(Get<object>(here, "BoardingArea"), "LookOf", route), "Cabin"),
+				plane.Find("Cabin").GetComponent<SpriteRenderer>().sprite);
+			Assert.That(plane.localScale.y, Is.InRange(.72f, 1f));
+			Assert.Less(plane.localScale.y, 1f);
+			Assert.AreEqual(plane.localScale.y, Mathf.Abs(plane.localScale.x));
+			var passenger = plane.Find("Passenger");
+			Assert.IsNotNull(passenger);
+			Assert.IsNotEmpty(passenger.GetComponentsInChildren<SpriteRenderer>());
+		}
+
+		[UnityTest]
+		public IEnumerator PlaneEngineFadesAtTheStand()
+		{
+			yield return TwoAirports();
+			var engine = GameObject.Find("AudioManager").GetComponents<AudioSource>()
+				.Single(source => source.clip && source.clip.name == "Airliner");
+			Assert.AreEqual(0, engine.volume);
+			var route = RouteOf(here);
+			yield return Until(() => Get<Vector2?>(route, "Underway") != null, 15);
+			Time.timeScale = 1;
+			yield return Until(() => engine.volume > 0, 5);
+			Assert.IsTrue(engine.loop);
+			yield return Until(() => Get<Vector2?>(route, "Underway") == null, 10);
+			yield return new WaitForSecondsRealtime(.4f);
+			Assert.AreEqual(0, engine.volume);
+		}
+
+		[UnityTest]
 		public IEnumerator PlaneOnTheGround_IsNotHitInTheAir()
 		{
 			yield return TwoAirports();

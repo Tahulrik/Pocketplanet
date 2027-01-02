@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Buildings;
 using Citizens;
 using PocketPlanet.Planet;
 using UnityEngine;
@@ -81,6 +82,9 @@ internal sealed class SubwayMap
             Place(platform.Root, stop.Arc, (Top + Bottom) / 2);
             platforms.Add(stop, platform);
         }
+        foreach (var station in SubwayStation.All)
+            if (subway.StopOf(station) is { } stop && platforms.TryGetValue(stop, out var platform))
+                platform.FinishArt.Owner = station;
     }
 
     static void Clear(RectTransform parent)

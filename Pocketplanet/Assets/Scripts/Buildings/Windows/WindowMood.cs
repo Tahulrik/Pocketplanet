@@ -28,11 +28,12 @@ namespace Buildings
 		float nextCheck;
 		int seed;
 		int closed;
+		WealthLevel? trim;
 
 		public static void Follow(Building building)
 		{
 			var facade = building.Facade;
-			if (facade == null || facade.sprite == null || FacadeMap.For(facade.sprite.name) is not { Windows: { Count: > 0 } })
+			if (facade == null || facade.sprite == null || FacadeMap.For(facade.sprite.name) == null && building is not TimeMachine)
 				return;
 			var mood = building.gameObject.AddComponent<WindowMood>();
 			mood.building = building;
@@ -65,6 +66,11 @@ namespace Buildings
 			{
 				nextCheck = Time.time + CheckSeconds;
 				repaint |= Notice();
+				if (building is TimeMachine && trim != building.Wealth.Level)
+				{
+					trim = building.Wealth.Level;
+					repaint = true;
+				}
 			}
 			if (repaint)
 				Paint();
@@ -97,6 +103,8 @@ namespace Buildings
 				dressing.Shutters(windows[i], mood < BoardedBelow && i % 2 == 0);
 			for (int i = 0; i < flowering; i++)
 				dressing.FlowerBox(windows[i]);
+			if (windows.Length == 0)
+				dressing.Entrance(art.bounds.size, CityScale.Look(mood, HappiestFrom), trim);
 			mesh.Present();
 		}
 

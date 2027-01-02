@@ -32,7 +32,7 @@ namespace Citizens
 				Destroy(gameObject);
 				return;
 			}
-			bool visible = !person.inBuilding;
+			bool visible = !person.inBuilding && !person.HiddenOnBridge;
 			if (visible && !picture.enabled)
 				SortAbovePerson();
 			picture.enabled = visible;

@@ -68,6 +68,41 @@ namespace Buildings
 				Fill(x, area.yMin - 1, 1, 1, random.Next(3) == 0 ? Leaf : Flowers[random.Next(Flowers.Length)]);
 		}
 
+		public void Entrance(Vector2 size, float mood, WealthLevel? trim)
+		{
+			int width = Mathf.RoundToInt(size.x / Block);
+			int height = Mathf.RoundToInt(size.y / Block);
+			if (trim.HasValue && trim != WealthLevel.Modest)
+			{
+				Color32 edging = trim switch
+				{
+					WealthLevel.Wealthy => new Color32(246, 190, 62, 255),
+					WealthLevel.Comfortable => new Color32(242, 222, 186, 255),
+					WealthLevel.Poor => BoardShade,
+					_ => Slat
+				};
+				Fill(1, 0, 1, height - 4, edging);
+				Fill(width - 2, 0, 1, height - 4, edging);
+				Fill(1, height - 4, width - 2, 2, edging);
+			}
+			int span = Mathf.Min(10, width / 3);
+			for (int side = 0; side < 2; side++)
+			{
+				if (Mathf.Abs(mood) <= side * .45f)
+					break;
+				int x = side == 0 ? 1 : width - span - 1;
+				if (mood > 0)
+					FlowerBox(new Rect(x * Block, .07f, span * Block, Block));
+				else
+				{
+					Fill(x, 2, span, 2, Slat);
+					Fill(x + 1, 4, span - 3, 1, BoardShade);
+					Fill(x + 1, 5, 1, 3, LeafDark);
+					Fill(x + 2, 7, 1, 2, Board);
+				}
+			}
+		}
+
 		static RectInt InBlocks(Rect area)
 		{
 			var min = Vector2Int.RoundToInt(area.min / Block);

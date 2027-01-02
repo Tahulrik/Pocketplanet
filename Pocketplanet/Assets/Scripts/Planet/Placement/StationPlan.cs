@@ -1,15 +1,15 @@
 namespace PocketPlanet.Planet
 {
+    // Saved by number. Value 7 belonged to the retired solar wing.
     public enum StationPart
     {
-        Core,
-        Habitation,
-        Garden,
-        Shield,
-        Laboratory,
-        Laser,
-        MedicalBay,
-        SolarPanels
+        Core = 0,
+        Habitation = 1,
+        Garden = 2,
+        Shield = 3,
+        Laboratory = 4,
+        Laser = 5,
+        MedicalBay = 6
     }
 
     // Which parts the space station has, and which are still on their way. Dock 0 is the core's own place.
@@ -194,11 +194,14 @@ namespace PocketPlanet.Planet
             _ => SideFirst
         };
 
+        static bool IsWing(StationPart part) => part is StationPart.Habitation or StationPart.Garden or StationPart.Shield
+            or StationPart.Laboratory or StationPart.Laser or StationPart.MedicalBay;
+
         int FreePlace(StationPart part)
         {
             if (part == StationPart.Core)
                 return stages[CoreDock] == Stage.Empty ? CoreDock : None;
-            if (!HasCore)
+            if (!HasCore || !IsWing(part))
                 return None;
             foreach (int dock in DocksFor(part))
                 if (stages[dock] == Stage.Empty)

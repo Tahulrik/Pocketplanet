@@ -75,8 +75,23 @@ namespace Citizens
 			Land == null || Land.Walk(ArcOf(from), ArcOf(target)) <= distance;
 
 		internal static bool CanReach(CitizenBehaviour person, Component target) =>
-			target != null && (person.Travel.Vehicle is { } vehicle ? !float.IsInfinity(vehicle.Model.Distance(ArcOf(person), ArcOf(target)))
-				: SameLand(person, target) || ByCar(person, target) || Transit is { } transit && transit.MayRide(person) && ByRide(transit, person, target));
+			HasRoute(person, target, respectRefusal: true);
+
+		// A full waiting room postpones the commute. An alarm can cut it off altogether.
+		internal static bool CanCommute(CitizenBehaviour person, Component target) =>
+			HasRoute(person, target, respectRefusal: false);
+
+		static bool HasRoute(CitizenBehaviour person, Component target, bool respectRefusal)
+		{
+			if (target == null)
+				return false;
+			if (person.Travel.Vehicle is { } vehicle)
+				return !float.IsInfinity(vehicle.Model.Distance(ArcOf(person), ArcOf(target)));
+			if (SameLand(person, target) || ByCar(person, target))
+				return true;
+			return (!respectRefusal || !person.Travel.StaysLocal) && Transit is { } transit
+				&& transit.MayRide(person) && ByRide(transit, person, target);
+		}
 
 		/// <summary>Whether they can walk to their own car and drive there.</summary>
 		internal static bool ByCar(Component person, Component target) =>

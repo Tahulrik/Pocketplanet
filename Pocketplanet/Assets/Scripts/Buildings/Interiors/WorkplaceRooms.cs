@@ -115,6 +115,9 @@ namespace Buildings
 						Protect(WorkplaceArt.Water, "Pump room", "Sealed pumps", "Backup valves");
 					Reinforce(WorkplaceArt.Control, "Control room");
 					break;
+				case SubwayStation or Terminal:
+					AddWaitingRoom();
+					break;
 				case Office:
 					Reinforce(WorkplaceArt.Dispatch, "Open office");
 					Protect(WorkplaceArt.Control, "Meeting room", "Smoke detectors", "Sprinklers");

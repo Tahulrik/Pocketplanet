@@ -18,6 +18,7 @@ Not an approved design. These are Ulrik's decisions from the subway discussion, 
 
 **Timetable**
 - Trains, ships and planes leave on a fixed timer, with or without passengers. A full one still waits for the timer.
+- Every transport building has a waiting room with limited space: two full loads (subway 12, airport 10, harbor 8). When it is full, people take another way or don't travel. Crews get no exception. The hall is seen in the Inside view only. Decided by Ulrik on 2026-12-31.  See [waiting rooms](2026-12-31-waiting-rooms-design.md).
 
 **Seats and windows**
 - One window is one slot for one citizen. The number of windows is the capacity.

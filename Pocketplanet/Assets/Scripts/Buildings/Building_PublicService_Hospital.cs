@@ -53,7 +53,7 @@ public class Building_PublicService_Hospital : CallStation {
 	protected override bool IsAnswered(GameObject target)
 	{
 		var person = target.GetComponent<CitizenBehaviour>();
-		return !HealPerson.NeedsCare(person) || HealPerson.IsAttended(person);
+		return !HealPerson.NeedsCare(person) || HealPerson.IsAttended(person, this);
 	}
 
 	protected override void Dispatch(GameObject target) => DispatchParamedic(gameObject, target);

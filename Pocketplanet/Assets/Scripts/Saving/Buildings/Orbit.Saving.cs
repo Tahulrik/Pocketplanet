@@ -56,10 +56,8 @@ internal sealed partial class SpaceStation
 		var charges = from.Numbers("charges" + key);
 		Arc = from.Number("stationArc" + key);
 		for (int i = 0; i < Math.Min(docks.Length, parts.Length); i++)
-		{
-			plan.Restore(docks[i], (StationPart)parts[i]);
-			AddModule(docks[i], i < charges.Length ? charges[i] : 0f);
-		}
+			if (plan.TryRestore(docks[i], (StationPart)parts[i]))
+				AddModule(docks[i], i < charges.Length ? charges[i] : 0f);
 		if (Exists)
 			CoreChanged?.Invoke();
 	}

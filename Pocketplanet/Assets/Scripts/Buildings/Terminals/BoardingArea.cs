@@ -1,39 +1,38 @@
-using System.Collections.Generic;
-using Citizens;
 using PocketPlanet.Planet;
 using UnityEngine;
 
 namespace Buildings
 {
-	// What stands beside a terminal: where people wait, and the ship or plane while it is here.
+	// What stands beside a terminal: the pier, and the ship or plane while it is here.
 	// Buildings in the back layers are drawn smaller but the coast is not, so everything here undoes that scale.
 	[RequireComponent(typeof(Terminal))]
+	[DefaultExecutionOrder(-10)]
 	public sealed class BoardingArea : MonoBehaviour
 	{
-		const int CabinOrder = -9, FaceOrder = -8, HullOrder = -7, PlatformOrder = -6, QueueOrder = -5;
+		const int PlatformOrder = -6;
 
 		[SerializeField] Sprite platform;
-		[SerializeField] Sprite hull;
-		[SerializeField] Sprite cabin;
+		[SerializeField, Tooltip("Every pair of terminals gets one of these, and keeps it.")] VesselParts[] fleet;
 		[SerializeField] Vector2 platformPlace;
-		[SerializeField] Vector2 queueStart;
-		[SerializeField] float queueSpacing = .09f;
-		[SerializeField] int queuePlaces = 6;
 		[SerializeField] Vector2 vesselPlace;
-		[SerializeField, Tooltip("Where the vessel has got to when it has shrunk away.")] Vector2 departure;
-		[SerializeField] Vector2[] seats = new Vector2[0];
 		[SerializeField] bool bySea;
 		[SerializeField, Tooltip("Added to every drawing order. The building itself is drawn at -3.")] int orderShift;
 
 		Terminal terminal;
 		RowDepthStyle style;
 		Transform ground;
-		Vector3 builtAt;
 		SpriteRenderer deck;
 		Vessel vessel;
-		FigureCrowd queue;
+		PairRoute shown;
+		VesselApproach approach;
 		float radius;
+		Vector3 builtAt;
 		int side = 1;
+
+		/// <summary>Where the vessel stands: how far from the middle of the terminal, and how high.</summary>
+		internal Vector2 Berth => vesselPlace;
+		internal RouteMiniature Journey { get; set; }
+		internal VesselLook LookOf(PairRoute route) => VesselLook.Pick(fleet, route.Number);
 
 		void Awake()
 		{
@@ -58,19 +57,23 @@ namespace Buildings
 			if (ground == null)
 				Build();
 			ground.localScale = Vector3.one / RowDepth.Scale(style.Row);
-			var route = terminal.Route;
-			ShowQueue(route);
-			ShowVessel(route);
+			ShowVessel(terminal.Route);
 		}
 
 		// The terminal has moved, and the sea may be on its other side now.
 		void Dismantle()
 		{
-			vessel.Seat(null);
-			foreach (var part in ground.GetComponentsInChildren<SpriteRenderer>(true))
-				style.Forget(part);
+			if (vessel != null)
+				Remove(vessel);
+			vessel = null;
+			shown = null;
+			if (deck != null)
+				style.Forget(deck);
 			Destroy(ground.gameObject);
 			ground = null;
+			vessel = null;
+			deck = null;
+			shown = null;
 		}
 
 		void Build()
@@ -81,6 +84,7 @@ namespace Buildings
 			// Arcs grow counter-clockwise, which is to the left for someone standing on the planet.
 			if (bySea)
 				side = -Beaches.SeaSide(planet.Surface.Profile, terminal.ReservedRange(planet)) >= 0 ? 1 : -1;
+			approach = bySea ? new ShipApproach(vesselPlace) : new PlaneApproach(vesselPlace);
 			style = GetComponent<RowDepthStyle>();
 			ground = AddRoot("Boarding area", transform);
 			if (platform != null)
@@ -88,11 +92,6 @@ namespace Buildings
 				deck = SlopePart.Add(ground, style, "Platform", platform, PlatformOrder + orderShift, Vector2.zero);
 				Put(deck.transform, platformPlace);
 			}
-			queue = new FigureCrowd(ground, style, QueueOrder + orderShift);
-			var root = AddRoot(terminal.Vehicle, ground);
-			SlopePart.Add(root, style, "Cabin", cabin, CabinOrder + orderShift, Vector2.zero);
-			SlopePart.Add(root, style, "Hull", hull, HullOrder + orderShift, Vector2.zero);
-			vessel = new Vessel(root, style, seats, FaceOrder + orderShift);
 		}
 
 		Transform AddRoot(string part, Transform parent)
@@ -103,50 +102,43 @@ namespace Buildings
 			return root;
 		}
 
-		void ShowQueue(PairRoute route)
-		{
-			queue.Begin();
-			int place = 0;
-			if (route?.StopOf(terminal) is { } stop)
-				for (int i = 0; i < route.Rides.Count && place < queuePlaces; i++)
-					if (IsWaitingAt(stop, route.Rides[i].Trip))
-						place = LineUp(route.Rides[i].Riders, place);
-			queue.Finish();
-		}
-
-		int LineUp(IReadOnlyList<SubwayRider> riders, int place)
-		{
-			for (int i = 0; i < riders.Count && place < queuePlaces; i++)
-				if (riders[i].Exists)
-					queue.Place(riders[i].Person, OnRim(queueStart + Vector2.right * (queueSpacing * place++)));
-			return place;
-		}
-
-		static bool IsWaitingAt(TransitStop stop, TransitTrip trip) => trip.Stage == TripStage.Waiting && trip.From == stop;
-
 		void ShowVessel(PairRoute route)
 		{
-			var vehicle = route?.Vehicle;
-			float gone = vehicle == null ? 1f : route.DistanceTo(terminal) / TerminalView.HandoverDistance;
-			vessel.Root.gameObject.SetActive(gone < 1f);
-			if (gone >= 1f)
-				vehicle = null;
-			else
-				Pose(gone, route);
-			vessel.Seat(vehicle);
+			if (route != null && route != shown)
+				Replace(route);
+			if (vessel == null)
+				return;
+			var pose = route?.Vehicle == null ? null : approach.PoseAt(route, terminal);
+			vessel.Root.gameObject.SetActive(pose.HasValue);
+			if (pose is { } here)
+				Pose(here);
+			vessel.Seat(pose.HasValue ? route.Vehicle : null);
 		}
 
-		void Pose(float gone, PairRoute route)
+		void Replace(PairRoute route)
 		{
-			int wayOut = bySea ? 1 : WayOut(route);
-			int facing = !bySea && route.IsHeadingFor(terminal) ? -wayOut : wayOut;
-			Put(vessel.Root, vesselPlace + new Vector2(wayOut * departure.x, departure.y) * (gone * gone));
-			float size = 1f - gone * gone;
-			vessel.Root.localScale = new Vector3(side * facing * size, size, 1f);
+			if (vessel != null)
+				Remove(vessel);
+			shown = route;
+			var root = AddRoot(terminal.Vehicle, ground);
+			vessel = new Vessel(root, style, Journey.Model, orderShift);
+			VesselTarget.Attach(root.gameObject, Journey);
 		}
 
-		// A ship can only leave over the water, a plane leaves towards the other airport.
-		int WayOut(PairRoute route) => Vector2.Dot(route.WayOutOf(terminal), transform.right) >= 0f ? 1 : -1;
+		void Remove(Vessel old)
+		{
+			old.Seat(null);
+			foreach (var part in old.Root.GetComponentsInChildren<SpriteRenderer>(true))
+				style.Forget(part);
+			Destroy(old.Root.gameObject);
+		}
+
+		void Pose(VesselPose pose)
+		{
+			Put(vessel.Root, pose.Place);
+			Journey.AtTerminal(vessel.Root);
+			vessel.Root.localScale = new Vector3(side * pose.Facing * pose.Size, pose.Size, 1f);
+		}
 
 		void Put(Transform part, Vector2 place)
 		{

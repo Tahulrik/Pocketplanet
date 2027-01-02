@@ -19,20 +19,14 @@ namespace Buildings
         }
 
         internal IBackupPower Backup { private get; set; }
-        /// <summary>Solar panels in orbit. They come before the generators.</summary>
-        internal IBackupPower Sun { private get; set; }
-        public bool OnBackup => NeedsBackup && (IsSunny || Backup is { Any: true });
-        /// <summary>The solar panels in orbit keep the city going.</summary>
-        internal bool OnSunlight => NeedsBackup && IsSunny;
-
-        bool NeedsBackup => !Has(UtilityKind.Power) && Has(UtilityKind.Water);
-        bool IsSunny => Sun is { Any: true };
+        internal bool NeedsBackup => !Has(UtilityKind.Power) && Has(UtilityKind.Water);
+        public bool OnBackup => NeedsBackup && Backup is { Any: true };
 
         public bool Supplies(Vector2 place) => Has(UtilityKind.Water) && HasPower(place);
 
         // Generators save their fuel while there is no water.
         public bool HasPower(Vector2 place) => Has(UtilityKind.Power)
-            || Has(UtilityKind.Water) && (Sun != null && Sun.Supplies(place) || Backup != null && Backup.Supplies(place));
+            || Has(UtilityKind.Water) && Backup != null && Backup.Supplies(place);
 
         public bool Has(UtilityKind service)
         {
@@ -91,7 +85,7 @@ namespace Buildings
 
         /// <summary>Everything would work if somebody went to work.</summary>
         internal bool LacksOnlyStaff => LacksStaff
-            && (Has(UtilityKind.Power) || LacksStaffFor(UtilityKind.Power) || IsSunny || Backup is { Any: true })
+            && (Has(UtilityKind.Power) || LacksStaffFor(UtilityKind.Power) || Backup is { Any: true })
             && (Has(UtilityKind.Water) || LacksStaffFor(UtilityKind.Water));
 
         bool LacksStaffFor(UtilityKind service)

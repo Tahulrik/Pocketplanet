@@ -12,6 +12,7 @@ namespace PocketPlanet.Planet
             public TransitStop Exit;
             public float Seconds;
             public bool Settled;
+            public bool AvoidBoarding;
         }
 
         readonly LandMap land;
@@ -27,12 +28,14 @@ namespace PocketPlanet.Planet
             this.networks = networks;
         }
 
-        public TravelPlan Plan(float from, float to, float unitsPerSecond, bool mayRide)
+        /// <param name="avoid">Stops where nobody can get on. Getting off there is fine.</param>
+        public TravelPlan Plan(float from, float to, float unitsPerSecond, bool mayRide,
+            IReadOnlyCollection<TransitStop> avoid = null)
         {
             var best = TravelPlan.Walk(land.Walk(from, to) / unitsPerSecond);
             if (!mayRide)
                 return best;
-            CollectStops(to, unitsPerSecond);
+            CollectStops(to, unitsPerSecond, avoid);
             SettleStops(unitsPerSecond);
             for (int i = 0; i < count; i++)
             {
@@ -47,7 +50,7 @@ namespace PocketPlanet.Planet
         }
 
         // Every stop starts with the walk from there to the goal.
-        void CollectStops(float to, float unitsPerSecond)
+        void CollectStops(float to, float unitsPerSecond, IReadOnlyCollection<TransitStop> avoid)
         {
             count = 0;
             for (int i = 0; i < networks.Count; i++)
@@ -58,7 +61,8 @@ namespace PocketPlanet.Planet
                     var stop = networks[i].Stops[j];
                     nodes[count++] = new Node
                     {
-                        Network = networks[i], Stop = stop, Seconds = land.Walk(stop.Street, to) / unitsPerSecond
+                        Network = networks[i], Stop = stop, Seconds = land.Walk(stop.Street, to) / unitsPerSecond,
+                        AvoidBoarding = IsAvoided(stop, avoid)
                     };
                 }
         }
@@ -78,6 +82,8 @@ namespace PocketPlanet.Planet
         void Improve(ref Node node, Node next, float unitsPerSecond)
         {
             var rides = node.Network == next.Network;
+            if (rides && node.AvoidBoarding)
+                return;
             var way = rides
                 ? node.Network.TripSeconds(node.Stop, next.Stop)
                 : land.Walk(node.Stop.Street, next.Stop.Street) / unitsPerSecond;
@@ -85,6 +91,17 @@ namespace PocketPlanet.Planet
                 return;
             node.Seconds = way + next.Seconds;
             node.Exit = rides ? next.Stop : null;
+        }
+
+        static bool IsAvoided(TransitStop stop, IReadOnlyCollection<TransitStop> avoided)
+        {
+            if (avoided is ICollection<TransitStop> stops)
+                return stops.Contains(stop);
+            if (avoided != null)
+                foreach (var other in avoided)
+                    if (other == stop)
+                        return true;
+            return false;
         }
 
         int Nearest()

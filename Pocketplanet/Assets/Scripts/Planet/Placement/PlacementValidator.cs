@@ -107,10 +107,19 @@ namespace PocketPlanet.Planet
 
             if (footprint.DeepFoundation && (foundations == null || !foundations.IsFree(range)))
                 return new PlacementResult(PlacementReason.Occupied, rows[0], range);
+            var failure = PlacementReason.Occupied;
             foreach (var row in rows)
-                if (surface.Row(row).IsFree(range))
-                    return new PlacementResult(PlacementReason.None, row, range, footprint.DeepFoundation);
-            return new PlacementResult(PlacementReason.Occupied, rows[0], range);
+            {
+                if (!surface.Row(row).IsFree(range))
+                    continue;
+                if (footprint.Harbor && row == SurfaceRow.Front && Shoreline.HasBridge(surface, range))
+                {
+                    failure = PlacementReason.BridgeAtHarbor;
+                    continue;
+                }
+                return new PlacementResult(PlacementReason.None, row, range, footprint.DeepFoundation);
+            }
+            return new PlacementResult(failure, rows[0], range);
         }
 
         // The mountain decides the range, so whatever is built there stands in its middle and has it to itself.
@@ -140,8 +149,14 @@ namespace PocketPlanet.Planet
                 if (result.IsValid)
                     return result;
             }
-            return footprint.OrInland ? CheckRange(footprint, RangeFor(footprint, arc), rows) : result;
+            return footprint.OrGrassland && result.Reason != PlacementReason.Occupied
+                ? CheckGrassland(footprint, RangeFor(footprint, arc), rows) : result;
         }
+
+        PlacementResult CheckGrassland(Footprint footprint, ArcRange range, IReadOnlyList<SurfaceRow> rows) =>
+            Profile.SamplesIn(range).All(sample => biomes.IsGrassland(sample.Biome))
+                ? CheckRange(footprint, range, rows)
+                : new PlacementResult(PlacementReason.NoResortGround, rows[0], range);
 
         // The shores decide the range. One bridge serves every layer.
         PlacementResult CheckSea(Footprint footprint, float arc, IReadOnlyList<SurfaceRow> rows)
@@ -149,8 +164,10 @@ namespace PocketPlanet.Planet
             if (Seas.Near(Profile, arc) is not { } sea)
                 return new PlacementResult(PlacementReason.NoSea, rows[0], RangeFor(footprint, arc));
             var room = Seas.ClearOfShores(Profile, sea);
-            var reason = surface.IsFreeInAllRows(room) ? PlacementReason.None : PlacementReason.AlreadyBridged;
-            return new PlacementResult(reason, rows[0], room);
+            var reason = !surface.IsFreeInAllRows(room) ? PlacementReason.AlreadyBridged
+                : rows[0] != SurfaceRow.Front ? PlacementReason.BridgeNeedsFront
+                : Shoreline.HasFrontHarbor(surface, sea) ? PlacementReason.HarborAtLanding : PlacementReason.None;
+            return new PlacementResult(reason, SurfaceRow.Front, room);
         }
 
         PlacementReason CheckBiomeTags(Footprint footprint, ArcRange range)

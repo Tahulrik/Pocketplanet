@@ -10,22 +10,18 @@ namespace Buildings
 		protected const float Pixel = .01f;
 		protected const float RoadBottom = -.30f;
 		protected const float Underside = -.38f;
-		protected const float WaterLine = -.84f;
 		const float KerbTop = -.062f, RoadTop = -.087f, FarKerb = -.264f, FarEdge = -.279f, StripeAt = -.18f;
 		const float OrdinaryHalf = 3.5f;
 		const float SlabWidth = .22f, RailHeight = .1f, LampHeight = .46f, LampGap = 1.1f;
 
 		protected static readonly Color32 Clear = new(0, 0, 0, 0);
 		protected static readonly Color32 Ink = new(39, 49, 74, 255);
-		protected static readonly Color32 Stone = new(214, 206, 190, 255);
 		protected static readonly Color32 StoneLight = new(240, 233, 216, 255);
-		protected static readonly Color32 StoneShade = new(160, 158, 160, 255);
-		static readonly Color32 Foam = new(226, 244, 252, 255);
 		static readonly Color32 Paving = new(242, 224, 184, 255);
 		static readonly Color32 Kerb = new(150, 153, 166, 255);
 		static readonly Color32 Asphalt = new(64, 79, 107, 255);
 		static readonly Color32 Stripe = new(255, 217, 125, 255);
-		static readonly Color32 Lamp = new(255, 232, 140, 255);
+		protected static readonly Color32 Lamp = new(255, 232, 140, 255);
 
 		readonly bool walkway;
 
@@ -41,7 +37,7 @@ namespace Buildings
 		protected abstract Color32 Steel { get; }
 		protected abstract Color32 SteelLight { get; }
 		public abstract float Top { get; }
-		public float Bottom => WaterLine - .06f;
+		public float Bottom => BridgePier.WaterLine - .06f;
 
 		public static BridgeDesign Of(BridgeKind kind, float span, bool walkway) => kind switch
 		{
@@ -66,6 +62,12 @@ namespace Buildings
 				return Clear;
 			if (height <= 0f && height > RoadBottom)
 				return Road(along, height);
+			if (walkway && height > 0 && height < LampHeight)
+			{
+				var light = StreetLight(along, height);
+				if (light.a > 0)
+					return light;
+			}
 			var structure = Structure(along, height);
 			if (structure.a > 0)
 				return structure;
@@ -97,49 +99,40 @@ namespace Buildings
 			return Every(along, .3f) < .15f ? Steel : StoneLight;
 		}
 
+		Color32 StreetLight(float along, float height)
+		{
+			float lamp = Mathf.Round(along / LampGap) * LampGap;
+			if (Mathf.Abs(lamp) > Half - .35f || !CanPlaceLamp(lamp))
+				return Clear;
+			float fromLamp = Mathf.Abs(along - lamp);
+			if (height > LampHeight - .09f && fromLamp < .05f)
+				return height > LampHeight - .02f || height < LampHeight - .075f || fromLamp > .035f ? Ink : Lamp;
+			return fromLamp < .015f ? Ink : Clear;
+		}
+
+		protected virtual bool CanPlaceLamp(float along) => true;
+
 		Color32 Railing(float along, float height)
 		{
-			if (!walkway || Mathf.Abs(along) > Half)
+			if (!walkway || Mathf.Abs(along) > Half || height > RailHeight)
 				return Clear;
-			float lamp = Mathf.Round(along / LampGap) * LampGap;
-			float fromLamp = Mathf.Abs(lamp) > Half - .1f ? LampGap : Mathf.Abs(along - lamp);
-			if (height > LampHeight - .07f && height < LampHeight && fromLamp < .035f)
-				return height > LampHeight - 2 * Pixel ? Ink : Lamp;
-			if (height < LampHeight && fromLamp < Pixel)
-				return Ink;
-			if (height > RailHeight)
-				return Clear;
-			return height > RailHeight - 2 * Pixel ? SteelLight : Every(along, .08f) < .015f ? Steel : Clear;
+			if (height > RailHeight - .035f)
+				return height > RailHeight - Pixel ? SteelLight : Steel;
+			return Every(along, .11f) < .025f ? Ink : Clear;
 		}
 
 		Color32 Girder(float along, float height)
 		{
-			if (height < Underside + Pixel)
+			if (height < Underside + 2 * Pixel)
 				return Ink;
-			return Every(along, .16f) < Pixel ? Ink : height > RoadBottom - 2 * Pixel ? SteelLight : Steel;
-		}
-
-		protected static Color32 Pier(float fromMiddle, float height, float halfWidth)
-		{
-			float side = Mathf.Abs(fromMiddle);
-			if (height > RoadBottom || height < WaterLine - .03f)
-				return Clear;
-			if (height < WaterLine)
-				return side < halfWidth + .07f ? Foam : Clear;
-			bool cap = height > Underside - .05f;
-			float edge = cap ? halfWidth + .04f : halfWidth;
-			if (side > edge)
-				return Clear;
-			if (side > edge - Pixel || cap && height < Underside - .05f + Pixel)
-				return Ink;
-			if (Every(height, .09f) < Pixel)
-				return StoneShade;
-			return fromMiddle < -halfWidth * .4f ? StoneLight : fromMiddle > halfWidth * .4f ? StoneShade : Stone;
+			if (height > RoadBottom - 2 * Pixel)
+				return SteelLight;
+			return Every(along, .32f) < .025f ? Ink : Steel;
 		}
 
 		protected static float Every(float place, float gap) => place - Mathf.Floor(place / gap) * gap;
 
 		protected Color32 Rib(float distance, float halfWidth) =>
-			distance > halfWidth ? Clear : distance > halfWidth - Pixel ? Ink : distance < halfWidth * .35f ? SteelLight : Steel;
+			distance > halfWidth ? Clear : distance > halfWidth - .02f ? Ink : distance < halfWidth * .35f ? SteelLight : Steel;
 	}
 }

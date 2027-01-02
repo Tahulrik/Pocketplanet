@@ -25,6 +25,7 @@ internal sealed class BuriedFloors
         {
             var floor = new BuriedFloor(room, art(), floors.Count + 2);
             floors.Add(floor);
+            room.GetComponent<UndergroundFinish>()?.AddFloor(floor.Root);
             furnish?.Invoke(floor);
         }
         for (int i = 0; i < floors.Count; i++)

@@ -61,3 +61,5 @@ Code:
 ## Step 4 as built
 
 The same card on ordinary land is a country hotel: same prices, levels, guests and happiness. No casino. Guests lie in the garden and stroll to its edge, there is no water. My calls: the names, the garden instead of a pool, and that a coast always wins when it is within reach.
+
+Ulrik on 2026-12-31, about a grand hotel half on grass and half on sand: "The grand hotel should not be able to be placed between two landscapes like it is here. Either it is next to the beach or it is on grass land and a different type of hotel". The country hotel now needs grassland under its whole width. Forest doesn't count (my call).

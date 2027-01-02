@@ -26,9 +26,9 @@ readonly struct MenuStand
 			return;
 		}
 		Hole = null;
-		bool flying = ActorActionProvider.IsAirborne(target);
-		Shape = flying ? ArchShape.Circle : ArchShape.Surface;
-		Focus = Anchor = flying ? (Vector2)target.transform.position
+		bool moving = ActorActionProvider.IsAirborne(target) || target.TryGetComponent<Buildings.VesselTarget>(out _);
+		Shape = moving ? ArchShape.Circle : ArchShape.Surface;
+		Focus = Anchor = moving ? (Vector2)target.transform.position
 			: frame.ToWorld(new PlanetCoord(frame.ToCoord(target.transform.position).Arc, 0f));
 	}
 

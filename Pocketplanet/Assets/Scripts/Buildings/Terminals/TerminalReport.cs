@@ -11,16 +11,12 @@ namespace Buildings
 				return terminal.NoPartner;
 			if (route.Vehicle == null)
 				return $"A new {terminal.Vehicle.ToLowerInvariant()} is on its way";
-			int aboard = 0, waiting = 0;
+			int aboard = 0;
 			foreach (var ride in route.Rides)
-			{
 				if (ride.Trip.Stage == TripStage.Riding)
 					aboard += ride.Riders.Count;
-				else if (!ride.Trip.IsGoingUp)
-					waiting += ride.Riders.Count;
-			}
 			int seats = route.Vehicle.Seats.Count;
-			return $"{terminal.Vehicle} · {aboard} / {seats} aboard · {waiting} waiting";
+			return $"{terminal.Vehicle} · {aboard} / {seats} aboard · {SubwayReport.DescribeHall(terminal.WaitingRoom)}";
 		}
 	}
 }

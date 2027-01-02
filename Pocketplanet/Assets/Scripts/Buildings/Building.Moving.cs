@@ -33,6 +33,7 @@ namespace Buildings
 				Destroy(stand.gameObject);
 				return false;
 			}
+			CityAudio.Current?.Feedback(CityCue.Relocate);
 			payer.SpendGamePoint(MoveRules.Price);
 			ContinueMove(stand, 0f);
 			return true;

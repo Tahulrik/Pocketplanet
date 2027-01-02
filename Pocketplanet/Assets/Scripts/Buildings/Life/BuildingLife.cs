@@ -21,6 +21,7 @@ namespace Buildings
         // A new picture has its roof somewhere else.
         public static void RefitRoof(Building building)
         {
+            BuildingPlaque.Fit(building);
             if (!building.TryGetComponent<BuildingLife>(out var life))
                 return;
             if (life.rooftop != null)

@@ -128,7 +128,10 @@ public sealed class BankEventHandler : MonoBehaviour
 	void GiveAward(GameHandler game)
 	{
 		var award = news.TakeAward();
+		int before = game.gamePoints;
 		string received = BudgetEffects.GivePoints(game, award.Total);
+		if (game.gamePoints > before)
+			CityAudio.Current?.Feedback(CityCue.Coins);
 		NotePoints($"Daily award {received}");
 		AwardToast.Show(transform, award, received);
 	}

@@ -51,7 +51,7 @@ public class Building_PublicService_PoliceStation : CallStation {
 	}
 
 	protected override bool IsAnswered(GameObject target) =>
-		CatchCriminal.IsPursued(target.GetComponent<CitizenBehaviour>());
+		CatchCriminal.IsPursued(target.GetComponent<CitizenBehaviour>(), this);
 
 	protected override void Dispatch(GameObject target) => DispatchOfficer(gameObject, target);
 

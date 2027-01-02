@@ -30,8 +30,7 @@ namespace Military
 			shell.aim = target.Place;
 			shell.drawing = EffectMesh.Create(shell.transform, model.Name, order);
 			shell.Draw();
-			if (model.Sound is { } sound)
-				AudioManager.Active?.At(sound, from, model.Loudness, .05f, model.Pitch);
+			CityAudio.Current?.At(model.Sound, from, model.Loudness, model.Interval);
 		}
 
 		void Update()

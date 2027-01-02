@@ -17,11 +17,12 @@ namespace PocketPlanet.Planet
 
         public Footprint(float width, RowPreference row, IPlacementRule rule,
             IReadOnlyCollection<string> requiredTags = null, IReadOnlyCollection<string> forbiddenTags = null,
-            bool deepFoundation = false, bool onMountain = false, bool onBeach = false, bool orInland = false,
-            bool acrossSea = false)
+            bool deepFoundation = false, bool onMountain = false, bool onBeach = false, bool orGrassland = false,
+            bool acrossSea = false, bool harbor = false)
         {
+            Harbor = harbor;
             AcrossSea = acrossSea;
-            OrInland = orInland;
+            OrGrassland = orGrassland;
             OnBeach = onBeach;
             OnMountain = onMountain;
             Width = width;
@@ -37,10 +38,11 @@ namespace PocketPlanet.Planet
         public bool OnMountain { get; }
         // Together with OnMountain either will do, and the mountain comes first.
         public bool OnBeach { get; }
-        // Ordinary land will do as well when neither fits.
-        public bool OrInland { get; }
+        // When neither fits, grassland under the whole width will do as well.
+        public bool OrGrassland { get; }
         // From shore to shore, whatever the width.
         public bool AcrossSea { get; }
+        public bool Harbor { get; }
         public RowPreference Row { get; }
         public IPlacementRule Rule { get; }
         public IReadOnlyCollection<string> RequiredTags { get; }

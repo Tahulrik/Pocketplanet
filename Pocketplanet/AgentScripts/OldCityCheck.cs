@@ -20,6 +20,13 @@ public static class OldCityCheck
 	public static string LandmarksA() => Run("landmarks-a");
 	public static string LandmarksB() => Run("landmarks-b");
 
+	/// <summary>Always run this last. Until scripts compile again, everything played in the editor would use the copied city.</summary>
+	public static string Forget()
+	{
+		SaveLocation.Trial = null;
+		return "back to the usual file";
+	}
+
 	static string Run(string city)
 	{
 		var log = new StringBuilder();

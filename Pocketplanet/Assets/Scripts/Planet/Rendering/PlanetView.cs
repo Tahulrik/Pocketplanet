@@ -46,10 +46,29 @@ namespace PocketPlanet.Planet
             roads?.Dispose();
             roads = new RoadMap(planet.Surface);
             Replace(ref roadTexture, RimTexture(planet, "RoadMap"));
-            Properties.SetTexture(RoadMapId, roadTexture);
+            BindRoadTexture();
             Properties.SetFloat(RadiusId, planet.Frame.Radius);
             RefreshRoads();
         }
+
+        void OnEnable()
+        {
+            BuildRowSelection.ActiveRowChanged += ChangeRow;
+            if (roadTexture != null)
+                ChangeRow(BuildRowSelection.ActiveRow ?? SurfaceRow.Front);
+        }
+
+        void OnDisable() => BuildRowSelection.ActiveRowChanged -= ChangeRow;
+
+        void ChangeRow(SurfaceRow row)
+        {
+            if (roadTexture == null)
+                return;
+            BindRoadTexture();
+            Apply();
+        }
+
+        void BindRoadTexture() => Properties.SetTexture(RoadMapId, RoadLayer.Visible ? roadTexture : Texture2D.blackTexture);
 
         void BindSnow(IPlanet planet)
         {

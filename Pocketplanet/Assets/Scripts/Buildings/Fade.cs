@@ -10,6 +10,7 @@ namespace Buildings
 		const int Pulses = 4;
 
 		SpriteRenderer picture;
+		SpriteRenderer plaque;
 		Action ended;
 		bool leaving;
 		float age;
@@ -27,6 +28,7 @@ namespace Buildings
 		{
 			var fade = building.gameObject.AddComponent<Fade>();
 			fade.picture = building.Facade;
+			fade.plaque = BuildingPlaque.Fit(building);
 			fade.leaving = leaving;
 			fade.ended = ended;
 			fade.Show();
@@ -50,6 +52,8 @@ namespace Buildings
 			var color = picture.color;
 			color.a = there * (1f - dip * (1f - there));
 			picture.color = color;
+			if (plaque)
+				plaque.color = color;
 		}
 	}
 }

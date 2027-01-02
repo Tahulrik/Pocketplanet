@@ -32,6 +32,7 @@ namespace Buildings
 			mesh.gameObject.layer = picture.gameObject.layer;
 			var cover = mesh.gameObject.AddComponent<BridgeCover>();
 			cover.mesh = mesh;
+			RoadLayer.Attach(mesh.gameObject);
 			cover.curve = curve;
 			cover.isNew = isNew;
 			cover.bays = Mathf.Max(2, Mathf.RoundToInt(curve.Span / BayWidth));

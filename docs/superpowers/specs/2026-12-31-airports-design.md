@@ -20,3 +20,19 @@ Step 7 of [getting around](2026-12-31-getting-around-notes.md). Status: Ulrik sa
 ## How it gets made
 
 `Airport` is a `Terminal`, `Flights` is a `PairService` that charts a curve over the rim, and `BoardingArea` gets the plane's pictures. Nothing in the boarding changes.
+
+## Changed after Ulrik played (2026-12-31)
+
+Ulrik, after the ship got its side view and passengers on the whole way: "Do the same for the airplanes. They are not supposed to cross over the planet".
+
+- One plane from stand to stand, with its riders. `PlaneMiniature` shows it from the moment it leaves; `BoardingArea` only while it stands. Before, a big plane faded away beside a small one.
+- The course starts and ends at the stand and stays in the sky around the rim. It never crosses the planet's front.
+- The plane points along its course and shrinks to half its size over its first 4 units (my numbers).
+
+## Waiting rooms (2026-12-31)
+
+People wait in a hall in the Inside view, by the rules in [waiting rooms](2026-12-31-waiting-rooms-design.md). The line of people outside is gone. A terminal without a partner shows an empty hall.
+
+## Astra's planes
+
+On 2027-01-01 Ulrik asked: "Please use the airplane models i believe that astra created". They replace the plane drawn for the first version. My calls: only the two passenger models, all ten colours, chosen by where the two airports stand; bigger windows, because Ulrik wants the passengers to be seen; wheels near the ground. The cargo planes, private jets, propeller planes and military planes are not used.

@@ -5,11 +5,11 @@ Special guests visit the city for a while, and the city gets something out of it
 - **Every attraction needs one worker.** Without one it takes no visitors, after 90 seconds for a meal or a change of shift. The worker and the visitors are in its rooms, where they can be tapped, and the work slot is in the room's pop-up like everywhere else.
 - **The circus** has an event of its own. It gives twice the fun, takes visitors for 10 minutes of play, lets its worker go, and is gone once it is empty, all its artists are gone and nobody is looking. It brings six artists (`GuestProfile.IsTroupe`) who live in its dressing room. Each goes their own way, makes eight people 3 happier, and then goes back to the tent for good (`MostMeetings`).
 - **A suite** is a hotel room turned into a room for one guest or a pair: 10 points, one minute of work, four beds less for tourists. Tap a guest room inside the resort to convert it. The small resort has none to convert.
-- **A guest** stays 4 minutes. Each attraction they see adds 90 seconds once, and more at a bigger theme park. When their time is up the benefit ends at once, and they vanish when nobody looks at or follows them. Following them doesn't make it last longer.
+- **A guest** stays 4 minutes. Each attraction they see adds 90 seconds once, with extra time at larger or upgraded attractions. When their time is up the benefit ends at once, and they vanish when nobody looks at or follows them. Following them doesn't make it last longer.
 - **What guests do all day** (`Citizen_Guest.Plan`): between walks they do their own deed for a person or building they come across, see an attraction, drop in at a home or shop (`CityVisit`), or rest. Whatever isn't possible is skipped.
 - **Happiness is given once** to each person they meet (`Meeting`, `PersonMood.Enjoy`) as a buff that stays when they leave. What a bad guest costs is a bad event (`PersonMood.Suffer`).
 - **Who brings a building** (`GuestProfile.Home`: the time machine and the circus) lives in it. It is no home for residents, and a guest can't be moved or given a job. When their time is up they go back in and are gone.
-- **Attractions** come [by themselves](arrivals.md): casino, zoo, theme park, garden pyramid and star observatory. The theme park and the casino grow to level 3 (`GrowingAttraction`): the park gets a rollercoaster and then a taller one with a loop, the casino more floors and then golden towers, fountains and a roulette wheel. Whatever stands only at one level has a `LevelPart`. Some guests only come when the attraction they like is there.
+- **Attractions** come [by themselves](arrivals.md): casino, zoo, theme park, garden pyramid and star observatory. The zoo, theme park and casino grow to level 3 (`GrowingAttraction`). The casino gets more floors and then golden towers, fountains and a roulette wheel. Whatever stands only at one level has a `LevelPart`. Some guests only come when the attraction they like is there.
 
 | Guest | Benefit | Comes for |
 | --- | --- | --- |
@@ -38,6 +38,16 @@ Special guests visit the city for a while, and the city gets something out of it
 - A new guest is a line in `GuestProfile` and a picture in `Resources/CitizenParts/Special`.
 - Saved are the guests whose time is not up, their room, the attractions they saw and the waiting rewinds and foiled attacks (`GuestsPart`).
 - In god mode the events menu brings a guest or the time machine at once.
+
+## Outdoor parks
+
+Entering a zoo or theme park opens its grounds. **Rooms** switches to the cutaway and the people list. Only residents actually visiting the park appear on the paths. The circus has its own visiting troupe, so the tent artwork contains no performers.
+
+- Each park has eight choices. It starts with two occupied plots and grows to four and then six. The zoo starts with giraffes and elephants. The theme park starts with a Ferris wheel and a carousel.
+- The first expansion adds penguins if the zoo does not have them yet, or a rollercoaster for the theme park. The second expansion adds a loop to the city track when the rollercoaster is featured.
+- Tap an open plot to build or an occupied one to upgrade or replace it. A new exhibit costs 6 points and starts at rank 1. Replacing an exhibit resets its rank. Ranks 2 and 3 cost 8 and 12 points. Each rank beyond the starting pair adds 0.05 appeal, worth 4.5 extra seconds on a special guest's first visit. Resident happiness is four times total appeal, rounded.
+- Stars mark the first two plots at level 1 and the first three thereafter. **Show outside** swaps an exhibit and its rank with a starred plot for free. The wheel and coaster take riders on the city front when featured.
+- `ParkPlan` saves the order and ranks with each building. Saves predating the plots start with the choices for their building level. `make-park-art.py` draws the grounds, rides and habitats. `ParkAudio` plays their effects when the building can take visitors.
 
 ## Offices
 

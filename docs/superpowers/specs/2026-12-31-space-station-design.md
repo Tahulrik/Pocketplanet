@@ -2,7 +2,7 @@
 
 Step 4 of 4, after the [two-slot silo](2026-12-31-silo-slots-design.md) and [rockets](2026-12-31-rocket-launch-design.md). It needs the rockets to be finished first. Step 3, other disasters hitting a climbing rocket, stays parked.
 
-Approved by Ulrik on 2026-12-31. Parts 1 (core and habitation) and 2 (spaceplane) are built. Part 3 is not. The orbit panel this text mentions has since been removed; its buttons are in the silo's Launch menu.
+Approved by Ulrik on 2026-12-31. All three parts are built. Ulrik later changed the spaceplane to follow the rules of trains, ships and airplanes: a fixed timer, four windows and crashes. Where this text differs, [districts](../../districts.md) is right. The orbit panel this text mentions has since been removed; its buttons are in the silo's Launch menu.
 
 ## Intent
 

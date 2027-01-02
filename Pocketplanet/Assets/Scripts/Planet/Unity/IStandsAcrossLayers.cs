@@ -1,5 +1,5 @@
 namespace PocketPlanet.Planet
 {
-    // Belongs to every building layer at once: in front of the planet, never shaded or shrunk.
+    // A crossing spans the full road at its natural scale, independent of building depth.
     public interface IStandsAcrossLayers { }
 }

@@ -7,6 +7,11 @@ namespace PocketPlanet.Planet
     // Draws its own ground, so it needs no stone foundation.
     public interface IShapesItsGround { }
 
+    public interface IHarborSite
+    {
+        bool IsHarbor { get; }
+    }
+
     public class PlanetFootprint : MonoBehaviour
     {
         const float FallbackWidth = 1f;
@@ -28,9 +33,10 @@ namespace PocketPlanet.Planet
         public Footprint ToFootprint() => new Footprint(
             width > 0f ? width : SpriteWidth(gameObject), row, PlacementRules.Create(rule),
             requiredBiomeTags, forbiddenBiomeTags, GetComponent<IDeepFoundation>() != null,
-            rule is PlacementRuleKind.Mountain or PlacementRuleKind.MountainOrBeach or PlacementRuleKind.MountainBeachOrLand,
-            rule is PlacementRuleKind.Beach or PlacementRuleKind.MountainOrBeach or PlacementRuleKind.MountainBeachOrLand,
-            rule == PlacementRuleKind.MountainBeachOrLand, rule == PlacementRuleKind.Spanning);
+            rule is PlacementRuleKind.Mountain or PlacementRuleKind.MountainOrBeach or PlacementRuleKind.MountainBeachOrGrassland,
+            rule is PlacementRuleKind.Beach or PlacementRuleKind.MountainOrBeach or PlacementRuleKind.MountainBeachOrGrassland,
+            rule == PlacementRuleKind.MountainBeachOrGrassland, rule == PlacementRuleKind.Spanning,
+            TryGetComponent<IHarborSite>(out var site) && site.IsHarbor);
 
         public static Footprint For(GameObject prefab)
         {

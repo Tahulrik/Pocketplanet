@@ -79,6 +79,8 @@ sealed class SelectionNameplate
 			return building.IsAbandoned ? "Abandoned" : BuildingName(building) + Condition(building);
 		if (target.TryGetComponent<WorldActor>(out var actor))
 			return actor.DisplayName;
+		if (target.TryGetComponent<VesselTarget>(out var vessel) && vessel.Available)
+			return vessel.Journey.IsShip ? "Ship" : "Plane";
 		if (target.TryGetComponent<Bunker>(out var bunker))
 			return bunker.HasCollapsed ? "Collapsed bunker" : "Bunker";
 		if (target.TryGetComponent<Vault>(out var vault))

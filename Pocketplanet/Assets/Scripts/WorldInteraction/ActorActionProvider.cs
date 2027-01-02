@@ -11,7 +11,8 @@ public sealed class ActorActionProvider : IContextActionProvider
 		&& (IsActor(target) || IsVehicle(target));
 
 	public static bool IsActor(GameObject target) =>
-		target.TryGetComponent<BlockZillaBehaviour>(out _) || target.TryGetComponent<Building_ConstructionSite>(out _)
+		(target.TryGetComponent<VesselTarget>(out var vessel) && vessel.Available)
+		|| target.TryGetComponent<BlockZillaBehaviour>(out _) || target.TryGetComponent<Building_ConstructionSite>(out _)
 		|| (target.TryGetComponent<WorldActor>(out var actor) && actor.isActiveAndEnabled)
 		|| IsAirborne(target);
 

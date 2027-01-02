@@ -10,6 +10,7 @@ internal sealed class ShelterCabin
     readonly Bunker bunker;
     readonly Image image;
     readonly Image warning;
+    internal UndergroundFinish Finish { get; }
     readonly BuriedFloors floors;
     readonly List<(SeekShelter stay, CitizenPortrait portrait)> occupants = new();
     static Sprite floorArt;
@@ -20,6 +21,7 @@ internal sealed class ShelterCabin
     {
         bunker = shelter;
         image = HouseWidgets.Panel(parent, bunker.name, 0, 0, 930, 560, Color.white);
+        Finish = UndergroundFinish.Add(Root, "Bunker", shelter);
         floors = new BuriedFloors(Root, FloorArt);
         warning = HouseWidgets.Frame(Root, "Warning", 0, 0, 780, 200, HudFrame.Dark, 12);
         var text = OverlayFactory.CreateText(warning.transform, "No entrance", 120);

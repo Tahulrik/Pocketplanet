@@ -16,6 +16,7 @@ public sealed class CardPicker : MonoBehaviour
 	DragObjectToWorld card;
 	LeanFinger finger;
 	bool held;
+	bool refused;
 
 	internal void Watch(ScrollRect scroller)
 	{
@@ -48,6 +49,7 @@ public sealed class CardPicker : MonoBehaviour
 		if (hits.Count == 0 || !hits[0].gameObject.TryGetComponent(out card) || !card.transform.IsChildOf(transform))
 			return;
 		finger = pressed;
+		refused = false;
 	}
 
 	void Follow(LeanFinger moved)
@@ -95,6 +97,9 @@ public sealed class CardPicker : MonoBehaviour
 	{
 		if (!card.CanPlace)
 		{
+			if (!refused)
+				CityAudio.Current?.Feedback(CityCue.Reject);
+			refused = true;
 			if (!held)
 				Hold();
 			return;

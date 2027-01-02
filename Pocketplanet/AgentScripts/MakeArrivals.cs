@@ -25,8 +25,7 @@ public static class MakeArrivals
         });
         MakePlant("SpringWaterworks", "Spring waterworks", 1, new Vector2(1.3f, .74f), wall =>
         {
-            Animate(wall, "FallingWater", 4, new Vector2(-.49f, .05f), 8f, 0);
-            Animate(wall, "WaterWheel", 5, new Vector2(-.175f, .245f), 6f, 0);
+            Animate(wall, "FilterBubbles", 4, new Vector2(-.66f, 0), 5f, 0);
         });
         MakeAttractions();
         MakeWorkplaces();
@@ -56,25 +55,20 @@ public static class MakeArrivals
         {
             Animate(wall, "CircusLights", 3, Vector2.zero, 4f, 0);
             Animate(wall, "Flag", 4, new Vector2(-.25f, .83f), 6f, 0);
-            Animate(wall, "Juggler", 6, new Vector2(.47f, .02f), 7f, 0).sortingOrder = InFront + 1;
         });
-        MakeAttraction("Zoo", "AttractionBuilding", "Zoo", new Vector2(2f, .64f), 2.1f, wall =>
+        MakeAttraction("Zoo", "Zoo", "Zoo", new Vector2(2f, .64f), 2.1f, wall =>
         {
-            Animate(wall, "Giraffe", 8, new Vector2(-.84f, .06f), 1.6f, 0);
-            Animate(wall, "Elephant", 8, new Vector2(.21f, .06f), 2f, 0, 3f, true);
-            Animate(wall, "Penguin", 4, new Vector2(.74f, .14f), 7f, 0, 1.5f, true);
-            Animate(wall, "Penguin", 4, new Vector2(.87f, .24f), 6f, 0, 2.3f, true);
             Animate(wall, "ZooFences", 1, Vector2.zero, 1f, 0).sortingOrder = InFront + 1;
             AddStroll(wall, (-.1f, 0f, -.42f), (-.1f, 0f, -.62f), (-.1f, 0f, -.75f), (-.04f, 0f, .3f), (-.04f, 0f, .48f), (-.04f, 0f, .7f), (-.04f, 0f, .86f));
         });
-        MakeAttraction("ThemePark", "ThemePark", "Theme park", new Vector2(1.5f, .9f), 2.24f, wall =>
+        MakeAttraction("ThemePark", "ThemePark", "Theme park", new Vector2(2.14f, .92f), 2.24f, wall =>
         {
             AddCoaster(wall, 2);
             AddCoaster(wall, 3);
-            var wheel = Animate(wall, "BigWheel", 6, new Vector2(-.315f, .475f), 5f, 0);
+            var wheel = Animate(wall, "BigWheel", 6, new Vector2(-.655f, .445f), 5f, 0);
             wheel.sortingOrder = InFront + 1;
             wheel.gameObject.AddComponent(Game("BigWheel"));
-            Animate(wall, "Flag", 4, new Vector2(.4f, .61f), 6f, 0);
+            Animate(wall, "Flag", 4, new Vector2(.08f, .61f), 6f, 0);
         });
         MakeAttraction("GardenPyramid", "AttractionBuilding", "Garden pyramid", new Vector2(1.3f, .8f), 1.4f, wall =>
             Animate(wall, "PyramidWater", 4, new Vector2(-.05f, .25f), 8f, 0));

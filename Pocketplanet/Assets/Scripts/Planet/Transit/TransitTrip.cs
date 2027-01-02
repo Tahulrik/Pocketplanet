@@ -11,6 +11,7 @@ namespace PocketPlanet.Planet
         float arc;
         TransitStop leftAt;
         bool isCancelled;
+        bool isInRoom = true;
 
         internal TransitTrip(TransitNetwork network, object party, int size, TransitStop from, TransitStop to, float stairs)
         {
@@ -21,6 +22,7 @@ namespace PocketPlanet.Planet
             To = to;
             StairsLeft = stairs;
             arc = from.Arc;
+            from.Room.Enter(size);
         }
 
         /// <summary>Raised once when the party is back on the street, but not after <see cref="Cancel"/>.</summary>
@@ -62,14 +64,24 @@ namespace PocketPlanet.Planet
         {
             if (size < 1 || size >= Size)
                 return;
+            if (isInRoom)
+                From.Room.Leave(Size - size);
             Size = size;
             Train?.Fit(this);
         }
 
         internal void Board(TransitTrain train)
         {
+            LeaveRoom();
             Train = train;
             Stage = TripStage.Riding;
+        }
+
+        void LeaveRoom()
+        {
+            if (isInRoom)
+                From.Room.Leave(Size);
+            isInRoom = false;
         }
 
         internal void Alight(float stairs)
@@ -84,6 +96,7 @@ namespace PocketPlanet.Planet
 
         internal void End()
         {
+            LeaveRoom();
             arc = Arc;
             Train = null;
             Stage = TripStage.Done;

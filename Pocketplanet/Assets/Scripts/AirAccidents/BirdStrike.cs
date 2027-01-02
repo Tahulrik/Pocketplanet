@@ -58,6 +58,7 @@ internal sealed class BirdStrike : MonoBehaviour
             Destroy(gameObject);
             return;
         }
+        CityAudio.Current?.At(CityCue.Gull, Middle, .2f, 2f);
         mesh.GetComponent<Renderer>().enabled = !PlanetDistricts.IsUnderground;
         for (int i = plane != null && hasHit ? Hits : 0; i < Birds; i++)
             DrawBird(i);

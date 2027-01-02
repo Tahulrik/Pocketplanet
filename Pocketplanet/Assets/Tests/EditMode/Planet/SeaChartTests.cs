@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -5,63 +7,76 @@ namespace PocketPlanet.Planet.Tests
 {
     public class SeaChartTests
     {
-        static readonly BiomeTable Biomes = new BiomeTable(DefaultBiomes.Create());
+        const float Quay = 1.2f;
+        const float Berth = 1.45f;
+        const float HalfShip = 0.55f;
 
-        // The first row is the top one. D is deep water, s shallow water, L land and a dot is outside the planet.
-        static BlockMap Map(params string[] rows)
+        static List<Mooring> Moorings(PlanetModel planet)
         {
-            var map = new BlockMap(rows.Length, 1f);
-            for (int y = 0; y < rows.Length; y++)
-                for (int x = 0; x < rows.Length; x++)
-                {
-                    var block = rows[rows.Length - 1 - y][x];
-                    if (block != '.')
-                        map[x, y] = block == 'D' ? Biomes.DeepWater : block == 's' ? Biomes.ShallowWater : (byte)LandBiome();
-                }
-            return map;
+            var profile = planet.Surface.Profile;
+            var moorings = new List<Mooring>();
+            for (var arc = 0f; arc < planet.Frame.Circumference; arc += profile.Spacing)
+                foreach (var quay in Beaches.Near(profile, arc, Quay))
+                    if (Mooring.Beside(profile, quay, Berth, HalfShip) is { } mooring && moorings.All(known => Mathf.Abs(
+                            ArcRange.SignedDelta(known.Arc, mooring.Arc, planet.Frame.Circumference)) > 0.01f))
+                        moorings.Add(mooring);
+            return moorings;
         }
 
-        static int LandBiome()
+        static IEnumerable<(Mooring From, Mooring To, Course Course)> Courses(PlanetModel planet)
         {
-            byte index = 0;
-            while (!Biomes.IsLand(index))
-                index++;
-            return index;
+            var chart = new SeaChart(planet.BlockMap, planet.Biomes, planet.Frame);
+            var moorings = Moorings(planet);
+            for (int i = 0; i < moorings.Count; i++)
+                for (int j = i + 1; j < moorings.Count; j++)
+                    if (chart.Find(moorings[i], moorings[j]) is { } course)
+                        yield return (moorings[i], moorings[j], course);
         }
-
-        static Course Find(BlockMap map, int fromX, int fromY, int toX, int toY) =>
-            new SeaChart(map, Biomes).Find(map.BlockCenter(fromX, fromY), map.BlockCenter(toX, toY));
 
         [Test]
-        public void AShip_SailsAroundLand()
+        public void Ships_FollowTheRimAtBothEnds_AndKeepToTheWater([Values(1, 2, 3, 4)] int seed)
         {
-            var map = Map("DDDDD", "DLLLD", "DLLLD", "DLLLD", "DLLLD");
-            var course = Find(map, 0, 0, 4, 0);
-            Assert.Greater(course.Length, 9f);
-            for (float sailed = 0f; sailed <= course.Length; sailed += 0.1f)
+            var planet = TestPlanets.Generate(seed);
+            var courses = Courses(planet).ToList();
+            Assert.IsNotEmpty(courses);
+            foreach (var (from, to, course) in courses)
             {
-                Assert.IsTrue(map.TryGetBlock(course.At(sailed), out var x, out var y));
-                Assert.IsFalse(Biomes.IsLand(map[x, y]), $"On land after {sailed}");
+                Assert.Less(Vector2.Distance(planet.Frame.Outward(from.Arc) * planet.Frame.Radius, course.At(0f)), 0.01f);
+                Assert.Less(Vector2.Distance(planet.Frame.Outward(to.Arc) * planet.Frame.Radius, course.At(course.Length)), 0.01f);
+                for (var sailed = 0f; sailed <= course.Length; sailed += 0.1f)
+                    AssertSails(planet, course, sailed);
             }
         }
 
-        [Test]
-        public void LandAllTheWayAcross_LeavesNoCourse() =>
-            Assert.IsNull(Find(Map("DDLDD", "DDLDD", "DDLDD", "DDLDD", "DDLDD"), 0, 2, 4, 2));
+        static void AssertSails(PlanetModel planet, Course course, float sailed)
+        {
+            var place = course.At(sailed);
+            if (sailed <= course.FirstApproach || sailed >= course.Length - course.SecondApproach)
+                Assert.AreEqual(planet.Frame.Radius, place.magnitude, 0.01f, $"Off the rim after {sailed}");
+            else if (place.magnitude < planet.Frame.Radius - planet.BlockMap.BlockSize)
+                Assert.IsFalse(IsLand(planet, place), $"On land after {sailed}");
+        }
+
+        static bool IsLand(PlanetModel planet, Vector2 place) =>
+            planet.BlockMap.TryGetBlock(place, out var x, out var y) && planet.Biomes.IsLand(planet.BlockMap[x, y]);
 
         [Test]
-        public void DeepWater_IsPreferred()
+        public void HarborsFacingEachOther_StayOnTheRim()
         {
-            var course = Find(Map("DDDDD", "DsssD", "DsssD", "DsssD", "DDDDD"), 0, 3, 4, 3);
-            Assert.Greater(Mathf.Abs(course.At(course.Length / 2f).y), 1.5f);
+            var planet = TestPlanets.Generate();
+            Assert.IsTrue(Courses(planet).Any(found => found.Course.StaysOnRim));
         }
 
         [Test]
-        public void AQuayInAnEmptyCorner_UsesTheWaterBesideIt()
+        public void LandAllOverTheMiddle_LeavesNoWayAcross()
         {
-            var course = Find(Map(".DDDD", "DDDDD", "DDDDD", "DDDDD", "DDDDD"), 0, 4, 4, 0);
-            Assert.IsNotNull(course);
-            Assert.AreEqual(-2f, course.At(0f).x, 1e-4f);
+            var planet = TestPlanets.Generate();
+            var map = planet.BlockMap;
+            for (int x = 0; x < map.Size; x++)
+                for (int y = 0; y < map.Size; y++)
+                    if (map.BlockCenter(x, y).magnitude < planet.Frame.Radius - 2f * map.BlockSize)
+                        map[x, y] = 0;
+            Assert.IsTrue(Courses(planet).All(found => found.Course.StaysOnRim));
         }
 
         [Test]
@@ -72,6 +87,7 @@ namespace PocketPlanet.Planet.Tests
             Assert.AreEqual(course.At(course.Fold(2f)), course.At(course.Fold(12f)));
             Assert.AreEqual(new Vector2(3f, 1f), course.At(4f));
             Assert.AreEqual(Vector2.up, course.DirectionAt(5f));
+            Assert.AreEqual(0f, course.FirstApproach + course.SecondApproach);
         }
     }
 }

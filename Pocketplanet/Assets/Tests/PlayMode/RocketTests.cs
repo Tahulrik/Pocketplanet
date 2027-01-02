@@ -176,6 +176,22 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator SeparationSoundsOnlyWhenTheLoadIsReleased()
+		{
+			var sound = GameObject.Find("AudioManager").GetComponents<AudioSource>()
+				.Single(source => source.clip && source.clip.name == "Separation");
+			Install(SiloPart.RocketPad);
+			OrderFinished();
+			Assert.IsTrue(Launch());
+			Fly(3.9f);
+			Assert.AreEqual(0, sound.volume);
+			Fly(.2f);
+			Assert.Greater(sound.volume, 0);
+			Assert.IsFalse(sound.loop);
+			yield return null;
+		}
+
+		[UnityTest]
 		public IEnumerator HappinessStartsAtRelease_AndTheRocketDisappears()
 		{
 			Install(SiloPart.RocketPad);

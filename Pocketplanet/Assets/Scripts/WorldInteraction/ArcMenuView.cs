@@ -54,6 +54,7 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 		Buildings.Building.ActionsChanged += OnBuildingChanged;
 		Buildings.Building.ConditionChanged += OnConditionChanged;
 		GameHandler.CapacityChanged += OnCapacityChanged;
+		GameHandler.PointsSpent += OnPurchase;
 		Selection.Changed += OnSelectionChanged;
 		Selection.Reselected += OnReselected;
 	}
@@ -62,6 +63,12 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 	{
 		if (Selection.Current == building.gameObject)
 			actionsDirty = true;
+	}
+
+	void OnPurchase(int cost)
+	{
+		if (running != null && cost > 0)
+			CityAudio.Current?.Feedback(CityCue.Accept);
 	}
 
 	void OnCapacityChanged() => actionsDirty = true;
@@ -82,6 +89,7 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 		Buildings.Building.ActionsChanged -= OnBuildingChanged;
 		Buildings.Building.ConditionChanged -= OnConditionChanged;
 		GameHandler.CapacityChanged -= OnCapacityChanged;
+		GameHandler.PointsSpent -= OnPurchase;
 		if (Selection == null)
 			return;
 		Selection.Changed -= OnSelectionChanged;
@@ -108,6 +116,7 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 
 	void OnSelectionChanged()
 	{
+		CameraRig.Controller?.ReleaseShipFrame();
 		arch.Clear();
 		root.gameObject.SetActive(false);
 		OnReselected();
@@ -122,12 +131,16 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 	void ReleaseFrame()
 	{
 		if ((frameSelection || root != null && root.gameObject.activeSelf) && CameraRig.Controller != null)
+		{
+			CameraRig.Controller.ReleaseShipFrame();
 			CameraRig.Controller.ReleaseSelectionFrame();
+		}
 		frameSelection = false;
 	}
 
 	void OnReselected()
 	{
+		CityAudio.Current?.Inspect(Selection.Current);
 		frameSelection = true;
 		dismissed = false;
 		arch.Collapse();
@@ -227,7 +240,12 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 				controller.CancelMotion();
 			return;
 		}
-		if (controller.HasWideFrame || fit.NeedsFraming(camera.pixelRect.size, screen, canvas.scaleFactor, camera.orthographicSize))
+		if (!controller.HasWideFrame && !fit.NeedsFraming(camera.pixelRect.size, screen, canvas.scaleFactor, camera.orthographicSize))
+			return;
+		var target = Selection.Current;
+		if (target.TryGetComponent<Buildings.VesselTarget>(out var vessel) && vessel.Available && vessel.Journey.IsShip)
+			controller.FrameShip(target.transform, fit.MinimumOrtho);
+		else
 			controller.FrameSelection(focus, fit.MinimumOrtho);
 	}
 

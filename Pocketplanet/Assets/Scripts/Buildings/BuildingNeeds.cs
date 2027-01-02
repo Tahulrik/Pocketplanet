@@ -69,7 +69,7 @@ namespace Buildings
 			if (unattended)
 				return new BuildingNeed(kind, NeedLevel.Short, "Nobody works at the plant, stops soon");
 			return service == UtilityKind.Power && city.HasPower(place)
-				? new BuildingNeed(kind, NeedLevel.Short, city.OnSunlight ? "Runs on solar panels in orbit" : "Runs on a backup generator")
+				? new BuildingNeed(kind, NeedLevel.Short, "Runs on a backup generator")
 				: new BuildingNeed(kind, NeedLevel.Missing, $"No {service.ToString().ToLowerInvariant()} plant is working");
 		}
 

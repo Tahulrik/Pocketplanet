@@ -86,7 +86,7 @@ public readonly struct CardInfo
 		Building_PublicService_MissileSilo => new CardInfo(CardCategory.Special, "Missile silo", "Shoots down meteors and launches rockets"),
 		TimeMachine => new CardInfo(CardCategory.Special, "Time machine", "A time traveler lives in it during a visit. Turns up by itself outside god mode"),
 		RobotHangar => new CardInfo(CardCategory.Special, "Giant robot", "Wakes up to fight Blockzilla. Turns up by itself outside god mode"),
-		Resort => new CardInfo(CardCategory.Special, "Resort", "Skiing on a snowy mountain, bathing on a beach, a garden elsewhere"),
+		Resort => new CardInfo(CardCategory.Special, "Resort", "Skiing on a snowy mountain, bathing on a beach, a garden on grassland"),
 		_ => Unknown(building.name)
 	};
 

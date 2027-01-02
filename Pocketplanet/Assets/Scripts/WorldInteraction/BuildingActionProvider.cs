@@ -26,6 +26,10 @@ public class BuildingActionProvider : IContextActionProvider
 			yield return Repair(building);
 		if (CityInterior.HasInside(target))
 			yield return InsideAction.For(target);
+		if (building is Terminal terminal && terminal.Route != null && terminal.BoardingArea.Journey is { HasVehicle: true } journey)
+			yield return new ContextAction(journey.IsShip ? "Follow ship" : "Follow plane",
+				_ => CameraRig.Controller.Follow(journey.transform), icon: ActionIcons.Follow,
+				availableWhen: () => terminal != null && terminal.Route != null && journey != null && journey.HasVehicle);
 		if (building is Building_Normal_Residence home)
 			foreach (var action in HomeActions.For(home))
 				yield return action;
@@ -114,7 +118,7 @@ public class BuildingActionProvider : IContextActionProvider
 	{
 		var choices = new List<ContextAction>
 		{
-			LaunchChoice("Satellite", SatelliteDetail, DistrictArt.Tile(11), orbit => orbit.Launch(silo), orbit => orbit.CanLaunch(silo))
+			LaunchChoice("Satellite", SatelliteDetail, StationArt.Satellite, orbit => orbit.Launch(silo), orbit => orbit.CanLaunch(silo))
 		};
 		if (PlanetDistricts.Current?.Orbit.Stations is { } stations)
 			choices.AddRange(stations.Loads.Select(part => LaunchChoice(StationArt.LabelOf(part), LoadDetail(part), StationArt.Icon(part),
@@ -133,7 +137,6 @@ public class BuildingActionProvider : IContextActionProvider
 		StationPart.Shield => "1 meteor",
 		StationPart.Laser => $"Every {StationLaser.RechargeSeconds:0} s",
 		StationPart.Laboratory => $"+{PointRates.PerLaboratory} per day",
-		StationPart.SolarPanels => "Backup power",
 		_ when !PlanetDistricts.Current.Orbit.HasSpaceport => "No plane yet",
 		StationPart.MedicalBay => $"{MedicalBay.Beds} beds",
 		StationPart.Garden => $"+{SpaceStation.GardenBoost} per trip",
@@ -277,8 +280,8 @@ public class BuildingActionProvider : IContextActionProvider
 			occupancy += $"\nRoom for {bank.PointRoom} points{Interest.Report(bank)}";
 		if (building is EmergencyStation station)
 			occupancy = StationActions.Describe(station);
-		if (building is SubwayStation && PlanetDistricts.Current != null)
-			occupancy = SubwayReport.Describe(PlanetDistricts.Current.Subway);
+		if (building is SubwayStation subway && PlanetDistricts.Current != null)
+			occupancy = SubwayReport.Describe(PlanetDistricts.Current.Subway, subway.WaitingRoom);
 		if (building is Factory factory)
 			occupancy = FactoryActions.Describe(factory);
 		if (building is AttractionBuilding attraction)

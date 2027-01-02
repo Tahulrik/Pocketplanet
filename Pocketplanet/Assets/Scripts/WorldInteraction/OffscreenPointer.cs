@@ -53,7 +53,11 @@ public class OffscreenPointer : MonoBehaviour
 	{
 		var target = selector.Selection.Current;
 		var camera = CameraRig.Controller;
-		if (target != null && camera != null)
+		if (target == null || camera == null)
+			return;
+		if (target.TryGetComponent<Buildings.VesselTarget>(out var vessel) && vessel.Available)
+			camera.Follow(target.transform);
+		else
 			camera.FocusOn(Buried.PositionOf(target));
 	}
 }

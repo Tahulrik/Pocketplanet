@@ -15,6 +15,6 @@ namespace Buildings
 		public override float Top => .5f;
 
 		protected override Color32 Structure(float along, float height) =>
-			Mathf.Abs(along) > Half - gap / 2f ? Clear : Pier(Every(along + Half + gap / 2f, gap) - gap / 2f, height, .09f);
+			Mathf.Abs(along) > Half - gap / 2f ? Clear : BridgePier.At(Every(along + Half + gap / 2f, gap) - gap / 2f, height, .12f);
 	}
 }

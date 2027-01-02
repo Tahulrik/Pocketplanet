@@ -3,7 +3,9 @@ using UnityEngine;
 internal enum Cue
 {
     Orbit, Planet, Blockzilla, Town, Chatter, Fire, Flight, Engine,
-    Hero, Alarm, Roar, Launch, Strike, Swipe, Stomp, Impact, Flyby, Build
+    Hero, Alarm, Roar, Launch, Strike, Swipe, Stomp, Impact, Flyby, Build,
+    Beach, Country, Ski, Construction, Airliner, Separation,
+    Charge, Plasma, Fireball, Grunt, Defeat, FireBell, MeteorSiren
 }
 
 internal sealed class PlanetSound

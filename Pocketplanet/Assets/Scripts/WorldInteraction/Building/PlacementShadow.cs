@@ -63,9 +63,13 @@ public sealed class PlacementShadow : MonoBehaviour
 		PlacementReason.NoMountainOrBeach => "Needs a mountain or a beach",
 		PlacementReason.NoSnow => "Needs a mountain with snow",
 		PlacementReason.NoCountryside => "Needs a green mountain or open grassland",
+		PlacementReason.NoResortGround => "Needs a mountain, a coast or open grassland",
 		PlacementReason.NoBeach => "Needs a coast",
 		PlacementReason.NoSea => "Needs a sea to cross",
 		PlacementReason.AlreadyBridged => "There is a bridge here already",
+		PlacementReason.BridgeAtHarbor => "Bridge on Front. Place the harbor on Middle or Back",
+		PlacementReason.HarborAtLanding => "Move the harbor to Middle or Back first",
+		PlacementReason.BridgeNeedsFront => "Switch to Front to place a bridge",
 		PlacementReason.BiomeNotBuildable or PlacementReason.MissingBiomeTag or PlacementReason.ForbiddenBiomeTag => "Wrong kind of ground",
 		_ => "Can't build here"
 	};

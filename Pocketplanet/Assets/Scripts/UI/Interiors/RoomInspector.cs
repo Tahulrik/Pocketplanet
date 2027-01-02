@@ -3,7 +3,6 @@ using System.Linq;
 using Buildings;
 using Citizens;
 using Citizens.Actions;
-using Citizens.Jobs;
 using UnityEngine;
 using UnityEngine.UI;
 using static HouseWidgets;
@@ -20,13 +19,13 @@ internal sealed class RoomInspector
 	readonly Button action;
 	readonly PersonButtons personButtons;
 	readonly RectTransform guestTag;
+	readonly Button work;
+	readonly Text workCaption;
 	readonly Text caption;
 	readonly RoomPickButtons pickButtons;
 	readonly Text wallet;
-	readonly Button work;
-	readonly Text workCaption;
-	readonly SlotPanel slots;
 	readonly InsidePersonScreen screen;
+	readonly SlotPanel slots;
 	CitizenPortrait portrait;
 	CitizenBehaviour Person => portrait?.Person;
 	int points = -1;
@@ -41,7 +40,7 @@ internal sealed class RoomInspector
 		: Suite?.Guest is { } guest ? Mathf.CeilToInt(guest.SecondsLeft) : -1;
 	bool OffersSuite => house is Resort && GuestSuites.Fits(Room);
 
-	InteriorRoom Room { get; set; }
+	internal InteriorRoom Room { get; private set; }
 	RoomTile Tile => tiles[Room.Index];
 
 	public RoomInspector(RectTransform parent, Building house, RoomTile[] tiles, InsidePersonScreen screen)
@@ -69,6 +68,7 @@ internal sealed class RoomInspector
 		wallet.rectTransform.anchoredPosition = new Vector2(-196, -103);
 		var button = Frame(root, "Room action", 102, -103, 386, 98, HudFrame.Selected);
 		action = Click(button, Press);
+		DeclinedSound.Attach(action);
 		caption = Label(button.transform, "", 36, Ink, 5);
 		pickButtons = new RoomPickButtons(root, -103, house.InteriorRooms.OfType<IPickRoom>().FirstOrDefault()?.Choices ?? Array.Empty<RoomPick>(), Pick);
 		personButtons = new PersonButtons(root, -103);
@@ -151,7 +151,10 @@ internal sealed class RoomInspector
 			return;
 		}
 		if (asking && Room is not IPickRoom)
-			Room.TryUpgrade(GameHandler.Instance);
+		{
+			bool bought = Room.TryUpgrade(GameHandler.Instance);
+			CityAudio.Current?.Feedback(bought ? CityCue.Accept : CityCue.Reject);
+		}
 		asking = !asking;
 		askingSuite = false;
 		Refresh();
@@ -161,7 +164,7 @@ internal sealed class RoomInspector
 	{
 		if (Room is not IPickRoom room || !HouseInterior.Available(house))
 			return;
-		room.TryUpgrade(GameHandler.Instance, pick);
+		CityAudio.Current?.Feedback(room.TryUpgrade(GameHandler.Instance, pick) ? CityCue.Accept : CityCue.Reject);
 		asking = false;
 		Refresh();
 	}
@@ -269,6 +272,82 @@ internal sealed class RoomInspector
 			!Room.Complete && affordable);
 	}
 
+	void OfferPicks(IPickRoom room)
+	{
+		heading.text += $"   ·   {InteriorRoom.Price} pt";
+		effect.text = RoomPickReport.ChoiceIn(room);
+		wallet.gameObject.SetActive(false);
+		action.gameObject.SetActive(false);
+		pickButtons.Show(room);
+	}
+
+	void DescribeSuite()
+	{
+		heading.text = "Guest suite";
+		item.text = Suite.Describe();
+		effect.text = Suite.Guest != null ? Suite.Guest.Profile.Detail : "For one special guest or a pair";
+		SetButton(SecondsLeft >= 0 ? WorkTimes.Left(SecondsLeft) : "Free", false);
+	}
+
+	void ShowWork(CitizenBehaviour person)
+	{
+		bool shown = person == null && OffersSuite;
+		Enable(work, !shown || CanConvert);
+		work.gameObject.SetActive(shown);
+		float row = shown ? WorkRow : 0;
+		slots.Show(person == null && Room.Index == WorkRoom && !Room.IsPlanned, row);
+		popup.Fit(HousePopup.BaseHeight + row + slots.Height);
+		if (shown)
+			workCaption.text = $"{(askingSuite ? "Confirm suite" : "Guest suite")}   ·   {GuestSuite.Price} pt";
+	}
+
+	bool CanConvert => ((Resort)house).Suites.CanConvert(Room, GameHandler.Instance);
+
+	void ConvertToSuite()
+	{
+		if (askingSuite)
+			CityAudio.Current?.Feedback(((Resort)house).Suites.TryConvert(Room, GameHandler.Instance) ? CityCue.Accept : CityCue.Reject);
+		askingSuite = !askingSuite;
+		asking = false;
+		Refresh();
+		if (!askingSuite)
+			return;
+		heading.text = $"{WorkTimes.Describe(GuestSuite.WorkSeconds)} of work, for good";
+		item.text = "Make it a suite for a special guest?";
+		effect.text = $"{GuestSuite.BedsLost + Room.Bonus} fewer beds for residents";
+	}
+
+	// The crew of an emergency station or a space station belongs to the second room. Everywhere else people work in the first.
+	int WorkRoom => house is EmergencyStation or Building_PublicService_MissileSilo ? 1 : 0;
+
+	void RefreshSlots()
+	{
+		if (Room == null)
+			return;
+		Refresh();
+		Layout();
+	}
+
+	void DescribeRisk(UtilityKind service)
+	{
+		asking = false;
+		heading.text = "Close this slot anyway?";
+		item.text = $"The city loses its {service.ToString().ToLowerInvariant()}";
+		effect.text = "Nobody would be left at the plant";
+		wallet.gameObject.SetActive(false);
+		action.gameObject.SetActive(true);
+		SetButton("Close anyway", true);
+	}
+
+	void DescribePlan()
+	{
+		heading.text = Room.Name;
+		item.text = Room.IsUnderConstruction ? "Under construction" : "Ready";
+		effect.text = Room.IsUnderConstruction ? "" : "Opens with the rest of the building";
+		wallet.text = "";
+		SetButton(Room.IsUnderConstruction ? WorkTimes.Left(Room.SecondsLeft) : "Ready", false);
+	}
+
 	void DescribeHall()
 	{
 		heading.text = Room.Name;
@@ -284,6 +363,8 @@ internal sealed class RoomInspector
 
 	string Activity(CitizenBehaviour citizen)
 	{
+		if (citizen.Travel.Riding)
+			return "Traveller   ·   Waiting to leave";
 		bool local = house.Inhabitants.Contains(citizen.gameObject);
 		return citizen.CurrentAction switch
 		{
@@ -314,82 +395,6 @@ internal sealed class RoomInspector
 		ResortKind.Country => "seats by the fire",
 		_ => "sun chairs"
 	};
-
-	void OfferPicks(IPickRoom room)
-	{
-		heading.text += $"   ·   {InteriorRoom.Price} pt";
-		effect.text = RoomPickReport.ChoiceIn(room);
-		wallet.gameObject.SetActive(false);
-		action.gameObject.SetActive(false);
-		pickButtons.Show(room);
-	}
-
-	void DescribeSuite()
-	{
-		heading.text = "Guest suite";
-		item.text = Suite.Describe();
-		effect.text = Suite.Guest != null ? Suite.Guest.Profile.Detail : "For one special guest or a pair";
-		SetButton(SecondsLeft >= 0 ? WorkTimes.Left(SecondsLeft) : "Free", false);
-	}
-
-	// The crew of an emergency station or a space station belongs to the second room. Everywhere else people work in the first.
-	int WorkRoom => house is EmergencyStation or Building_PublicService_MissileSilo ? 1 : 0;
-
-	void ShowWork(CitizenBehaviour person)
-	{
-		bool shown = person == null && OffersSuite;
-		Enable(work, !shown || CanConvert);
-		work.gameObject.SetActive(shown);
-		float row = shown ? WorkRow : 0;
-		slots.Show(person == null && Room.Index == WorkRoom && !Room.IsPlanned, row);
-		popup.Fit(HousePopup.BaseHeight + row + slots.Height);
-		if (shown)
-			workCaption.text = $"{(askingSuite ? "Confirm suite" : "Guest suite")}   ·   {GuestSuite.Price} pt";
-	}
-
-	bool CanConvert => ((Resort)house).Suites.CanConvert(Room, GameHandler.Instance);
-
-	void ConvertToSuite()
-	{
-		if (askingSuite)
-			((Resort)house).Suites.TryConvert(Room, GameHandler.Instance);
-		askingSuite = !askingSuite;
-		asking = false;
-		Refresh();
-		if (!askingSuite)
-			return;
-		heading.text = $"{WorkTimes.Describe(GuestSuite.WorkSeconds)} of work, for good";
-		item.text = "Make it a suite for a special guest?";
-		effect.text = $"{GuestSuite.BedsLost + Room.Bonus} fewer beds for residents";
-	}
-
-	void RefreshSlots()
-	{
-		if (Room == null)
-			return;
-		Refresh();
-		Layout();
-	}
-
-	void DescribeRisk(UtilityKind service)
-	{
-		asking = false;
-		heading.text = "Close this slot anyway?";
-		item.text = $"The city loses its {service.ToString().ToLowerInvariant()}";
-		effect.text = "Nobody would be left at the plant";
-		wallet.gameObject.SetActive(false);
-		action.gameObject.SetActive(true);
-		SetButton("Close anyway", true);
-	}
-
-	void DescribePlan()
-	{
-		heading.text = Room.Name;
-		item.text = Room.IsUnderConstruction ? "Under construction" : "Ready";
-		effect.text = Room.IsUnderConstruction ? "" : "Opens with the rest of the building";
-		wallet.text = "";
-		SetButton(Room.IsUnderConstruction ? WorkTimes.Left(Room.SecondsLeft) : "Ready", false);
-	}
 
 	void SetButton(string text, bool enabled)
 	{

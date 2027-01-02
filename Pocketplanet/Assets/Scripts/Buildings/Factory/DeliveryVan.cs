@@ -27,6 +27,7 @@ namespace Buildings
 			van.picture = van.gameObject.AddComponent<SpriteRenderer>();
 			van.picture.sprite = factory.Van;
 			van.picture.enabled = false;
+			RoadLayer.Attach(van.gameObject);
 			van.pause = LoadSeconds * (before + 1);
 		}
 
@@ -59,6 +60,7 @@ namespace Buildings
 			height = RoadLanes.Kerb;
 			Place();
 			picture.enabled = true;
+			CityAudio.Current?.At(CityCue.Cargo, transform.position, .14f, 2);
 		}
 
 		void LeaveBrokenBridge()
@@ -80,6 +82,7 @@ namespace Buildings
 			arc = ArcRange.Wrap(arc + heading * distance, Reach.Frame.Circumference);
 			picture.flipX = heading > 0f;
 			Place();
+			CityAudio.Current?.Track(CityCue.Traffic, transform.position, .105f, .84f);
 		}
 
 		// Without a way there, because a bridge fell, it gives up the trip.
@@ -88,7 +91,10 @@ namespace Buildings
 			if (customer != null)
 			{
 				if (madeIt && customer.Open)
+				{
 					customer.Delivered.Fill(factory.StockBonus, Time.time);
+					CityAudio.Current?.At(CityCue.Cargo, transform.position, .14f, 2);
+				}
 				customer = null;
 				pause = UnloadSeconds;
 				return;

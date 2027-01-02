@@ -11,6 +11,7 @@ namespace Buildings
 		const int BasicStockBonus = 1;
 		const float SmokeNuisance = 10f;
 		static readonly List<Factory> factories = new();
+		internal static IReadOnlyList<Factory> ActiveFactories => factories;
 
 		[SerializeField] Sprite van;
 		readonly List<Building_Normal_Service> customers = new();

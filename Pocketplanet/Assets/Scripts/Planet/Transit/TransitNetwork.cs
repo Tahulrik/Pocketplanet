@@ -41,9 +41,9 @@ namespace PocketPlanet.Planet
         }
 
         /// <summary>Null when there is already a stop at that place.</summary>
-        public TransitStop AddStop(float arc, float? street = null)
+        public TransitStop AddStop(float arc, float? street = null, int? places = null)
         {
-            var stop = line.Add(arc, street);
+            var stop = line.Add(arc, street, places ?? settings.WaitingPlaces);
             if (stop == null)
                 return null;
             stop.StairSeconds = settings.StairSeconds;
@@ -60,10 +60,11 @@ namespace PocketPlanet.Planet
             RaiseFinished();
         }
 
-        /// <summary>Null when that trip can't be made.</summary>
+        /// <summary>Null when that trip can't be made, or the waiting room is full.</summary>
         public TransitTrip Begin(object party, int size, TransitStop from, TransitStop to)
         {
-            if (from == to || size < 1 || size > Seats || !line.Contains(from) || !line.Contains(to))
+            if (from == to || size < 1 || size > Seats || !line.Contains(from) || !line.Contains(to)
+                || !from.Room.HasRoom(size))
                 return null;
             var trip = new TransitTrip(this, party, size, from, to, from.StairSeconds);
             onStairs.Add(trip);

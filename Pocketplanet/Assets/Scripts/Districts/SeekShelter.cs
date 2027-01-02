@@ -67,6 +67,11 @@ internal sealed class SeekShelter : CitizenAction
         }
         entered = Time.time;
         Inside = true;
+        if (PlanetDistricts.IsUnderground)
+            CityAudio.Current?.At(CityCue.Evacuate, frame.ToWorld(new PlanetCoord(shelter.Arc, -Bunker.Depth)),
+                .14f, 9, CityLayer.Underground);
+        else
+            CityAudio.Current?.At(CityCue.Evacuate, entrance.transform.position, .14f, 9);
         Self.inBuilding = true;
         Self.CurrentSubState = SubState.Waiting;
         Self.transform.position = frame.ToWorld(new PlanetCoord(goal, 0));
@@ -92,6 +97,9 @@ internal sealed class SeekShelter : CitizenAction
         if (Inside)
         {
             Inside = false;
+            if (shelter && shelter.Standing && shelter.Beds.Count == 0)
+                CityAudio.Current?.At(CityCue.Seal, frame.ToWorld(new PlanetCoord(shelter.Arc, -Bunker.Depth)),
+                    .21f, 5, CityLayer.Underground);
             Self.inBuilding = false;
             if (street is { } spot)
                 Self.transform.position = spot;

@@ -3,7 +3,6 @@ using Buildings;
 using Citizens;
 using PocketPlanet.Planet;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 /// <summary>The people behind the windows of one part of a station.</summary>
 internal sealed class StationWindows
@@ -23,8 +22,6 @@ internal sealed class StationWindows
     {
         this.scale = scale;
         this.places = places;
-        part.gameObject.AddComponent<SortingGroup>().sortingOrder = part.sortingOrder;
-        part.sortingOrder = 0;
         var cabin = new GameObject("Visitors").transform;
         cabin.SetParent(part.transform, false);
         cabin.localScale = Vector3.one * scale;

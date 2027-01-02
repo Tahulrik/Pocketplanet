@@ -37,7 +37,7 @@ def slab(front, x, y, width, colour=STEEL):
 
 def double_door(front, x, colour):
     front.door(x, 3, colour)
-    front.door(x + 14, 3, colour)
+    front.stamp(x + 14, 3, [row[::-1] for row in DOOR], {"A": INK, "S": colour, **WARM})
 
 sign = clean.board
 
@@ -48,6 +48,11 @@ CASINO_WINDOWS = (9, 25, 73, 89)
 def casino():
     front = Front(*CASINO)
     wall(front, 1, 3, 108, 52, WINE, WINE_DARK, GOLD)
+    for x in (3, 103):
+        pillar(front, x, 3, 51)
+    for x in (19, 84):
+        front.box(x, 57, 7, 10, WINE)
+        front.box(x+1, 66, 5, 5, AMBER)
     plinth(front, 0, 110, 41)
     for x in CASINO_WINDOWS:
         front.window(x, 8, x in (25, 73))
@@ -240,10 +245,10 @@ def circus():
     front.block(51, 3, 30, 21, GOLD)
     double_door(front, 52, WINE)
     for row in range(48):
-        half = round(66 - 62 * (row / 47) ** .62)
+        half = 66 - 4 * (row // 3)
         for x in range(-half, half + 1):
-            stripe = int((x + half) * 13 / (half * 2 + 1))
-            front.dot(CIRCUS_MIDDLE + x, 30 + row, INK if abs(x) == half else (RED, CREAM)[stripe % 2])
+            stripe = int((x + half) * 11 / (half * 2 + 1))
+            front.dot(CIRCUS_MIDDLE + x, 30 + row, INK if abs(x) == half else ((WINE, SHADE) if x > half*.5 else (RED, CREAM))[stripe % 2])
     for x in range(-66, 67):
         front.dot(CIRCUS_MIDDLE + x, 30, INK)
         low = 25 if (x + 66) % 12 in (4, 5, 6, 7) else 27
@@ -251,7 +256,8 @@ def circus():
         front.dot(CIRCUS_MIDDLE + x, low - 1, INK)
     front.block(CIRCUS_MIDDLE - 5, 77, 11, 3, INK)
     front.block(CIRCUS_MIDDLE, 78, 1, 14, INK)
-    sign(front, CIRCUS_MIDDLE - 6, 33, STAR, {"Y": AMBER})
+    for x in (7, 116):
+        pillar(front,x,3,22)
     circus_wagon(front, 148)
     return front
 
@@ -272,26 +278,10 @@ def circus_wagon(front, left):
 
 def circus_lights(step):
     front = Front(*CIRCUS)
-    places = [(CIRCUS_MIDDLE + side * (66 - along), 30 + round(47 * (along / 62) ** (1 / .62))) for side in (-1, 1) for along in range(2, 62, 4)]
+    places = [(CIRCUS_MIDDLE + side * (66 - along), 30 + (along // 4) * 3) for side in (-1, 1) for along in range(2, 62, 4)]
     for turn, (x, y) in enumerate(places):
         front.block(x, y, 2, 2, (PALE, AMBER, GOLD_DARK)[(turn - step) % 3])
     return front
-
-def juggler(step):
-    """Three balls that go around above a small artist."""
-    front = Front(19, 30)
-    lift = step // 2 % 2
-    figure(front, 6, 1, ((0, 0, 2, 5, INK), (4, 0, 2, 5, INK), (0, 5, 6, 7, PURPLE), (-2, 8 + lift, 2, 2, (244, 196, 160)), (6, 9 - lift, 2, 2, (244, 196, 160)),
-        (1, 12, 4, 5, (244, 196, 160)), (0, 16, 6, 2, RED)))
-    front.dot(8, 15, INK)
-    front.dot(10, 15, INK)
-    front.block(6, 9, 6, 1, AMBER)
-    for ball, colour in enumerate((RED, AMBER, TEAL)):
-        turn = (step + ball * 2) % 6
-        angle = math.radians(180 - turn * 36)
-        front.block(round(8 + 7 * math.cos(angle)), round(13 + 12 * math.sin(angle)), 3, 3, colour)
-    return front
-
 
 def figure(front, x, y, parts):
     """Something alive: blocks with one line around all of them together."""
@@ -318,35 +308,29 @@ def zoo():
     for x, width in ((1, 62), (121, 78)):
         front.block(x, 3, width, 4, LEAF)
         front.block(x, 6, width, 1, LEAF_LIGHT)
-    front.block(5, 3, 5, 36, INK)
-    front.block(6, 3, 3, 36, WOOD)
-    for x, y, width in ((0, 44, 22), (3, 50, 15), (0, 37, 12)):
-        shrub(front, x, y, width)
     wall(front, 64, 3, 56, 23, STRAW, STRAW_DARK, CREAM)
     plinth(front, 63, 58, 85, 14)
     front.window(68, 12, True)
     front.window(104, 12)
     front.door(85, 3, LEAF_DARK)
-    for row in range(20):
-        left = 59 + row * 4 // 3
-        front.block(left, 25 + row, 184 - left * 2, 1, STRAW if row % 4 else STRAW_DARK)
-        front.block(left, 25 + row, 3, 1, INK)
-        front.block(181 - left, 25 + row, 3, 1, INK)
-    front.block(59, 24, 66, 1, INK)
-    front.block(84, 45, 16, 1, INK)
-    sign(front, 85, 29, PAW, {"P": AMBER})
-    front.block(169, 3, 30, 5, WATER)
-    front.block(169, 7, 30, 1, FOAM)
-    for x, y, width, height in ((176, 3, 23, 12), (187, 14, 12, 11)):
-        front.box(x, y, width, height, (222, 242, 250))
-        front.block(x + 1, y + height - 2, width - 2, 1, (255, 255, 255))
-        front.block(x + width - 5, y + 1, 4, height - 3, (160, 208, 234))
+    for x in (62,81,99,118):
+        front.box(x,3,4,30,WOOD)
+        front.block(x+1,4,1,27,WOOD_LIGHT)
+    for j in range(5):
+        front.box(59+j*4,24+j*4,66-j*8,6,LEAF_DARK)
+        front.block(60+j*4,27+j*4,64-j*8,2,LEAF_LIGHT)
+    for x in (64,111):
+        front.box(x,33,9,10,WOOD)
+        front.box(x+1,42,7,5,STRAW)
+        front.block(x+3,36,3,4,INK)
+    for x in (61,115):
+        shrub(front,x,3,8)
     return front
 
 def zoo_fences():
     front = Front(200, 8)
     fence(front, 0, 62)
-    fence(front, 121, 48)
+    fence(front, 121, 79)
     return front
 
 def giraffe(step):
@@ -355,7 +339,7 @@ def giraffe(step):
     bend = (0, 0, 0, 0, 1, 2, 2, 1)[step]
     legs = [(left, 1, 3, 20, SPOTTED) for left in (17, 22, 33, 38)]
     neck = [(18 - bend, 29, 7, 8, SPOTTED), (16 - bend * 2, 36, 6, 8, SPOTTED), (14 - bend * 3, 43 - bend, 6, 8, SPOTTED)]
-    x, y = 6 - bend * 4, 48 - bend * 2
+    x, y = 9 - bend * 4, 48 - bend * 2
     head = [(x, y, 13, 7, SPOTTED), (x - 2, y, 4, 4, STRAW), (x + 8, y + 7, 2, 3, SPOT), (x + 12, y + 5, 4, 2, SPOTTED)]
     figure(front, 2, 0, legs + [(17, 19, 24, 13, SPOTTED), (41, 20, 2, 10, SPOT)] + neck + head)
     for left, bottom, width, height in ((20, 26, 4, 4), (27, 22, 5, 4), (34, 27, 5, 4), (28, 29, 3, 2), (36, 21, 3, 3), (20, 32, 3, 3)):
@@ -401,7 +385,7 @@ def penguin(step):
     return front
 
 
-PARK = (150, 92)
+PARK = (214, 92)
 HUB, WHEEL = (43, 47), 33
 
 def theme_park():
@@ -422,17 +406,7 @@ def arch(front, middle, bottom):
         front.block(middle + round(29 * math.cos(angle)), bottom + round(29 * math.sin(angle)), 2, 2, PALE)
 
 def lay_park(front):
-    for side in (-1, 1):
-        for row in range(3, HUB[1]):
-            x = HUB[0] + side * round((HUB[1] - row) * .45)
-            front.block(x - 2, row, 5, 1, INK)
-            front.block(x - 1, row, 3, 1, PURPLE if side < 0 else PURPLE_DARK)
-    front.block(HUB[0] - 15, 16, 31, 3, INK)
-    front.block(HUB[0] - 14, 17, 29, 1, LILAC)
-    footing(front, 16, 54)
-    shrub(front, 1, 3, 12)
-    footing(front, 0, 16)
-
+    footing(front, 0, front.width)
     wall(front, 81, 3, 68, 23, CREAM, SHADE, (255, 255, 250))
     plinth(front, 80, 70, 101)
     front.window(84, 8, True)
@@ -440,11 +414,14 @@ def lay_park(front):
     double_door(front, 101, TEAL)
     slab(front, 79, 24, 71, AMBER)
     arch(front, 115, 27)
-    sign(front, 109, 29, STAR, {"Y": AMBER})
-    front.block(114, 59, 1, 11, INK)
-    front.box(70, 3, 10, 14, AMBER)
-    front.block(72, 9, 6, 5, NIGHT)
-    front.block(69, 16, 12, 2, INK)
+    front.block(114, 59, 2, 11, INK)
+    for x in (80,146):
+        front.box(x,3,4,29,PURPLE)
+        front.box(x-1,31,6,6,AMBER)
+    for x in (85,130):
+        front.box(x,23,15,4,RED)
+        for i in range(3):
+            front.block(x+1+i*5,24,2,2,CREAM)
     return front
 
 SIDE, LOOP = 32, (186, 42, 20)
@@ -484,23 +461,11 @@ def coaster(front, path, colour, shine):
             reach = {3: 2, 2: 1, 1: 0}[thick]
             front.block(round(x) - reach, round(y) - reach, reach * 2 + 1, reach * 2 + 1, paint)
 
-def bigger_park(height, path, colour, shine):
-    front = Front(PARK[0] + SIDE * 2, height)
-    coaster(front, path, colour, shine)
-    footing(front, 0, front.width)
-    park = lay_park(Front(*PARK))
-    for y in range(park.height):
-        for x in range(park.width):
-            paint = park.rows[park.height - 1 - y][x]
-            if paint is not CLEAR:
-                front.dot(x + SIDE, y, paint)
-    return front
-
 def coaster_park():
-    return bigger_park(92, hills(SMALL_HILLS), RED, (244, 128, 104))
+    return lay_park(Front(214, 92))
 
 def loop_park():
-    return bigger_park(112, tall_track(), (52, 150, 196), (128, 212, 230))
+    return lay_park(Front(214, 112))
 
 def coaster_car():
     front = Front(11, 11)
@@ -521,11 +486,11 @@ def even(path):
 
 def paths():
     """For the prefab: where the cars go, from the middle of the front's bottom edge, and where the tent hides them."""
-    park, middle = lay_park(Front(*PARK)), PARK[0] / 2 + SIDE
+    park, middle = lay_park(Front(*PARK)), PARK[0] / 2
     for level, track in ((2, hills(SMALL_HILLS)), (3, tall_track())):
         for x, y in even(track)[14:-14]:
-            left, row = round(x) - SIDE, park.height - 1 - round(y + 4)
-            hidden = 70 <= left < PARK[0] and row >= 0 and park.rows[row][left] is not CLEAR
+            left, row = round(x), park.height - 1 - round(y + 4)
+            hidden = 70 <= left < 150 and row >= 0 and park.rows[row][left] is not CLEAR
             print(level, f"{(x - middle) / 100:.3f} {(y + 2) / 100:.3f}", int(hidden))
 
 
@@ -538,6 +503,11 @@ def big_wheel(step):
             for spot in ((1, 0), (0, 1)) if edge else ((0, 0),):
                 front.dot(round(x) + spot[0], round(y) + spot[1], colour)
     turn = math.radians(step * 45 / 6)
+    for side in (-1,1):
+        for row in range(39):
+            x = middle + side * round((middle-row)*.45)
+            front.block(x-2,row,5,1,INK)
+            front.block(x-1,row,3,1,PURPLE)
     for spoke in range(8):
         line(math.radians(spoke * 45) - turn, 3, WHEEL, INK, True)
         line(math.radians(spoke * 45) - turn, 3, WHEEL, MIST, False)
@@ -548,10 +518,10 @@ def big_wheel(step):
         angle = math.radians(cabin * 45) - turn
         x, y = round(middle + WHEEL * math.cos(angle)), round(middle + WHEEL * math.sin(angle))
         front.box(x - 4, y - 7, 9, 7, CREAM)
-        front.block(x - 3, y - 6, 7, 2, RED)
+        front.block(x - 3, y - 6, 7, 2, (RED, TEAL, GOLD, PURPLE)[cabin % 4])
         front.block(x - 3, y - 3, 7, 1, NIGHT)
         front.block(x - 1, y - 1, 3, 2, INK)
-    front.box(middle - 4, middle - 4, 9, 9, GOLD)
+    front.box(middle - 5, middle - 5, 11, 11, GOLD)
     front.block(middle - 2, middle, 3, 3, GOLD_LIGHT)
     return front
 
@@ -573,11 +543,17 @@ def garden_pyramid():
         high = 22 if level == 0 else 15
         wall(front, x, y, width, high, SAND, SAND_DARK, SAND_LIGHT)
         slab(front, x, y + high - 2, width, SAND_LIGHT)
+        for left in (x+2,x+width-6):
+            pillar(front,left,y,high-2)
         if level == 0:
             continue
         below = TERRACES[level - 1]
         for left, right in ((below[0] + 1, x - 1), (x + width + 1, below[0] + below[2] - 1)):
             shrub(front, left, y, right - left)
+            front.box(left+3,y+4,7,8,LEAF_DARK)
+            front.block(left+4,y+9,5,2,LEAF_LIGHT)
+            for i in (0,4,8):
+                front.block(left+2+i,y+2,2,2,ROSE if i==4 else AMBER)
             front.block(left + 3, y + 5, 4, 3, LEAF)
             front.block(left + 9, y - 6, 2, 6, LEAF_DARK)
             front.block(left + 5, y - 4, 2, 4, LEAF)
@@ -629,14 +605,19 @@ def observatory():
         shrub(front, x, 27, 14)
     slab(front, 16, 40, 68, GOLD)
     for row in range(DOME):
-        half = round(DOME * math.sqrt(1 - (row / DOME) ** 2))
+        half = (30,30,30,29,28,26,24,21,17,11)[row//3]
         front.block(MIDDLE - half, 43 + row, half * 2, 1, INK)
         if row == DOME - 1:
             continue
         front.block(MIDDLE - half + 1, 43 + row, half * 2 - 2, 1, PURPLE)
         front.block(MIDDLE - half + 2, 43 + row, max(1, half // 3), 1, LILAC)
         front.block(MIDDLE + half - 1 - half // 2, 43 + row, half // 2, 1, PURPLE_DARK)
-    front.block(MIDDLE - 29, 50, 58, 1, INK)
+    for y,width in ((44,62),(50,60),(63,48)):
+        slab(front, MIDDLE-width//2,y,width,GOLD)
+    for x in (4,85):
+        front.box(x,27,11,8,TEAL)
+        front.box(x+4,35,3,14,STEEL)
+        front.box(x+3,48,5,4,AMBER)
     front.block(MIDDLE - 7, 43, 14, 31, INK)
     front.block(MIDDLE - 6, 44, 12, 29, NIGHT)
     return front
@@ -675,7 +656,9 @@ def office(storeys, garden=False, tower=False):
     """A ground floor with two rooms beside the door, and the same storey again and again."""
     top = 25 + 15 * (storeys - 1)
     front = Front(92, top + (36 if tower else 18))
-    wall(front, 1, 3, 90, top - 2, CONCRETE, CONCRETE_DARK, CREAM)
+    wall(front, 1, 3, 90, top - 2, GLASS_DARK, NIGHT, GLASS)
+    for x in (1,87):
+        front.box(x,4,4,top-4,CONCRETE)
     plinth(front, 0, 92, 32)
     for x in (4, 17, 62, 75):
         front.window(x, 8, x in (17, 62))
@@ -685,10 +668,15 @@ def office(storeys, garden=False, tower=False):
         floor = 25 + 15 * (storey - 1)
         for column in range(5):
             front.window(8 + column * 16, floor + 3, (storey * 3 + column * 2) % 5 < 2)
-        slab(front, 0, floor + 14, 92, CONCRETE)
+        slab(front, 0, floor + 14, 92, STEEL)
+        for x in range(21,80,16):
+            front.block(x,floor+1,2,13,GLASS)
     roof = top + 2
+    for left in (9,63):
+        front.box(left,roof,20,7,CONCRETE)
+        front.block(left+2,roof+2,16,3,SLATE)
     front.box(38, roof, 17, 13, NIGHT)
-    front.stamp(42, roof + 3, CASE, {"H": GOLD_DARK, "C": AMBER, "L": CREAM, "D": GOLD})
+
     if garden:
         for x in (3, 20, 60, 76):
             shrub(front, x, roof, 13)
@@ -707,7 +695,9 @@ def clean_factory(storeys):
     """Halls like those of the ordinary factory, with glass and sun on the roof instead of chimneys."""
     top = 25 + 15 * (storeys - 1)
     front = Front(92, top + 34)
-    wall(front, 1, 3, 90, top - 2, CONCRETE, CONCRETE_DARK, CREAM)
+    wall(front, 1, 3, 90, top - 2, GLASS_DARK, NIGHT, GLASS)
+    for x in (1,87):
+        front.box(x,4,4,top-4,CONCRETE)
     plinth(front, 0, 92, 33, 14)
     front.window(4, 12, True)
     front.window(18, 12)
@@ -723,7 +713,9 @@ def clean_factory(storeys):
         floor = 25 + 15 * (storey - 1)
         for column in range(5):
             front.window(8 + column * 16, floor + 3, (storey + column * 2) % 5 < 2)
-        slab(front, 0, floor + 14, 92, CONCRETE)
+        slab(front, 0, floor + 14, 92, STEEL)
+        for x in range(21,80,16):
+            front.block(x,floor+1,2,13,GLASS)
     roof = top + 2
     for tooth in range(5):
         for step in range(12):
@@ -734,18 +726,16 @@ def clean_factory(storeys):
                 front.block(left + 4, roof + step, max(0, 13 - step * 1), 1, CONCRETE_DARK)
     front.box(8, roof + 10, 17, 13, NIGHT)
     front.stamp(12, roof + 13, GEAR, {"G": MIST, "L": LEAF_LIGHT})
-    if storeys > 1:
-        for x in (34, 62) if storeys > 2 else (48,):
-            for leg in (x + 5, x + 19):
-                front.block(leg, roof + 5, 3, 9, INK)
-            clean.panel(front, x, roof + 13)
+    for x in ((34, 62) if storeys > 1 else (48,)):
+        for leg in (x + 5, x + 19):
+            front.block(leg, roof + 5, 3, 9, INK)
+        clean.panel(front, x, roof + 13)
     return front
 
 
 LOOPS = (("CasinoLights", casino_lights, 3, (.5, 0)), ("TallCasinoLights", tall_casino_lights, 3, (.5, 0)), ("GrandCasinoLights", grand_casino_lights, 12, (.5, 0)),
-    ("CircusLights", circus_lights, 3, (.5, 0)), ("Juggler", juggler, 6, (.5, 0)),
-    ("Giraffe", giraffe, 8, (0, 0)), ("Elephant", elephant, 8, (0, 0)),
-    ("Penguin", penguin, 4, (0, 0)), ("ZooFences", lambda _: zoo_fences(), 1, (.5, 0)), ("CoasterCar", lambda _: coaster_car(), 1, (.5, 0)),
+    ("CircusLights", circus_lights, 3, (.5, 0)),
+    ("ZooFences", lambda _: zoo_fences(), 1, (.5, 0)), ("CoasterCar", lambda _: coaster_car(), 1, (.5, 0)),
     ("BigWheel", big_wheel, 6, (.5, .5)), ("Flag", flag, 4, (0, 0)), ("PyramidWater", pyramid_water, 4, (0, 0)),
     ("Telescope", telescope, 12, (.5, 0)), ("Stars", stars, 4, (.5, 0)))
 HOUSES = (("Casino", casino), ("Zoo", zoo), ("ThemePark", theme_park), ("Circus", circus), ("GardenPyramid", garden_pyramid), ("StarObservatory", observatory),
@@ -755,23 +745,34 @@ LEVELS = (("Casino2", tall_casino), ("Casino3", grand_casino), ("ThemePark2", co
     ("CleanFactoryTallLarge", lambda: clean_factory(3)))
 
 # Where each part goes on its house: the left and bottom edge in art pixels, and the picture that a preview shows.
-WHEEL_PARTS = (("BigWheel", HUB[0] - WHEEL - 8, HUB[1] - WHEEL - 8, 1), ("Flag", 115, 61, 0))
-RIDES = tuple((name, x + SIDE, y, step) for name, x, y, step in WHEEL_PARTS)
+WHEEL_PARTS = (("BigWheel", 0, 3, 1), ("Flag", 115, 61, 0))
 PARTS = {"Casino": (("CasinoLights", 0, 0, 0),), "Casino2": (("TallCasinoLights", 0, 0, 0),), "Casino3": (("GrandCasinoLights", 0, 0, 0),),
-    "Circus": (("CircusLights", 0, 0, 0), ("Flag", 67, 83, 0), ("Juggler", 129, 2, 1)),
-    "Zoo": (("Giraffe", 16, 6, 0), ("Elephant", 121, 6, 3), ("Penguin", 174, 14, 2), ("Penguin", 187, 24, 0), ("ZooFences", 0, 0, 0)),
-    "ThemePark": WHEEL_PARTS, "ThemePark2": RIDES, "ThemePark3": RIDES,
+    "Circus": (("CircusLights", 0, 0, 0), ("Flag", 67, 83, 0)),
+    "Zoo": (("ZooFences", 0, 0, 0),),
+    "ThemePark": WHEEL_PARTS, "ThemePark2": WHEEL_PARTS, "ThemePark3": WHEEL_PARTS,
     "GardenPyramid": (("PyramidWater", 60, 25, 1),), "StarObservatory": (("Telescope", MIDDLE - 25, 50, 1), ("Stars", 0, 0, 1))}
 CARS = {"ThemePark2": (hills(SMALL_HILLS), 268), "ThemePark3": (tall_track(), 300)}
 
 
 def preview(path, names):
     sky, grass = (108, 164, 222, 255), (38, 176, 78, 255)
-    canvas = [[sky if y < 182 else grass for _ in range(1200)] for y in range(190)]
+    parks = __import__("make-park-art")
     draws, fronts = {name: draw for name, draw, _, _ in LOOPS}, dict(HOUSES + LEVELS)
+    width = 145 + sum(fronts[name]().width + 10 for name in names)
+    canvas = [[sky if y < 182 else grass for _ in range(width)] for y in range(190)]
     at = stand(canvas, "Graphics/Blockwork/Police.png", 6, 8)
     for name in names:
         front = fronts[name]()
+        if name == "Zoo":
+            parks.paste(front, parks.habitat("Giraffes", 0), 0, 3, 62/84)
+            parks.paste(front, parks.habitat("Elephants", 3), 121, 3, 79/84)
+        if name.startswith("ThemePark"):
+            parks.paste(front, parks.ride("Carousel", 2), 150, 3, 64/84)
+        if name in CARS:
+            tracks = Front(214,112)
+            colors = (parks.blue_l, FOAM) if name == "ThemePark3" else (RED, ROSE)
+            coaster(tracks, CARS[name][0], *colors)
+            lay(canvas,tracks,at,8)
         lay(canvas, front, at, 8)
         for part, x, y, step in PARTS.get(name, ()):
             lay(canvas, draws[part](step), at + x, 8 + y)

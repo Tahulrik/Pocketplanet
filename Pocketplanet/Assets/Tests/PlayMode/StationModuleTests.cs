@@ -10,7 +10,7 @@ using Object = UnityEngine.Object;
 
 namespace PocketPlanet.PlayTests
 {
-	/// <summary>What the laboratory, the laser, the medical bay and the solar panels do while somebody is in the core.</summary>
+	/// <summary>What the laboratory, the laser and the medical bay do while somebody is in the core.</summary>
 	public class StationModuleTests : SpaceportFixture
 	{
 		const float Recharge = 120.1f;
@@ -68,17 +68,15 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator SolarPanelsGiveTheWholeCityPower_WhenNoPlantDoes()
+		public IEnumerator TheStationCannotPowerTheCityDuringABlackout()
 		{
-			Build();
+			Build(StationPart.Habitation, StationPart.MedicalBay, StationPart.Laboratory, StationPart.Laser);
 			var grid = (Component)Object.FindAnyObjectByType(GameType("Buildings.PlanetUtilities"));
 			foreach (var plant in Get<IEnumerable>(grid, "Plants").Cast<Component>().Where(plant => Get<object>(plant, "Service").ToString() == "Power").ToList())
-				Call(grid, "Unregister", new object[] { plant }, plant.GetType());
+				Call(grid, "Unregister", new object[] { plant }, GameType("Buildings.UtilityPlant"));
 			bool Powered() => (bool)Call(grid, "HasPower", (Vector2)silo.transform.position);
 			Assert.IsFalse(Powered());
-			AddPart(StationPart.SolarPanels);
-			Assert.IsTrue(Powered());
-			Assert.IsTrue(Get<bool>(grid, "OnSunlight"));
+			Assert.IsFalse(Get<bool>(grid, "OnBackup"));
 			yield return null;
 		}
 

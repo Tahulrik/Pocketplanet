@@ -10,6 +10,9 @@ public sealed class HouseInterior : MonoBehaviour
 	Building house;
 	SitePlan plan;
 	Household household;
+	ParkView park;
+	SiloBayMenu bays;
+	internal static bool InPark => IsOpen && current.park?.Visible == true && !current.closing;
 	RoomInspector inspector;
 	JobMenu jobs;
 	System.Action afterwards;
@@ -33,12 +36,13 @@ public sealed class HouseInterior : MonoBehaviour
 	public static bool IsOpen => current != null;
 	internal static Building Observed => IsOpen && current.plan == null ? current.house : null;
 	internal static float Openness => IsOpen ? current.progress : 0;
+	internal static InteriorRoom InspectedRoom => IsOpen ? current.inspector?.Room : null;
 	internal static bool AcceptsClick => IsOpen && !current.closing && current.progress == 1 && !current.navigation.BlocksClick;
 
 	internal static bool Supports(Building building) => building != null && !building.IsAbandoned && building is Building_Normal_Residence or
 		Building_Normal_Service_Store or Building_Normal_Service_Bank or Building_Normal_Service_Restaurant or UtilityPlant or
 		Building_PublicService_Hospital or Building_PublicService_PoliceStation or Building_PublicService_FireDepartment or Building_PublicService_MilitaryBase or
-		Building_PublicService_MissileSilo or Resort or Factory or RobotHangar or
+		Building_PublicService_MissileSilo or Resort or Factory or SubwayStation or Terminal or RobotHangar or
 		CleanPlant or AttractionBuilding or Office;
 
 	internal static bool Available(Building house) =>
@@ -100,6 +104,8 @@ public sealed class HouseInterior : MonoBehaviour
 
 	void BuildControls(SpriteRenderer facade)
 	{
+		if (plan == null && house is ParkBuilding grounds)
+			park = new ParkView(stage, grounds, () => DismissPopup());
 		var cityButton = Frame(stage, "City", 0, 0, 184, 90, HudFrame.Light);
 		back = cityButton.rectTransform;
 		Click(cityButton, () => { DismissPopup(); closing = true; });
@@ -112,7 +118,10 @@ public sealed class HouseInterior : MonoBehaviour
 		inspector = new RoomInspector(stage, house, cutaway.Tiles, new InsidePersonScreen(house, jobs, () => DismissPopup(), LeaveFor));
 		household = new Household(house, cutaway.Tiles, Label(people, "", 32, Cream, 5), Inspect);
 		Click(count, () => { inspector.Dismiss(); jobs.Dismiss(); household.Toggle(); });
-		household.Refresh();
+		if (plan == null && house is Building_PublicService_MissileSilo silo)
+			bays = new SiloBayMenu(stage, silo, () => DismissPopup());
+		if (park == null)
+			household.Refresh();
 	}
 
 	void ShowRoom(InteriorRoom room)
@@ -147,9 +156,9 @@ public sealed class HouseInterior : MonoBehaviour
 		return false;
 	}
 
-	bool StepBack() => jobs.StepBack() || inspector.CancelQuestion() || DismissPopup();
+	bool StepBack() => jobs.StepBack() || inspector.CancelQuestion() || DismissPopup() || park?.Back() == true;
 
-	bool DismissPopup() => jobs.Dismiss() | inspector.Dismiss() | household.Dismiss();
+	bool DismissPopup() => jobs.Dismiss() | inspector.Dismiss() | household.Dismiss() | (bays?.Close() == true);
 
 	void Layout()
 	{
@@ -159,6 +168,8 @@ public sealed class HouseInterior : MonoBehaviour
 		stage.localScale = Vector3.one * scale;
 		stage.position = lastArea.center;
 		Vector2 edge = lastArea.size / (2 * scale);
+		park?.Layout(edge);
+		bays?.Layout(edge);
 		back.anchoredPosition = new Vector2(126 - edge.x, edge.y - 78);
 		people.anchoredPosition = new Vector2(edge.x - 319, edge.y - 78);
 		frame = Rect.MinMaxRect(lastArea.xMin + 42 * scale, lastArea.yMin + 54 * scale,
@@ -181,6 +192,15 @@ public sealed class HouseInterior : MonoBehaviour
 				Destroy(gameObject);
 			return;
 		}
+		if (park != null)
+		{
+			people.gameObject.SetActive(!park.Visible);
+			if (park.Visible)
+			{
+				park.Tick();
+				return;
+			}
+		}
 		if (Time.unscaledTime >= nextCheck)
 		{
 			plan?.Refresh();
@@ -192,13 +212,14 @@ public sealed class HouseInterior : MonoBehaviour
 			}
 			nextCheck = Time.unscaledTime + .2f;
 		}
+		bays?.Refresh();
 		inspector.Update();
 		jobs.Update();
 	}
 
 	void UpdateTransition()
 	{
-		bool moved = navigation.Update(frame, progress == 1 && !closing);
+		bool moved = navigation.Update(frame, progress == 1 && !closing, park?.Visible == true);
 		if (!closing && navigation.Leaves)
 		{
 			DismissPopup();

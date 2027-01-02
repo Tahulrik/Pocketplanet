@@ -103,6 +103,37 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator LeavingFront_StopsFollowingTheCarButLetsItFinishDriving()
+		{
+			yield return ShopAcross();
+			var shop = Made;
+			yield return Resident(shore - 1f, owner: true);
+			SetAction(person, "BuyFromStore", person, shop);
+			yield return Until(() => Whereabouts == "driving", 10);
+			var car = Get<Component>(Car, "vehicle");
+			var rig = Get<Component>(Game, "CameraController");
+			var rows = BuildRowSelection.Active;
+			var original = rows.Current;
+			try
+			{
+				rows.Select(SurfaceRow.Front);
+				Call(rig, "Follow", car.transform);
+				Assert.AreEqual(car.transform, Get<Transform>(rig, "followTarget"));
+				rows.Select(SurfaceRow.Middle);
+				yield return null;
+				Assert.IsNull(Get<Transform>(rig, "followTarget"));
+				Assert.IsTrue(car.GetComponent<SpriteRenderer>().forceRenderingOff);
+				yield return Until(() => Whereabouts == "parked", 30);
+				rows.Select(SurfaceRow.Front);
+				Assert.IsFalse(car.GetComponent<SpriteRenderer>().forceRenderingOff);
+			}
+			finally
+			{
+				rows.Select(original);
+			}
+		}
+
+		[UnityTest]
 		public IEnumerator CarsStayOnTheRoad_AndPeopleGetOutOnThePavement()
 		{
 			yield return ShopAcross();

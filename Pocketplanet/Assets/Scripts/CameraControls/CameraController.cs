@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using Buildings;
 using Lean.Touch;
 using PocketPlanet.Planet;
 using UnityEngine;
@@ -60,6 +61,8 @@ public class CameraController : MonoBehaviour
     float lastWheelDirection;
     const float RoadDepth = .3f;
     Transform followTarget;
+    RouteMiniature followedRoute;
+    bool framingShip;
     ZoomScale zoomScale;
     float selectionFloor = 1f;
     float overviewFloor = 1f;
@@ -167,7 +170,7 @@ public class CameraController : MonoBehaviour
     IEnumerator ReturnTo(CameraView view)
     {
         yield return ChangeView(view);
-        followTarget = followedBefore;
+        Track(followedBefore);
     }
 
     // Whatever needs the camera at once finds it where the player left it.
@@ -188,17 +191,44 @@ public class CameraController : MonoBehaviour
     {
         if (CityInterior.IsOpen)
             return;
-        followTarget = target;
+        Track(target);
         glide.Stop();
         StopAllCoroutines();
         SetZoomLevel(ChosenZoom);
         SetCameraZoomState();
     }
 
+    void Track(Transform target)
+    {
+        StopFollowing();
+        if (target != null && target.TryGetComponent<VesselTarget>(out var vessel))
+        {
+            if (!vessel.Available)
+                return;
+            followedRoute = vessel.Journey;
+            target = followedRoute.transform;
+            if (followedRoute.IsShip)
+            {
+                surfaceGive.Clear();
+                SetCameraHeight(0);
+            }
+        }
+        followTarget = target;
+    }
+
     /// <summary>Also while an overview is open that comes back to them.</summary>
     internal bool IsFollowing(Transform subject) => followTarget == subject || beforeOverview != null && followedBefore == subject;
 
-    public void StopFollowing() => followTarget = null;
+    public void StopFollowing()
+    {
+        framingShip = false;
+        followTarget = null;
+        if (ReferenceEquals(followedRoute, null))
+            return;
+        followedRoute = null;
+        PlaceHolder();
+        VCam.PreviousStateIsValid = false;
+    }
 
     internal void SetHeightLimits(float lowest, float highest)
     {
@@ -222,6 +252,20 @@ public class CameraController : MonoBehaviour
         float level = Mathf.Clamp(zoomScale.LevelAt(minimumOrtho), zoomScale.LevelAt(WidestSelectionOrtho),
             Mathf.Max(ChosenZoom, ZoomLevelSnapThreshold));
         MoveToSelection(surfacePoint, level);
+    }
+
+    internal void FrameShip(Transform ship, float minimumOrtho)
+    {
+        bool alreadyFollowing = followTarget == ship && !framingShip;
+        Follow(ship);
+        framingShip = !alreadyFollowing;
+        SetZoomLevel(Mathf.Clamp(zoomScale.LevelAt(minimumOrtho), ZoomLevelSnapThreshold, CurrentZoomAmount));
+    }
+
+    internal void ReleaseShipFrame()
+    {
+        if (framingShip)
+            StopFollowing();
     }
 
     internal void PanToSelection(Vector2 surfacePoint) => MoveToSelection(surfacePoint, ChosenZoom);
@@ -403,8 +447,14 @@ public class CameraController : MonoBehaviour
         }
     }
 
-    void PlaceHolder() =>
-        CameraHolder.transform.localPosition = new Vector3(0f, FocusHeightAt(CurrentZoomAmount) + surfaceGive.Offset, 0f);
+    void PlaceHolder()
+    {
+        // The ocean is on the planet's face. Lower the focus radius without panning into the subway.
+        float radius = followedRoute != null && followedRoute.IsShip && IsZoomedIn
+            ? Vector2.Distance(followedRoute.transform.position, transform.position)
+            : FocusHeightAt(CurrentZoomAmount) + surfaceGive.Offset;
+        CameraHolder.transform.localPosition = Vector3.up * radius;
+    }
 
     // The whole-planet view looks at the centre; every zoom that can be kept (at or above the snap
     // threshold) looks at the surface, and zooms in between glide from one to the other.
@@ -478,11 +528,22 @@ public class CameraController : MonoBehaviour
 
     void FollowTarget()
     {
+        if (!ReferenceEquals(followedRoute, null) && (followedRoute == null || !followedRoute.HasVehicle))
+            StopFollowing();
         if (followTarget == null)
             return;
+        if (WorldPicker.HiddenWithRoad(followTarget.gameObject))
+        {
+            StopFollowing();
+            return;
+        }
         Vector2 offset = followTarget.position - transform.position;
-        transform.rotation = Quaternion.LookRotation(Vector3.forward, offset);
-        SetCameraHeight(HeightToSee(followTarget.position));
+        if (offset.sqrMagnitude > .0001f)
+            transform.rotation = Quaternion.LookRotation(Vector3.forward, offset);
+        if (followedRoute != null && followedRoute.IsShip)
+            PlaceHolder();
+        else
+            SetCameraHeight(HeightToSee(followTarget.position));
         // Without this the camera glides after a fast train and loses it.
         VCam.PreviousStateIsValid = false;
     }

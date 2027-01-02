@@ -59,7 +59,7 @@ public static class StationCrewCheck
         city = typeof(Building).Assembly.GetType("PlanetDistricts").GetProperty("Current", Any).GetValue(null);
         var orbit = Get(city, "Orbit");
         var all = ((System.Collections.IEnumerable)Get(Get(orbit, "Stations"), "All")).Cast<object>().ToArray();
-        foreach (var part in new[] { StationPart.Core, StationPart.Habitation, StationPart.Laser, StationPart.MedicalBay, StationPart.SolarPanels })
+        foreach (var part in new[] { StationPart.Core, StationPart.Habitation, StationPart.Laser, StationPart.MedicalBay, StationPart.Garden })
             Send(orbit, silo, game, part);
         foreach (var person in Object.FindObjectsByType<Citizens.Citizen_Civilian>())
             Call(person.mood, "Suffer", 20);
@@ -80,13 +80,6 @@ public static class StationCrewCheck
         await Until(() => GameObject.Find("Laser beam") != null, 20f, "laser fires");
         await Shoot("laser");
         Note($"missiles in the air {Object.FindObjectsByType<MissileBehaviour>().Length} · {State(all[0])}");
-        var grid = Object.FindAnyObjectByType<PlanetUtilities>();
-        var plants = Object.FindObjectsByType<UtilityPlant>().Where(plant => plant.Service == UtilityKind.Power).ToArray();
-        foreach (var plant in plants)
-            plant.enabled = false;
-        foreach (var plant in plants)
-            grid.Unregister(plant);
-        Note($"without a plant: power {grid.HasPower(silo.transform.position)}, backup {grid.OnBackup}, laboratories {Get(Get(orbit, "Stations"), "Laboratories")}");
         foreach (var part in new[] { StationPart.Core, StationPart.Laboratory, StationPart.Garden, StationPart.Shield, StationPart.Laboratory })
             Send(orbit, silo, game, part, all[1]);
         Time.timeScale = 12f;
@@ -118,6 +111,13 @@ public static class StationCrewCheck
         Press("Launch");
         await Awaitable.WaitForSecondsAsync(1f);
         await Shoot("menu");
+        var grid = Object.FindAnyObjectByType<PlanetUtilities>();
+        var plants = Object.FindObjectsByType<UtilityPlant>().Where(plant => plant.Service == UtilityKind.Power).ToArray();
+        foreach (var plant in plants)
+            plant.enabled = false;
+        foreach (var plant in plants)
+            grid.Unregister(plant);
+        Note($"without a plant: power {grid.HasPower(silo.transform.position)}, backup {grid.OnBackup}, laboratories {Get(Get(orbit, "Stations"), "Laboratories")}");
     }
 
     static void Note(string text)

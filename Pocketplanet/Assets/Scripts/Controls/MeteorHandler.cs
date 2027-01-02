@@ -31,7 +31,6 @@ public class MeteorHandler : MonoBehaviour {
 
 	public void SpawnMeteor(Vector2 position)
 	{
-		AudioManager.Active?.Warn();
 		LaunchMeteor(position);
 	}
 
@@ -65,7 +64,6 @@ public class MeteorHandler : MonoBehaviour {
 
 	public void MeteorShower(Vector2 position)
 	{
-		AudioManager.Active?.Warn();
 		StartCoroutine(WaitForNextMeteor(position));
 	}
 

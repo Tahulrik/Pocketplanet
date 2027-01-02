@@ -93,8 +93,13 @@ public class ObjectSpawner : MonoBehaviour {
 		if (finger != SpawnFinger)
 			return;
 
-		if (!finger.IsOverGui && GameHandler.Instance.gamePoints >= costScript.Cost)
-			Place ();
+		if (!finger.IsOverGui)
+		{
+			if (GameHandler.Instance.gamePoints >= costScript.Cost)
+				Place();
+			else
+				CityAudio.Current?.Feedback(CityCue.Reject);
+		}
 
 		CancelPlacement ();
 	}
@@ -105,7 +110,12 @@ public class ObjectSpawner : MonoBehaviour {
 			return;
 		Spot = site.Find(PlanetPlane.FromScreen(SpawnFinger.ScreenPosition));
 		if (Spot.Fits && site.Build(Spot))
-			GameHandler.Instance.SpendGamePoint (costScript.Cost);
+		{
+			GameHandler.Instance.SpendGamePoint(costScript.Cost);
+			CityAudio.Current?.Feedback(currentType == EventCategory.Building ? CityCue.Place : CityCue.Accept);
+		}
+		else
+			CityAudio.Current?.Feedback(CityCue.Reject);
 	}
 
 	IBuildSite CreateSite()

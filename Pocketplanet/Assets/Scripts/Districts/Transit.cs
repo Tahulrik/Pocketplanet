@@ -18,13 +18,15 @@ internal sealed class Transit
 
     internal Subway Subway { get; }
     internal Flights Flights { get; }
+    internal Shipping Shipping { get; }
 
     internal Transit(IPlanet planet, Evacuation emergency)
     {
         this.emergency = emergency;
         Subway = new Subway(planet, MayRide);
         Flights = new Flights(planet, MayRide);
-        services = new PairService[] { new Shipping(planet, MayRide), Flights };
+        Shipping = new Shipping(planet, MayRide);
+        services = new PairService[] { Shipping, Flights };
         planner = new TravelPlanner(Reach.Land, networks);
         lands = new LandGroups(Reach.Land.LandAt);
         continents = new LandGroups(Reach.Land.ContinentAt);
@@ -40,8 +42,9 @@ internal sealed class Transit
 
     internal float Seconds(float from, float to) => planner.Plan(from, to, WalkSpeed, true).Seconds;
 
-    internal TravelPlan Plan(CitizenBehaviour person, float from, float to, float unitsPerSecond) =>
-        planner.Plan(from, to, unitsPerSecond, MayRide(person));
+    internal TravelPlan Plan(CitizenBehaviour person, float from, float to, float unitsPerSecond,
+        IReadOnlyCollection<TransitStop> avoid = null) =>
+        planner.Plan(from, to, unitsPerSecond, MayRide(person), avoid);
 
     internal bool Board(CitizenBehaviour person, TravelPlan plan)
     {

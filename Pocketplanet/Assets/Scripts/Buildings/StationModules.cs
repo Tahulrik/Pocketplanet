@@ -63,8 +63,8 @@ namespace Buildings
 			part.Spot.localPosition = new Vector2(part.Side * FromCentre * front.bounds.size.x, front.bounds.min.y + roof);
 		}
 
-		// The sign in the middle stands higher than the roof beside it.
-		static float RoofHeight(Sprite facade)
+		// The helipads sit on the side wings below the central tower.
+		internal static float RoofHeight(Sprite facade)
 		{
 			float top = 0f;
 			foreach (var window in FacadeMap.For(facade.name).Windows)

@@ -55,13 +55,29 @@ namespace PocketPlanet.Planet.Tests
 
         [TestCase(5f, 5f)]
         [TestCase(9.5f, 8.5f)]
-        public void WhereLandWillDo_ACoastStillWins(float arc, float centre)
+        public void WhereGrasslandWillDo_ACoastStillWins(float arc, float centre)
         {
-            var anywhere = new Footprint(Width, RowPreference.Any, new LandOnlyRule(), onMountain: true, onBeach: true, orInland: true);
+            var anywhere = new Footprint(Width, RowPreference.Any, new LandOnlyRule(), onMountain: true, onBeach: true, orGrassland: true);
             var (placement, _) = Coast(land: 40, water: 40);
             var result = placement.Check(anywhere, arc);
             Assert.IsTrue(result.IsValid);
             Assert.AreEqual(centre, result.Range.Center, 1e-3f);
+        }
+
+        [TestCase(3f, true)]
+        [TestCase(8.4f, true)]
+        [TestCase(9f, false)]
+        [TestCase(10f, false)]
+        [TestCase(15f, false)]
+        public void AwayFromTheCoast_OnlyWholeGrasslandWillDo(float arc, bool isValid)
+        {
+            var biomes = new BiomeTable(DefaultBiomes.Create());
+            const byte Grassland = 0, Desert = 2;
+            var samples = Enumerable.Repeat(Grassland, 40).Concat(Enumerable.Repeat(Desert, 40))
+                .Select(biome => new SurfaceSample(TerrainKind.Land, biome, false)).ToArray();
+            var placement = new PlacementValidator(new SurfaceLayer(new SurfaceProfile(samples, 0.25f)), biomes);
+            var resort = new Footprint(Width, RowPreference.Any, new LandOnlyRule(), onMountain: true, onBeach: true, orGrassland: true);
+            Assert.AreEqual(isValid ? PlacementReason.None : PlacementReason.NoResortGround, placement.Check(resort, arc).Reason);
         }
 
         [Test]

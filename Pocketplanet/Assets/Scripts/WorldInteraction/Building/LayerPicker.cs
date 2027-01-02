@@ -20,12 +20,10 @@ internal sealed class LayerPicker : MonoBehaviour
 	Func<SurfaceRow?> landing;
 	SurfaceRow? hovered;
 
-	/// <summary>For a new building, if it stands in a single layer.</summary>
 	public static void Attach(ObjectSpawner spawner, GameObject prefab)
 	{
-		if (spawner.currentType == EventCategory.Building && !prefab.TryGetComponent<BuriedBuilding>(out _)
-			&& !prefab.TryGetComponent<IStandsAcrossLayers>(out _))
-			Open(spawner.gameObject, () => spawner.OverWorld ? spawner.Spot.Row : null);
+		if (spawner.currentType == EventCategory.Building && !prefab.TryGetComponent<BuriedBuilding>(out _))
+			Open(spawner.gameObject, () => spawner.OverWorld && spawner.Spot.Fits ? spawner.Spot.Row : null);
 	}
 
 	/// <summary>Lights the layer the building would land in, or the active one while that is unknown.</summary>

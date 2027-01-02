@@ -1,4 +1,5 @@
 using Buildings;
+using PocketPlanet.Planet;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -29,6 +30,8 @@ namespace Citizens
 			Clear();
 			driver = new MiniFigure(transform, person.gameObject, "Driver", BehindTheDoor, null);
 			driver.Show(true);
+			if (!RoadLayer.Visible)
+				RoadLayer.HideRenderers(driver.Root.gameObject, true);
 			Face(false);
 		}
 

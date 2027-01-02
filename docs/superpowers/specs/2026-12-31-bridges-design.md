@@ -16,7 +16,8 @@ First half of step 8 of [getting around](2026-12-31-getting-around-notes.md). St
 
 ## My calls
 
-- **Placing:** drop the card on a sea, or just beside one, in any layer. The bridge snaps from shore to shore. One bridge per sea. It takes no land, so harbors and beaches keep their place. It belongs to every layer: always in front, never shaded or shrunk.
+- **Placing a bridge** on Front snaps it from shore to shore. Each sea can have one crossing. No land is reserved. A Front harbor at either end must move before construction. While the bridge or its site is there, harbors can use Middle and Back. Removing it frees Front again.
+- **Switching layers** hides the road, bridges, road traffic and people on walkways outside Front. Trips continue across the same crossing. See the [traffic preview](../previews/bridge-traffic.gif) and compare [Front](../previews/bridge-front.png) with [Middle](../previews/bridge-middle.png).
 - **Looks:** beam, arch and suspension bridge, each at every length. Seas on 300 generated planets are 4.4 to 8.6 wide. On shorter seas the arch and the towers are lower, so they keep their proportions.
 - **Random look:** drawn before the card is picked up (`BridgeKinds.Upcoming`), so the held card, the shadow, the building site and the bridge all show the same one.
 - **Changing the look:** 1 point and 6 seconds (`BridgeUpgrade.LookCost`), as often as the player likes. It changes nothing else: the walkway stays and traffic goes on. While the question is open, the bridge shows the new look.
@@ -31,8 +32,8 @@ First half of step 8 of [getting around](2026-12-31-getting-around-notes.md). St
 ## How it gets made
 
 - **`Seas`** (Planet, pure): the stretch of sea at an arc, or within 0.6 of its shore, as an `ArcRange`. Narrower than 1 is a puddle, as in `LandMap`. The range ends 0.01 inside the water. What a bridge reserves is half a sample shorter at each end, because a building on the shore may lean that far over the water.
-- **Placement:** `PlacementRuleKind.Spanning` (unused so far) now means this. `Footprint.AcrossSea`; `PlacementValidator` takes the sea as the range and needs it free in every row. Refusals `NoSea` ("Needs a sea to cross") and `AlreadyBridged` ("There is a bridge here already"). `SpanningRule`, which needs a width known beforehand, and `maxSpan` go.
-- **`IStandsAcrossLayers`** (marker, like `IShapesItsGround`): `PlanetOccupant` reserves a row but skips the row scale, shade, foundation and row picking, and puts it just in front of the planet (order -1, people are at 0 and up). A construction site for such a building gets the marker too. The held card and `PlacementShadow` skip the row scale as well.
+- **Placement** uses `Footprint.AcrossSea` for the span. `PlacementValidator` checks all rows for existing crossings, including those in older saves. `Shoreline` checks the harbor at each end.
+- **`IStandsAcrossLayers`** marks a bridge or site for full-size rendering at order -1. `RoadLayer` controls visibility. The layer picker lets the player switch to Front while holding or moving the bridge.
 - **`LandMap.AddCrossing` / `RemoveCrossing`**: a crossing's samples stop being sea, then lands are found again. There are two maps: `Reach.Land` for people, opened by a finished walkway, and `Reach.Roads` for vehicles, opened by every bridge that stands. Continents keep their own numbers (`ContinentAt`), so a walkway takes nothing away from stations that are joined by train, ship or plane, and no tunnel is dug under a bridged sea.
 - **`Bridge : Building`**: its look, picture, walkway, two `Crossing`s. It opens them while it is `Ready` and closes them, on the same `LandMap`, when it is disabled or destroyed. When it is destroyed with an open walkway, people on it are moved to the nearest shore with a `StunAction`. Someone flying is left alone.
 - **`BridgeArt`**: paints a bridge as a `Sprite` at 100 pixels per unit, from a function of (distance along, height) bent around the rim, like `PisteArt`. Up to about 1080 by 430 pixels, painted in 20 to 90 ms on a desktop. Every look, walkway and damage stage of the widest sea together would take about 25 MB; measure both on a phone. Cached by kind, span, walkway and damage stage, so dragging and damage don't paint every frame. Kind is stored on the bridge. Three kinds: `BeamDesign`, `ArchDesign`, `SuspensionDesign` behind one interface.
@@ -52,7 +53,7 @@ First half of step 8 of [getting around](2026-12-31-getting-around-notes.md). St
 
 ## Checks
 
-- Edit Mode: the sea at an arc, across arc zero, near the shore, puddles, no sea; a second bridge refused, also from another layer; harbor on the shore still fits; crossing joins and parts lands, twice, with all seas crossed.
+- Edit Mode covers shorelines, seas across arc zero, puddles, duplicate bridges, both harbor build orders, removal and reconnection.
 - Play Mode: nobody crosses before the walkway; an errand on foot after it; a bridge that falls with people on it; demolished during the walkway work.
 - Watch: the three looks, the shadow, the building site, the upgrade, damage, tapping a building beside the bridge.
 

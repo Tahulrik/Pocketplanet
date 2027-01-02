@@ -24,7 +24,7 @@ internal sealed class Satellite : IMeteorTarget
         var obj = new GameObject("Communications satellite");
         body = obj.transform;
         var renderer = obj.AddComponent<SpriteRenderer>();
-        renderer.sprite = DistrictArt.Tile(11);
+        renderer.sprite = StationArt.Satellite;
         renderer.sortingOrder = 161;
         Move(0);
         obj.AddComponent<AirborneAgent>().SetTags("Satellite");

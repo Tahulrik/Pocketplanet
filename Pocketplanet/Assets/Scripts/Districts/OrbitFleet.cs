@@ -40,7 +40,6 @@ internal sealed partial class OrbitFleet : IRocketLoad
         Stations.Abandoned += BringDown;
         Lasers = new LaserDefence(frame, Stations);
         bases = new CrewBases(Stations, sites);
-        PlanetUtilities.For(PlanetHost.Active).Sun = new SolarPower(Stations);
     }
 
     /// <summary>Each to the silo they came from.</summary>
@@ -184,6 +183,7 @@ internal sealed partial class OrbitFleet : IRocketLoad
         climbing.RemoveAt(index);
         shells.Add(flight);
         flight.Load.Release(flight.Coord);
+        AudioManager.Active?.At(Cue.Separation, flight.Position, .35f);
     }
 
     void IRocketLoad.Release(PlanetCoord place)

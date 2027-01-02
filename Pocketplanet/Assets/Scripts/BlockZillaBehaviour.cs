@@ -129,6 +129,8 @@ public class BlockZillaBehaviour : Damageable {
     public override void TakeDamage(float amount)
     {
         Health -= amount / 5;
+        if (amount > 0 && Health > 0 && !isDespawning && !isDead)
+            AudioManager.Active?.At(Cue.Grunt, transform.position, .23f, 1.8f);
     }
 
 	/// <summary>He stops, faces it and fights it until it leaves or is knocked out.</summary>

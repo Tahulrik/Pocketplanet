@@ -19,7 +19,14 @@ namespace Buildings
         Material lit;
         Building building;
         float phase;
+        float fit = 1f;
         float liveliness = 1f;
+
+        internal void Fit(float scale)
+        {
+            fit = scale;
+            transform.localScale = Vector3.one * fit;
+        }
 
         void Awake()
         {
@@ -41,7 +48,7 @@ namespace Buildings
             float tilt = open ? liveliness * Tilt * Mathf.Sin(time * RocksPerSecond * 2f * Mathf.PI) : 0f;
             float bounce = open ? liveliness * Bounce(Mathf.Repeat(time, BouncePeriod)) : 0f;
             transform.localRotation = Quaternion.Euler(0f, 0f, tilt);
-            transform.localScale = new Vector3(1f + bounce, 1f - bounce, 1f);
+            transform.localScale = new Vector3(1f + bounce, 1f - bounce, 1f) * fit;
         }
 
         static float Bounce(float time)
