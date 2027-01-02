@@ -120,13 +120,13 @@ namespace PocketPlanet.PlayTests
 		public IEnumerator TheOnlyFreeCitizen_TakesTheFactory_AndStaysThereInsteadOfABetterShop()
 		{
 			MovePlantsOutOfReach();
-			StaffingOffDuringTests.Switch(true);
 			yield return Build("Shop_Wide", Middle(Here) - 2);
 			var shop = Made;
 			BecomeShop(shop, "Market");
 			yield return Build("Factory", Middle(Here) + 2);
 			var factory = Made;
-			yield return Until(() => Get<bool>(factory, "Running"), 120, "Nobody came to work");
+			StaffingOffDuringTests.Switch(true);
+			yield return Until(() => Get<object>(factory, "Staff") is { } staff && Get<bool>(staff, "AnyoneAtWork"), 120, "Nobody came to work");
 			Assert.IsFalse(Get<bool>(Get<object>(shop, "Staff"), "AnyoneHired"));
 			yield return new WaitForSeconds(200);
 			Assert.IsTrue(Get<bool>(Get<object>(factory, "Staff"), "AnyoneHired"), "They left after their shift");
