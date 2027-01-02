@@ -10,14 +10,14 @@ Everything marked *default* was chosen by Claude or the coordinator and is not c
 
 - Their wealth level is always exactly the level of their workplace, 1 to 3. No job is level 0. It is no number of its own, and nothing else changes it. Workplaces without levels count as 1.
 - The end of a shift doesn't end a job. Somebody keeps it until they start elsewhere, can't get there any more, the place is destroyed, abandoned or needs nobody, or the player closed its posts or gave them to others.
-- Whoever loses their job gets another one of the same level, if there is one. Otherwise they take a lower one, which doesn't pay the rent. People who have a job, also between two shifts, aren't sent to lower work that doesn't pay for their home (*default*). Only a power or water plant takes them when nobody else can come. The player can always do it.
+- Whoever loses their job gets another one of the same level, if there is one. Otherwise they take a lower one, which is too low for their home. People who have a job, also between two shifts, aren't sent to work below the level of their home (*default*). Only a power or water plant takes them when nobody else can come. The player can always do it.
 - While no staff is needed (debug menu and most tests), everybody is at level 1.
 - `PersonWealth` works this out. `WorkLevel.Of(building)` is the level of a workplace.
 
 ## A home
 
 - It can be upgraded up to the level of its wealthiest resident. That holds for the building itself (house, flats, tower) and for each room.
-- The level of a home never drops with the work of its residents, and nobody has to move out because of it. Ulrik on 2027-01-02: "It should incur a penalty the same way as if their house is too low level. Their job needs to be fixed. They cant pay rent and will become extremely unhappy." That is 40 (*default*) for everybody in a home whose best room is above the level of all its residents. Rooms at level 1 are free (*default*), or every jobless person in a new city would have it.
+- The level of a home never drops with the work of its residents, and nobody has to move out because of it. Ulrik on 2027-01-02: "It should incur a penalty the same way as if their house is too low level. Their job needs to be fixed. [They] will become extremely unhappy." There is no rent: Ulrik used it as a picture, and nobody in the game pays anything. That is 40 (*default*) for everybody in a home whose best room is above the level of all its residents. Rooms at level 1 are free (*default*), or every jobless person in a new city would have it.
 - Whoever lost their home and lives in a worse one gets the same debuff, until they have one as good as the old one. They don't have it while their own level is no higher than the new home.
 - A level 1 home and a level 3 job are fine.
 - When a home is destroyed and no other one they can get to has a free place, they leave the city. Ulrik: "Thats how you can lose citizens, by losing buildings, which in turn will lead to open jobs, which in turn will lead to missing goods and services, which in turn will lead to more unhappiness. Its the exact spiral i would want."

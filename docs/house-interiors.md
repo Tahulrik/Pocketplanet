@@ -76,7 +76,7 @@ Every time the player picks what the new level adds, and it adds to what the roo
 - **More people:** room for 1 more resident. It can't be picked while the city is full.
 - **More happiness:** 2 more for everybody who visits the room, once.
 
-Level 2 needs a resident with a level 2 job, level 3 one with a level 3 job. The same goes for turning a house into flats or a tower. A home never loses a level or a resident because somebody's job got worse. Whoever then can't pay the rent is [very unhappy](city-vitals.md) until their job is fixed. Whoever loses their job gets another one that pays for their home, if there is one they can reach. Otherwise they take lower work. Nobody who has a job is sent to lower work that doesn't pay for their home, except to a power or water plant without anybody else.
+Level 2 needs a resident with a level 2 job, level 3 one with a level 3 job. The same goes for turning a house into flats or a tower. A home never loses a level or a resident because somebody's job got worse. Whoever's job level is then too low for the home is [very unhappy](city-vitals.md) until their job is fixed. Whoever loses their job gets another one of the level of their home, if there is one they can reach. Otherwise they take lower work. Nobody who has a job is sent to work below the level of their home, except to a power or water plant without anybody else.
 
 When a home is destroyed or abandoned, its residents move to the nearest free place they can get to (`Rehousing`), and to one they would be content in first. Without a free place they leave the city for good and their jobs are open. The same goes for somebody whose place the player gives to another person, and the pop-up says so. Nobody is ever without a home. A new home brings new people.
 

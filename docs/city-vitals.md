@@ -26,8 +26,8 @@ Beside the number of citizens, a green plus shows that more people live here tha
 - **The same source never adds up.** Enjoying it again only replaces a smaller buff. The part that adds nothing makes up for bad events instead, so people recover. The total has no other limit than 100.
 - **Overspending is a debuff** of 5 for each bank day over budget, 50 at most. Only days on budget take it away. Enough buffs can still outweigh it.
 - **Trouble with their home is a debuff** of 40 (`HomeNeed`, `HappinessRules.HomeTrouble`), for as long as it lasts. Nothing else takes it away. There are two kinds:
-  - **Can't pay the rent:** nobody who lives there has a [wealth level](house-interiors.md#wealth) as high as the best room. It ends when one of them has work of that level again, or when they move to a home they can pay for. A home that was never upgraded costs nobody anything.
-  - **Had a better home before:** they lost their home and live in one with a lower best room, although their work would pay for a better one. It ends in a home as good as the old one.
+  - **Job level too low for home:** nobody who lives there has a [wealth level](house-interiors.md#wealth) as high as the best room. It ends when one of them has work of that level again, or when they move to a home of their level. A home that was never upgraded needs no job.
+  - **Had a better home before:** they lost their home and live in one with a lower best room, although their work level is high enough for a better one. It ends in a home as good as the old one.
 - **Fainting, and the mafia extorting a building** for everybody inside, take away every buff. Bad events, overspending and trouble with their home stay. Shops then count again after the next visit to that kind of shop, satellites after the next visit to a room at home, where they watch television, and everything else when it is enjoyed again.
 
 | Bad event (`PersonMood.Suffer`) | Amount |

@@ -87,7 +87,7 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator ALostJobLeavesTheRooms_AndNobodyCanPayTheRentUntilItIsFixed()
+		public IEnumerator ALostJobLeavesTheRooms_AndMakesThemUnhappyUntilItIsFixed()
 		{
 			yield return GiveOfficeWork();
 			Call(office, "Grow");
@@ -95,7 +95,7 @@ namespace PocketPlanet.PlayTests
 			int places = Places;
 			yield return WaitForTrouble("None");
 			LoseTheJob();
-			yield return WaitForTrouble("CantPayRent");
+			yield return WaitForTrouble("JobTooLow");
 			Assert.AreEqual(2, Level);
 			Assert.AreEqual(places, Places);
 			Call(Mood, "LoseBuffs");
@@ -116,7 +116,7 @@ namespace PocketPlanet.PlayTests
 			yield return WaitForTrouble("None");
 			foreach (var post in Get<IEnumerable>(Get<object>(office, "Staff"), "Posts"))
 				Call(post, "SetRule", Enum.Parse(GameType("Citizens.Jobs.SlotRule"), "Closed"));
-			yield return WaitForTrouble("CantPayRent");
+			yield return WaitForTrouble("JobTooLow");
 			Assert.AreEqual(0, Get<int>(Wealth, "LeastWork"), "They take any work");
 		}
 
@@ -150,7 +150,7 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator TheEndOfAShiftChangesNothing_AndNobodyIsSentToWorkThatDoesNotPayTheRent()
+		public IEnumerator TheEndOfAShiftChangesNothing_AndNobodyIsSentToWorkBelowTheirHome()
 		{
 			yield return GiveOfficeWork();
 			Call(office, "Grow");
@@ -162,7 +162,7 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator WhoeverCantPayTheRent_GetsWorkThatDoesFirst()
+		public IEnumerator WhoeverIsBelowTheirHome_GetsWorkOfItsLevelFirst()
 		{
 			yield return GiveOfficeWork();
 			Call(office, "Grow");

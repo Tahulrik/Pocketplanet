@@ -97,14 +97,14 @@ namespace Citizens.Jobs
 			return job.IsCutOff;
 		}
 
-		// Whoever can't pay the rent gets work that does, if there is any. Otherwise they take what is left.
+		// Whoever's job level is too low for their home gets work that is high enough, if there is any. Otherwise they take what is left.
 		// Closed buildings come before tired workers, or one spare citizen would only ever replace others.
 		bool Hire()
 		{
 			if (!posts.Exists(post => post.IsOpen || post.NeedsRelief))
 				return false;
 			FindSeekers();
-			return TryHire(open: true, WouldPayRent) || TryHire(open: false, WouldPayRent)
+			return TryHire(open: true, WouldSuitHome) || TryHire(open: false, WouldSuitHome)
 				|| TryHire(open: true, CanTake) || TryHire(open: false, CanTake);
 		}
 
@@ -148,8 +148,8 @@ namespace Citizens.Jobs
 		static bool CanTake(Citizen_Civilian person, JobPost post) =>
 			person.Wealth.Accepts(post.Place) && Reach.Connected(person, post.Place);
 
-		static bool WouldPayRent(Citizen_Civilian person, JobPost post) =>
-			!person.Wealth.CanPayRent && person.Wealth.PaysRent(post.Place) && Reach.Connected(person, post.Place);
+		static bool WouldSuitHome(Citizen_Civilian person, JobPost post) =>
+			person.Wealth.IsBelowHome && person.Wealth.SuitsHome(post.Place) && Reach.Connected(person, post.Place);
 
 		void BeginExtraShift(JobPost post)
 		{

@@ -4,9 +4,9 @@ using UnityEngine;
 
 namespace Citizens
 {
-	internal enum HomeTrouble { None, CantPayRent, HadBetterHome }
+	internal enum HomeTrouble { None, JobTooLow, HadBetterHome }
 
-	/// <summary>Whether somebody can live in their home: the work of its residents has to pay for it, and it has to be as good as one they lost.</summary>
+	/// <summary>Whether somebody is content with their home: one of its residents needs work of its level, and it has to be as good as one they lost.</summary>
 	internal sealed class HomeNeed
 	{
 		const string Lost = "lostHomeLevel";
@@ -31,13 +31,13 @@ namespace Citizens
 		{
 			int level = home.Rooms.HighestLevel;
 			int earned = person.Wealth.Level;
-			// Everybody can afford a home that was never upgraded.
+			// A home that was never upgraded needs no job.
 			if (level > 1 && level > Mathf.Max(earned, WealthStanding.HomeLimit(home) ?? 0))
-				return HomeTrouble.CantPayRent;
+				return HomeTrouble.JobTooLow;
 			return level < Mathf.Min(lostLevel, earned) ? HomeTrouble.HadBetterHome : HomeTrouble.None;
 		}
 
-		internal static string Describe(HomeTrouble trouble) => trouble == HomeTrouble.CantPayRent ? "Can't pay the rent" : "Had a better home before";
+		internal static string Describe(HomeTrouble trouble) => trouble == HomeTrouble.JobTooLow ? "Job level too low for home" : "Had a better home before";
 
 		internal void Save(SavedValues to) => to.Set(Lost, lostLevel);
 

@@ -41,9 +41,9 @@ namespace Citizens.Jobs
 			return best;
 		}
 
-		// A home nobody can pay for is worse than an empty shop.
+		// A home above the level of its people is worse than an empty shop.
 		static int CostOfMoving(Citizen_Civilian person, Building plant) =>
-			(person.Wealth.PaysRent(plant) ? 0 : 2) + (person.Job == null ? 0 : 1);
+			(person.Wealth.SuitsHome(plant) ? 0 : 2) + (person.Job == null ? 0 : 1);
 
 		// An alarm can stop the trains while the plant across the sea stands still.
 		static bool IsOnTheWay(Job job) => CanCome(job.Person) && (job.AtWork || Reach.CanReach(job.Person, job.Place));

@@ -55,7 +55,7 @@ namespace Buildings{
 		/// <summary>There is a place for somebody new.</summary>
 		internal void Welcome() => populated = false;
 
-		/// <summary>The work that pays for the rooms here, or 0 when somebody else who lives here does.</summary>
+		/// <summary>The work level the rooms here need from them, or 0 when somebody else who lives here has it.</summary>
 		internal int LevelNeededFrom(Citizen_Civilian resident)
 		{
 			int needed = Rooms.HighestLevel;
