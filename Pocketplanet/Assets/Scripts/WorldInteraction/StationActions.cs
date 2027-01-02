@@ -26,8 +26,8 @@ internal static class StationActions
 					menu.Close();
 				else
 					menu.ShowInfo("Upgrade unavailable");
-			}, $"{StationFleet.ModuleCost} pt", closesMenu: false, icon: offer.Picture,
-			availableWhen: () => station != null && station.CanAddModule(module) && GameHandler.Instance.gamePoints >= StationFleet.ModuleCost)
+			}, UpgradePrice.Label(StationFleet.ModuleCost), closesMenu: false, icon: offer.Picture,
+			availableWhen: () => station != null && station.CanAddModule(module) && UpgradePrice.CanPay(GameHandler.Instance, StationFleet.ModuleCost))
 			.AskFirst($"{offer.Name}\n{offer.Benefit}\n{WorkTimes.Describe(WorkTimes.StationModule)} of work, for good");
 	}
 
@@ -41,8 +41,8 @@ internal static class StationActions
 					menu.Close();
 				else
 					menu.ShowInfo("Upgrade unavailable");
-			}, GameHandler.Instance.PriceTag(price), closesMenu: false, icon: ActionIcons.Upgrade,
-				availableWhen: () => station != null && station.CanUpgradeCore && GameHandler.Instance.gamePoints >= price)
+			}, UpgradePrice.Label(price), closesMenu: false, icon: ActionIcons.Upgrade,
+				availableWhen: () => station != null && station.CanUpgradeCore && UpgradePrice.CanPay(GameHandler.Instance, price))
 			.AskFirst($"Level {next} · Room for {(next < LevelRules.HelipadLevel ? "garages" : "a helipad")}\n"
 				+ $"On foot +{GrowthPercent(station.Level):0}% · Health +{LevelRules.HealthPerLevel}\n{Citizens.Jobs.StaffReport.Promise(station, next)}"
 				+ $"{WorkTimes.Describe(LevelRules.SecondsFor(next))} of work, for good", open =>

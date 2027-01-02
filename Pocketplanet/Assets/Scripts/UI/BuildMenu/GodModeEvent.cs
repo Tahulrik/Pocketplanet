@@ -4,19 +4,19 @@ using System.Collections.Generic;
 /// <summary>Something that otherwise only happens by itself. In god mode a tap on its card in the events menu starts it.</summary>
 internal sealed class GodModeEvent
 {
-	/// <summary>A new event only needs a line here. Icon is a file in Resources/Icons.</summary>
+	/// <summary>A new event only needs a line here. The symbol comes from BuildingIcons.</summary>
 	internal static readonly IReadOnlyList<GodModeEvent> All = new GodModeEvent[]
 	{
 		new("Rainbow", "Rainbow", "Shines where you look", () => Of<RainbowSky>().ShowInView()),
 		new("Thunderstorm", "Storm", "Gathers where you look", () => Of<AirAccidents>().SummonStorm()),
-		new("Bird strike", "Birds", "Hits the next plane in the air", () => Of<AirAccidents>().SummonBirds()),
-		new("Giant robot", "Robot", "Turns up somewhere on the planet", () => BuildingArrival.Summon(ArrivalGroup.Robot)),
-		new("Clean plant", "Power", "Turns up somewhere on the planet", () => BuildingArrival.Summon(ArrivalGroup.CleanPlants)),
-		new("Clean factory", "Factory", "Turns up somewhere on the planet", () => BuildingArrival.Summon(ArrivalGroup.CleanFactories)),
-		new("Attraction", "Attraction", "Turns up somewhere on the planet", () => BuildingArrival.Summon(ArrivalGroup.Attractions)),
-		new("Traveling circus", "Attraction", "Turns up somewhere on the planet", () => BuildingArrival.Summon(ArrivalGroup.Circus)),
-		new("Time traveler", "Guest", "Turns up somewhere on the planet", () => BuildingArrival.Summon(ArrivalGroup.TimeTraveler)),
-		new("Special guest", "Guest", "Comes to a resort with a free suite", GuestArrival.Summon),
+		new("Bird strike", "Birds", "Trouble in the sky", () => Of<AirAccidents>().SummonBirds()),
+		new("Giant robot", "Robot", "Random location", () => BuildingArrival.Summon(ArrivalGroup.Robot)),
+		new("Clean plant", "Power", "Random location", () => BuildingArrival.Summon(ArrivalGroup.CleanPlants)),
+		new("Clean factory", "Factory", "Random location", () => BuildingArrival.Summon(ArrivalGroup.CleanFactories)),
+		new("Attraction", "Attraction", "Random location", () => BuildingArrival.Summon(ArrivalGroup.Attractions)),
+		new("Traveling circus", "Attraction", "Random location", () => BuildingArrival.Summon(ArrivalGroup.Circus)),
+		new("Time traveler", "TimeMachine", "Random location", () => BuildingArrival.Summon(ArrivalGroup.TimeTraveler)),
+		new("Special guest", "Guest", "Resort visitor", GuestArrival.Summon),
 	};
 
 	readonly Action start;

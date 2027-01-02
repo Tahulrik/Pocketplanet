@@ -12,7 +12,7 @@ namespace Buildings
 			var wall = building.Facade;
 			if (building is Building_Normal_Residence || !wall || !wall.sprite)
 				return null;
-			string category = building is TimeMachine ? "TimeMachine" : BuildingIcons.Category(building);
+			string category = BuildingIcons.Category(building);
 			if (category == null)
 				return null;
 			var mounted = wall.transform.Find(Mount);

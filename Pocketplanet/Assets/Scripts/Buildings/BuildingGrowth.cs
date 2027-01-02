@@ -24,9 +24,9 @@ namespace Buildings
 
 		internal bool TryGrow(GameHandler payer)
 		{
-			if (!CanGrow || payer == null || payer.gamePoints < NextPrice)
+			if (!CanGrow || !UpgradePrice.CanPay(payer, NextPrice))
 				return false;
-			payer.SpendGamePoint(NextPrice);
+			UpgradePrice.Pay(payer, NextPrice);
 			Begin();
 			return true;
 		}

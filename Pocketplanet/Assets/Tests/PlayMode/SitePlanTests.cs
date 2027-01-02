@@ -30,7 +30,8 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual(buildings, Object.FindObjectsByType(GameType("Buildings.Building")).Length, "The plan is not a building of the city");
 			var interior = Object.FindAnyObjectByType(GameType("HouseInterior"));
 			var rooms = Get<IEnumerable>(Get<object>(Get<object>(interior, "plan"), "Building"), "InteriorRooms").Cast<object>().ToArray();
-			Assert.AreEqual(2, rooms.Count(room => Get<bool>(room, "IsUnderConstruction")), "Half of it is done");
+			Assert.AreEqual(2, rooms.Length);
+			Assert.AreEqual(1, rooms.Count(room => Get<bool>(room, "IsUnderConstruction")), "Half of it is done");
 			Time.timeScale = 1;
 			Set(site, "BuildingProgress", 100f);
 			yield return Until(() => !IsOpen, 5);

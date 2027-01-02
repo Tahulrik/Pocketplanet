@@ -5,7 +5,7 @@ import os, struct, sys, uuid, zlib
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets")
 FRONTS, BOARDS = "Graphics/Blockwork/", "Resources/Abandoned/"
 BOARD_SCALE = 5
-FLOOR, BAY, SHOP_BAY, COTTAGE = 150, 170, 160, 6
+FLOOR, BAY, SHOP_BAY = 150, 170, 160
 
 # Wall and trim of each shop type.
 SHOPS = {
@@ -122,20 +122,6 @@ def medium_shop(image, s=1):
         lambda top: drop_columns(top, 560 // s, SHOP_BAY // s),
         lambda street: drop_columns(drop_columns(street, 815 // s, 40 // s), 690 // s, 120 // s))
 
-# The bay right of the door, from the frame of its window to the next wall. Cottages lie a little further left.
-def wider_home(image, left=0, s=1):
-    return repeat_columns(image, (401 - left) // s, BAY // s)
-
-# The canopy and the step reach past the first bay. In the copy the wall goes on instead.
-def widest_home(image, left=0, s=1):
-    start, width, door, strip = (41 - left) // s, BAY // s, 300 // s, 10 // s
-    end = start + width
-    def change(row):
-        wall, seam = row[(start + 2) * 4:(start + 3) * 4], row[(end - strip) * 4:end * 4]
-        plain = row[(end - 1) * 4:end * 4] == row[door * 4:(door + 1) * 4]
-        return row[:(end - strip) * 4] + (wall * strip if plain else seam) + row[start * 4:]
-    return each_row(wider_home(image, left, s), change)
-
 def wide_block(image, s=1):
     return split(image, 250 // s,
         lambda top: repeat_columns(top, 380 // s, BAY // s),
@@ -153,37 +139,27 @@ def shop_fronts():
     medium = medium_shop(electric)
     # Lit windows and the door handle have the same yellow as the trim.
     glass = [(x, 280, x + 120, 380) for x in range(90, 730, SHOP_BAY)] + [(x, 80, x + 120, 180) for x in (130, 250, 570)] + [(400, 30, 540, 230)]
+    two_storeys = drop_floors(wide, 400, 2 * FLOOR)
     for name, colours in SHOPS.items():
         like = FRONTS + "Barber.png"
         save(f"Resources/ShopFronts/{name}_Small.png", paint(small, SHOPS["Barber"], colours), like)
         save(f"Resources/ShopFronts/{name}_Medium.png", paint(medium, SHOPS["Electronics"], colours, glass), like)
-        save(f"Resources/ShopFronts/{name}_Wide.png", paint(wide, SHOPS["Doughnuts"], colours), like)
+        front = two_storeys if name in ("General store", "Doughnuts", "Tool shop", "Barber", "Electronics") else wide
+        save(f"Resources/ShopFronts/{name}_Wide.png", paint(front, SHOPS["Doughnuts"], colours), like)
+    save(BOARDS + "ShopWide.png", drop_floors(read(BOARDS + "Bakery.png"), 400 // BOARD_SCALE, 2 * FLOOR // BOARD_SCALE), BOARDS + "Bakery.png")
     save(BOARDS + "ShopMedium.png", medium_shop(read(BOARDS + "Electric.png"), BOARD_SCALE), BOARDS + "Electric.png")
 
 def home_fronts():
-    for look in range(1, 5):
-        house = read(f"{FRONTS}Townhouse{look}.png")
-        like = f"{FRONTS}Townhouse{look}.png"
-        left = COTTAGE if look > 2 else 0
-        save(f"Resources/HomeFronts/House_Medium_{look}.png", wider_home(house, left), like)
-        save(f"Resources/HomeFronts/House_Wide_{look}.png", widest_home(house, left), like)
-    for look in range(1, 6):
-        flats, tower = read(f"{FRONTS}Apartment{look}.png"), read(f"{FRONTS}Highrise{look}.png")
-        like = f"{FRONTS}Highrise{look}.png"
-        save(f"Resources/HomeFronts/Tower_Small_{look}.png", taller(flats), like)
-        save(f"Resources/HomeFronts/Flats_Medium_{look}.png", shorter(tower), like)
-        save(f"Resources/HomeFronts/Flats_Wide_{look}.png", shorter(wide_block(tower)), like)
-        save(f"Resources/HomeFronts/Tower_Wide_{look}.png", wide_block(tower), like)
+    import starter_fronts
+    starter_fronts.draw()
+    import skyline
     s = BOARD_SCALE
-    for name, left in (("Townhouse", 0), ("Cottage", COTTAGE)):
-        boards = read(f"{BOARDS}{name}.png")
-        save(f"{BOARDS}{name}Medium.png", wider_home(boards, left, s), BOARDS + "Electric.png")
-        save(f"{BOARDS}{name}Wide.png", widest_home(boards, left, s), BOARDS + "Electric.png")
     flats, tower = read(BOARDS + "Apartment.png"), read(BOARDS + "Highrise.png")
     save(BOARDS + "TowerSmall.png", taller(flats, s), BOARDS + "Electric.png")
     save(BOARDS + "FlatsMedium.png", shorter(tower, s), BOARDS + "Electric.png")
     save(BOARDS + "FlatsWide.png", shorter(wide_block(tower, s), s), BOARDS + "Electric.png")
     save(BOARDS + "TowerWide.png", wide_block(tower, s), BOARDS + "Electric.png")
+    skyline.draw()
 
 if __name__ == "__main__":
     shop_fronts()

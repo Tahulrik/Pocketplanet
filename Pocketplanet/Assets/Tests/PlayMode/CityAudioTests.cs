@@ -72,6 +72,7 @@ namespace PocketPlanet.PlayTests
         [UnityTest]
         public IEnumerator InspectingAnotherRoomReplacesThePreviousSound()
         {
+            Call(Get<object>(Home, "Rooms"), "GrowTo", 4);
             Time.timeScale = 1;
             Assert.IsTrue((bool)Call(GameType("CityInterior"), "Open", Home.gameObject));
             yield return new WaitForSecondsRealtime(.7f);

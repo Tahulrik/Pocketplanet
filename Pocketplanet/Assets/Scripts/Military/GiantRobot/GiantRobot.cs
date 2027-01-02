@@ -72,7 +72,7 @@ namespace Military
 		{
 			State.Waking => "Waking up",
 			State.Flying => "On its way to Blockzilla",
-			State.Fighting => "Fighting Blockzilla",
+			State.Fighting => "In combat",
 			State.Fallen => "Knocked out",
 			State.Returning => "Going home",
 			_ => "Lost its hangar"

@@ -21,7 +21,9 @@ internal static class HomePlan
 		var storeys = front.Windows.Select(Pixels).GroupBy(window => Mathf.Round(window.yMin)).OrderBy(storey => storey.Key).ToList();
 		bool flats = storeys.Any(storey => storey.Key == FlatsSill);
 		var lived = flats ? storeys.Where(storey => storey.Key >= FlatsSill).Take(2) : storeys.Skip(storeys.Count - 2);
-		float height = storeys[^1].Key - storeys[^2].Key - Slab;
+		float height = Mathf.Min(140, storeys[^1].Key - storeys[^2].Key - Slab);
+		if (rooms == 2 && !flats)
+			return Starter(storeys[0].ToList(), storeys[1].ToList(), door);
 		var plan = new List<Rect>();
 		foreach (var storey in lived.Reverse())
 		{
@@ -30,6 +32,16 @@ internal static class HomePlan
 				plan.Add(Rect.MinMaxRect(left, floor, right, floor + height));
 		}
 		return plan;
+	}
+
+	static Rect[] Starter(List<Rect> street, List<Rect> upper, Rect door)
+	{
+		var right = street.Where(window => window.xMin >= door.xMax).ToList();
+		return new[]
+		{
+			Rect.MinMaxRect(upper[0].xMin - OuterWall, 240, upper[^1].xMax + OuterWall, 380),
+			Rect.MinMaxRect(door.xMax + DoorTrim, 30, right[^1].xMax + OuterWall, 230)
+		};
 	}
 
 	static IEnumerable<(float Left, float Right)> Divide(List<Rect> windows, int rooms, Rect? door, bool widestLast)

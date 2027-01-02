@@ -21,7 +21,7 @@ internal static class HomeActions
 		int price = UpgradePrice.Today(bigger.buildingSize == BuildingSize.Large ? UpgradePrice.ThirdLevel : UpgradePrice.SecondLevel);
 		int level = HomeCatalog.LevelOf(bigger);
 		return new ContextAction("Upgrade", menu => Build(menu, home, bigger, price),
-			IsWealthyEnough(home, level) ? GameHandler.Instance.PriceTag(price) : $"Needs a level {level} job",
+			IsWealthyEnough(home, level) ? UpgradePrice.Label(price) : $"Needs a level {level} job",
 			closesMenu: false, icon: BuildingIcons.BiggerHome, availableWhen: () => CanPay(home, price) && IsWealthyEnough(home, level))
 			.AskFirst($"{bigger.DisplayName}\nRoom for {bigger.MaxInhabitants + home.Rooms.Places} residents\n{TimeFor(home, bigger)}");
 	}
@@ -33,13 +33,13 @@ internal static class HomeActions
 			.Select(choice => new ContextAction($"Look {choice.number}", menu => Build(menu, home, choice.look, LookPrice),
 				closesMenu: false, icon: choice.look.Facade.sprite, availableWhen: () => CanPay(home, LookPrice))
 				.AskFirst($"Another look\nThe home stays as big as it is\n{TimeFor(home, choice.look)}")).ToArray();
-		return new ContextAction("Look", choices, BuildingIcons.Look, GameHandler.Instance.PriceTag(LookPrice), () => CanPay(home, LookPrice));
+		return new ContextAction("Look", choices, BuildingIcons.Look, UpgradePrice.Label(LookPrice), () => CanPay(home, LookPrice));
 	}
 
-	static bool IsWealthyEnough(Building_Normal_Residence home, int level) => WealthStanding.HomeLimit(home) >= level;
+	static bool IsWealthyEnough(Building_Normal_Residence home, int level) => GodMode.Enabled || WealthStanding.HomeLimit(home) >= level;
 
 	static bool CanPay(Building_Normal_Residence home, int price) =>
-		home != null && home.CanRenovate && GameHandler.Instance.gamePoints >= price;
+		home != null && home.CanRenovate && UpgradePrice.CanPay(GameHandler.Instance, price);
 
 	static string TimeFor(Building_Normal_Residence home, Building_Normal_Residence plan) =>
 		$"{WorkTimes.Describe(WorkTimes.ToRenovate(home.buildingSize, plan.buildingSize))} of work";
@@ -51,7 +51,7 @@ internal static class HomeActions
 			menu.ShowInfo("Not possible right now");
 			return;
 		}
-		GameHandler.Instance.SpendGamePoint(price);
+		UpgradePrice.Pay(GameHandler.Instance, price);
 		menu.Close();
 	}
 }

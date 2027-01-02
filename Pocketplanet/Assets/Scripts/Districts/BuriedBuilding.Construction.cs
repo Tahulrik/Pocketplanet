@@ -26,7 +26,7 @@ internal abstract partial class BuriedBuilding : IWorkInProgress
         return Repair();
     }
 
-    void Update()
+    protected virtual void Update()
     {
         if (Saving.CitySaver.IsLoading)
             return;

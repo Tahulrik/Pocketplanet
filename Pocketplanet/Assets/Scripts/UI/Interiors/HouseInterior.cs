@@ -136,6 +136,12 @@ public sealed class HouseInterior : MonoBehaviour
 		inspector.Inspect(person, room);
 	}
 
+	internal static void FinishUpgrade(Building building)
+	{
+		if (Observed == building && !current.closing)
+			current.LeaveFor(null);
+	}
+
 	void LeaveFor(System.Action next)
 	{
 		DismissPopup();

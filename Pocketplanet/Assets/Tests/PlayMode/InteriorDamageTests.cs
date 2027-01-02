@@ -98,10 +98,10 @@ namespace PocketPlanet.PlayTests
             var building = house.GetComponent(Game("Buildings.Building"));
             Call(building, "TakeDamage", 40f);
             building.GetType().GetField("Health").SetValue(building, 50f);
-            Call(building, "TakeDamage", 10f);
-            var stages = Enumerable.Range(0, 4).Select(room => Call(building, "StageOfRoom", room).ToString()).ToList();
+            Call(building, "TakeDamage", 20f);
+            var stages = Enumerable.Range(0, 2).Select(room => Call(building, "StageOfRoom", room).ToString()).ToList();
             Assert.AreEqual(1, stages.Count(stage => stage == "Heavy"));
-            Assert.AreEqual(3, stages.Count(stage => stage == "Intact"));
+            Assert.AreEqual(1, stages.Count(stage => stage == "Intact"));
             Object.Destroy(house);
         }
 

@@ -72,8 +72,8 @@ public class Building_PublicService_MilitaryBase : EmergencyStation
 	}
 
 	internal override ModuleOffer Offer(StationModule module) => module == StationModule.Garage
-		? new ModuleOffer("Tank", "Drives to Blockzilla and shells it", Livery + "Tank")
-		: new ModuleOffer("Fighter jet", "Flies to Blockzilla anywhere and fires missiles", Livery + "Jet");
+		? new ModuleOffer("Tank", "Armored support", Livery + "Tank")
+		: new ModuleOffer("Fighter jet", "Air support", Livery + "Jet");
 
 	internal override StationVehicle Equip(StationModule module, Transform deck)
 	{

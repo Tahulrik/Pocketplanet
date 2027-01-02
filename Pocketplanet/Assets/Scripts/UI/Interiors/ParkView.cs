@@ -100,9 +100,9 @@ internal sealed class ParkView
 			var growth = park.Growth;
 			status.text = $"{park.Title}   /   Level {growth.Level}    •    {visitors.Count} visiting    •    {GameHandler.Instance.gamePoints} pt";
 			ExpandText.text = growth.Work is { } work
-				? work.Progress >= 1 ? "Return to the city to finish the expansion" : $"Expanding   {work.Progress:P0}"
-				: park.IsUnderWork ? "Work in progress"
-				: growth.CanGrow ? $"Expand to {park.Plan.Count + 2} slots     •     {growth.NextPrice} pt"
+				? work.Progress >= 1 ? GodMode.Enabled ? "Finishing expansion" : "Return to the city to finish the expansion" : $"Expanding   {work.Progress:P0}"
+				: park.Work is { } job ? $"Work in progress   {job.Progress:P0}"
+				: growth.CanGrow ? $"Expand to {park.Plan.Count + 2} slots     •     {UpgradePrice.Label(growth.NextPrice)}"
 				: $"All slots unlocked     •     +{park.Fun} happiness per visit";
 			picker.Refresh();
 		}

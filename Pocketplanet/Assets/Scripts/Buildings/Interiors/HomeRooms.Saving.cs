@@ -11,6 +11,9 @@ namespace Buildings
 
 		internal void Load(SavedValues from)
 		{
+			// A house can be downsized after rooms have been furnished.
+			if (home != null)
+				GrowTo(System.Math.Min(PlotRules.For(home).HomeRooms, from.Wholes("rooms").Length));
 			var written = from.Wholes(SavedPicks);
 			foreach (var room in rooms)
 				room.Picks.Read(written, room.Index);

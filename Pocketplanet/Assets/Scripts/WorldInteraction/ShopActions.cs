@@ -33,7 +33,7 @@ internal static class ShopActions
 			else
 				menu.ShowInfo("Not possible right now");
 		}, detail: missing ?? DetailOf(price, benefit), closesMenu: false,
-			availableWhen: () => shop != null && shop.Offers(type) && GameHandler.Instance.gamePoints >= price,
+			availableWhen: () => shop != null && shop.Offers(type) && UpgradePrice.CanPay(GameHandler.Instance, price),
 			icon: BuildingSign.Art(type.Sign))
 			.AskFirst($"{type.Name}\n{benefit}\n{(type.Level > shop.Type.Level ? Citizens.Jobs.StaffReport.Promise(shop, type.Level) : "")}{WorkTimes.Describe(type.WorkSeconds)} of work");
 	}
@@ -51,13 +51,13 @@ internal static class ShopActions
 
 	static string DetailOf(int price, string benefit)
 	{
-		string tag = GameHandler.Instance.PriceTag(price);
+		string tag = UpgradePrice.Label(price);
 		return GameHandler.Instance.Treasury.VaultsMissingFor(price) > 0 ? tag : $"{tag} · {benefit}";
 	}
 
 	static string Cheapest(Building_Normal_Service_Store shop, IEnumerable<ShopType> types)
 	{
 		var prices = types.Where(shop.Offers).Select(shop.PriceOf).DefaultIfEmpty().ToArray();
-		return prices.Max() == 0 ? null : (prices.Min() < prices.Max() ? "From " : "") + GameHandler.Instance.PriceTag(prices.Min());
+		return GodMode.Enabled || prices.Max() == 0 ? null : (prices.Min() < prices.Max() ? "From " : "") + UpgradePrice.Label(prices.Min());
 	}
 }

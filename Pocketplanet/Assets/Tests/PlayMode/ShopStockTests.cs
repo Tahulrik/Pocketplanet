@@ -74,6 +74,10 @@ namespace PocketPlanet.PlayTests
 		public IEnumerator PicksAddUp_AndStayWhenTheShopSellsSomethingElse()
 		{
 			yield return Build(WideShop, Middle(Here) + 1.5f);
+			Assert.AreEqual(2, Rooms(Made).Length);
+			BecomeShop(Made, "Market");
+			Assert.AreEqual(4, Rooms(Made).Length);
+			BecomeShop(Made, "General store");
 			float health = Get<float>(Made, "MaxHealth");
 			var rooms = Rooms(Made);
 			Pick(rooms[0], "Stock");

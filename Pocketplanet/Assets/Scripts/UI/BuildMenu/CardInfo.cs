@@ -49,68 +49,61 @@ public readonly struct CardInfo
 		if (prefab.TryGetComponent<Building>(out var building))
 			return OfBuilding(building);
 		if (prefab.TryGetComponent<Bunker>(out _))
-			return new CardInfo(CardCategory.Special, "Bunker", "Shelters people underground");
+			return new CardInfo(CardCategory.Special, "Bunker", "Underground shelter");
 		if (prefab.TryGetComponent<Vault>(out _))
 			return new CardInfo(CardCategory.Services, "Vault", $"Room for {Treasury.VaultRoom} more points");
 		if (prefab.TryGetComponent<Generator>(out _))
-			return new CardInfo(CardCategory.Utilities, "Backup generator", "Powers nearby buildings when the power plant is gone");
+			return new CardInfo(CardCategory.Utilities, "Backup generator", "Local backup power");
 		return prefab.TryGetComponent<EventTypeTag>(out var tag) ? OfEvent(tag._EventType, prefab.name) : Unknown(prefab.name);
 	}
 
 	static CardInfo OfBuilding(Building building) => building switch
 	{
 		Building_Normal_Residence home => OfHome(home, PlotRules.For(home)),
-		Building_Normal_Service_Bank => new CardInfo(CardCategory.Services, "Planet Bank", "Keeps your building points"),
-		Building_Normal_Service_Restaurant => new CardInfo(CardCategory.Shops, "Restaurant", "Sells food"),
-		Building_Normal_Service_Store shop => OfShop(PlotRules.SizeOf(shop), PlotRules.For(shop)),
-		Building_PublicService_Hospital => new CardInfo(CardCategory.Services, "Hospital", "Sends medics to the injured"),
-		Building_PublicService_FireDepartment => new CardInfo(CardCategory.Services, "Fire station", "Sends crews to put out fires"),
-		Building_PublicService_PoliceStation => new CardInfo(CardCategory.Services, "Police station", "Sends officers after criminals"),
-		Building_PublicService_MilitaryBase => new CardInfo(CardCategory.Services, "Military base", "Sends soldiers, tanks and jets after Blockzilla"),
+		Building_Normal_Service_Bank => new CardInfo(CardCategory.Services, "Planet Bank", "City treasury"),
+		Building_Normal_Service_Restaurant => new CardInfo(CardCategory.Shops, "Restaurant", "A local place to eat"),
+		Building_Normal_Service_Store shop => OfShop(PlotRules.SizeOf(shop)),
+		Building_PublicService_Hospital => new CardInfo(CardCategory.Services, "Hospital", "Emergency care"),
+		Building_PublicService_FireDepartment => new CardInfo(CardCategory.Services, "Fire station", "Fire and rescue"),
+		Building_PublicService_PoliceStation => new CardInfo(CardCategory.Services, "Police station", "Neighborhood patrols"),
+		Building_PublicService_MilitaryBase => new CardInfo(CardCategory.Services, "Military base", "Ground and air defense"),
 		UtilityPlant plant => new CardInfo(CardCategory.Utilities, plant.Service + " plant",
-			$"Supplies the city with {plant.Service.ToString().ToLowerInvariant()}. Needs a worker, and nobody likes to live next to it"),
+			$"City {plant.Service.ToString().ToLowerInvariant()} supply"),
 		CleanPlant plant => new CardInfo(CardCategory.Utilities, plant.Title,
-			$"Clean {plant.Service.ToString().ToLowerInvariant()} for the whole city. Turns up by itself outside god mode"),
-		Circus => new CardInfo(CardCategory.Special, "Traveling circus", "Needs a worker. Great fun for a while, then it moves on. Turns up by itself outside god mode"),
+			$"Clean {plant.Service.ToString().ToLowerInvariant()}"),
+		Circus => new CardInfo(CardCategory.Special, "Traveling circus", "A short stay under the big top"),
 		AttractionBuilding attraction => new CardInfo(CardCategory.Special, attraction.Title,
-			"Needs a worker. Special guests come for it and stay longer. Turns up by itself outside god mode"),
-		Office => new CardInfo(CardCategory.Utilities, "Office", "Jobs for many people. Bothers nobody"),
+			"A day out in the city"),
+		Office => new CardInfo(CardCategory.Utilities, "Office", "Office jobs"),
 		CleanFactory => new CardInfo(CardCategory.Utilities, "Clean factory",
-			"Makes goods for nearby shops without the smoke. Turns up by itself outside god mode"),
-		Factory => new CardInfo(CardCategory.Utilities, "Factory", "Makes goods for nearby shops, but smokes out homes"),
-		Airport => new CardInfo(CardCategory.Utilities, "Airport", "A plane to another airport"),
-		Bridge => new CardInfo(CardCategory.Utilities, "Bridge", "Vehicles cross the sea. A walkway can be added for people"),
-		Harbor => new CardInfo(CardCategory.Utilities, "Harbor", "A ship to another harbor"),
-		SubwayStation => new CardInfo(CardCategory.Utilities, "Subway station", "Trains to the other stations"),
-		BunkerEntrance => new CardInfo(CardCategory.Special, "Bunker entrance", "The way down to bunkers nearby"),
-		Building_PublicService_MissileSilo => new CardInfo(CardCategory.Special, "Missile silo", "Shoots down meteors and launches rockets"),
-		TimeMachine => new CardInfo(CardCategory.Special, "Time machine", "A time traveler lives in it during a visit. Turns up by itself outside god mode"),
-		RobotHangar => new CardInfo(CardCategory.Special, "Giant robot", "Wakes up to fight Blockzilla. Turns up by itself outside god mode"),
-		Resort => new CardInfo(CardCategory.Special, "Resort", "Skiing on a snowy mountain, bathing on a beach, a garden on grassland"),
+			"Clean manufacturing"),
+		Factory => new CardInfo(CardCategory.Utilities, "Factory", "Local manufacturing"),
+		Airport => new CardInfo(CardCategory.Utilities, "Airport", "Air travel"),
+		Bridge => new CardInfo(CardCategory.Utilities, "Bridge", "A road across the water"),
+		Harbor => new CardInfo(CardCategory.Utilities, "Harbor", "Sea travel"),
+		SubwayStation => new CardInfo(CardCategory.Utilities, "Subway station", "Underground travel"),
+		BunkerEntrance => new CardInfo(CardCategory.Special, "Bunker entrance", "Shelter access"),
+		Building_PublicService_MissileSilo => new CardInfo(CardCategory.Special, "Missile silo", "Launch facilities"),
+		TimeMachine => new CardInfo(CardCategory.Special, "Time machine", "Visitors from another age"),
+		RobotHangar => new CardInfo(CardCategory.Special, "Giant robot", "A guardian on standby"),
+		Resort => new CardInfo(CardCategory.Special, "Resort", "Mountain, beach or countryside"),
 		_ => Unknown(building.name)
 	};
 
 	static CardInfo OfHome(Building_Normal_Residence home, PlotRules rules) => new CardInfo(CardCategory.Homes, home.DisplayName,
-		$"{rules.HomeRooms} rooms\nUpgrades from {rules.Residents(BuildingSize.Small)} to {rules.Residents(BuildingSize.Large)} residents");
+		$"2 rooms · {rules.Residents(BuildingSize.Small)} {(rules.Residents(BuildingSize.Small) == 1 ? "resident" : "residents")}");
 
-	static CardInfo OfShop(PlotSize plot, PlotRules rules) => new CardInfo(CardCategory.Shops, $"{plot} shop",
-		$"{rules.ShopRooms} rooms, opens as a general store\nMakes people in range happier. {FurthestType(plot)}");
-
-	static string FurthestType(PlotSize plot) => plot switch
-	{
-		PlotSize.Wide => "Can become any kind of shop",
-		PlotSize.Medium => "Can become a market or a dealership",
-		_ => "Can become a market"
-	};
+	static CardInfo OfShop(PlotSize plot) => new CardInfo(CardCategory.Shops, $"{plot} shop",
+		"2 rooms · General store");
 
 	static CardInfo OfEvent(EventCategory type, string fallback) => type switch
 	{
-		EventCategory.Mafia => new CardInfo(CardCategory.Special, "Mafia", "Mobsters take wealth from buildings"),
-		EventCategory.Robber => new CardInfo(CardCategory.Special, "Robber", "Takes wealth from people"),
-		EventCategory.Meteor => new CardInfo(CardCategory.Special, "Meteor", "Hits the spot you drop it on"),
-		EventCategory.MeteorShower => new CardInfo(CardCategory.Special, "Meteor shower", "Many meteors at once"),
-		EventCategory.Blockzilla => new CardInfo(CardCategory.Special, "Blockzilla", "A monster that wrecks buildings"),
-		EventCategory.BlockMan => new CardInfo(CardCategory.Special, "Blockman", "A hero who fights Blockzilla. Comes to the best cities by himself outside god mode"),
+		EventCategory.Mafia => new CardInfo(CardCategory.Special, "Mafia", "Organized crime"),
+		EventCategory.Robber => new CardInfo(CardCategory.Special, "Robber", "A thief on the loose"),
+		EventCategory.Meteor => new CardInfo(CardCategory.Special, "Meteor", "A visitor from space"),
+		EventCategory.MeteorShower => new CardInfo(CardCategory.Special, "Meteor shower", "A storm of falling rocks"),
+		EventCategory.Blockzilla => new CardInfo(CardCategory.Special, "Blockzilla", "Trouble on a very large scale"),
+		EventCategory.BlockMan => new CardInfo(CardCategory.Special, "Blockman", "A local hero"),
 		_ => Unknown(fallback)
 	};
 

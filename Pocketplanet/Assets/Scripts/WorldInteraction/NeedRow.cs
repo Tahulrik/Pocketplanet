@@ -33,15 +33,10 @@ sealed class NeedRow
 			icons[i].gameObject.SetActive(i < Count);
 			if (i >= Count)
 				continue;
-			icons[i].sprite = NeedIcons.Of(needs[i].Kind, needs[i].Level);
+			NeedIcons.Show(icons[i], needs[i]);
 			icons[i].rectTransform.anchoredPosition = Vector2.right * ((i - (Count - 1) * .5f) * Step);
 		}
 	}
 
-	Image CreateIcon()
-	{
-		var icon = OverlayFactory.CreateImage(root, "Need", null, Vector2.one * IconSize, Color.white);
-		icon.raycastTarget = false;
-		return icon;
-	}
+	Image CreateIcon() => NeedIcons.Create(root, "Need", IconSize);
 }

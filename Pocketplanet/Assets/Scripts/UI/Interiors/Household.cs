@@ -124,7 +124,7 @@ internal sealed class Household
 
 	InteriorRoom ChosenRoomOf(CitizenBehaviour citizen) =>
 		house is Building_Normal_Residence home
-			? (citizen.CurrentAction as HomeVisit)?.Room ?? home.Rooms[RoomKind.LivingRoom]
+			? (citizen.CurrentAction as HomeVisit)?.Room ?? (home.Rooms.All.Count > 2 ? home.Rooms[RoomKind.LivingRoom] : home.Rooms.All[0])
 			: (citizen.CurrentAction as IRoomVisit)?.Room ?? HallOf(citizen) ?? house.Workplace.All[IsStationStaff(citizen) ? 1 : 0];
 
 	// A silo has other rooms, so its waiting travellers have to be told apart from whoever else is inside.

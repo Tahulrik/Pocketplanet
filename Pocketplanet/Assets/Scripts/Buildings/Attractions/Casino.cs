@@ -4,6 +4,6 @@ namespace Buildings
 	public sealed class Casino : GrowingAttraction
 	{
 		private protected override string WhatComesNext =>
-			Growth.Level == 1 ? "Two more floors and a bigger sign" : "Golden towers, fountains and a giant roulette wheel";
+			Growth.Level == 1 ? "Larger gaming hall" : "Golden towers, fountains and a giant roulette wheel";
 	}
 }

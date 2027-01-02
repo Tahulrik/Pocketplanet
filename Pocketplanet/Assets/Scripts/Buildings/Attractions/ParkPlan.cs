@@ -55,13 +55,19 @@ namespace Buildings
 
 		internal bool Contains(Exhibit choice) => Array.IndexOf(slots, choice) >= 0;
 
+		bool IsExhibit(Exhibit choice) => (uint)((int)choice - (int)First) < 8;
+
+		internal bool CanInstall(int slot, Exhibit choice) =>
+			slot >= 0 && slot < Count && IsExhibit(choice)
+			&& (slots[slot] == choice ? ranks[slot] < MaxRank : !Contains(choice));
+
 		internal int Price(int slot, Exhibit choice)
 		{
-			if (slot < 0 || slot >= Count || (uint)((int)choice - (int)First) >= 8 || choice == Exhibit.Coaster && Count < 4)
+			if (!CanInstall(slot, choice))
 				return 0;
 			if (slots[slot] == choice)
-				return ranks[slot] < MaxRank ? 4 * (ranks[slot] + 1) : 0;
-			return Contains(choice) ? 0 : 6;
+				return 4 * (ranks[slot] + 1);
+			return choice == Exhibit.Coaster && Count < 4 && !GodMode.Enabled ? 0 : 6;
 		}
 
 		internal void Install(int slot, Exhibit choice)
@@ -102,7 +108,7 @@ namespace Buildings
 			for (int i = 0; i < Count; i++)
 			{
 				var choice = from.Choice("exhibit" + i, Exhibit.Empty);
-				if (Price(i, choice) == 0)
+				if (!IsExhibit(choice) || Contains(choice))
 					continue;
 				slots[i] = choice;
 				ranks[i] = Math.Clamp(from.Whole("rank" + i, 1), 1, MaxRank);

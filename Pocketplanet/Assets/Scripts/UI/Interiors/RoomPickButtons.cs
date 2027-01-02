@@ -35,7 +35,7 @@ internal sealed class RoomPickButtons
 	{
 		foreach (var (pick, (button, caption)) in buttons)
 		{
-			bool isFull = pick == RoomPick.People && WorldObjects.IsCityFull;
+			bool isFull = pick == RoomPick.People && !GodMode.Enabled && WorldObjects.IsCityFull;
 			caption.text = isFull ? "More people\nThe city is full"
 				: RoomPickReport.Gain(pick, room.WorthOf(pick)) + (pick == RoomPick.People ? "\nresident" : "");
 			Enable(button, !isFull);

@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -13,20 +13,20 @@ namespace Buildings{
 		/// <summary>Plants without workers don't keep people out, or nobody would ever come to work there.</summary>
 		internal bool TakesResidents => IsOperational || Ready && Utilities != null && Utilities.LacksOnlyStaff;
 		HomeRooms rooms;
-		/// <summary>As many as fit on its plot.</summary>
+		/// <summary>Rooms stay furnished when the house shrinks.</summary>
 		public HomeRooms Rooms
 		{
 			get
 			{
 				if (rooms == null)
-					Rooms = new HomeRooms();
+					Rooms = new HomeRooms(PlotRules.For(this).RoomsFor(buildingSize));
 				return rooms;
 			}
 			internal set
 			{
 				rooms = value;
 				rooms.SetHome(this);
-				rooms.GrowTo(PlotRules.For(this).HomeRooms);
+				rooms.GrowTo(PlotRules.For(this).RoomsFor(buildingSize));
 			}
 		}
 

@@ -7,9 +7,10 @@ internal abstract partial class BuriedBuilding
 
     internal int Level { get; private set; } = 1;
     internal TimedWork Growth => growth;
-    internal bool CanGrow => Standing && growth == null && Level < LevelRules.Highest;
+    private protected virtual TimedWork Furnishing => null;
+    internal bool CanGrow => Standing && Work == null && Level < LevelRules.Highest;
     /// <summary>What goes on here now, if anything.</summary>
-    internal IWorkInProgress Work => IsUnderConstruction ? this : growth;
+    internal IWorkInProgress Work => IsUnderConstruction ? this : growth ?? Furnishing;
 
     /// <summary>What the next level brings, for the question that comes first.</summary>
     internal abstract string NextBenefit { get; }

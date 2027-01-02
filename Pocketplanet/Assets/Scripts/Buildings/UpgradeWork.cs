@@ -46,8 +46,12 @@ namespace Buildings
             if (worked < seconds)
                 AudioManager.Active?.ConstructionAt(transform.position);
             // The open interior shows the old rooms, so the result waits until the player steps out.
-            if (Progress >= 1 && HouseInterior.Observed != building)
+            if (Progress < 1)
+                return;
+            if (HouseInterior.Observed != building)
                 End(true);
+            else if (GodMode.Enabled)
+                HouseInterior.FinishUpgrade(building);
         }
 
         void End(bool completed)

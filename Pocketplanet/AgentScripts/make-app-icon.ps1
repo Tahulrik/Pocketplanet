@@ -39,8 +39,18 @@ $blend = New-Object System.Drawing.Drawing2D.ColorBlend 4; $blend.Colors=@((C '#
 $g.FillRectangle($sky,0,0,$N,$N)
 $rnd = New-Object System.Random 7
 for($i=0;$i -lt 90;$i++){ $s=$rnd.Next(3,8); $a=$rnd.Next(120,255); $g.FillRectangle((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb($a,255,255,255))),$rnd.Next(0,$N),$rnd.Next(0,430),$s,$s) }
-function Draw($path,[double]$x,[double]$y,[double]$h,[double]$rot,[double]$dim=0){
-  $im=[System.Drawing.Bitmap]::FromFile("$root\$path.png"); $w=$h*$im.Width/$im.Height
+function Draw($path,[double]$x,[double]$y,[double]$h,[double]$rot,[double]$dim=0,[string]$sprite=""){
+  $im=[System.Drawing.Bitmap]::FromFile("$root\$path.png")
+  if ($sprite) {
+    $meta=Get-Content -Raw -LiteralPath "$root\$path.png.meta"
+    $pattern="name: $sprite\s+rect:\s+serializedVersion: \d+\s+x: (\d+)\s+y: (\d+)\s+width: (\d+)\s+height: (\d+)"
+    if ($meta -notmatch $pattern) { throw "Missing sprite $sprite in $path" }
+    $rect=[Drawing.Rectangle]::new([int]$Matches[1], ($im.Height-[int]$Matches[2]-[int]$Matches[4]), [int]$Matches[3], [int]$Matches[4])
+    $sheet=$im
+    $im=$sheet.Clone($rect, $sheet.PixelFormat)
+    $sheet.Dispose()
+  }
+  $w=$h*$im.Width/$im.Height
   $st=$g.Save(); $g.TranslateTransform($x,$y); $g.RotateTransform($rot)
   $m=New-Object System.Drawing.Imaging.ColorMatrix; $k=1-$dim
   $m.Matrix00=$k;$m.Matrix11=$k;$m.Matrix22=$k;$m.Matrix40=.16*$dim;$m.Matrix41=.36*$dim;$m.Matrix42=.68*$dim
@@ -151,7 +161,7 @@ Stand 'Resources\ShopFronts\Doughnuts_Medium' 12.5 104 $r
 Stand 'Resources\Signs\Billboard\Shop' 8.2 42 $r 0 77
 Stand 'Resources\ShopSigns\Bakery' 14.5 82 $r 0 77
 Draw 'Resources\Graphics\BlockZilla\Blockzilla_02' 260 793 326 10
-Draw 'Resources\CitizenParts\Special\Blockman_001' 582 813 320 -10
+Draw 'Graphics\NonChangeable\SpecialCitizens' 562 787 311 -10 0 'Blockman_001'
 $g.Dispose()
 Save-IconLayer $foreground 'icon_01_adaptive.png'
 

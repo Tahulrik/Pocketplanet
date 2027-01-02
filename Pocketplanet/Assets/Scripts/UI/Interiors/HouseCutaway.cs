@@ -29,7 +29,7 @@ internal sealed class HouseCutaway
 		width = bounds.size.x * front.width;
 		opening = OverlayFactory.CreateRect(parent, "Rooms");
 		opening.sizeDelta = new Vector2(RoomTile.Width, RoomTile.Width * bounds.size.y * front.height / width);
-		if (plan == null)
+		if (plan == null || house is Terminal or SubwayStation)
 			WorkplaceLayout.Furnish(opening, house, Tiles, select);
 		else
 			Furnish(plan, select);

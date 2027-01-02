@@ -53,7 +53,7 @@ namespace PocketPlanet.PlayTests
 				foreach (int places in residents)
 				{
 					Assert.AreEqual(places, Get<int>(home, "MaxInhabitants"), home.name);
-					Assert.AreEqual(rooms, Get<IEnumerable>(Get<object>(home, "Rooms"), "All").Cast<object>().Count(), home.name);
+					Assert.AreEqual(Level(home) == "Small" ? 2 : rooms, Get<IEnumerable>(Get<object>(home, "Rooms"), "All").Cast<object>().Count(), home.name);
 					Assert.AreEqual(size, PlotOf(home));
 					Assert.AreEqual(plot.Start, occupant.Placement.Value.Range.Start, .0001f);
 					Assert.AreEqual(plot.Length, occupant.Placement.Value.Range.Length, .0001f);

@@ -139,9 +139,9 @@ namespace Buildings
 
 		internal bool TryUpgrade(GameHandler payer)
 		{
-			if (!CanUpgrade || payer == null || payer.gamePoints < Level.Next.Price)
+			if (!CanUpgrade || !UpgradePrice.CanPay(payer, Level.Next.Price))
 				return false;
-			payer.SpendGamePoint(Level.Next.Price);
+			UpgradePrice.Pay(payer, Level.Next.Price);
 			BeginRise();
 			return true;
 		}

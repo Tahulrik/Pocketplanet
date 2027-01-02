@@ -167,7 +167,7 @@ namespace Buildings
 		}
 
 		/// <summary>A shop of another type has the same rooms with other names and furniture, so they keep their levels and picks.</summary>
-		internal void RefitShop(ShopType type)
+		internal void RefitShop(ShopType type, int retained = 0)
 		{
 			foreach (var room in rooms)
 			{
@@ -176,7 +176,7 @@ namespace Buildings
 			}
 			var before = rooms.ToArray();
 			rooms.Clear();
-			FurnishShop(type);
+			FurnishShop(type, System.Math.Max(before.Length, retained));
 			for (int i = 0; i < before.Length; i++)
 				((ShopRoom)rooms[i]).Replace((ShopRoom)before[i]);
 		}
@@ -227,9 +227,10 @@ namespace Buildings
 			Protect(second, secondName, "Fire doors", "Sprinklers");
 		}
 
-		void FurnishShop(ShopType type)
+		void FurnishShop(ShopType type, int retained = 0)
 		{
-			int size = PlotRules.For(building).ShopRooms;
+			var plot = PlotRules.For(building);
+			int size = System.Math.Clamp(retained, plot.RoomsFor(type), plot.ShopRooms);
 			var art = SellIn(type);
 			Store("Stockroom", "Tall shelves", "Pallet racks");
 			if (size > 2)

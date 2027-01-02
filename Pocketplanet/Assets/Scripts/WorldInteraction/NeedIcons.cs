@@ -1,138 +1,53 @@
-using System.Collections.Generic;
 using Buildings;
 using UnityEngine;
+using UnityEngine.UI;
 
-/// <summary>Pixel icons for what a building depends on. Each need has its own shape, and a mark shows a shortage without relying on color.</summary>
 static class NeedIcons
 {
 	public const int Size = 17;
-	const int TileSize = 14;
-	const int GlyphSize = 10;
-	const int GlyphOffset = 2;
-	const int BadgeSize = 7;
 
-	static readonly Color Green = new Color32(102, 217, 132, 255);
-	static readonly Color Yellow = new Color32(255, 209, 74, 255);
-	static readonly Color Red = new Color32(245, 104, 88, 255);
-
-	static readonly Dictionary<(NeedKind, NeedLevel?), Sprite> sprites = new();
-
-	static readonly Dictionary<NeedKind, string[]> glyphs = new()
+	public static Image Create(Transform parent, string name, float size)
 	{
-		[NeedKind.Power] = new[]
-		{
-			".....###..",
-			"....###...",
-			"...###....",
-			"..###.....",
-			".#######..",
-			"....###...",
-			"...###....",
-			"..###.....",
-			"..##......",
-			"..#......."
-		},
-		[NeedKind.Water] = new[]
-		{
-			"....##....",
-			"....##....",
-			"...####...",
-			"...####...",
-			"..######..",
-			".########.",
-			".#.######.",
-			".#..#####.",
-			"..#..###..",
-			"...####..."
-		},
-		[NeedKind.Workers] = new[]
-		{
-			"...####...",
-			"..######..",
-			".########.",
-			"...#..#...",
-			"...####...",
-			"....##....",
-			"..######..",
-			".########.",
-			".##.##.##.",
-			".##.##.##."
-		},
-		[NeedKind.Goods] = new[]
-		{
-			"##########",
-			"#........#",
-			"##########",
-			".#......#.",
-			".#.####.#.",
-			".#......#.",
-			".#......#.",
-			".#......#.",
-			".########.",
-			".........."
-		},
-		[NeedKind.Missiles] = new[]
-		{
-			"....##....",
-			"...####...",
-			"..######..",
-			"..######..",
-			"...####...",
-			"...####...",
-			"...####...",
-			"..######..",
-			".########.",
-			".##.##.##."
-		},
-		[NeedKind.Bunker] = new[]
-		{
-			"##########",
-			"....##....",
-			"....##....",
-			"..######..",
-			"...####...",
-			"....##....",
-			"##########",
-			"#........#",
-			"#........#",
-			"##########"
-		}
-	};
+		var icon = OverlayFactory.CreateImage(parent, name, null, Vector2.one * size, Color.white);
+		icon.raycastTarget = false;
+		icon.preserveAspect = true;
+		var badge = OverlayFactory.CreateImage(icon.transform, "Status", null, Vector2.one * size * .43f, Color.white);
+		badge.raycastTarget = false;
+		badge.rectTransform.anchoredPosition = Vector2.one * size * .30f;
+		var mark = OverlayFactory.CreateText(badge.transform, "", Mathf.RoundToInt(size * .42f));
+		mark.rectTransform.sizeDelta = Vector2.one * size;
+		mark.alignment = TextAnchor.MiddleCenter;
+		mark.color = HudFrame.Ink;
+		mark.raycastTarget = false;
+		return icon;
+	}
 
-	static readonly string[] exclamation = { "..#..", "..#..", "..#..", ".....", "..#.." };
-	static readonly string[] cross = { "#...#", ".#.#.", "..#..", ".#.#.", "#...#" };
-
-	/// <summary>Without a level the icon only says which need it is.</summary>
-	public static Sprite Of(NeedKind kind, NeedLevel? level = null)
+	public static void Show(Image icon, BuildingNeed need)
 	{
-		if (!sprites.TryGetValue((kind, level), out var sprite) || sprite == null)
-			sprites[(kind, level)] = sprite = HudFrame.Draw(Size, Size, (x, y) => Pixel(glyphs[kind], level, x, y));
-		return sprite;
+		icon.sprite = BuildingIcons.Load(need.Kind switch
+		{
+			NeedKind.Workers => "Office",
+			NeedKind.Goods => "Shop",
+			NeedKind.Missiles => "Silo",
+			NeedKind.Power => "Power",
+			NeedKind.Water => "Water",
+			NeedKind.Bunker => "Bunker",
+			_ => throw new System.ArgumentOutOfRangeException(nameof(need))
+		});
+		var badge = icon.transform.GetChild(0);
+		badge.GetComponent<Image>().color = ColorOf(need.Level);
+		badge.GetChild(0).GetComponent<Text>().text = need.Level switch
+		{
+			NeedLevel.Supplied => "+",
+			NeedLevel.Short => "!",
+			_ => "×"
+		};
 	}
 
 	public static Color ColorOf(NeedLevel level) => level switch
 	{
-		NeedLevel.Supplied => Green,
-		NeedLevel.Short => Yellow,
-		_ => Red
+		NeedLevel.Supplied => new Color32(102, 217, 132, 255),
+		NeedLevel.Short => new Color32(255, 209, 74, 255),
+		_ => new Color32(245, 104, 88, 255)
 	};
-
-	static Color Pixel(string[] glyph, NeedLevel? level, int x, int y)
-	{
-		if (level is NeedLevel.Short or NeedLevel.Missing)
-		{
-			int left = x - (Size - BadgeSize), low = y - (Size - BadgeSize);
-			if (left >= 0 && low >= 0 && !IsCorner(left, low, BadgeSize))
-				return IsSet(level == NeedLevel.Short ? exclamation : cross, left - 1, low - 1) ? HudFrame.Cream : HudFrame.Ink;
-		}
-		if (x >= TileSize || y >= TileSize || IsCorner(x, y, TileSize))
-			return Color.clear;
-		bool rim = x == 0 || y == 0 || x == TileSize - 1 || y == TileSize - 1;
-		return rim || IsSet(glyph, x - GlyphOffset, y - GlyphOffset) ? HudFrame.Ink : level is { } known ? ColorOf(known) : HudFrame.Cream;
-	}
-
-	static bool IsCorner(int x, int y, int size) => (x == 0 || x == size - 1) && (y == 0 || y == size - 1);
-
-	static bool IsSet(string[] rows, int x, int y) =>
-		y >= 0 && y < rows.Length && x >= 0 && x < rows[0].Length && rows[rows.Length - 1 - y][x] == '#';
 }

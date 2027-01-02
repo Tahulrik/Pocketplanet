@@ -30,13 +30,13 @@ internal sealed class GuestSuites
         room is WorkplaceRoom { Suite: null, Benefit: RoomBenefit.Guests, IsPlanned: false };
 
     internal bool CanConvert(InteriorRoom room, GameHandler payer) => Fits(room) && !room.IsUnderConstruction
-        && resort.Ready && !resort.IsOnFire && !resort.IsUnderWork && payer.gamePoints >= GuestSuite.Price;
+        && resort.Ready && !resort.IsOnFire && !resort.IsUnderWork && UpgradePrice.CanPay(payer, GuestSuite.Price);
 
     internal bool TryConvert(InteriorRoom room, GameHandler payer)
     {
         if (!CanConvert(room, payer))
             return false;
-        payer.SpendGamePoint(GuestSuite.Price);
+        UpgradePrice.Pay(payer, GuestSuite.Price);
         Convert(room, payer, 0f);
         return true;
     }

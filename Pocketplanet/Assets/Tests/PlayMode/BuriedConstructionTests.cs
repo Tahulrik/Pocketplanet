@@ -34,6 +34,22 @@ namespace PocketPlanet.PlayTests
 			Assert.LessOrEqual(Time.time - start, 11f);
 		}
 
+		[UnityTest]
+		public IEnumerator GodMode_SkipsTradeRequirementsAndCostButKeepsTheBuildingWork()
+		{
+			yield return Build("Shop_Small", Middle(Here) + 1.5f);
+			var type = Call(GameType("Buildings.ShopType"), "Named", "Supermarket");
+			Assert.IsFalse((bool)Call(Made, "Offers", type));
+			SetGodMode(true);
+			Set(Game, "gamePoints", 0);
+			Assert.IsTrue((bool)Call(Made, "TryUpgrade", type, Game));
+			Assert.AreEqual(0, Get<int>(Game, "gamePoints"));
+			Assert.That(Get<float>(Get<object>(Made, "Work"), "SecondsLeft"), Is.InRange(5f, 10f));
+			Assert.IsFalse((bool)Call(Made, "TryUpgrade", type, Game));
+			yield return Until(() => Get<object>(Made, "Work") == null, 11);
+			Assert.AreEqual("Supermarket", Get<string>(Made, "DisplayName"));
+		}
+
 		static object At(float progress, float secondsSince) => System.Activator.CreateInstance(GameType("DigSchedule"), Members, null, new object[] { progress, secondsSince }, null);
 		static float Share(object moment, string what, int layer) => (float)Call(moment, what, layer);
 

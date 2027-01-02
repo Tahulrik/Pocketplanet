@@ -81,6 +81,13 @@ def casino():
         front.dot(x + 8, 61, RED if turn != 1 else INK)
     return front
 
+def starter_casino(draw):
+    front = draw()
+    front.rows = front.rows[:CASINO[1]-54] + front.rows[CASINO[1]-39:]
+    front.height -= 15
+    return front
+
+
 def casino_lights(step):
     """Lamps that run around the sign and along the canopy."""
     front = Front(*CASINO)
@@ -563,9 +570,13 @@ def garden_pyramid():
     double_door(front, 51, TEAL)
     for x in (22, 39, 79, 96):
         front.window(x, 28, x == 79)
-    for x in (39, 79):
-        front.window(x, 43, x == 39)
-    front.window(59, 58, True)
+    # The upper terraces are open gardens above the two indoor floors.
+    for left, y, width in ((36, 40, 21), (73, 40, 21), (51, 55, 28)):
+        front.block(left, y + 1, width, 11, LEAF_DARK)
+        for i in range(1, width - 3, 4):
+            high = 6 + (i * 5 % 6)
+            front.block(left + i, y + 2, 3, high, LEAF_LIGHT)
+            front.block(left + i, y + high, 2, 2, ROSE if i % 3 else AMBER)
     for x in (52, 74):
         front.block(x, 70, 3, 9, INK)
         front.block(x + 1, 70, 1, 9, SAND_LIGHT)
@@ -733,12 +744,12 @@ def clean_factory(storeys):
     return front
 
 
-LOOPS = (("CasinoLights", casino_lights, 3, (.5, 0)), ("TallCasinoLights", tall_casino_lights, 3, (.5, 0)), ("GrandCasinoLights", grand_casino_lights, 12, (.5, 0)),
+LOOPS = (("CasinoLights", lambda step: starter_casino(lambda: casino_lights(step)), 3, (.5, 0)), ("TallCasinoLights", tall_casino_lights, 3, (.5, 0)), ("GrandCasinoLights", grand_casino_lights, 12, (.5, 0)),
     ("CircusLights", circus_lights, 3, (.5, 0)),
     ("ZooFences", lambda _: zoo_fences(), 1, (.5, 0)), ("CoasterCar", lambda _: coaster_car(), 1, (.5, 0)),
     ("BigWheel", big_wheel, 6, (.5, .5)), ("Flag", flag, 4, (0, 0)), ("PyramidWater", pyramid_water, 4, (0, 0)),
     ("Telescope", telescope, 12, (.5, 0)), ("Stars", stars, 4, (.5, 0)))
-HOUSES = (("Casino", casino), ("Zoo", zoo), ("ThemePark", theme_park), ("Circus", circus), ("GardenPyramid", garden_pyramid), ("StarObservatory", observatory),
+HOUSES = (("Casino", lambda: starter_casino(casino)), ("Zoo", zoo), ("ThemePark", theme_park), ("Circus", circus), ("GardenPyramid", garden_pyramid), ("StarObservatory", observatory),
     ("Office", lambda: office(2)), ("OfficeTall", lambda: office(4, garden=True)),
     ("CleanFactory", lambda: clean_factory(1)), ("CleanFactoryTall", lambda: clean_factory(2)))
 LEVELS = (("Casino2", tall_casino), ("Casino3", grand_casino), ("ThemePark2", coaster_park), ("ThemePark3", loop_park), ("OfficeTallLarge", lambda: office(6, garden=True, tower=True)),

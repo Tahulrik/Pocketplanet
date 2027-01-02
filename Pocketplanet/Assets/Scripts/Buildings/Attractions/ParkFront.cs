@@ -51,9 +51,10 @@ namespace Buildings
 			}
 			if (wheel)
 				wheel.gameObject.SetActive(turning);
+			int trackLevel = Mathf.Max(2, level);
 			foreach (var track in tracks)
-				track.gameObject.SetActive(coaster && track.Level == level);
-			rails.sprite = coaster ? Resources.Load<Sprite>("Parks/Track" + level) : null;
+				track.gameObject.SetActive(coaster && track.Level == trackLevel);
+			rails.sprite = coaster ? Resources.Load<Sprite>("Parks/Track" + trackLevel) : null;
 
 			int place = turning ? 1 : 0;
 			for (int i = 0; i < plan.Featured; i++)

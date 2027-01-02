@@ -58,6 +58,6 @@ namespace Buildings
 		}
 
 		internal string DescribeRobot() => IsRobotOut ? $"Robot: {robot.Describe()}"
-			: $"Robot: {(Robot.IsReady ? "Asleep until Blockzilla comes" : "Being repaired")}\nHealth {Robot.Health:0} / {RobotRules.Health:0}";
+			: $"Robot: {(Robot.IsReady ? "On standby" : "Being repaired")}\nHealth {Robot.Health:0} / {RobotRules.Health:0}";
 	}
 }
