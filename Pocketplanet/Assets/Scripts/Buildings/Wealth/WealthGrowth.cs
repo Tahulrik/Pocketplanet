@@ -44,6 +44,14 @@ namespace Buildings
 			elapsed = 0;
 		}
 
+		/// <summary>The average right now, for the moment after opening when none is known yet.</summary>
+		internal float Measure()
+		{
+			buildings = FindObjectsByType<Building>();
+			Average = Survey();
+			return Average ?? CityScale.Start;
+		}
+
 		void Advance(float seconds)
 		{
 			buildings = FindObjectsByType<Building>();

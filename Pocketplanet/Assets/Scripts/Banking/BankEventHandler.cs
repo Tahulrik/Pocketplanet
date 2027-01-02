@@ -26,6 +26,10 @@ public sealed class BankEventHandler : MonoBehaviour
 	public bool Simulating { get; private set; }
 	public event Action DayChanged;
 
+	/// <summary>A new day settles its points before anything else may fill the vaults.</summary>
+	internal bool OwesPoints => isActiveAndEnabled && !Simulating && DayCount > 0
+		&& (loadedDate < DateTime.Today || news.HasPoints);
+
 	bool IsCityInView => isActiveAndEnabled && GameHandler.Instance != null && !CityInterior.IsOpen;
 
 	IEnumerator Start()
@@ -99,14 +103,19 @@ public sealed class BankEventHandler : MonoBehaviour
 				days.Add((replay.Points, replay.Event));
 				game.Mood.FeelBudget(replay.MoraleChange);
 			}
-		news.Add(days, DailyAward.For(replay.Morale, BuildingWorth.OfStandingCity())
-			+ DailyAward.OfInterest(Interest.On(game.gamePoints, game.Treasury.Bank))
-			+ DailyAward.OfScience(PlanetDistricts.Current?.Orbit.Stations.Laboratories ?? 0));
-		game.Income.BeginDay();
+		news.Add(days, AwardFor(game, replay.Morale, game.MeasureWealth()));
 		played = reached;
 		pointsNote = null;
 		Outcome = BudgetEffects.StatusOf(replay);
 	}
+
+	static DailyAward AwardFor(GameHandler game, int morale, float wealth) => DailyAward.For(morale, wealth)
+		+ DailyAward.OfInterest(Interest.On(game.gamePoints, game.Treasury.Bank))
+		+ DailyAward.OfScience(PlanetDistricts.Current?.Orbit.Stations.Laboratories ?? 0);
+
+	/// <summary>What a new day would bring if nothing changed. Null before the first day.</summary>
+	internal int? NextAward => Current == null || GameHandler.Instance == null ? null
+		: AwardFor(GameHandler.Instance, Current.Morale, GameHandler.Instance.CityWealth).Total;
 
 	void TellNext()
 	{

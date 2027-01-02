@@ -19,6 +19,7 @@ public sealed class CityHudLayout : MonoBehaviour
 
 	bool compact;
 	float stripHeight;
+	float pointsStripHeight;
 	public bool TrayOpen { get; private set; }
 	internal float FilterHeight { get; set; }
 	public float MaxRadiusFraction { get; private set; } = .5f;
@@ -51,6 +52,18 @@ public sealed class CityHudLayout : MonoBehaviour
 		strip.localScale = Vector3.one * StripScale;
 		strip.anchoredPosition = new Vector2(StripShift, -StripGap);
 		stripHeight = StripGap + size.y * StripScale;
+		return strip;
+	}
+
+	/// <summary>Adds room right below the point counter.</summary>
+	internal RectTransform AddPointsStrip(string title, Vector2 size)
+	{
+		var strip = OverlayFactory.CreateRect(points, title);
+		strip.anchorMin = strip.anchorMax = new Vector2(.5f, 0f);
+		strip.pivot = new Vector2(.5f, 1f);
+		strip.sizeDelta = size;
+		strip.anchoredPosition = Vector2.down * StripGap;
+		pointsStripHeight = StripGap + size.y;
 		return strip;
 	}
 
@@ -107,7 +120,7 @@ public sealed class CityHudLayout : MonoBehaviour
 
 	public bool CoversHeader(Vector2 center, float radius)
 	{
-		return compact && (Touches(status, LayerWidth, stripHeight, center, radius) || Touches(points, 0f, 0f, center, radius));
+		return compact && (Touches(status, LayerWidth, stripHeight, center, radius) || Touches(points, 0f, pointsStripHeight, center, radius));
 	}
 
 	static bool Touches(RectTransform panel, float extraLeft, float extraBelow, Vector2 center, float radius)

@@ -1,38 +1,62 @@
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Tells for a few seconds what the daily award brought.</summary>
+/// <summary>Tells for a few seconds what a new day or the time away brought. One note waits for the other.</summary>
 internal sealed class AwardToast : MonoBehaviour
 {
     const int SortingOrder = 60;
     const float HoldSeconds = 4f;
     const float FadeSeconds = .6f;
-    static readonly Vector2 Size = new(860f, 190f);
+    const float LineHeight = 56f;
+    const float Width = 860f;
+    const float Margin = 78f;
+
+    static float busyUntil;
 
     CanvasGroup group;
     float age;
 
+    // The clock of the game starts over with each play, also without a domain reload.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Forget() => busyUntil = 0f;
+
     internal static void Show(Transform parent, DailyAward award, string received)
     {
-        var canvas = OverlayFactory.CreateOverlay(parent, "Daily award", SortingOrder);
-        canvas.gameObject.AddComponent<AwardToast>().Write(award, received);
+        string bonus = BudgetEffects.Join(Part("Interest", award.Interest), Part("Laboratory", award.Science));
+        string parts = $"Daily {award.Flat}  •  Economy {award.Economy}  •  Wealth {award.Wealth}";
+        Create(parent, "Daily award", $"New day  {received}", parts, bonus);
     }
 
-    void Write(DailyAward award, string received)
+    internal static void ShowTimeAway(Transform parent, string received) =>
+        Create(parent, "Time away", "While you were away", received);
+
+    static string Part(string name, int points) => points > 0 ? $"{name} {points}" : null;
+
+    static void Create(Transform parent, string name, string title, params string[] lines)
     {
-        var panel = OverlayFactory.CreateImage(transform, "Panel", null, Size, Color.white);
+        var canvas = OverlayFactory.CreateOverlay(parent, name, SortingOrder);
+        canvas.gameObject.AddComponent<AwardToast>().Write(title, lines.Where(line => !string.IsNullOrEmpty(line)).ToArray());
+    }
+
+    void Write(string title, string[] lines)
+    {
+        float now = Time.unscaledTime;
+        age = Mathf.Min(0f, now - busyUntil);
+        busyUntil = now - age + HoldSeconds + FadeSeconds;
+        var size = new Vector2(Width, Margin + (lines.Length + 1) * LineHeight);
+        var panel = OverlayFactory.CreateImage(transform, "Panel", null, size, Color.white);
         HudFrame.Apply(panel, HudFrame.Dark, 6f);
         panel.raycastTarget = false;
         panel.rectTransform.anchorMin = panel.rectTransform.anchorMax = new Vector2(.5f, Screen.width > Screen.height ? .62f : .7f);
         group = panel.gameObject.AddComponent<CanvasGroup>();
         group.blocksRaycasts = false;
-        Line(panel.transform, $"Daily award  {received}", 46, 36f, HudFrame.Gold);
-        Line(panel.transform, $"Economy {award.Economy}  •  Buildings {award.Buildings}{Saved(award)}{Science(award)}", 34, -32f, HudFrame.Cream);
+        group.alpha = age < 0f ? 0f : 1f;
+        float top = lines.Length * LineHeight / 2f;
+        Line(panel.transform, title, 46, top, HudFrame.Gold);
+        for (int i = 0; i < lines.Length; i++)
+            Line(panel.transform, lines[i], 34, top - (i + 1) * LineHeight, HudFrame.Cream);
     }
-
-    static string Saved(DailyAward award) => award.Interest > 0 ? $"  •  Interest {award.Interest}" : "";
-
-    static string Science(DailyAward award) => award.Science > 0 ? $"  •  Laboratory {award.Science}" : "";
 
     static void Line(Transform panel, string text, int size, float height, Color color)
     {
@@ -44,7 +68,7 @@ internal sealed class AwardToast : MonoBehaviour
     void Update()
     {
         age += Time.unscaledDeltaTime;
-        group.alpha = Mathf.Clamp01(1f - (age - HoldSeconds) / FadeSeconds);
+        group.alpha = age < 0f ? 0f : Mathf.Clamp01(1f - (age - HoldSeconds) / FadeSeconds);
         if (age > HoldSeconds + FadeSeconds)
             Destroy(gameObject);
     }

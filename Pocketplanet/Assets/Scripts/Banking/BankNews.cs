@@ -11,10 +11,11 @@ internal sealed class BankNews
 	int points;
 	DailyAward award;
 
-	public bool IsEmpty => points == 0 && !HasAward && events.Count == 0;
+	public bool IsEmpty => !HasPoints && events.Count == 0;
 	/// <summary>Losses come before the award, so they can't eat it, and gains after it, so they can't fill the vaults first.</summary>
 	public bool IsAwardNext => HasAward && points >= 0;
 	public bool HasAward => award.Total > 0;
+	public bool HasPoints => points != 0 || HasAward;
 
 	/// <summary>Every day counts, but only the newest attack happens, so nobody returns to a ruined city.
 	/// The last day is today, and its award takes the place of its points.</summary>
