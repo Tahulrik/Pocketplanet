@@ -8,9 +8,12 @@ internal static class CancelInput
 
 	internal static bool TryUse()
 	{
-		if (usedFrame == Time.frameCount || !Input.GetMouseButtonDown(RightButton) && !Input.GetKeyDown(KeyCode.Escape))
+		if (usedFrame == Time.frameCount || !IsRightClick && !Input.GetKeyDown(KeyCode.Escape))
 			return false;
 		usedFrame = Time.frameCount;
 		return true;
 	}
+
+	// A second finger on the glass arrives as the right button too.
+	static bool IsRightClick => Input.touchCount == 0 && Input.GetMouseButtonDown(RightButton);
 }

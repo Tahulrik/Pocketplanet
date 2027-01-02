@@ -22,9 +22,7 @@ static class NeedIcons
 		return icon;
 	}
 
-	public static void Show(Image icon, BuildingNeed need)
-	{
-		icon.sprite = BuildingIcons.Load(need.Kind switch
+	public static void Show(Image icon, BuildingNeed need) => Show(icon, need.Kind switch
 		{
 			NeedKind.Workers => "Office",
 			NeedKind.Goods => "Shop",
@@ -33,10 +31,14 @@ static class NeedIcons
 			NeedKind.Water => "Water",
 			NeedKind.Bunker => "Bunker",
 			_ => throw new System.ArgumentOutOfRangeException(nameof(need))
-		});
+		}, need.Level);
+
+	public static void Show(Image icon, string sign, NeedLevel level)
+	{
+		icon.sprite = BuildingIcons.Load(sign);
 		var badge = icon.transform.GetChild(0);
-		badge.GetComponent<Image>().color = ColorOf(need.Level);
-		badge.GetChild(0).GetComponent<Text>().text = need.Level switch
+		badge.GetComponent<Image>().color = ColorOf(level);
+		badge.GetChild(0).GetComponent<Text>().text = level switch
 		{
 			NeedLevel.Supplied => "+",
 			NeedLevel.Short => "!",

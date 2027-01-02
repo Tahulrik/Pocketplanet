@@ -27,7 +27,8 @@ namespace Saving
 				new BankDayPart(),
 				new ResidentsPart(game),
 				new HeroPart(game),
-				new GuestsPart(game)
+				new GuestsPart(game),
+				new TipsPart(game)
 			};
 		}
 

@@ -17,6 +17,8 @@ public class BuildRowSwipeInput : MonoBehaviour
 
 	public static bool IsSwiping { get; private set; }
 
+	internal static event System.Action Swiped;
+
 	void Awake()
 	{
 		selection = GetComponent<BuildRowSelection>();
@@ -46,5 +48,7 @@ public class BuildRowSwipeInput : MonoBehaviour
 			selection.PushBack();
 		else if (direction < 0)
 			selection.PushForward();
+		if (direction != 0)
+			Swiped?.Invoke();
 	}
 }

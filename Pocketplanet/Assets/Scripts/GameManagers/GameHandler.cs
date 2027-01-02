@@ -76,6 +76,8 @@ public class GameHandler : MonoBehaviour{
 		gameObject.AddComponent<HeroArrival>();
 		gameObject.AddComponent<AirAccidents>();
 		gameObject.AddComponent<FireworkNights>();
+		gameObject.AddComponent<FirstTips>();
+		gameObject.AddComponent<TipWatch>();
 		gameObject.AddComponent<DebugMenu>();
 		gameObject.AddComponent<CityVitals>();
 		gameObject.AddComponent<PointsForecast>();
