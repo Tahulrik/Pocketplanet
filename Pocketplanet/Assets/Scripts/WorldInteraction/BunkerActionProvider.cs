@@ -63,8 +63,8 @@ sealed class BunkerActionProvider : IContextActionProvider
 		}
 	}
 
-	static ContextAction Alarm(PlanetDistricts city, Bunker bunker) => city.Emergency.Active
-		? new ContextAction("All clear", _ => city.Emergency.AllClear(), closesMenu: false, icon: DistrictArt.Tile(12))
+	static ContextAction Alarm(PlanetDistricts city, Bunker bunker) => city.Emergency.CanClear
+		? new ContextAction(city.Emergency.Outbreak ? "End drill" : "All clear", _ => city.Emergency.AllClear(), closesMenu: false, icon: DistrictArt.Tile(12))
 		: new ContextAction("Shelter", _ => city.Emergency.CallDrill(bunker), city.Entrances.HasEntrance(bunker) ? null : "No entrance",
 			closesMenu: false, icon: DistrictArt.Tile(12), availableWhen: () => city.Entrances.HasEntrance(bunker));
 

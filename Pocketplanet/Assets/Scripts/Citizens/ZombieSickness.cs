@@ -20,8 +20,11 @@ namespace Citizens
         float Interval => severe ? 15 : 45;
         int Limit => severe ? 16 : 6;
         internal static int Count => cases.Count;
-        internal bool OnFoot => patient != null && !patient.inBuilding && !patient.Travel.Riding
-            && patient.stats.CurrentStatus is Status.Alive or Status.Injured && !patient.isStunned;
+        // A brief stun stops a bite, but only subduing the last walker makes the streets safe.
+        internal static bool OutbreakActive => cases.Exists(infection => infection.Loose);
+        bool Loose => patient != null && !patient.inBuilding && !patient.Travel.Riding
+            && patient.stats.CurrentStatus is Status.Alive or Status.Injured;
+        internal bool OnFoot => Loose && !patient.isStunned;
 
         ZombieSickness(Citizen_Civilian person, bool severe)
         {

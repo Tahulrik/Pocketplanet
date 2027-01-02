@@ -7,7 +7,7 @@ internal sealed partial class Bunker : BuriedBuilding
     const int MaxLevel = 2;
     internal const int Price = 2;
     public override int ActionState => PlanetDistricts.Current is not { } city ? 0 : HashCode.Combine(Standing, Health < MaxHealth,
-        Bunks, Stores, city.Emergency.Active, HashCode.Combine(city.Entrances.HasEntrance(this), city.Network.Shelters.Count, city.Network.Passages.Count, Level, CanGrow));
+        Bunks, Stores, city.Emergency.CanClear, city.Emergency.Outbreak, HashCode.Combine(city.Entrances.HasEntrance(this), city.Network.Shelters.Count, city.Network.Passages.Count, Level, CanGrow));
     protected override float BuildSeconds => WorkTimes.Bunker;
     internal int Bunks { get; private set; }
     internal int Stores { get; private set; }
