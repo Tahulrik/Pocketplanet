@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -112,6 +113,7 @@ namespace PocketPlanet.PlayTests
             if (!TryGetGiant(shop, out var donut))
                 Assert.Ignore("This checkout has the old shop artwork.");
             var first = donut.transform.localRotation;
+            float fitted = FittedScale(donut);
             float rocked = 0f;
             for (float end = Time.time + 1.5f; Time.time < end;)
             {
@@ -123,7 +125,7 @@ namespace PocketPlanet.PlayTests
             donut.sharedMaterial = new Material(donut.sharedMaterial);
             yield return null;
             Assert.AreEqual(Quaternion.identity, donut.transform.localRotation);
-            Assert.AreEqual(Vector3.one, donut.transform.localScale);
+            Assert.AreEqual(Vector3.one * fitted, donut.transform.localScale);
             Object.Destroy(shop);
         }
 
@@ -132,6 +134,12 @@ namespace PocketPlanet.PlayTests
             var sign = shop.transform.Find("Graphics/Building/Shop sign");
             giant = sign != null ? sign.GetComponent<SpriteRenderer>() : null;
             return giant != null;
+        }
+
+        static float FittedScale(SpriteRenderer giant)
+        {
+            var wobble = giant.GetComponent("SignWobble");
+            return (float)wobble.GetType().GetField("fit", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(wobble);
         }
 
         static IEnumerator LoadCity() => Wait(TestTown.Load());

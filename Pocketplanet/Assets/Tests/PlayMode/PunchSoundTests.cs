@@ -14,7 +14,7 @@ namespace PocketPlanet.PlayTests
         {
             yield return TestTown.Load();
             yield return null;
-            var strike = GameObject.Find("AudioManager").GetComponents<AudioSource>().Single(s => s.clip.name == "Strike");
+            var swing = GameObject.Find("AudioManager").GetComponents<AudioSource>().Single(s => s.clip.name == "Swipe");
             var opponent = new GameObject("Opponent").transform;
             var body = new GameObject("Hero").transform;
             body.position = Vector3.right;
@@ -25,23 +25,23 @@ namespace PocketPlanet.PlayTests
 
             body.position = Vector3.right * .2f;
             yield return null;
-            Assert.IsFalse(strike.isPlaying);
+            Assert.IsFalse(swing.isPlaying);
 
             foreach (var side in new[] { Vector3.left, Vector3.right })
             {
-                strike.Stop();
+                swing.Stop();
                 yield return new WaitForSecondsRealtime(.05f);
                 body.position = side;
                 yield return null;
-                Assert.IsTrue(strike.isPlaying);
+                Assert.IsTrue(swing.isPlaying);
             }
 
-            strike.Stop();
+            swing.Stop();
             Call("End");
             yield return new WaitForSecondsRealtime(.05f);
             body.position = Vector3.left;
             yield return null;
-            Assert.IsFalse(strike.isPlaying);
+            Assert.IsFalse(swing.isPlaying);
         }
     }
 }

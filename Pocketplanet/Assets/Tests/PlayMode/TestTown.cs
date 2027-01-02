@@ -14,8 +14,13 @@ namespace PocketPlanet.PlayTests
 		public static AsyncOperation Load(string level = StartingTown)
 		{
 			Type.GetType("TestLevels.TestLevel, Assembly-CSharp", true).GetMethod("Choose").Invoke(null, new object[] { level });
+			ForgetFires();
 			return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Main.unity", new LoadSceneParameters(LoadSceneMode.Single));
 		}
+
+		// The list of fires outlives the scene, so one test's fire would sound the alarm in the next.
+		static void ForgetFires() =>
+			((System.Collections.IList)Type.GetType("WorldObjects, Assembly-CSharp", true).GetField("BuildingsOnFire").GetValue(null)).Clear();
 
 		public static AsyncOperation LoadNewGame() => Load("New Game");
 

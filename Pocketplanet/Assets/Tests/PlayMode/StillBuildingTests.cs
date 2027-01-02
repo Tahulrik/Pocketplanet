@@ -8,7 +8,8 @@ using UnityEngine.TestTools;
 
 namespace PocketPlanet.PlayTests
 {
-	/// <summary>Buildings never bob, bounce, stretch or breathe. Ulrik asked for that more than once.</summary>
+	/// <summary>Buildings never bob, bounce, stretch or breathe. Ulrik asked for that more than once.
+	/// He decided that only the alien ship keeps hovering, because it is a special building.</summary>
 	public class StillBuildingTests : TownTest
 	{
 		const float Seconds = 3f;
@@ -58,7 +59,8 @@ namespace PocketPlanet.PlayTests
 			yield return new WaitForSeconds(2f);
 		}
 
-		static Component[] Buildings() => Object.FindObjectsByType(GameType("Buildings.Building")).Cast<Component>().ToArray();
+		static Component[] Buildings() => Object.FindObjectsByType(GameType("Buildings.Building")).Cast<Component>()
+			.Where(building => building.GetType() != GameType("Buildings.AlienShip")).ToArray();
 
 		static IEnumerator StaysStill(Component[] buildings, string when, float seconds = Seconds)
 		{

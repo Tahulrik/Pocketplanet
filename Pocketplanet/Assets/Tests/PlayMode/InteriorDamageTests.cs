@@ -67,6 +67,9 @@ namespace PocketPlanet.PlayTests
             {
                 if (prefab.GetComponent(Game("Buildings.Building")) == null || prefab.GetComponent("Resort") != null || prefab.GetComponent("SubwayStation") != null || prefab.GetComponent("Terminal") != null || prefab.GetComponent("BunkerEntrance") != null || prefab.GetComponent("Bridge") != null || prefab.GetComponent("TimeMachine") != null)
                     continue;
+                // Block Luthor's lair has no rooms yet.
+                if (prefab.GetComponent("VillainLair") != null)
+                    continue;
                 var placed = Object.Instantiate(prefab);
                 yield return null;
                 var building = placed.GetComponent(Game("Buildings.Building"));

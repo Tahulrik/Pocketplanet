@@ -46,7 +46,9 @@ namespace PocketPlanet.PlayTests
             Assert.Greater(source.volume, 0);
             Assert.IsNotNull(StartEvent("HideoutCleared"));
             Assert.AreEqual("JingleCriminalDen", source.clip.name);
-            yield return new WaitForSecondsRealtime(source.clip.length + .1f);
+            // A rainbow may bring its own jingle right after this one.
+            for (float end = Time.unscaledTime + source.clip.length + .1f; Time.unscaledTime < end && source.clip.name != "JingleHideoutCleared";)
+                yield return null;
             Assert.AreEqual("JingleHideoutCleared", source.clip.name);
         }
 
@@ -175,6 +177,10 @@ namespace PocketPlanet.PlayTests
             rig.GetType().GetMethod("FocusOn", new[] { typeof(Vector2) }).Invoke(rig,
                 new object[] { Frame.ToWorld(new PlanetCoord(arc + .45f, -.6f)) });
             yield return new WaitForSecondsRealtime(3);
+            // The coins of the daily award go before the sound of a selection.
+            var bank = Object.FindAnyObjectByType(GameType("BankEventHandler"));
+            yield return Until(() => Get<int>(bank, "DayNumber") > 0 && !Get<bool>(Get<object>(bank, "news"), "HasAward"), 60);
+            yield return new WaitForSecondsRealtime(.5f);
             var selection = Get<Selection>(Object.FindAnyObjectByType(GameType("WorldTapSelector")), "Selection");
             var accents = Get<object>(Get<object>(Manager, "City"), "accents");
             var feedback = Get<AudioSource>(accents, "feedback");

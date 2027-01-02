@@ -118,7 +118,8 @@ namespace PocketPlanet.PlayTests
             facade.GetComponent("FrontDoor") is { } door ? Value<float>(door, "openness") : 0f;
 
         static Type Game(string name) => Type.GetType(name + ", Assembly-CSharp", true);
-        static void Call(object target, string method, object argument) => target.GetType().GetMethod(method, Any).Invoke(target, new[] { argument });
+        static void Call(object target, string method, object argument) =>
+            target.GetType().GetMethods(Any).First(one => one.Name == method && one.GetParameters().Length == 1).Invoke(target, new[] { argument });
         static T Value<T>(object target, string field) => (T)target.GetType().GetField(field, Any).GetValue(target);
     }
 }

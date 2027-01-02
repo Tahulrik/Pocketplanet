@@ -169,7 +169,7 @@ namespace PocketPlanet.PlayTests
 		}
 
 		protected static object Make(string type, params object[] arguments) =>
-			Activator.CreateInstance(GameType(type), Members, null, arguments, null);
+			Activator.CreateInstance(GameType(type), Members & ~BindingFlags.Static, null, arguments, null);
 
 		protected static object ActionOf(Component person) => Get<object>(person, "CurrentAction");
 		protected static Component Stats(Component person) => Get<Component>(person, "stats");
