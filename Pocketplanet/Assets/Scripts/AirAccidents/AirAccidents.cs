@@ -53,7 +53,11 @@ internal sealed class AirAccidents : MonoBehaviour
         if (clouds == null)
             clouds = FindAnyObjectByType<CloudSky>();
         if (clouds != null)
+        {
             storm = Thunderstorm.Gather(clouds, Frame, arc);
+            if (storm != null)
+                EventJingles.Play(Jingle.Storm);
+        }
     }
 
     static Building AnyBuilding()
@@ -68,6 +72,9 @@ internal sealed class AirAccidents : MonoBehaviour
         foreach (var plane in AirTraffic.Airliners)
             if (plane.SecondsLeft >= BirdStrike.ShortestFlight)
                 inFlight.Add(plane);
-        return inFlight.Count > 0 && BirdStrike.Send(inFlight[Random.Range(0, inFlight.Count)], Frame) != null;
+        if (inFlight.Count == 0 || BirdStrike.Send(inFlight[Random.Range(0, inFlight.Count)], Frame) == null)
+            return false;
+        EventJingles.Play(Jingle.Birds);
+        return true;
     }
 }

@@ -58,29 +58,34 @@ internal static class BudgetEffects
 		switch (effect)
 		{
 			case BudgetEvent.Grant:
-				return game.HasRoomForPoints && !game.UnlimitedFunds ? $"City grant  {GivePoints(game, 1)}" : null;
+				return game.HasRoomForPoints && !game.UnlimitedFunds
+					? EventJingles.OnSuccess(Jingle.Grant, $"City grant  {GivePoints(game, 1)}") : null;
 			case BudgetEvent.Fee:
-				return game.gamePoints > 0 && !game.UnlimitedFunds ? $"City fee  {GivePoints(game, -1)}" : null;
+				return game.gamePoints > 0 && !game.UnlimitedFunds
+					? EventJingles.OnSuccess(Jingle.Fee, $"City fee  {GivePoints(game, -1)}") : null;
 			case BudgetEvent.WealthGain:
-				return WealthEvents.RaiseOne();
+				return EventJingles.OnSuccess(Jingle.WealthGain, WealthEvents.RaiseOne());
 			case BudgetEvent.WealthLoss:
-				return WealthEvents.LowerShare(0);
+				return EventJingles.OnSuccess(Jingle.WealthLoss, WealthEvents.LowerShare(0));
 			case BudgetEvent.Festival:
 				return game.GetComponent<FireworkNights>().TryCelebrate() ? "City festival" : null;
 			case BudgetEvent.CleanPlant:
 				return BuildingArrival.TryArrive(ArrivalGroup.CleanPlants) ? "Clean utility grant" : null;
 			case BudgetEvent.ShopUpgrade:
 			case BudgetEvent.NeededShop:
-				return BuildingEvents.Promote(game.Finances.Services, effect == BudgetEvent.NeededShop);
+				bool needed = effect == BudgetEvent.NeededShop;
+				return EventJingles.OnSuccess(needed ? Jingle.NeededShop : Jingle.ShopUpgrade,
+					BuildingEvents.Promote(game.Finances.Services, needed));
 			case BudgetEvent.Demotion:
-				return BuildingEvents.Demote(game);
+				return EventJingles.OnSuccess(Jingle.Demotion, BuildingEvents.Demote(game));
 			case BudgetEvent.Abandonment:
-				return BuildingEvents.Abandon();
+				return EventJingles.OnSuccess(Jingle.Abandonment, BuildingEvents.Abandon());
 			case BudgetEvent.Home:
 				if (planet == null || game.ConstructionHandler == null || game.SmallHouses.Length == 0)
 					return null;
 				var prefab = game.SmallHouses[Random.Range(0, game.SmallHouses.Length)];
-				return game.ConstructionHandler.TryBuildAtRandom(prefab) ? "New home started" : null;
+				return game.ConstructionHandler.TryBuildAtRandom(prefab)
+					? EventJingles.OnSuccess(Jingle.Home, "New home started") : null;
 			case BudgetEvent.CriminalDen:
 			case BudgetEvent.FamilyHideout:
 				return CriminalHideout.Appear(effect == BudgetEvent.FamilyHideout);

@@ -56,7 +56,10 @@ internal sealed class BuildingArrival : MonoBehaviour
     internal static bool TryArrive(ArrivalGroup group)
     {
         var missing = Missing(group);
-        return missing.Count > 0 && TryRaise(missing[Random.Range(0, missing.Count)]);
+        if (missing.Count == 0 || !TryRaise(missing[Random.Range(0, missing.Count)]))
+            return false;
+        EventJingles.Play(group.Sound);
+        return true;
     }
 
     static bool TryRaise(Arrival arrival)

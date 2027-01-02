@@ -57,6 +57,7 @@ internal sealed class FireworkNights : MonoBehaviour
         if (show != null)
             Destroy(show.gameObject);
         show = FireworkShow.Begin(Frame, arc, goesWrong);
+        EventJingles.Play(goesWrong ? Jingle.BadFireworks : Jingle.Festival);
     }
 
     Building BuildingInTheDark()

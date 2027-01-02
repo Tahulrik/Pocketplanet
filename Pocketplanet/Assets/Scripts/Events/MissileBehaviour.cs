@@ -162,6 +162,7 @@ public class MissileBehaviour : MonoBehaviour {
 		Aim(target);
 		body.enabled = true;
 		AudioManager.Active?.At(Cue.Launch, transform.position, .49f);
+		EventJingles.Play(Jingle.Missile);
 
 		while (!course.IsHoming)
 		{

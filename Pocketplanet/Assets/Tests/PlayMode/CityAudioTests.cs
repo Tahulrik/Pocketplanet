@@ -16,6 +16,74 @@ namespace PocketPlanet.PlayTests
         static bool Audible(string name) => Manager.GetComponents<AudioSource>()
             .Any(s => s.clip && s.clip.name == name && s.loop && s.volume > 0);
 
+        [Test]
+        public void EveryDailyEventAndJingleHasAnImportedClip()
+        {
+            var cues = System.Enum.GetNames(GameType("Jingle"));
+            foreach (string kind in System.Enum.GetNames(GameType("BudgetEvent")).Where(name => name != "None"))
+                CollectionAssert.Contains(cues, kind);
+            foreach (var cue in cues)
+            {
+                var clip = Resources.Load<AudioClip>("Audio/Events/Jingle" + cue);
+                Assert.IsTrue(clip != null && clip.length > .1f && clip.length < 3f, cue);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator TheDenAndItsClearanceHaveGlobalCuesOnlyOnSuccess()
+        {
+            var jingles = Get<object>(Manager, "jingles");
+            Call(jingles, "Stop");
+            var source = Get<AudioSource>(jingles, "source");
+            object StartEvent(string kind) => Call(GameType("BudgetEffects"), "TryStart",
+                System.Enum.Parse(GameType("BudgetEvent"), kind), Game);
+            Assert.IsNull(StartEvent("HideoutCleared"));
+            Assert.Zero(source.volume);
+            Assert.IsNotNull(StartEvent("CriminalDen"));
+            Assert.AreEqual("JingleCriminalDen", source.clip.name);
+            Assert.Zero(source.spatialBlend);
+            Assert.Zero(source.panStereo);
+            Assert.Greater(source.volume, 0);
+            Assert.IsNotNull(StartEvent("HideoutCleared"));
+            Assert.AreEqual("JingleCriminalDen", source.clip.name);
+            yield return new WaitForSecondsRealtime(source.clip.length + .1f);
+            Assert.AreEqual("JingleHideoutCleared", source.clip.name);
+        }
+
+        [UnityTest]
+        public IEnumerator RepeatedShowsDoNotDelayTheNextIncident()
+        {
+            var jingles = Get<object>(Manager, "jingles");
+            Call(jingles, "Stop");
+            var source = Get<AudioSource>(jingles, "source");
+            var rainbow = System.Enum.Parse(GameType("Jingle"), "Rainbow");
+            for (int i = 0; i < 10; i++)
+                Call(Manager, "Notify", rainbow);
+            Call(Manager, "Notify", System.Enum.Parse(GameType("Jingle"), "Storm"));
+            Assert.AreEqual(1, Get<int>(Get<object>(jingles, "pending"), "Count"));
+            yield return new WaitForSecondsRealtime(source.clip.length + .1f);
+            Assert.AreEqual("JingleStorm", source.clip.name);
+        }
+
+        [UnityTest]
+        public IEnumerator APreventedRobberyPlaysThePreventionCueAndMuteSuppressesJingles()
+        {
+            yield return Until(() => People("Citizen_Civilian").Length > 0, 60);
+            var jingles = Get<object>(Manager, "jingles");
+            Call(jingles, "Stop");
+            var source = Get<AudioSource>(jingles, "source");
+            Call(Get<object>(GameType("CityGuests"), "Current"), "LearnPlan");
+            var kind = System.Enum.Parse(GameType("BudgetEvent"), "Robber");
+            Assert.AreEqual("Attack called off", Call(GameType("BudgetEffects"), "TryStart", kind, Game));
+            Assert.AreEqual("JingleFoiled", source.clip.name);
+            Assert.AreEqual(0, Get<int>(Get<object>(jingles, "pending"), "Count"));
+            Call(jingles, "Stop");
+            Set(Manager, "effectsVolume", 0f);
+            Assert.AreEqual("Robber arrived", Call(GameType("BudgetEffects"), "TryStart", kind, Game));
+            Assert.Zero(source.volume);
+            Assert.AreEqual(0, Get<int>(Get<object>(jingles, "pending"), "Count"));
+        }
+
         [UnityTest]
         public IEnumerator ADisasterInterruptsTheLocalFireBell()
         {

@@ -121,6 +121,7 @@ namespace Buildings
                 lifted.Root.position = impact;
                 lifted.Show(true);
                 Rehousing.Abduct(person);
+                EventJingles.Play(Jingle.Raid);
                 glow = 1f;
                 ArrivalNotice.Show(ship, "A resident was abducted", "The UFO took them from the city");
                 CityAudio.Current?.At(CityCue.Evacuate, impact, .24f, 1f);

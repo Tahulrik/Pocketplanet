@@ -74,6 +74,7 @@ internal static class GuestArrival
     internal static Citizen_Guest Receive(GuestProfile profile, GuestSuite suite)
     {
         var guest = Bring(profile, suite);
+        EventJingles.Play(profile.IsBad ? Jingle.Trouble : Jingle.Guest);
         string verb = suite.Guests.Count > 1 ? "are" : "is";
         ArrivalNotice.Show(guest, $"{suite.Describe()} {verb} visiting", profile.Detail);
         return guest;

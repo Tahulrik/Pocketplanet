@@ -61,6 +61,7 @@ internal sealed class CityGuests : MonoBehaviour
         if (FoiledAttacks == 0)
             return false;
         FoiledAttacks--;
+        EventJingles.Play(Jingle.Foiled);
         ArrivalNotice.Show(this, "An attack was called off", "Everybody knew the plan already");
         return true;
     }

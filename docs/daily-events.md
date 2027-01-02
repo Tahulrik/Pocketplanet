@@ -61,6 +61,29 @@ Open the building’s **Info** to find the room. There are two ways to stop recr
 
 Police can arrest protected offenders. At release, each active recruiting site still protects its own role, even after a move or job change. An arriving criminal gets protection from a matching hideout at their base. Once protection ends, serving a sentence removes the corresponding role from a resident or sends an arriving criminal away. An interrupted sentence never reforms anyone.
 
+## Event jingles
+
+A successful event plays a short, centered jingle at the effects volume, even across the planet, underground or in orbit. The music softens briefly. A shower gets one jingle while the existing siren follows the incoming meteors. The same sound playing or waiting in the queue covers repeated triggers during a burst. Different alerts take turns, with overlapping tails when several arrive together.
+
+An event plays its jingle when it takes effect, including a building granted in reserve. Failed draws and loading a save stay silent. A foiled attack plays the prevention cue. The robbery and extortion cues announce the arrival of the offender. Their later actions keep the local scene sounds.
+
+| Family | Related events | What to listen for |
+| --- | --- | --- |
+| Money | Grant and fee, wealth gain and loss | Three notes rise on a gain and fall on a loss. Grants and fees use the brighter bells |
+| Construction | Shop upgrade, targeted shop, home, clean plant and clean factory | A rising leap on wooden keys. Bigger grants add a ringing answer |
+| Decline | Demotion, abandonment and a broken bridge | A falling version of the construction theme with a lower ending for a closure |
+| Robbery | Robber, criminal den | Two close notes, a hop up and a drop. The den shifts lower and adds two bass notes |
+| Extortion | Mafia, family hideout | A slower upward sneak and a downward turn. The hideout adds a low brass ending |
+| Relief | Hideout cleared, attack foiled and UFO driven off | The robbery opening resolves upward into a bell |
+| Sky | Meteor, meteor shower, storm, birds, space debris and solar flare | A small rise and a sharp fall. Showers and flares have an extra echo |
+| Celebrations | Festival, bad fireworks, attraction and circus | A bouncing opening with a falling ending for dangerous fireworks |
+| Street | Zombie, severe outbreak and werewolf | A falling leap and a half-step back. The outbreak descends again |
+| Visitors | Guests, troublesome guests, time traveler, friendly aliens and UFO raids | A high answering chime for friendly arrivals and a lower reply for trouble |
+| Heroes and emergencies | Hero, robot, villain, monster, fire and missile | Short brass and wood calls. Heroes rise, threats fall and fire alternates between two notes |
+| Rainbow | Rainbow | An ascending bell run |
+
+The [jingle player](../Pocketplanet/Assets/Scripts/Audio/EventJingles.cs) uses [short mono clips](../Pocketplanet/Assets/Resources/Audio/Events). Daily clips use the name of the corresponding `BudgetEvent` with the prefix `Jingle`.
+
 ## Other events
 
 The separate [happiness events](blockman.md) work in both modes. Entering happiness of 80 or higher can bring heroes or a giant robot hangar. Entering −80 or lower can bring Block Luthor’s lair or Blockzilla. These draws have no savings or wealth requirement.

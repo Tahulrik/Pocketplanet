@@ -32,6 +32,7 @@ public class MeteorHandler : MonoBehaviour {
 	public void SpawnMeteor(Vector2 position)
 	{
 		LaunchMeteor(position);
+		EventJingles.Play(Jingle.Meteor);
 	}
 
 	void LaunchMeteor(Vector2 position)
@@ -65,6 +66,7 @@ public class MeteorHandler : MonoBehaviour {
 	public void MeteorShower(Vector2 position)
 	{
 		StartCoroutine(WaitForNextMeteor(position));
+		EventJingles.Play(Jingle.Shower);
 	}
 
 	IEnumerator WaitForNextMeteor(Vector2 position)
