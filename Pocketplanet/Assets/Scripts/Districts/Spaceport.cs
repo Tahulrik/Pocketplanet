@@ -57,19 +57,18 @@ internal sealed class Spaceport
 
     internal IReadOnlyList<SpaceTrip> Passengers => passengers;
 
-    /// <summary>Crew only board for their own station. Visitors leave a seat to everyone who waits up there for a way home.</summary>
+    /// <summary>Nobody boards before the plane knows its station. Crew only board for their own. Visitors leave a seat to everyone
+    /// who waits up there for a way home.</summary>
     internal bool HasSeatFor(BoardPlane booking)
     {
-        if (closed || stage != Stage.Home || seated.Count >= Seats)
+        if (closed || stage != Stage.Home || berth == null || seated.Count >= Seats)
             return false;
         if (booking.Job != null)
-            return berth != null && silo.StationOf(booking.Job) == station;
-        return berth == null || station.Welcomes && seated.Count + station.Cabin.Waiting(silo) < Seats;
+            return silo.StationOf(booking.Job) == station;
+        return station.Welcomes && seated.Count + station.Cabin.Waiting(silo) < Seats;
     }
 
-    /// <summary>For two planes on their pads. The one that has a wing goes first.</summary>
-    internal bool LeavesBefore(Spaceport other) =>
-        berth != null == (other.berth != null) ? clock > other.clock : berth != null;
+    internal bool LeavesBefore(Spaceport other) => clock > other.clock;
 
     internal void Board(BoardPlane booking) => seated.Add(booking);
 
@@ -151,7 +150,14 @@ internal sealed class Spaceport
         }
         if (!lounge.CanFly || silo.IsUnderRepair)
             return;
-        berth ??= ReserveBerth();
+        bool overdue = clock >= PadSeconds;
+        if (berth == null)
+        {
+            berth = ReserveBerth();
+            // A plane that waited for a wing takes its passengers aboard first.
+            if (overdue)
+                return;
+        }
         clock = Mathf.Min(PadSeconds, clock + seconds);
         if (berth != null && clock >= PadSeconds)
             Depart();

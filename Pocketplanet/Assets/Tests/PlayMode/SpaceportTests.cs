@@ -116,6 +116,8 @@ namespace PocketPlanet.PlayTests
 			ReachStation();
 			ReturnHome();
 			Tick(.01f);
+			Assert.AreEqual(places, Waiting, "The plane finds its wing first");
+			Tick(.01f);
 			Assert.AreEqual(places - 4, Waiting);
 			Assert.AreEqual(4, Helmets);
 		}
@@ -167,6 +169,7 @@ namespace PocketPlanet.PlayTests
 			Tick(LongestFlight);
 			Tick(40.1f);
 			Tick(LongestFlight);
+			Tick(.01f);
 			StringAssert.Contains("flying up", Of(1), "It was ready, so it leaves as soon as the wing is free");
 			Tick(.01f);
 			StringAssert.Contains("waits for a free wing", Of(0));

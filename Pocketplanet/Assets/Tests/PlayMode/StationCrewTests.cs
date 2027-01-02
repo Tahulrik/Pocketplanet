@@ -52,11 +52,16 @@ namespace PocketPlanet.PlayTests
 			return Worker(Posts[post]);
 		}
 
-		IEnumerator FlyUp(object job, Component person)
+		IEnumerator WaitInside(object job, Component person)
 		{
 			person.GetType().GetField("CurrentAction", Members).SetValue(person, Call(job, "Commute"));
 			for (int frame = 0; frame < 300 && !Hidden(person); frame++)
 				yield return null;
+		}
+
+		IEnumerator FlyUp(object job, Component person)
+		{
+			yield return WaitInside(job, person);
 			Tick(.01f);
 			Tick(Timer);
 			ReachStation();
@@ -97,6 +102,32 @@ namespace PocketPlanet.PlayTests
 			ReturnHome();
 			AssertEveryoneIsBack();
 			Assert.IsFalse(Boosted(people[0]), "It was work, not a holiday");
+		}
+
+		[UnityTest]
+		public IEnumerator VisitorsLeaveASeat_ForWhoeverHasToComeHome()
+		{
+			yield return Invite(6);
+			PrepareStation(StationPart.Habitation);
+			var leaves = Hire(0, people[0]);
+			yield return WaitInside(Hire(1, people[1]), people[1]);
+			yield return FlyUp(leaves, people[0]);
+			ReturnHome();
+			Assert.IsTrue(Hidden(people[0]) && Hidden(people[1]));
+			Call(Posts[0], "Dismiss", leaves, 0f);
+			var visitors = people.Skip(2).ToArray();
+			foreach (var visitor in visitors)
+				Book(visitor);
+			for (int frame = 0; frame < 300 && !visitors.All(Hidden); frame++)
+				yield return null;
+			Tick(.01f);
+			Assert.AreEqual(3, Helmets);
+			Assert.AreEqual(1, Waiting);
+			Tick(Timer);
+			ReachStation();
+			ReturnHome();
+			Assert.IsFalse(Hidden(people[0]));
+			Assert.IsTrue(Staffed(Station), "The other one stays");
 		}
 
 		[UnityTest]

@@ -84,7 +84,7 @@ A meteor that meets the station takes a shield that is up first, then the newest
 **Upgrade** turns an empty rocket pad into a spaceplane pad for 6 points, plane included. That pad builds no more rockets, also while the work goes on.
 
 - **Timer.** The plane leaves 40 seconds after it lands, empty or full, and stays 40 seconds at the station. The time starts again after a fire, a power or water outage or a lost wing. A repair pauses it.
-- **Passengers.** An idle resident who can walk to the silo may choose the trip, or a resort when there is one, so the silo needs homes on its own continent. People board as soon as the plane is home. When it is full or away they wait in the silo. In an alarm residents stay off, and the plane leaves without them.
+- **Passengers.** An idle resident who can walk to the silo may choose the trip, or a resort when there is one, so the silo needs homes on its own continent. People board as soon as the plane is home and has a station to fly to. When it is full or away they wait in the silo. Visitors leave a seat free for everyone in space who needs a way home. In an alarm residents stay off, and the plane leaves without them.
 - **Waiting room.** The first spaceplane pad adds a hall with eight places to the silo's Inside view, two full loads. A second plane shares it. A place is taken at the door, so whoever finds it full does something else.
 - **Windows.** One for each of the four seats, with the passenger's face in a helmet.
 - **Happiness.** Back home, a traveller is 30 happier, even past 100, and 15 more for each garden dome that was there when they left the station. It lasts until they faint or are extorted. Later trips add only what is more than before. A star floats beside their head for two minutes.
