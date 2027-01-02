@@ -61,6 +61,7 @@ public sealed class PlacementShadow : MonoBehaviour
 		PlacementReason.RowNotAllowed => "Not allowed in this layer",
 		PlacementReason.NoMountain => "Needs a mountain",
 		PlacementReason.NoMountainOrBeach => "Needs a mountain or a beach",
+		PlacementReason.NoDesertMountain => "Needs a desert mountain",
 		PlacementReason.NoSnow => "Needs a mountain with snow",
 		PlacementReason.NoCountryside => "Needs a green mountain or open grassland",
 		PlacementReason.NoResortGround => "Needs a mountain, a coast or open grassland",

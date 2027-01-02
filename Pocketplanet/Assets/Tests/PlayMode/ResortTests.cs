@@ -273,6 +273,33 @@ namespace PocketPlanet.PlayTests
 			((IEnumerable)Get<object>(resort, "InteriorRooms")).Cast<object>().ToArray();
 
 		[UnityTest]
+		public IEnumerator ADesertLodgeGrowsAShadedLookout()
+		{
+			var surface = PlanetHost.Active.Planet.Surface;
+			var profile = surface.Profile;
+			var site = Enumerable.Range(0, profile.SampleCount)
+				.Select(i => ArcRange.Centered((i + .5f) * profile.Spacing, 2.4f, profile.Circumference))
+				.Where(range => profile.IsAll(range, s => s.Terrain == TerrainKind.Land))
+				.First(range => surface.Row(SurfaceRow.Front).IsFree(range) && surface.Mountains.All(m => !m.Range.Overlaps(range)));
+			Assert.IsTrue(surface.TryAddMountain(new MountainFeature(surface.Mountains.Count, site,
+				SurfaceRow.Front, 2f, MountainLayout.PeakShare, 0, MountainKind.Desert)));
+			Component resort = null;
+			yield return OpenAt(site.Center, r => resort = r);
+			Assert.AreEqual("Desert lodge", Get<string>(resort, "DisplayName"));
+			var garden = resort.transform.Find("Garden");
+			Assert.AreEqual("ResortCactus", garden.Find("Plant").GetComponent<SpriteRenderer>().sprite.name);
+			Call(resort, "Rise");
+			yield return null;
+			var shade = garden.Find("Shelter").GetComponent<SpriteRenderer>();
+			Assert.IsTrue(shade.enabled);
+			Assert.AreEqual("DesertCanopy", shade.sprite.name);
+			Call(resort, "Rise");
+			yield return null;
+			Assert.AreEqual("Desert grand hotel", Get<string>(resort, "DisplayName"));
+			Assert.IsTrue(garden.Find("Summit flag").GetComponent<SpriteRenderer>().enabled);
+		}
+
+		[UnityTest]
 		public IEnumerator OnAGreenMountain_TheLookoutGrowsWithTheResort()
 		{
 			Component resort = null;

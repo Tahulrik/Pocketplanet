@@ -18,6 +18,8 @@ namespace Buildings
 		[SerializeField] Sprite deck;
 		[SerializeField] Sprite shelter;
 		[SerializeField] Sprite flag;
+		[SerializeField] Sprite cactus;
+		[SerializeField] Sprite canopy;
 
 		MountainTrail trail;
 		SpriteRenderer pavilion;
@@ -26,7 +28,9 @@ namespace Buildings
 		readonly List<SpriteRenderer> fires = new();
 		readonly List<SpriteRenderer> tents = new();
 
-		private protected override GroundColors Colors => GroundColors.Lawn;
+		bool InDesert => Owner.Kind == ResortKind.Desert;
+		private protected override Sprite Plant => InDesert ? cactus : base.Plant;
+		private protected override GroundColors Colors => InDesert ? GroundColors.Sand : GroundColors.Lawn;
 		private protected override IReadOnlyList<float> SeatPlaces => OutdoorSeats.CampLogs;
 
 		private protected override BeachShape ShapeGround(IPlanet planet) =>
@@ -55,8 +59,8 @@ namespace Buildings
 			AddPainted("Trail", trail.Draw(), -8);
 			var top = Vector2.up * mountain.Height;
 			Add("Lookout", deck, -10, top - Vector2.up * .15f);
-			pavilion = Add("Shelter", shelter, -11, top + Vector2.left * .165f);
-			pennant = Add("Summit flag", flag, -11, top + new Vector2(-.09f, .32f));
+			pavilion = Add("Shelter", InDesert ? canopy : shelter, -11, top + Vector2.left * .165f);
+			pennant = Add("Summit flag", flag, -11, top + new Vector2(-.09f, InDesert ? .30f : .32f));
 		}
 
 		private protected override SpriteRenderer AddSeat() => Add("Log", log, LogOrder, Vector2.zero);

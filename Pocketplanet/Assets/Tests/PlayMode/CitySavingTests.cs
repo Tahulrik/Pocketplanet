@@ -55,6 +55,7 @@ namespace PocketPlanet.PlayTests
 		[UnityTest]
 		public IEnumerator TheSavedTownReplacesTheStartingTown()
 		{
+			var peaks = Peaks();
 			yield return Build("Building_Small_Bank", Middle(Here) + 1.5f);
 			int buildings = Object.FindObjectsByType(GameType("Buildings.Building")).Length;
 			float arc = ArcOf(Home);
@@ -62,6 +63,23 @@ namespace PocketPlanet.PlayTests
 			yield return null;
 			Assert.AreEqual(buildings, Object.FindObjectsByType(GameType("Buildings.Building")).Length);
 			Assert.AreEqual(arc, ArcOf(Reopened(Get<GameObject[]>(Game, "SmallHouses")[0].name)), .01f);
+			Assert.IsNull(PlanetHost.Active.ClimateSeed);
+			CollectionAssert.AreEqual(peaks, Peaks());
+		}
+
+		static (float, SurfaceRow, MountainKind)[] Peaks() => PlanetHost.Active.Planet.Surface.Mountains
+			.Select(m => (m.Range.Center, m.Row, m.Climate)).ToArray();
+
+		[UnityTest]
+		public IEnumerator ReopeningKeepsTheRolledLandscape()
+		{
+			PlanetHost.Active.ClimateSeed = 873;
+			yield return SaveAndOpen();
+			Assert.AreEqual(873, PlanetHost.Active.ClimateSeed);
+			var peaks = Peaks();
+			yield return SaveAndOpen();
+			Assert.AreEqual(873, PlanetHost.Active.ClimateSeed);
+			CollectionAssert.AreEqual(peaks, Peaks());
 		}
 
 		[UnityTest]

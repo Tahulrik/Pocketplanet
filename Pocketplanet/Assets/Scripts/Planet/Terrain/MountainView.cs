@@ -9,6 +9,7 @@ namespace PocketPlanet.Planet
 
         [SerializeField] Sprite[] sprites = new Sprite[0];
         [SerializeField, Tooltip("The same mountains without snow, for green land.")] Sprite[] greenSprites = new Sprite[0];
+        [SerializeField] Sprite[] desertSprites = new Sprite[0];
 
         void Start()
         {
@@ -21,7 +22,12 @@ namespace PocketPlanet.Planet
 
         void Create(MountainFeature mountain, PlanetFrame frame)
         {
-            var looks = mountain.IsSnowy ? sprites : greenSprites;
+            var looks = mountain.Climate switch
+            {
+                MountainKind.Desert when desertSprites.Length > 0 => desertSprites,
+                MountainKind.Snow => sprites,
+                _ => greenSprites
+            };
             var sprite = looks[mountain.Variant % looks.Length];
             var arc = mountain.Range.Center;
             var root = new GameObject(mountain.Id);
@@ -45,7 +51,7 @@ namespace PocketPlanet.Planet
             renderer.sharedMaterial = Foliage.Material;
 
             RowDepthStyle.Apply(root, mountain.Row, RowDepthKind.Building);
-            if (!mountain.IsSnowy)
+            if (mountain.Climate == MountainKind.Woodland)
                 root.AddComponent<Volcano>().Awaken(mountain, renderer);
         }
     }

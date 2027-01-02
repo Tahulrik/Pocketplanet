@@ -1,8 +1,8 @@
 # Resort
 
-One card, three resorts. On a mountain, in whichever layer that stands, it snaps to the middle, and each mountain holds one. In the snow that makes it a ski resort. On a mountain outside the snow it is a country hotel with a garden and no skiing. By the sea it is a beach resort: it snaps so that its 2.4 units of sand end at the waterline, in any climate. The sea is water at least 1 unit wide. With its whole width on grassland it is a country hotel with a garden. Across two landscapes, or on inland forest, desert or snow, it can't be built. A mountain wins over a coast, and a coast over a garden. While dragging, the picture shows which one you get.
+One card offers four resorts. Each mountain holds one resort at its center, in the same row. Snow gives a ski lodge, woodland gives a country house and sandstone gives a desert lodge. By the sea it is a beach resort: it snaps so that its 2.4 units of sand end at the waterline, in any climate. The sea is water at least 1 unit wide. With its whole width on grassland it is a country hotel with a garden. Across two landscapes, or on inland forest, desert or snow, it can't be built. A mountain wins over a coast, and a coast over a garden. While dragging, the picture shows which one you get.
 
- A mountain stands entirely in the snow or entirely on grass and forest, never across the edge. Only those in the snow have snowy peaks, the others have grassy ones. Mountains keep 1 unit from any water and 5 units from every building the scene starts with, wherever those stand (`MountainToCoast` and `MountainToCity` in the planet settings). Snow and green land each get at least one mountain when it fits. The card costs 5 build points and the resort needs power and water. The city never builds one by itself.
+Each new planet chooses randomly among climates with room for an entire mountain. A planet can have repeated types or lack a type. Mountains keep 1 unit from any water and 5 units from the starting buildings (`MountainToCoast` and `MountainToCity`). The card costs 5 build points and the resort needs power and water. The city never builds one by itself.
 
 [Lodge](superpowers/previews/ski-resort.png) · [Skier](superpowers/previews/ski-resort-skier.png) · [Hotel](superpowers/previews/ski-hotel.png) · [Grand hotel](superpowers/previews/ski-grand-hotel.png) · [Interior](superpowers/previews/ski-resort-inside.png) · [Beach house](superpowers/previews/beach-house.png) · [Beach hotel](superpowers/previews/beach-hotel.png) · [Beach grand hotel](superpowers/previews/beach-grand-hotel.png) · [Country house](superpowers/previews/country-house.png) · [Country grand hotel](superpowers/previews/country-grand-hotel.png)
 
@@ -12,8 +12,8 @@ The Upgrade button in the building's menu turns the lodge into a hotel and then 
 
 | Level | Price | Guests | Health | Rooms it adds |
 | --- | --- | --- | --- | --- |
-| Ski lodge / Beach house / Country house | 5 pt, the card | 4 | 60 | Warming hut and Lift engine / Beach bar and Beach club / Fireside lounge and Camp shed |
-| Ski hotel / Beach hotel / Country hotel | 25 pt | 8 | 120 | Guest rooms, Dining hall |
+| Ski lodge / Beach house / Country house / Desert lodge | 5 pt, the card | 4 | 60 | Warming hut and Lift engine / Beach bar and Beach club / Fireside lounge and Camp shed / Tea lounge and Trail lodge |
+| Ski hotel / Beach hotel / Country hotel / Desert hotel | 25 pt | 8 | 120 | Guest rooms, Dining hall |
 | Grand hotel | 35 pt | 12 | 180 | Suites, Spa |
 
 ## Rooms
@@ -37,15 +37,15 @@ On a snowy mountain, a small copy of each visitor takes the lift up and skis dow
 
 On green land, the small copy walks to a free log by one of the two campfires, sits down with a marshmallow on a stick, strolls to the edge of the lawn and walks back. The fires burn only while someone is visiting.
 
-On a woodland mountain, the guest with the first log stops at the fire, walks up the stepped trail, pauses by the telescope and comes back down. This fits into the same outing. The lodge adds the deck, the hotel adds a shelter and the grand hotel flies a summit flag. The ski resort marks the turns with slalom flags. All this equipment belongs to the resort and disappears when it moves or closes for demolition.
+On woodland and desert mountains, the guest with the first log stops at the fire, walks up the stepped trail, pauses by the telescope and comes back down. This fits into the same outing. The lodge adds the deck, the hotel adds a shelter and the grand hotel flies a summit flag. Desert guests walk past cacti to a shaded canopy above the sandstone. The ski resort marks the turns with slalom flags. All this equipment belongs to the resort and disappears when it moves or closes for demolition.
 
-Run `AgentScripts/make-mountain-art.py` and `AgentScripts/make-resort-art.py` to redraw the terrain and resorts. Keep the middle 30% of the summit flat for the lift, lookout and volcano. The trail and its hiker use mountain-local coordinates. Only the lawn furniture and walkers on the lawn compensate for row scale.
+Run `AgentScripts/make-mountain-art.py`, `AgentScripts/make-desert-art.py` and `AgentScripts/make-resort-art.py` to redraw the terrain and resorts. Keep the middle 30% of the summit flat for the lift, lookout and volcano. The trail and its hiker use mountain-local coordinates. Only the lawn furniture and walkers on the lawn compensate for row scale.
 
 By the sea, the small copy walks to a free sun chair, lies down, goes for a swim and walks back. Guests without a chair wait inside.
 
 ## Code
 
-`SurfaceLayer.Slopes` tracks what stands on the mountains of a row, apart from the row itself. `PlacementRuleKind.MountainOrBeach` on the prefab's `PlanetFootprint` asks for a mountain, or else for one of the `Beaches`. `Resort.Kind` follows from the reserved place. `ResortGrounds` is what a resort offers outdoors: `SkiSlope` or `BeachFront`. A third kind needs its own grounds, `ResortPictures`, names in `ResortLevel` and rooms in `GrowResort`.
+`SurfaceLayer.Slopes` tracks what stands on the mountains of a row, apart from the row itself. `PlacementRuleKind.MountainBeachOrGrassland` checks mountains, beaches and grassland in order. `Resort.Kind` follows from the reserved place. `SkiSlope`, `BeachFront` and `Garden` provide the outdoor activities. Desert and country resorts share `Garden`.
 
 - **Slope:** `SkiPiste` is the shape of the snow run and `PisteArt` paints it. It must stay inside the outline of all three mountain sprites, so check `SkiLiftTests` when that art changes.
 - **Lift:** `SkiRun` is the path of a lap. `ChairLift` decides which place a skier takes, `LiftCars` draws the chairs or cabins and `SkiSlope` ties them together.

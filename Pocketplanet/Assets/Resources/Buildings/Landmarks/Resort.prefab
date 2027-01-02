@@ -182,6 +182,8 @@ MonoBehaviour:
   tent: {fileID: 21300000, guid: 2e26102ad59a4783a23ac1d0b3ac9315, type: 3}
   marshmallow: {fileID: 21300000, guid: 4c3da6817cec4da2aebac4abf1a76544, type: 3}
   deck: {fileID: 21300000, guid: f8062c250ac049bca87889e9aa5a920b, type: 3}
+  cactus: {fileID: 21300000, guid: cf04c74513c74c39a6e13a0b9bc663a5, type: 3}
+  canopy: {fileID: 21300000, guid: 74dbb865fc214d6e8fec287f50d34203, type: 3}
   shelter: {fileID: 21300000, guid: fb5363cf6b8341bcb0286d7869e25bd1, type: 3}
   flag: {fileID: 21300000, guid: 8b779d8f958b423a8702e51a25957999, type: 3}
   palm: {fileID: 21300000, guid: 044c2e9d810c480cbe61ba3a2a04014e, type: 3}
@@ -395,6 +397,10 @@ MonoBehaviour:
     lodge: {fileID: 21300000, guid: 051120f508904447a75ccbf5e5e4c5f9, type: 3}
     hotel: {fileID: 21300000, guid: 545c57ea4bd4486f938a145145c3d3cd, type: 3}
     grandHotel: {fileID: 21300000, guid: c13adb1bd2c84b72b2b5b916557b5a0e, type: 3}
+  desertPictures:
+    lodge: {fileID: 21300000, guid: 956d7019dd4848d581b4065355ade2ad, type: 3}
+    hotel: {fileID: 21300000, guid: a0b397324a3a47ba9c490fc6ae1d0716, type: 3}
+    grandHotel: {fileID: 21300000, guid: 1fa51ceb49ef40dba7a616103da3a49c, type: 3}
   countryPictures:
     lodge: {fileID: 21300000, guid: fefd2a1a1d6f4ea99896684fb143497f, type: 3}
     hotel: {fileID: 21300000, guid: 9d370cc515ba4f049bf1050842cb30d1, type: 3}

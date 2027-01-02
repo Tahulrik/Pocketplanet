@@ -105,9 +105,9 @@ internal static class RoomPlans
 			Ground(30, 250), Ground(550, 770), Upstairs(30, 395, 290), Upstairs(405, 770, 290),
 			Upstairs(30, 395, 430), Upstairs(405, 770, 430)
 		};
-		Add(plans, lodge, "SkiLodge", "BeachLodge", "CountryHouse");
-		Add(plans, hotel, "SkiHotel", "BeachHotel", "CountryHotel");
-		Add(plans, grandHotel, "SkiGrandHotel", "BeachGrandHotel", "CountryGrandHotel");
+		Add(plans, lodge, "SkiLodge", "BeachLodge", "CountryHouse", "DesertLodge");
+		Add(plans, hotel, "SkiHotel", "BeachHotel", "CountryHotel", "DesertHotel");
+		Add(plans, grandHotel, "SkiGrandHotel", "BeachGrandHotel", "CountryGrandHotel", "DesertGrandHotel");
 	}
 
 	static void AddStations(Dictionary<string, Rect[]> plans)
