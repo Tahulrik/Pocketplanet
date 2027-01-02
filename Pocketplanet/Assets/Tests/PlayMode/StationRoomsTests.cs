@@ -16,7 +16,7 @@ namespace PocketPlanet.PlayTests
 		static void Hurt(Component person, float amount) => Call(Stats(person), "TakeDamage", amount);
 		static string Status(Component person) => Get<object>(Stats(person), "CurrentStatus").ToString();
 
-		static void Improve(Component station, int index)
+		internal static void Improve(Component station, int index)
 		{
 			var room = Get<IEnumerable>(station, "InteriorRooms").Cast<object>().ElementAt(index);
 			var building = room.GetType().BaseType.GetProperty("IsUnderConstruction");

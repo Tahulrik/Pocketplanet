@@ -64,7 +64,7 @@ internal sealed class HeroIdentity : SecretIdentity
         return identity;
     }
 
-    internal override bool Called => Disaster.Active;
+    internal override bool Called => Actions.Ready && Disaster.Active;
     internal override bool CanRetire => Avatar is Citizen_Blockman hero && hero.CanRetire;
 
     protected override bool KeepRole()

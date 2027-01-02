@@ -84,7 +84,7 @@ namespace PocketPlanet.PlayTests
 
 		[Test]
 		public void OnlyTheNewestAttackHappens() => CollectionAssert.AreEqual(new[] { "Home", "Meteor", "Demotion" },
-			Bearable("Home", "Robber", "Meteor", "Demotion"));
+			Bearable("Home", "Robber", "Extortion", "Meteor", "Demotion"));
 
 		[UnityTest]
 		public IEnumerator NewsArriveOneAfterAnotherAndOnlyOnce()

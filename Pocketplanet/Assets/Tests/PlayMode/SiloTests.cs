@@ -19,7 +19,7 @@ namespace PocketPlanet.PlayTests
 		[UnityTest]
 		public IEnumerator ANewSiloIsEmpty_AndIgnoresMeteors()
 		{
-			Assert.AreEqual(12, Get<int>(Prefab.GetComponent("EventCost"), "Cost"));
+			Assert.AreEqual(8, Get<int>(Prefab.GetComponent("EventCost"), "Cost"));
 			Assert.AreEqual("No missiles or rocket pad yet", Contents());
 			SpawnMeteor();
 			yield return null;

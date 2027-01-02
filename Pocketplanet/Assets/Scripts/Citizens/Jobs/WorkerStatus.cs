@@ -11,6 +11,8 @@ namespace Citizens.Jobs
 				return "";
 			if (person.stats.CurrentStatus == Status.Incapacitated)
 				return "Fainted";
+			if (person.stats.CurrentStatus == Status.Arrested)
+				return "In custody";
 			if (person.CurrentAction is SpaceTrip && person.Job is not { AtWork: true })
 				return "In space";
 			if (!post.Employs(person))

@@ -49,7 +49,8 @@ namespace Citizens.Actions
 			base.ExecuteAction();
 			if (actionPaused)
 				return;
-			if (stage < Stage.Booking && suspect == null || stage < Stage.Escorting && suspect.stats.CurrentStatus == Status.Arrested)
+			if (stage < Stage.Booking && suspect == null || stage < Stage.Escorting &&
+				(suspect.stats.CurrentStatus == Status.Arrested || suspect is Citizen_Civilian { committedCrime: false }))
 				FindNextJob();
 
 			switch (stage)
@@ -179,6 +180,8 @@ namespace Citizens.Actions
 			if (timer < officer.TimeToCatch)
 				return;
 			suspect.stats.CurrentStatus = Status.Arrested;
+			if (suspect is Citizen_Civilian resident)
+				resident.Job?.Quit();
 			BringOutside(suspect);
 			LeaveSearchedBuilding();
 			escortOffset = Self.transform.InverseTransformPoint(suspect.transform.position);

@@ -15,7 +15,31 @@ public class Building_PublicService_PoliceStation : CallStation {
 	internal override bool HasRoomFor(Component target, CitizenBehaviour asking = null) => Guests.HasRoom(asking);
 
 	/// <summary>Called once for everyone who has been in a cell long enough.</summary>
-	static void SentenceServed(CitizenBehaviour prisoner) => Destroy(prisoner.gameObject);
+	static void SentenceServed(CitizenBehaviour prisoner)
+	{
+		if (prisoner is Citizen_Civilian resident)
+		{
+			resident.Crime?.Serve(resident);
+			CellBlock.Release(resident);
+		}
+		else if (prisoner is Citizen_Criminal criminal && criminal.Protected)
+			CellBlock.Release(criminal);
+		else
+			Destroy(prisoner.gameObject);
+	}
+
+	internal bool SpecialOperations
+	{
+		get
+		{
+			foreach (var room in InteriorRooms)
+				if (room.Benefit == RoomBenefit.Crew && room.Complete)
+					return true;
+			return false;
+		}
+	}
+
+	internal bool CanRaid(Building place) => SpecialOperations && HasFreeCrew && !IsOnFire && Serves(place);
 
 	internal override string Livery => "Police";
 	internal override Special.SpecialType Uniform => Special.SpecialType.Police;

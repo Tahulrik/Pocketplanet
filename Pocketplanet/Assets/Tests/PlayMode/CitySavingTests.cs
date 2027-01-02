@@ -53,6 +53,70 @@ namespace PocketPlanet.PlayTests
 			.Single(building => building.name.StartsWith(prefab));
 
 		[UnityTest]
+		public IEnumerator AResidentFinishesTheSameSentenceAfterReopening([Values] bool clearDen)
+		{
+			yield return Build(Police, Middle(Here) + 1.5f);
+			Component suspect = null;
+			yield return Outside(Middle(Here) + 1, person => suspect = person);
+			Call(GameType("Buildings.CriminalHideout"), "Establish", Home, 0);
+			if (clearDen)
+				Assert.IsNotNull(Call(GameType("Buildings.CriminalHideout"), "LuckyBreak"));
+			Assert.IsTrue((bool)Call(suspect, "TryCommitCrime"));
+			Call(GameType("Citizens.Actions.ResidentOffence"), "ResumeChase", suspect);
+			var cells = Get<object>(Made, "Guests");
+			yield return Until(() => (float)Call(cells, "TimeLeft", suspect) > 0, 60);
+			Call(cells, "Tick", 10f);
+			yield return SaveAndOpen();
+			cells = Get<object>(Reopened(Police), "Guests");
+			suspect = People("Citizen_Civilian").Single(person => StatusOf(person) == "Arrested");
+			float left = (float)Call(cells, "TimeLeft", suspect);
+			Assert.That(left, Is.GreaterThan(0f).And.LessThanOrEqualTo(20f));
+			Call(cells, "Tick", left + 1f);
+			Assert.IsTrue(suspect != null && !Get<bool>(suspect, "inBuilding"));
+			Assert.AreEqual(clearDen, Get<object>(suspect, "Crime") == null);
+			Assert.IsFalse((bool)Call(suspect, "TryCommitCrime"));
+		}
+
+		[UnityTest]
+		public IEnumerator AProtectedRobberLeavesJailWithoutAnotherCharge()
+		{
+			yield return Build(Police, Middle(Here) + 1.5f);
+			Call(GameType("Buildings.CriminalHideout"), "Establish", Home, 0);
+			var prisoner = (Component)Call(Home, "SpawnRobber");
+			Assert.IsTrue((bool)Call(prisoner, "TryCommitCrime"));
+			Set(Stats(prisoner), "CurrentStatus", System.Enum.Parse(GameType("Citizens.Status"), "Arrested"));
+			Call(Get<object>(Made, "Guests"), "Admit", prisoner);
+			yield return SaveAndOpen();
+			prisoner = People("Citizen_Criminal_Robber").Single();
+			Assert.AreEqual("Arrested", StatusOf(prisoner));
+			Call(Get<object>(Reopened(Police), "Guests"), "Tick", 31f);
+			yield return null;
+			Assert.IsTrue(prisoner != null);
+			Assert.AreEqual("Alive", StatusOf(prisoner));
+			Assert.IsNull(ActionOf(prisoner));
+			Assert.IsFalse(Get<bool>(Get<object>(prisoner, "Offences"), "Ready"));
+		}
+
+		[UnityTest]
+		public IEnumerator ReopeningKeepsTheDenItsResidentsAndAnIndependentOffender()
+		{
+			yield return Until(() => People("Citizen_Civilian").Length > 0, 60);
+			Call(GameType("Buildings.CriminalHideout"), "Establish", Home, 0);
+			var arriving = Call(Home, "SpawnRobber");
+			Assert.IsTrue((bool)Call(arriving, "TryCommitCrime"));
+			Call(arriving, "LayLow");
+			yield return SaveAndOpen();
+			var robber = People("Citizen_Criminal_Robber").Single();
+			Assert.Greater(Get<float>(robber, "Rest"), 0);
+			Assert.IsTrue(Get<bool>(robber, "Protected"));
+			Assert.IsFalse((bool)Call(robber, "TryCommitCrime"));
+			var resident = People("Citizen_Civilian").First();
+			var crime = Get<object>(resident, "Crime");
+			Call(crime, "Serve", resident);
+			Assert.IsTrue(Get<bool>(crime, "Robber"));
+		}
+
+		[UnityTest]
 		public IEnumerator TheSavedTownReplacesTheStartingTown()
 		{
 			var peaks = Peaks();
@@ -80,6 +144,33 @@ namespace PocketPlanet.PlayTests
 			yield return SaveAndOpen();
 			Assert.AreEqual(873, PlanetHost.Active.ClimateSeed);
 			CollectionAssert.AreEqual(peaks, Peaks());
+		}
+
+		[UnityTest]
+		public IEnumerator HeroInterventionsStaySpentAcrossCostumeChangesAndReopening()
+		{
+			yield return Until(() => People("Citizen_Civilian").Length > 0, 60);
+			Component identity = (Component)Call(GameType("HeroIdentity"), "Assign", People("Citizen_Civilian").First(), true);
+			void Rescue(Component house)
+			{
+				Assert.IsTrue((bool)Call(house, "TryStartFire"));
+				Assert.IsTrue(Get<bool>(identity, "Called"));
+				Call(identity, "Change");
+				var hero = Get<Component>(identity, "Avatar");
+				hero.transform.position = Get<SpriteRenderer>(house, "Facade").bounds.center;
+				Call(Get<object>(hero, "intercept"), "Pursue", hero);
+				Assert.IsFalse(Get<bool>(house, "IsOnFire"));
+				Call(identity, "Return");
+			}
+			Rescue(Home);
+			yield return SaveAndOpen();
+			identity = (Component)Object.FindObjectsByType(GameType("HeroIdentity")).Single();
+			var home = Get<Component>(Get<Component>(identity, "resident"), "HomeBuilding");
+			Rescue(home);
+			Rescue(home);
+			Assert.IsTrue((bool)Call(home, "TryStartFire"));
+			Assert.IsFalse(Get<bool>(identity, "Called"));
+			Call(home, "StopFire");
 		}
 
 		[UnityTest]

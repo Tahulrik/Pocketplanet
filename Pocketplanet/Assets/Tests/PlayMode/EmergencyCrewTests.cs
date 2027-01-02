@@ -212,7 +212,7 @@ namespace PocketPlanet.PlayTests
 			var robber = RobShop(made);
 			yield return Until(() => Get<bool>(Get<object>(robber, "CurrentAction"), "actionPaused"), 60);
 			Call(station, "Kill");
-			yield return Until(() => robber == null, 90);
+			yield return Until(() => Get<float>(robber, "Rest") > 0, 150);
 		}
 
 		[UnityTest]

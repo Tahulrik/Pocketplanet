@@ -4,9 +4,9 @@ The Build menu offers shops and homes by size, not by what they look like. The s
 
 | Plot | Width | Price | Shop rooms | Shop range | Home rooms | Residents at level 1 / 2 / 3 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Small | 0.64 | 5 | 2 | 4 | 4 | 1 / 3 / 5 |
-| Medium | 0.80 | 8 | 3 | 6 | 6 | 2 / 4 / 7 |
-| Wide | 0.99 | 12 | 4 | 8 | 8 | 3 / 6 / 10 |
+| Small | 0.64 | 3 | 2 | 4 | 4 | 1 / 3 / 5 |
+| Medium | 0.80 | 5 | 3 | 6 | 6 | 2 / 4 / 7 |
+| Wide | 0.99 | 8 | 4 | 8 | 8 | 3 / 6 / 10 |
 
 Prices, rooms and residents are in `PlotRules`. The price and the residents are also in the prefabs, so run `MakePlots.Run` from `AgentScripts/MakePlots.cs` after changing them there.
 

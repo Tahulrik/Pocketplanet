@@ -40,16 +40,21 @@ internal sealed class EventDelivery
 
 		while (candidates.Count > 0)
 		{
-			var rule = Draw();
-			string effect = BudgetEffects.TryStart(rule.Kind, game);
-			if (effect == null)
-				continue;
-			Today.Spend(rule);
-			string title = $"{Today.Mood} day  •  Severity {rule.Score:+0;-0}";
-			AwardToast.ShowEvent(game.transform, title, effect);
-			return effect;
+			if (TryDeliver(Draw(), game) is { } effect)
+				return effect;
 		}
 		return null;
+	}
+
+	string TryDeliver(EventRule rule, GameHandler game)
+	{
+		string effect = BudgetEffects.TryStart(rule.Kind, game);
+		if (effect == null)
+			return null;
+		Today.Spend(rule);
+		string title = $"{Today.Mood} day  •  Severity {rule.Score:+0;-0}";
+		AwardToast.ShowEvent(game.transform, title, effect);
+		return effect;
 	}
 
 	// Weight by severity so a single large event can compete with several small ones.

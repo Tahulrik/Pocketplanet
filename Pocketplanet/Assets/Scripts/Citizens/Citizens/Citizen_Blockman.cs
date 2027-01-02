@@ -15,7 +15,7 @@ public class Citizen_Blockman : CitizenBehaviour, IMonsterRival {
 	bool fighting = false;
 	bool endingfight = false;
 	bool distracted;
-	internal bool CanDuel => isActiveAndEnabled && knockout != null && !knockout.IsOut && stats.Health > 0;
+	internal bool CanDuel => isActiveAndEnabled && knockout != null && !knockout.IsOut && stats.Health > 0 && Interventions.Ready;
 
 	public float currentOrbitDistance = 0;
 	public float AttackCooldown = 2;
@@ -24,6 +24,8 @@ public class Citizen_Blockman : CitizenBehaviour, IMonsterRival {
 
 	public BlockZillaBehaviour currentTarget;
 	internal HeroIdentity Identity { get; set; }
+	SpecialActions independent;
+	internal SpecialActions Interventions => Identity != null ? Identity.Actions : independent ??= new SpecialActions(3);
 	internal bool CanRetire => !VillainFlight.Engages(this) && !fighting && !endingfight && knockout != null && !knockout.IsOut;
 	BlockmanPunches punches;
 	BlockmanDepth depth;
@@ -103,6 +105,8 @@ public class Citizen_Blockman : CitizenBehaviour, IMonsterRival {
 			return;
 		}
 
+		if (!Interventions.Ready)
+			return;
 		if (VillainFlight.Engages(this))
 		{
 			if (!distracted)

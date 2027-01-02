@@ -14,6 +14,8 @@ namespace Citizens.Jobs
 			Post = post;
 			Person = person;
 			person.Job = this;
+			if (post.Place is Building_Normal_Service_Restaurant restaurant)
+				restaurant.Hideout?.Recruit(person);
 			person.LastWorkplace = post.Place;
 		}
 

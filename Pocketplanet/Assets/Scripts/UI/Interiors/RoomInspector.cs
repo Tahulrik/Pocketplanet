@@ -195,6 +195,8 @@ internal sealed class RoomInspector
 		if (person != null)
 		{
 			heading.text = Activity(person);
+			if (person is Citizen_Civilian { Crime: { } crime })
+				heading.text = $"{crime.Title} · {heading.text}";
 			item.text = CharacterNames.Of(person.gameObject);
 			effect.text = person is Citizen_Guest visitor ? visitor.Profile.Detail : person.mood != null
 				? $"Happiness  {CityScale.Signed(person.mood.Happiness)}{WealthOf(person)}"
@@ -225,6 +227,8 @@ internal sealed class RoomInspector
 			return;
 		}
 		heading.text = Room.Complete ? $"{Room.Name}   ·   Level {Room.Level}" : $"{Room.Name}   ·   Level {Room.Level} → {Room.Level + 1}";
+		if (house is Building_Normal { Hideout: { Active: true } site } && site.Room == Room.Index)
+			heading.text = $"{site.Name} · {Room.Name}";
 		item.text = Room.UpgradeName;
 		var benefit = Room.Benefit switch
 		{
@@ -238,6 +242,7 @@ internal sealed class RoomInspector
 			RoomBenefit.Stock => "happiness per customer of its shops",
 			RoomBenefit.CleanAir => "% less smoke",
 			RoomBenefit.Places => house is Building_PublicService_PoliceStation ? "cells" : "beds",
+			RoomBenefit.Crew when house is Building_PublicService_PoliceStation && Room.Level >= 2 => "crew · Special operations",
 			RoomBenefit.Crew => "crew",
 			RoomBenefit.Water => "% stronger water",
 			RoomBenefit.Firepower => "% stronger weapons",

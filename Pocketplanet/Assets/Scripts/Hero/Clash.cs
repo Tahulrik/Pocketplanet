@@ -40,5 +40,7 @@ internal static class Clash
         if (hero)
             ComicPunch.Show(chest, up);
         Military.ArmyRules.Hurt(monster, monster.MaxHealth / 5f);
+        if (rival is Citizen_Blockman winner && !monster.IsThreat)
+            winner.Interventions.TryUse();
     }
 }

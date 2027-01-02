@@ -29,18 +29,39 @@ All rows require enough score remaining on the matching side. “Any” means th
 | Wealth gain | +1 | Any | Any | One ready building can rise one wealth level | — |
 | Grant | +1 | Any | ≥ +600 kr. | Room for one build point | — |
 | Shop upgrade | +2 | Any | ≥ +1,500 kr. | An open shop can upgrade for free | Upgrade |
+| Hideout cleared | +2 | Any | ≥ +1,500 kr. | One active criminal den or family hideout in a ready building is cleared for free. With none available the event spends no score | — |
 | City festival | +2 | Any | ≥ +1,500 kr. | Happiness and wealth both ≥ 40. Safe fireworks at an occupied home above ground, with no show already running | Festival |
 | New home | +3 | Any | ≥ +3,000 kr. | Room to start a free small home | Home |
 | Clean utility grant | +3 | Any | ≥ +3,000 kr. | Happiness and wealth both ≥ 60. A missing solar farm, wind farm or spring waterworks arrives or goes into reserve | Clean plant |
 | Targeted shop upgrade | +3 | Any | ≥ +6,000 kr. | An eligible shop. Prioritizes missing food, then cars | Upgrade |
 | Wealth loss | −1 | Any | Any | One ready building can fall one wealth level | — |
 | Fee | −1 | Any | ≤ −600 kr. | At least one resident and one build point to spend | — |
-| Robbery or extortion | −2 | Any | ≤ −1,500 kr. | A criminal can reach a victim or business | Attack |
+| Robbery | −2 | Any | ≤ −1,500 kr. | A robber arrives at a home with a local victim or a reachable open shop | Attack |
+| Extortion | −2 | Any | ≤ −2,400 kr. | A mafia member arrives at a home or restaurant with a reachable extortion target | Attack |
+| Criminal den | −3 | Any | ≤ −4,500 kr. | At least five residents. A room in a home recruits all current and future residents as robbers | Hideout |
+| Family hideout | −3 | Any | ≤ −6,000 kr. | At least five residents. A restaurant recruits all current and future workers into the mafia | Hideout |
 | Demotion | −2 | Any | ≤ −3,000 kr. | At least five residents. A shop loses a level or a larger home downsizes | Decline |
 | Meteor | −3 | Any | ≤ −3,000 kr. | At least five residents | Attack |
 | Abandonment | −3 | Any | ≤ −18,000 kr. | At least five residents. A home or shop closes | Decline |
 
 The festival and clean utility grant need residents. They give a thriving city extra chances at [fireworks](fireworks.md) and [clean plants](arrivals.md). Ordinary arrivals, fireworks, hero rewards, street incidents and other simulation events still have their own timing. They do not spend this daily score. Shop upgrades also lift one building's wealth. Demotion and abandonment lower wealth for a quarter and half of eligible buildings respectively.
+
+## Crime and police
+
+Robbery and extortion each bring a persistent offender into town. They can arrive without a hideout and use no housing places. The daily score pays for the arrival. Each offence uses the offender’s own ability.
+
+A hideout occupies one room in a ready home or restaurant that is free of fire and has no other hideout. Rooms in a home are shared, so the den affects the entire household. A family hideout recruits employees, including relief workers. Customers and visitors are safe from recruitment. Recruits keep their identities and can commit crimes between errands. A person can be both a robber and a mafia member.
+
+Each offender has **one crime per 24 hours of real time**, shared across robbery and extortion. The cooldown starts at the first hold-up or threat. An unsuccessful search costs nothing. Changing roles, finishing a sentence, speeding up play or advancing the mock statement cannot refresh a charge. Time offline counts. Open a citizen’s **Info** to see their roles and remaining cooldown. [Heroes](blockman.md) have three interventions before recharging.
+
+Open the building’s **Info** to find the room. There are two ways to stop recruitment and remove protection.
+
+- **Police special operation.** Upgrade Dispatch in a police station to level 3 (Radio room). Choose **Clear den** or **Clear hideout** on the affected building and confirm. The operation costs **1 build point** and requires a free crew in range. The game checks again at confirmation and only charges for a successful clearance.
+- **Positive event.** A lucky break clears one eligible site without police or build points. It spends **+2 event points** on success. A draw with no eligible site leaves those points available for another event or carryover.
+
+Police can arrest protected offenders. At release, each active recruiting site still protects its own role, even after a move or job change. An arriving criminal gets protection from a matching hideout at their base. Once protection ends, serving a sentence removes the corresponding role from a resident or sends an arriving criminal away. An interrupted sentence never reforms anyone.
+
+## Other events
 
 The separate [happiness events](blockman.md) work in both modes. Entering happiness of 80 or higher can bring heroes or a giant robot hangar. Entering −80 or lower can bring Block Luthor’s lair or Blockzilla. These draws have no savings or wealth requirement.
 

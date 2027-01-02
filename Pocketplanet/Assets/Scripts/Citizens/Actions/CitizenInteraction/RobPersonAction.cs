@@ -109,11 +109,12 @@ namespace Citizens.Actions
 
 		void Begin()
 		{
+			if (!robber.BeginOffence())
+				return;
 			stage = Stage.Robbing;
 			robber.Hold(victim);
 			Self.CurrentState = ActionState.RobPerson;
 			Self.CurrentSubState = SubState.ExecutingAction;
-			Self.committedCrime = true;
 			RobbingPerson?.Invoke(Self.gameObject);
 			AudioManager.Active?.Speak(Speech.Victim, victim);
 			victim.mood.SufferRobbery();
@@ -142,6 +143,11 @@ namespace Citizens.Actions
 
 		void Leave()
 		{
+			if (Self.HomeBuilding == null)
+			{
+				robber.LayLow();
+				return;
+			}
 			stage = Stage.Leaving;
 			StopRunning();
 			CurrentActionTarget = Self.HomeBuilding.gameObject;
@@ -150,8 +156,8 @@ namespace Citizens.Actions
 
 		void GoHome()
 		{
-			if (ReachedTarget(Self.gameObject, targetPosition.position))
-				Object.Destroy(Self.gameObject);
+			if (targetPosition == null || ReachedTarget(Self.gameObject, targetPosition.position))
+				robber.LayLow();
 			else
 				MoveToTarget(Self.CurrentMoveSpeed);
 		}

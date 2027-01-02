@@ -66,7 +66,7 @@ public static class CrimeCheck
             last = now;
             await Awaitable.NextFrameAsync();
         }
-        Say($"{name} {(criminal == null ? "gone" : "STILL HERE")}: {City()}");
+        Say($"{name} {(criminal == null ? "gone" : "still in town")}: {City()}");
     }
 
     static async Task Shoot(Component criminal, string name)

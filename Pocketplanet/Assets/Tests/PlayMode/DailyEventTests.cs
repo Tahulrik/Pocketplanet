@@ -119,6 +119,10 @@ namespace PocketPlanet.PlayTests
 		[TestCase("ShopUpgrade", 25)]
 		[TestCase("NeededShop", 100)]
 		[TestCase("Robber", -25)]
+		[TestCase("Extortion", -40)]
+		[TestCase("CriminalDen", -75)]
+		[TestCase("FamilyHideout", -100)]
+		[TestCase("HideoutCleared", 25)]
 		[TestCase("Meteor", -50)]
 		[TestCase("Demotion", -50)]
 		[TestCase("Abandonment", -300)]
@@ -174,6 +178,25 @@ namespace PocketPlanet.PlayTests
 			var reopened = Reopen(delivery);
 			Assert.AreEqual(45f, Get<float>(reopened, "wait"));
 			Assert.IsNull(Call(reopened, "Deliver", Game, .5m));
+			yield return null;
+		}
+
+		[UnityTest]
+		public IEnumerator AFreeClearanceUsesEventScoreOnlyWhenItFindsASite()
+		{
+			var delivery = Make("EventDelivery");
+			var day = Get<object>(delivery, "Today");
+			Call(day, "SetLogin", true, .25m);
+			Call(delivery, "Begin", .25m);
+			var rule = Rule("HideoutCleared");
+			int points = Get<int>(Game, "gamePoints");
+			Assert.IsNull(Call(delivery, "TryDeliver", rule, Game));
+			Assert.AreEqual(2, Get<int>(day, "PositiveLeft"));
+			Call(GameType("Buildings.CriminalHideout"), "Establish", Home, 0);
+			Assert.IsNotNull(Call(delivery, "TryDeliver", rule, Game));
+			Assert.IsNull(Get<object>(Home, "Hideout"));
+			Assert.AreEqual(0, Get<int>(day, "PositiveLeft"));
+			Assert.AreEqual(points, Get<int>(Game, "gamePoints"));
 			yield return null;
 		}
 

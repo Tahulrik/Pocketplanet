@@ -18,6 +18,8 @@ namespace Buildings
 			prisoner.committedCrime = false;
 			prisoner.stats.EndArrest();
 			prisoner.CurrentAction = null;
+			prisoner.CurrentState = ActionState.Idle;
+			prisoner.isStunned = false;
 			if (prisoner.anim != null && prisoner.anim.isInitialized)
 				prisoner.anim.SetBool("ActionPaused", false);
 			if (prisoner is Citizen_Criminal criminal)

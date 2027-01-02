@@ -69,7 +69,7 @@ public static class MakePlots
 			box.size = front.bounds.size;
 			box.offset = front.bounds.center;
 		}
-		building.GetComponentInChildren<EventCost>().Cost = new[] { 5, 8, 12 }[(int)plot];
+		building.GetComponentInChildren<EventCost>().Cost = new[] { 3, 5, 8 }[(int)plot];
 		var footprint = building.TryGetComponent<PlanetFootprint>(out var old) ? old : building.AddComponent<PlanetFootprint>();
 		footprint.Configure(new[] { .64f, .80f, .99f }[(int)plot], RowPreference.Any, PlacementRuleKind.LandOnly);
 	}

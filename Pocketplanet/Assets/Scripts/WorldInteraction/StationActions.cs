@@ -54,7 +54,10 @@ internal static class StationActions
 		string progress = station.WorkProgress is { } done ? $"\nBuilding · {Mathf.FloorToInt(done * 100)}%" : "";
 		string guests = station.Guests is { } stay
 			? $"{(station is Building_PublicService_PoliceStation ? "Cells" : "Beds")} {stay.Count} / {stay.Places}" : "";
-		return (guests + progress).TrimStart();
+		string operations = station is Building_PublicService_PoliceStation police
+			? police.SpecialOperations ? "\nSpecial operations unlocked" : "\nDispatch level 3 unlocks special operations"
+			: "";
+		return (guests + progress + operations).TrimStart();
 	}
 
 	static float GrowthPercent(int level) =>

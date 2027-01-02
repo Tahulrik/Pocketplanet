@@ -26,6 +26,7 @@ namespace Saving
 				new OrbitPart(),
 				new BankDayPart(),
 				new ResidentsPart(game),
+				new CriminalsPart(),
 				new HeroPart(game),
 				new GuestsPart(game),
 				new TipsPart(game)

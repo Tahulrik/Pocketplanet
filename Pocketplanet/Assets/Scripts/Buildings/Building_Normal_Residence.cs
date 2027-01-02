@@ -76,16 +76,7 @@ namespace Buildings{
 			SpawnCitizens();
 		}
 
-		internal Citizen_Criminal_Robber SpawnRobber()
-		{
-			var person = Instantiate(personPrefab);
-			var robber = person.AddComponent<Citizen_Criminal_Robber>();
-			person.GetComponent<Citizen>().CreateSpecial(Special.SpecialType.Robber);
-			robber.HomeBuilding = this;
-			person.transform.position = transform.position;
-			WorldObjects.People.Add(robber);
-			return robber;
-		}
+		internal Citizen_Criminal_Robber SpawnRobber() => Citizen_Criminal_Robber.SpawnAt(this);
 
 		protected virtual GameObject CreatePerson()
 		{
@@ -117,6 +108,7 @@ namespace Buildings{
 			WorldObjects.Targets.Add (newPerson);
 
 			Inhabitants.Add (newPerson);
+			Hideout?.Recruit(civilian);
 
 			return newPerson;
 		}

@@ -27,11 +27,12 @@ internal sealed class VillainFlight : MonoBehaviour
 
     internal static bool Engages(Citizen_Blockman hero) =>
         VillainIdentity.Current != null && VillainIdentity.Current.Avatar is VillainFlight flyer
-        && flyer != null && flyer.isActiveAndEnabled && flyer.targets.Pick() == hero;
+        && flyer != null && flyer.isActiveAndEnabled && VillainIdentity.Current.Actions.Ready && flyer.targets.Pick() == hero;
 
     void Update()
     {
-        if (Saving.CitySaver.IsLoading || CityInterior.IsOpen || Time.deltaTime <= 0f)
+        if (Saving.CitySaver.IsLoading || CityInterior.IsOpen || Time.deltaTime <= 0f
+            || VillainIdentity.Current == null || !VillainIdentity.Current.Actions.Ready)
             return;
         var target = targets.Pick();
         if (target is Citizen_Blockman hero)
@@ -47,7 +48,7 @@ internal sealed class VillainFlight : MonoBehaviour
         HeroIntercept.FlyTo(transform, point);
         if (Time.time < nextShot || (transform.position - point).sqrMagnitude > .45f)
             return;
-        if (targets.Recheck() != target)
+        if (targets.Recheck() != target || !VillainIdentity.Current.Actions.TryUse())
             return;
         nextShot = Time.time + Reload;
         weapon.Fire(victim.position + victim.up * .08f);

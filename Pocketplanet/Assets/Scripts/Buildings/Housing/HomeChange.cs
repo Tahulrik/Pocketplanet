@@ -53,6 +53,7 @@ namespace Buildings
 				old.Inhabitants.Remove(person.gameObject);
 			person.HomeBuilding = home;
 			home.Inhabitants.Add(person.gameObject);
+			home.Hideout?.Recruit(person);
 			person.Car?.MoveWith(home);
 			if (old != null && IsInside(person, old))
 				GoThere(person, home);

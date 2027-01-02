@@ -7,6 +7,7 @@ namespace Buildings{
 	[RequireComponent(typeof(HostileCitizenTarget))]
 
 	public class Building_Normal : Building {
+		internal CriminalHideout Hideout { get; set; }
 
 		protected override void Start()
 		{

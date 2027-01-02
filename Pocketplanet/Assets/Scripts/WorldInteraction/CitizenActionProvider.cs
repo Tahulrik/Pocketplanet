@@ -30,7 +30,10 @@ public class CitizenActionProvider : IContextActionProvider
 			return role;
 		if (citizen is Citizen_Civilian civilian)
 		{
-			return $"{citizen.stats.CurrentStatus} · {civilian.Wealth.Describe()}\n{citizen.CurrentState} · " +
+			string crime = civilian.Crime == null ? "" : $"{civilian.Crime.Title} · {civilian.Offences.Describe()}\n";
+			if (civilian.TryGetComponent<SecretIdentity>(out var identity) && identity.Known)
+				crime += $"{identity.Title} · {identity.Actions.Describe()}\n";
+			return $"{crime}{citizen.stats.CurrentStatus} · {civilian.Wealth.Describe()}\n{citizen.CurrentState} · " +
 				$"{ShopReport.Meals(civilian)} · {(civilian.Car is { } car ? $"Car {car.Whereabouts}" : "No car")}\n" +
 				$"Happiness {CityScale.Signed(citizen.mood.Happiness)}{HappinessReport.Of(citizen.mood)}{Citizens.Jobs.StaffReport.Of(civilian)}" +
 				(citizen.CurrentAction is SeekShelter { Inside: true } stay ? $"\nSheltered{(stay.IsOutOfFood ? " · No food left" : "")}" : "") +
@@ -42,6 +45,10 @@ public class CitizenActionProvider : IContextActionProvider
 				return $"Alien defender · {guest.stats.CurrentStatus}\n{guest.Profile.Detail}\nLives aboard the UFO";
 			return $"Special guest · {citizen.stats.CurrentStatus}\n{guest.Profile.Detail}\n{(guest.IsStaying ? Buildings.WorkTimes.Left(guest.SecondsLeft) : "About to leave")}{Company(guest)}";
 		}
+		if (citizen is Citizen_Criminal criminal)
+			role += $" · {criminal.Offences.Describe()}";
+		if (citizen is Citizen_Blockman hero)
+			role += $" · {hero.Interventions.Describe()}";
 		return $"{role}\n{citizen.stats.CurrentStatus}\n{citizen.CurrentState}";
 	}
 
