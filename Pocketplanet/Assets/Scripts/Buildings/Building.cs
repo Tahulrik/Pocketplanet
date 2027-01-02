@@ -99,6 +99,7 @@ namespace Buildings
 		internal bool NeedsRepair => Ready && !IsUnderWork && Health < MaxHealth;
 		internal static event System.Action<Building> ActionsChanged;
 		internal static event System.Action<Building> ConditionChanged;
+		internal static int PlacementVersion { get; private set; }
 		internal void RefreshActions() => ActionsChanged?.Invoke(this);
 		internal void RefreshCondition() => ConditionChanged?.Invoke(this);
 		protected Animator anim;
@@ -116,6 +117,7 @@ namespace Buildings
 	        Planet.RotateObjectToSurface(gameObject);
 	        Utilities = PlanetUtilities.For(PlanetHost.Active);
 	        SettleIfUnplaced();
+	        PlacementVersion++;
 	        BuildingPlaque.Fit(this);
 	        WindowLights.Follow(this);
 	        RoofSnow.Follow(this);

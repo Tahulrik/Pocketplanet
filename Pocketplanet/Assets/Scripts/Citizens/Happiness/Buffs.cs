@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Citizens
 {
-	internal enum BuffKind { Shops, Chats, Home, Outings, Guests, Satellites, SpaceStation, Earlier }
+	internal enum BuffKind { Shops, Chats, Home, Outings, Guests, Satellites, SpaceStation, Fireworks, Earlier }
 
 	/// <summary>The good things somebody still feels. A source gives its buff once, and enjoying it again adds nothing.</summary>
 	internal sealed class Buffs

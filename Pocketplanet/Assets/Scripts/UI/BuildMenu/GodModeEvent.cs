@@ -12,6 +12,8 @@ internal sealed class GodModeEvent
 		new("Bird strike", "Birds", "Trouble in the sky", () => Of<AirAccidents>().SummonBirds()),
 		new("Solar flare", "Flare", () => Summon(OrbitalEvent.SolarFlare)),
 		new("Space debris", "Debris", () => Summon(OrbitalEvent.SpaceDebris)),
+		new("Fireworks", "Fireworks", "Start where you look", () => Of<FireworkNights>().Summon(goesWrong: false)),
+		new("Bad fireworks", "Fireworks", "Can set two buildings on fire", () => Of<FireworkNights>().Summon(goesWrong: true)),
 		new("Giant robot", "Robot", "Random location", () => BuildingArrival.Summon(ArrivalGroup.Robot)),
 		new("Clean plant", "Power", "Random location", () => BuildingArrival.Summon(ArrivalGroup.CleanPlants)),
 		new("Clean factory", "Factory", "Random location", () => BuildingArrival.Summon(ArrivalGroup.CleanFactories)),

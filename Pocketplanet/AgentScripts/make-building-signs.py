@@ -113,7 +113,7 @@ if __name__ == "__main__":
     marquees()
     planters()
     for key, paint in symbols.items():
-        if key in {"Rainbow","Storm","Birds","Guest","BiggerHome","Look"}:
+        if key in {"Rainbow","Storm","Birds","Fireworks","Guest","BiggerHome","Look"}:
             continue
         save_board("", key, sign(paint), 7)
         if key not in {"House", "Shop", "Restaurant", "Bunker", "Generator", "Vault"}:

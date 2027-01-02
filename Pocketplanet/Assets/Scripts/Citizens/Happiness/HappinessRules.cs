@@ -12,6 +12,7 @@ namespace Citizens
 		internal const int Chat = 3;
 		internal const float SecondsBetweenChats = 180f;
 		internal const int Satellite = 3;
+		internal const int Fireworks = 5;
 		/// <summary>How much of a setback a new home makes up for.</summary>
 		internal const int NewHome = 10;
 

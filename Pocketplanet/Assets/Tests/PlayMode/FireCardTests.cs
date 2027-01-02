@@ -65,6 +65,20 @@ namespace PocketPlanet.PlayTests
         }
 
         [UnityTest]
+        public IEnumerator AHouseThatAppearsDuringTheDragCanCatchFire()
+        {
+            yield return HoldFire();
+            yield return PlaceHome(Middle(Here) + 2f);
+            if (Made.GetComponent<RowDepthStyle>() is { } style)
+                BuildRowSelection.Active.Select(style.Row);
+            PointAt(Get<SpriteRenderer>(Made, "Facade").bounds.center);
+            int before = Points;
+            Call(held, "Place");
+            Assert.IsTrue(Get<bool>(Made, "IsOnFire"));
+            Assert.AreEqual(before - 3, Points);
+        }
+
+        [UnityTest]
         public IEnumerator MovingOffTheBuildingOrTurningProtectionOnRefusesForFree()
         {
             yield return HoldFire();

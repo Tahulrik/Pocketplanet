@@ -4,10 +4,15 @@ using UnityEngine;
 
 internal sealed class FireSite : IBuildSite
 {
-    readonly (Building building, SpriteRenderer front)[] candidates;
+    (Building building, SpriteRenderer front)[] candidates;
+    int placementVersion;
+    Building target;
 
-    internal FireSite()
+    void RefreshCandidates()
     {
+        if (candidates != null && placementVersion == Building.PlacementVersion)
+            return;
+        placementVersion = Building.PlacementVersion;
         var buildings = Object.FindObjectsByType<Building>();
         candidates = new (Building, SpriteRenderer)[buildings.Length];
         for (int i = 0; i < buildings.Length; i++)
@@ -16,19 +21,20 @@ internal sealed class FireSite : IBuildSite
 
     public BuildSpot Find(Vector2 pointer)
     {
-        var target = TargetAt(pointer);
+        target = TargetAt(pointer);
         bool fits = target != null && target.CanStartFire;
         return new BuildSpot(pointer, fits ? PlacementReason.None : PlacementReason.RuleViolation,
             row: fits ? BuildRowSelection.ActiveRow : null);
     }
 
     public bool Build(BuildSpot spot) =>
-        spot.Fits && TargetAt(spot.Position) is { } building && building.TryStartFire();
+        spot.Fits && GodMode.Enabled && target != null && target.Ready && target.TryStartFire();
 
     Building TargetAt(Vector2 point)
     {
         if (!GodMode.Enabled || CityInterior.IsOpen || PlanetDistricts.IsUnderground || Saving.CitySaver.IsLoading)
             return null;
+        RefreshCandidates();
         Building closest = null;
         float best = float.PositiveInfinity;
         foreach (var (building, front) in candidates)
