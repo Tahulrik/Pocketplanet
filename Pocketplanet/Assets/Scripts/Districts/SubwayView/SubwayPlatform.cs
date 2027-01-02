@@ -34,7 +34,7 @@ internal sealed class SubwayPlatform
         Panel(Root, "Outline", 0, 0, Width + 32, HalfHeight * 2 + 32, Ink);
         Stairwell();
         var wall = Panel(Root, "Wall", 0, 0, Width, HalfHeight * 2, Color.white, Resources.Load<Sprite>("MetroHall"));
-        FinishArt = UndergroundFinish.Add(wall.rectTransform, "Subway");
+        FinishArt = UndergroundFinish.Add(wall.rectTransform, "Transport");
         Track(SubwayMap.UpperTrack);
         Track(SubwayMap.LowerTrack);
         people = OverlayFactory.CreateRect(Root, "People");

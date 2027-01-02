@@ -27,7 +27,7 @@ internal sealed class EventCards : MonoBehaviour
 		Destroy(placing);
 		var frame = card.GetComponent<Image>();
 		HudFrame.Apply(frame, HudFrame.Dark, 9f);
-		_ = new CardFace(card, card.Find("SelectionImage").GetComponent<Image>(), BuildingIcons.Load(happening.Icon), happening.Name);
+		_ = new CardFace(card, card.Find("SelectionImage").GetComponent<Image>(), BuildingIcons.Menu(happening.Icon), happening.Name);
 		BankWidgets.ClickButton(frame, () => Begin(happening, card));
 	}
 

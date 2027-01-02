@@ -26,7 +26,7 @@ static class NeedIcons
 		{
 			NeedKind.Workers => "Office",
 			NeedKind.Goods => "Shop",
-			NeedKind.Missiles => "Silo",
+			NeedKind.Missiles => "Military",
 			NeedKind.Power => "Power",
 			NeedKind.Water => "Water",
 			NeedKind.Bunker => "Bunker",

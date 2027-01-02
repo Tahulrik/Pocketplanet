@@ -52,14 +52,13 @@ namespace PocketPlanet.PlayTests
 				rows.Select(SurfaceRow.Middle);
 				yield return BuildBridge();
 				var facade = Get<SpriteRenderer>(bridge, "Facade");
-				var sign = facade.transform.Find("Building type").GetComponent<SpriteRenderer>();
-				Assert.IsTrue(sign.forceRenderingOff);
+				Assert.IsNull(facade.transform.Find("Building type"));
 				foreach (var row in SurfaceRows.FrontToBack)
 				{
 					rows.Select(row);
 					yield return null;
 					Assert.AreEqual(row != SurfaceRow.Front, facade.forceRenderingOff);
-					Assert.AreEqual(facade.forceRenderingOff, sign.forceRenderingOff);
+					Assert.IsNull(facade.transform.Find("Building type"));
 					Assert.AreEqual(row == SurfaceRow.Front, Call(GameType("WorldPicker"), "IsPickable", bridge.gameObject));
 					Assert.IsTrue(VehiclesCross);
 				}

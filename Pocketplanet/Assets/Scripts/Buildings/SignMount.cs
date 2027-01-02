@@ -30,13 +30,11 @@ namespace Buildings
 
 			return owner switch
 			{
-				Bridge => new(new Vector2(0, BridgeDesign.DeckBottom - .05f), new Vector2(.20f, .14f), "Mounted"),
 				Building_Normal_Service_Store or Building_Normal_Service_Restaurant =>
 					Board(.112f, BuildingSign.RoofOf(art), .17f),
 				Building_PublicService_MissileSilo => Panel(door.xMin - .062f, .052f, .115f, .09f),
 				BunkerEntrance => Panel(middle, .47f, .22f, .15f),
-				Zoo or ThemePark or Circus => Panel(door.center.x, door.yMax + .035f),
-				AlienShip => Panel(middle, .25f, .20f, .14f),
+				Zoo or ThemePark => Panel(door.center.x, door.yMax + .035f),
 				BlockulaMansion => Panel(middle, .245f),
 				Casino => Panel(middle, art switch { "Casino2" => 1.08f, "Casino3" => 1.57f, _ => .58f }),
 				AttractionBuilding when art == "StarObservatory" => Panel(middle, .455f),
@@ -51,7 +49,6 @@ namespace Buildings
 				RobotHangar => Panel(.215f, .435f, .20f, .14f),
 				Factory when small => Panel(.69f, .335f, .17f, .13f),
 				Factory => Panel(.40f, .275f, .18f, .14f),
-				Building_Normal_Service_Bank => Panel(middle, art == "Bank" ? .28f : size.y - .35f, .18f, .13f),
 				SubwayStation => Panel(middle, small ? .32f : size.y - .55f, .20f, .14f),
 				Airport => Panel(small ? .39f : 1.185f, small ? .31f : size.y - .68f),
 				Harbor => Panel(small ? .275f : .405f, small ? .275f : size.y - .765f),

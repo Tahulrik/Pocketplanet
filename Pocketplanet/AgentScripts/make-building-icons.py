@@ -74,28 +74,6 @@ def house(c):
     c.rect(12, 15, 15, 21, BROWN)
     c.dots(LEMON, (14, 18))
 
-def restaurant(c):
-    c.polygon([(3, 7), (21, 7), (12, 22.5)], GOLD)
-    c.polygon([(3, 7), (7, 7), (12, 20), (12, 22.5)], LEMON)
-    c.rect(2, 3, 21, 6, TAN)
-    c.rect(2, 3, 21, 3, GOLD)
-    c.rect(2, 6, 21, 6, BROWN)
-    for x, y in ((7, 8), (14, 8), (10, 13)):
-        c.rect(x, y, x + 2, y + 2, RED)
-        c.dots(ROSE, (x, y))
-    c.dots(MOSS, (11, 10), (12, 10), (11, 18), (12, 18))
-
-def bank(c):
-    c.polygon([(12, 1.5), (22, 7), (22, 9), (2, 9), (2, 7)], CREAM)
-    c.rect(2, 8, 21, 8, SHADE)
-    c.rect(11, 4, 12, 6, GOLD)
-    c.rect(3, 9, 20, 18, SLATE)
-    for left in (3, 8, 13, 18):
-        c.rect(left, 9, left + 2, 18, CREAM)
-        c.rect(left + 2, 9, left + 2, 18, SHADE)
-    c.rect(3, 18, 20, 19, CREAM)
-    c.rect(2, 20, 21, 21, SHADE)
-
 def hospital(c):
     c.rect(2, 2, 21, 21, CREAM)
     c.rect(20, 2, 21, 21, SHADE)
@@ -127,103 +105,29 @@ def military(c):
     for x in (5, 10, 14, 19):
         c.disc(x, 18, 1.6, SILVER)
 
-def silo(c):
-    c.rect(2, 19, 21, 21, STEEL)
-    for x in range(2, 22):
-        if x // 2 % 2:
-            c.rect(x, 19, x, 21, GOLD)
-    c.polygon([(8, 11), (8, 18), (4, 18), (4, 15)], RED)
-    c.polygon([(16, 11), (16, 18), (20, 18), (20, 15)], WINE)
-    c.rect(8, 7, 15, 18, CREAM)
-    c.rect(14, 7, 15, 18, SHADE)
-    c.polygon([(12, 1), (16, 7), (16, 8), (8, 8), (8, 7)], RED)
-    c.dots(ROSE, (11, 3), (10, 4), (10, 5), (9, 6))
-    c.rect(10, 10, 13, 13, BLUE)
-    c.dots(SKY, (10, 10), (11, 10), (10, 11))
+def hero(c):
+    half = [
+        "LL..........",
+        "LLLG........",
+        "LGGGGLLLL...",
+        "GGGGGGGGGLL.",
+        "GGGGGGGGGGGG",
+        ".GGIIIIIGGGG",
+        ".AGGWWWWIIGG",
+        ".AGGGWWWWIGG",
+        "..AGGGIIIGGG",
+        "..AGGGGGGGGA",
+        "...AGGGGGGA.",
+        "....AAAAAA.."
+    ]
+    c.grid(0, 6, [row + row[::-1] for row in half],
+           {"L": LEMON, "G": GOLD, "A": AMBER, "I": INK, "W": WHITE})
 
-def robot(c):
-    c.rect(11, 2, 12, 5, STEEL)
-    c.rect(10, 2, 13, 3, RED)
-    c.rect(2, 10, 21, 15, SLATE)
-    c.rect(4, 6, 19, 19, SILVER)
-    c.rect(4, 6, 19, 6, WHITE)
-    c.rect(18, 7, 19, 19, STEEL)
-    c.rect(6, 9, 17, 13, INK)
-    c.rect(7, 10, 9, 12, GOLD)
-    c.rect(14, 10, 16, 12, GOLD)
-    c.dots(LEMON, (7, 10), (14, 10))
-    c.rect(7, 16, 16, 17, INK)
-    c.dots(WHITE, *((x, y) for x in (8, 10, 12, 14) for y in (16, 17)))
-    c.rect(8, 20, 15, 21, SLATE)
-
-def airport(c):
-    c.polygon([(12, 8), (22, 14), (22, 17), (12, 14), (2, 17), (2, 14)], SILVER)
-    c.polygon([(12, 8), (22, 14), (22, 17), (12, 14)], STEEL)
-    c.polygon([(12, 16), (17, 20), (17, 22), (12, 20.5), (7, 22), (7, 20)], BLUE)
-    c.rect(10, 4, 13, 20, WHITE)
-    c.rect(13, 4, 13, 20, SILVER)
-    c.rect(11, 2, 12, 3, WHITE)
-    c.rect(10, 5, 13, 6, NAVY)
-    for x in (5, 17):
-        c.rect(x, 11, x + 1, 13, BLUE)
-
-def harbor(c):
-    c.ring(12, 11, 7.2, 10.4, BLUE)
-    c.pixels = {(x, y): colour for (x, y), colour in c.pixels.items() if y >= 14}
-    c.polygon([(1, 15), (4, 10.5), (7.5, 15)], BLUE)
-    c.polygon([(16.5, 15), (20, 10.5), (23, 15)], BLUE)
-    c.rect(9, 2, 14, 6, BLUE)
-    c.rect(11, 3, 12, 5, INK)
-    c.rect(11, 7, 12, 21, BLUE)
-    c.rect(7, 8, 16, 9, BLUE)
-    c.rect(7, 8, 16, 8, SKY)
-    c.rect(11, 10, 11, 20, SKY)
-    c.rect(9, 2, 14, 2, SKY)
-
-def subway(c):
-    c.polygon([(5, 19), (8, 19), (5, 22), (2, 22)], STEEL)
-    c.polygon([(19, 19), (16, 19), (19, 22), (22, 22)], STEEL)
-    c.rect(4, 3, 19, 19, GREEN)
-    c.rect(6, 2, 17, 2, LIME)
-    c.rect(4, 3, 4, 18, LIME)
-    c.rect(19, 3, 19, 19, MOSS)
-    c.rect(4, 18, 19, 19, MOSS)
-    c.rect(8, 3, 15, 5, LEMON)
-    c.rect(6, 7, 11, 12, GLASS)
-    c.rect(13, 7, 17, 12, GLASS)
-    c.rect(12, 7, 12, 12, INK)
-    c.dots(WHITE, (6, 7), (7, 7), (6, 8), (13, 7), (14, 7), (13, 8))
-    c.rect(6, 15, 8, 16, LEMON)
-    c.rect(15, 15, 17, 16, LEMON)
-
-def bridge(c):
-    c.rect(2, 18, 21, 21, BLUE)
-    c.dots(SKY, (2, 18), (3, 18), (9, 18), (10, 18), (14, 18), (20, 18), (12, 20), (13, 20), (3, 20), (19, 20))
-    c.polygon([(6, 3), (6, 13), (2, 13), (2, 10)], INK)
-    c.polygon([(17, 3), (18, 3), (22, 10), (22, 13), (17, 13)], INK)
-    c.rect(7, 4, 16, 12, INK)
-    for x, y in ((2, 10), (3, 8), (4, 6), (8, 5), (9, 7), (10, 9), (11, 9), (12, 9), (13, 9), (14, 7), (15, 5), (19, 6), (20, 8), (21, 10)):
-        c.rect(x, y, x, y + 1, LEMON)
-    for left in (5, 16):
-        c.rect(left, 2, left + 2, 19, RED)
-        c.rect(left, 2, left, 19, ROSE)
-    c.rect(2, 13, 21, 15, STEEL)
-    c.rect(2, 13, 21, 13, SILVER)
-
-def entrance(c):
-    c.rect(2, 3, 21, 21, STEEL)
-    c.rect(2, 3, 3, 21, SILVER)
-    c.rect(20, 3, 21, 21, SLATE)
-    for x in range(2, 22):
-        for y in range(3, 7):
-            c.pixels[x, y] = GOLD if (x + y) // 3 % 2 else INK
-    c.rect(5, 8, 18, 21, INK)
-    for i in range(4):
-        c.rect(5 + i * 3, 12 + i * 3, 18, 12 + i * 3, SLATE)
-        c.rect(5, 12 + i * 3, 7 + i * 3, 21, SLATE)
-        c.rect(5 + i * 3, 12 + i * 3, 7 + i * 3, 12 + i * 3, SILVER)
-    for i in range(4):
-        c.rect(8 + i * 3, 12 + i * 3, 18, 12 + i * 3, INK)
+def transport(c):
+    c.rect(2, 5, 16, 8, SKY)
+    c.polygon([(15, 1), (23, 7), (15, 13)], SKY)
+    c.rect(7, 15, 21, 18, LIME)
+    c.polygon([(9, 11), (1, 17), (9, 23)], LIME)
 
 def bunker(c):
     c.rect(2, 2, 21, 4, GREEN)
@@ -237,47 +141,6 @@ def bunker(c):
     c.rect(7, 15, 9, 15, WHITE)
     c.rect(7, 13, 7, 18, EARTH)
     c.rect(16, 15, 16, 18, EARTH)
-
-def vault(c):
-    c.rect(2, 2, 19, 19, STEEL)
-    c.rect(2, 2, 19, 2, SILVER)
-    c.rect(2, 2, 2, 19, SILVER)
-    c.rect(4, 4, 17, 17, SLATE)
-    c.ring(10.5, 10.5, 2.5, 5, SILVER)
-    c.disc(10.5, 10.5, 1.6, GOLD)
-    for x, y in ((10, 5), (10, 15), (5, 10), (15, 10)):
-        c.dots(WHITE, (x, y))
-    c.rect(4, 20, 6, 21, SLATE)
-    for y in (20, 17, 14):
-        c.rect(15, y, 21, y + 1, GOLD)
-        c.rect(15, y, 19, y, LEMON)
-        c.rect(15, y - 1, 21, y - 1, INK)
-
-def generator(c):
-    c.rect(4, 3, 6, 7, STEEL)
-    c.rect(3, 2, 7, 3, SLATE)
-    c.rect(11, 4, 18, 5, SLATE)
-    c.rect(11, 4, 12, 7, SLATE)
-    c.rect(17, 4, 18, 7, SLATE)
-    c.rect(2, 7, 21, 18, RED)
-    c.rect(2, 7, 21, 7, ROSE)
-    c.rect(2, 17, 21, 18, WINE)
-    c.rect(4, 19, 7, 21, SLATE)
-    c.rect(16, 19, 19, 21, SLATE)
-    c.grid(5, 9, BOLT, {"#": LEMON})
-    c.rect(13, 10, 19, 11, INK)
-    c.rect(13, 13, 19, 14, INK)
-
-def resort(c):
-    c.disc(5, 5, 3.2, LEMON)
-    c.rect(2, 19, 21, 21, GOLD)
-    c.rect(2, 19, 21, 19, LEMON)
-    c.rect(12, 10, 13, 19, BROWN)
-    c.shape(lambda x, y: y <= 12 and (x - 12.5) ** 2 / 92 + (y - 12) ** 2 / 72 <= 1, RED)
-    c.shape(lambda x, y: y <= 12 and (x - 12.5) ** 2 / 30 + (y - 12) ** 2 / 72 <= 1, WHITE)
-    c.shape(lambda x, y: y <= 12 and (x - 12.5) ** 2 / 5 + (y - 12) ** 2 / 72 <= 1, RED)
-    c.polygon([(3, 15), (5, 15), (8, 18), (11, 18), (11, 19), (7, 19)], BLUE)
-    c.polygon([(15, 17), (20, 17), (20, 19), (15, 19)], GREEN)
 
 def power(c):
     c.grid(4, 3, POWER_BOLT, {"#": GOLD})
@@ -402,15 +265,42 @@ def guest(c):
     c.polygon([(12, 1), (12, 12), (1.5, 8.5), (9, 8)], LEMON)
     c.polygon([(12, 12), (19, 21.5), (12, 17)], AMBER)
 
+def alien(c):
+    c.polygon([(5, 5), (9, 3), (15, 3), (19, 5), (21, 12), (14, 20), (10, 20), (3, 12)], LIME)
+    c.rect(8, 4, 14, 5, GLASS)
+    for x in (6, 13):
+        c.rect(x, 9, x + 4, 13, INK)
+        c.rect(x + 1, 9, x + 2, 10, WHITE)
+    c.rect(10, 16, 13, 16, MOSS)
+
+def raider(c):
+    c.polygon([(2,4),(12,8),(21,4),(19,15),(12,21),(4,15)], RED)
+    c.polygon([(4,8),(10,11),(10,13),(6,12)], INK)
+    c.polygon([(20,8),(14,11),(14,13),(18,12)], INK)
+    c.rect(10,16,14,17,WINE)
+
+def zombie(c):
+    c.rect(5, 4, 18, 19, GREEN)
+    c.rect(5, 4, 15, 7, MOSS)
+    c.rect(7, 10, 10, 12, CREAM)
+    c.rect(14, 9, 17, 12, LEMON)
+    c.rect(8, 15, 15, 17, INK)
+    c.rect(12, 15, 13, 16, WHITE)
+
+def wolf(c):
+    c.polygon([(3,3),(10,7),(14,7),(21,3),(19,15),(12,21),(5,15)], SLATE)
+    c.rect(7, 10, 9, 12, GOLD)
+    c.rect(14, 10, 16, 12, GOLD)
+    c.rect(10, 15, 13, 17, INK)
+
 BUILDINGS = {
-    "Office": office, "Attraction": attraction, "House": house, "Shop": cart, "Restaurant": restaurant,
-    "Bank": bank, "Hospital": hospital, "Fire": flame, "Police": police, "Military": military,
-    "Silo": silo, "Robot": robot, "Factory": office, "Airport": airport, "Harbor": harbor, "Subway": subway,
-    "Bridge": bridge, "Entrance": entrance, "Bunker": bunker, "Vault": vault, "Generator": generator,
-    "Resort": resort, "Power": power, "Water": water
+    "Office": office, "Attraction": attraction, "Shop": cart, "Hero": hero,
+    "Hospital": hospital, "Fire": flame, "Police": police, "Military": military,
+    "Transport": transport, "Bunker": bunker, "Power": power, "Water": water
 }
 
 ICONS = {
+    "House": house, "Alien": alien, "Raider": raider, "Wolf": wolf, "Zombie": zombie, "TimeMachine": clock,
     "Rainbow": rainbow, "Storm": storm, "Birds": birds, "Fireworks": fireworks, "Guest": guest,
     "BiggerHome": bigger_home, "Look": look, "Flare": flare, "Debris": debris, "Flame": flame
 }

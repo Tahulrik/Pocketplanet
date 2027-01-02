@@ -6,9 +6,8 @@ using UnityEngine;
 internal static class BuildingIcons
 {
 	public static Sprite Shop => Load("Shop");
-	public static Sprite Food => Load("Restaurant");
-	public static Sprite BiggerHome => Load("BiggerHome");
-	public static Sprite Look => Load("Look");
+	public static Sprite BiggerHome => Menu("BiggerHome");
+	public static Sprite Look => Menu("Look");
 
 	static readonly Dictionary<string, Sprite> Sprites = new();
 
@@ -16,9 +15,18 @@ internal static class BuildingIcons
 	{
 		if (Sprites.TryGetValue(name, out var sprite) && sprite)
 			return sprite;
-		string folder = name is "BiggerHome" or "Look" or "Rainbow" or "Storm" or "Birds" or "Fireworks"
-			or "Guest" or "Flare" or "Debris" or "Flame" ? "Icons/" : "Signs/";
-		return Sprites[name] = Resources.Load<Sprite>(folder + name);
+		return Sprites[name] = Resources.Load<Sprite>("Signs/" + name);
+	}
+
+	internal static Sprite Menu(string name) => name is "Hero" or "Office" or "Power" or "Attraction"
+		? Load(name)
+		: Resources.Load<Sprite>("Icons/" + name);
+
+	internal static Sprite ForCard(GameObject prefab)
+	{
+		if (prefab.TryGetComponent<Building_Normal_Residence>(out _))
+			return Menu("House");
+		return Of(prefab);
 	}
 
 	/// <summary>Null for whatever its own picture explains, such as a meteor.</summary>
@@ -27,36 +35,24 @@ internal static class BuildingIcons
 		if (prefab.TryGetComponent<Building>(out var building))
 			return Category(building) is { } icon ? Load(icon) : null;
 		return prefab.TryGetComponent<Bunker>(out _) ? Load("Bunker")
-			: prefab.TryGetComponent<Vault>(out _) ? Load("Vault")
-			: prefab.TryGetComponent<Generator>(out _) ? Load("Generator") : null;
+			: prefab.TryGetComponent<Generator>(out _) ? Load("Power") : null;
 	}
 
 	internal static string Category(Building building) => building switch
 	{
-		Building_Normal_Residence => "House",
-		Building_Normal_Service_Store => "Shop",
-		Building_Normal_Service_Bank => "Bank",
-		Building_Normal_Service_Restaurant => "Restaurant",
+		ITemporaryBuilding => null,
+		Building_Normal_Service_Store or Building_Normal_Service_Restaurant => "Shop",
 		Building_PublicService_Hospital => "Hospital",
 		Building_PublicService_FireDepartment => "Fire",
 		Building_PublicService_PoliceStation => "Police",
-		Building_PublicService_MilitaryBase => "Military",
-		Building_PublicService_MissileSilo => "Silo",
+		Building_PublicService_MilitaryBase or Building_PublicService_MissileSilo => "Military",
 		UtilityPlant plant => plant.Service == UtilityKind.Power ? "Power" : "Water",
 		CleanPlant plant => plant.Service == UtilityKind.Power ? "Power" : "Water",
-		AttractionBuilding => "Attraction",
-		Office => "Office",
-		RobotHangar => "Robot",
-		TimeMachine => "TimeMachine",
-		AlienShip ship => ship.Hostile ? "Raider" : "Alien",
-		BlockulaMansion => "Blockula",
-		Factory => "Factory",
-		Airport => "Airport",
-		Harbor => "Harbor",
-		SubwayStation => "Subway",
-		Bridge => "Bridge",
-		BunkerEntrance => "Entrance",
-		Resort => "Resort",
+		AttractionBuilding or Resort => "Attraction",
+		Office or Factory => "Office",
+		RobotHangar or BlockulaMansion => "Hero",
+		Airport or Harbor or SubwayStation => "Transport",
+		BunkerEntrance => "Bunker",
 		_ => null
 	};
 }

@@ -16,7 +16,7 @@ internal sealed class UndergroundFinish : MonoBehaviour
 
     internal Building Owner { get; set; }
 
-    internal static UndergroundFinish Add(RectTransform wall, string category, BuriedBuilding room = null)
+    internal static UndergroundFinish Add(RectTransform wall, string category = null, BuriedBuilding room = null)
     {
         var finish = wall.gameObject.AddComponent<UndergroundFinish>();
         finish.room = room;
@@ -28,7 +28,8 @@ internal sealed class UndergroundFinish : MonoBehaviour
         float width = Mathf.Min(146, size.x * .18f);
         float x = size.x * .5f - width * .74f;
         float y = size.y * .5f - width * .68f;
-        Panel(finish.layer, "Building type", -x, y, width, width, Color.white, BuildingIcons.Load(category)).preserveAspect = true;
+        if (category != null)
+            Panel(finish.layer, "Building type", -x, y, width, width, Color.white, BuildingIcons.Load(category)).preserveAspect = true;
         finish.planter = Panel(finish.layer, "Planter", size.y < 300 ? -x : x, size.y < 300 ? -72 : y, width, width * 12 / 26, Color.white);
         finish.planter.enabled = false;
         return finish;

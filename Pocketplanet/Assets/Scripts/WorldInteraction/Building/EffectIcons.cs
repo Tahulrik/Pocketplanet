@@ -9,7 +9,7 @@ internal static class EffectIcons
 	{
 		EffectKind.Happiness => effect.IsGood ? PixelIcon.Happy : PixelIcon.Sad,
 		EffectKind.Goods => giver ?? BuildingIcons.Shop,
-		EffectKind.Food => BuildingIcons.Food,
+		EffectKind.Food => BuildingIcons.Shop,
 		_ => giver
 	};
 }

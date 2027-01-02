@@ -148,11 +148,11 @@ $r=$R0+22
 Disc $r '#24ad52'
 Stand 'Graphics\Nature\Tree_Pine_01' -24 104 $r
 Stand 'Graphics\Blockwork\CountryHouse' -16.7 147 $r
-Stand 'Resources\Signs\Resort' -16.7 27 $r 0 59
+Stand 'Resources\Signs\Attraction' -16.7 27 $r 0 59
 Stand 'Graphics\Blockwork\FireStationSmall' -4 171 $r
 Stand 'Resources\Signs\Fire' -4 31 $r 0 55
 Stand 'Graphics\Blockwork\BeachHotel' 22 148 $r
-Stand 'Resources\Signs\Resort' 22 23 $r 0 52
+Stand 'Resources\Signs\Attraction' 22 23 $r 0 52
 
 Draw-Planet
 $r=$R0+13

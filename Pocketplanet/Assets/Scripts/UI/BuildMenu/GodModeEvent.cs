@@ -4,7 +4,7 @@ using System.Collections.Generic;
 /// <summary>Something that otherwise only happens by itself. In god mode a tap on its card in the events menu starts it.</summary>
 internal sealed class GodModeEvent
 {
-	/// <summary>A new event only needs a line here. The symbol comes from BuildingIcons.</summary>
+	/// <summary>A new event only needs a line here. The picture comes from Resources/Icons.</summary>
 	internal static readonly IReadOnlyList<GodModeEvent> All = new GodModeEvent[]
 	{
 		new("Rainbow", "Rainbow", "Shines where you look", () => Of<RainbowSky>().ShowInView()),
@@ -19,9 +19,9 @@ internal sealed class GodModeEvent
 		new("Werewolf", "Wolf", StreetEvents.Moonrise),
 		new("Fireworks", "Fireworks", "Start where you look", () => Of<FireworkNights>().Summon(goesWrong: false)),
 		new("Bad fireworks", "Fireworks", "Can set two buildings on fire", () => Of<FireworkNights>().Summon(goesWrong: true)),
-		new("Giant robot", "Robot", "Random location", ArrivalGroup.Robot),
+		new("Giant robot", "Hero", "Random location", ArrivalGroup.Robot),
 		new("Clean plant", "Power", "Random location", ArrivalGroup.CleanPlants),
-		new("Clean factory", "Factory", "Random location", ArrivalGroup.CleanFactories),
+		new("Clean factory", "Office", "Random location", ArrivalGroup.CleanFactories),
 		new("Attraction", "Attraction", "Random location", ArrivalGroup.Attractions),
 		new("Traveling circus", "Attraction", "Random location", ArrivalGroup.Circus),
 		new("Time traveler", "TimeMachine", "Random location", ArrivalGroup.TimeTraveler),

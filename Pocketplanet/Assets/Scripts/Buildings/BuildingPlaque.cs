@@ -10,7 +10,7 @@ namespace Buildings
 		internal static SpriteRenderer Fit(Building building)
 		{
 			var wall = building.Facade;
-			if (building is Building_Normal_Residence || !wall || !wall.sprite)
+			if (!wall || !wall.sprite)
 				return null;
 			string category = BuildingIcons.Category(building);
 			if (category == null)
@@ -33,10 +33,7 @@ namespace Buildings
 			var sign = new GameObject(Mount).AddComponent<SpriteRenderer>();
 			sign.transform.SetParent(wall.transform, false);
 			sign.gameObject.layer = wall.gameObject.layer;
-			if (building is Bridge)
-				sign.forceRenderingOff = !RoadLayer.Visible;
-			else
-				sign.sharedMaterial = wall.sharedMaterial;
+			sign.sharedMaterial = wall.sharedMaterial;
 			sign.sortingLayerID = wall.sortingLayerID;
 			sign.sortingOrder = wall.sortingOrder + 2;
 			if (building.TryGetComponent<RowDepthStyle>(out var row))

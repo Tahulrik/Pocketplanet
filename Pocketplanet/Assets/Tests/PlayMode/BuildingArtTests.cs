@@ -9,6 +9,29 @@ namespace PocketPlanet.PlayTests
 	public class BuildingArtTests : TownTest
 	{
 		[UnityTest]
+		public IEnumerator BuildingSignsDescribeTheServiceAndSkipTemporaryVisitors()
+		{
+			yield return null;
+			var icons = GameType("BuildingIcons");
+			void Check(string prefab, string category)
+			{
+				var sprite = Resources.Load<Sprite>("Signs/" + category);
+				Assert.NotNull(sprite, category);
+				Assert.AreSame(sprite, Call(icons, "Of", Prefab(prefab)), prefab);
+			}
+
+			Check("Building_Special_ItalianRestaurant", "Shop");
+			Check("Resort", "Attraction");
+			Check("RobotHangar", "Hero");
+			Check("Generator", "Power");
+			Check("Factory", "Office");
+			Check("BunkerEntrance", "Bunker");
+			Check("Special_Building_Missile_Silo", "Military");
+			foreach (var name in new[] { "Bridge", "Building_Small_Bank", "Vault", "Circus", "TimeMachine" })
+				Assert.IsNull(Call(icons, "Of", Prefab(name)), name);
+		}
+
+		[UnityTest]
 		public IEnumerator HomesStayUnsignedAndTheShopBillboardMeetsTheRoof()
 		{
 			Assert.IsNull(Get<SpriteRenderer>(Home, "Facade").transform.Find("Building type"));
@@ -29,7 +52,7 @@ namespace PocketPlanet.PlayTests
 			yield return Build("SubwayStation", Middle(Here) - 2);
 			var wall = Get<SpriteRenderer>(Made, "Facade");
 			var sign = wall.transform.Find("Building type");
-			var icon = Resources.Load<Sprite>("Signs/Subway");
+			var icon = Resources.Load<Sprite>("Signs/Transport");
 			Assert.NotNull(icon);
 			Assert.AreSame(icon, sign.GetComponent<SpriteRenderer>().sprite);
 			Assert.AreEqual(sign.localScale.x, sign.localScale.y, .0001f);

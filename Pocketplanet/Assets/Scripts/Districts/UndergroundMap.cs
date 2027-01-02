@@ -207,7 +207,7 @@ internal sealed class UndergroundMap
                 var shaft = Panel(structures, "Launch bay", 0, 0, Mathf.Min(900, entry.Range.Length * 830), 800,
                     Color.white, DistrictArt.Tile(15));
                 Place(shaft.rectTransform, entry.Range.Center, .48f);
-                UndergroundFinish.Add(shaft.rectTransform, "Silo").Owner = silo;
+                UndergroundFinish.Add(shaft.rectTransform, "Military").Owner = silo;
             }
         foreach (var b in network.Shelters)
         {

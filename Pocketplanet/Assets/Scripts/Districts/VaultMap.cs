@@ -15,7 +15,7 @@ internal sealed class VaultMap
     {
         this.city = city;
         cellar = VaultPicture.OfBank(root);
-        finish = UndergroundFinish.Add(cellar.Root, "Vault");
+        finish = UndergroundFinish.Add(cellar.Root);
         pictures = new(city.Planet.Frame, () => VaultPicture.Extra(root));
     }
 

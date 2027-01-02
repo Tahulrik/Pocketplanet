@@ -8,7 +8,7 @@ Merge completed work into `Development` and push it before reporting the task do
 
 ## Building art
 
-Use the [building-art skill](.agents/skills/building-art/SKILL.md) when adding or changing buildings and their upgrades. Give each nonresidential building a pictogram mounted on the building. Leave homes unsigned. Show both wealth and happiness, including on windowless buildings and in underground rooms. Only show people who are actually there.
+Use the [building-art skill](.agents/skills/building-art/SKILL.md) when adding or changing buildings and their upgrades. Use mounted pictograms for reusable service categories only. Leave homes, bridges, banks, vaults and visiting buildings unsigned. Visitor and event pictures belong on menu buttons only. Show both wealth and happiness, including on windowless buildings and in underground rooms. Only show people who are actually there.
 
 ## Adversarial review
 

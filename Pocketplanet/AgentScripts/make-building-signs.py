@@ -3,46 +3,6 @@ import pictures
 import os
 
 icons = __import__("make-building-icons")
-symbols = dict(icons.BUILDINGS, TimeMachine=icons.clock)
-
-def alien(c):
-    c.polygon([(5, 5), (9, 3), (15, 3), (19, 5), (21, 12), (14, 20), (10, 20), (3, 12)], icons.LIME)
-    c.rect(8, 4, 14, 5, icons.GLASS)
-    for x in (6, 13):
-        c.rect(x, 9, x + 4, 13, icons.INK)
-        c.rect(x + 1, 9, x + 2, 10, icons.WHITE)
-    c.rect(10, 16, 13, 16, icons.MOSS)
-
-symbols["Alien"] = alien
-
-def raider(c):
-    c.polygon([(2,4),(12,8),(21,4),(19,15),(12,21),(4,15)], icons.RED)
-    c.polygon([(4,8),(10,11),(10,13),(6,12)], icons.INK)
-    c.polygon([(20,8),(14,11),(14,13),(18,12)], icons.INK)
-    c.rect(10,16,14,17,icons.WINE)
-
-symbols["Raider"] = raider
-
-def blockula(c):
-    c.polygon([(1,5),(8,9),(9,6),(12,9),(15,6),(16,9),(22,5),(21,15),(16,14),(12,19),(8,14),(2,15)], icons.ROSE)
-    c.rect(10,11,10,12,icons.WHITE)
-    c.rect(13,11,13,12,icons.WHITE)
-
-def zombie(c):
-    c.rect(5, 4, 18, 19, icons.GREEN)
-    c.rect(5, 4, 15, 7, icons.MOSS)
-    c.rect(7, 10, 10, 12, icons.CREAM)
-    c.rect(14, 9, 17, 12, icons.LEMON)
-    c.rect(8, 15, 15, 17, icons.INK)
-    c.rect(12, 15, 13, 16, icons.WHITE)
-
-def wolf(c):
-    c.polygon([(3,3),(10,7),(14,7),(21,3),(19,15),(12,21),(5,15)], icons.SLATE)
-    c.rect(7, 10, 9, 12, icons.GOLD)
-    c.rect(14, 10, 16, 12, icons.GOLD)
-    c.rect(10, 15, 13, 17, icons.INK)
-
-symbols.update(Blockula=blockula, Zombie=zombie, Wolf=wolf)
 
 def plate(paint):
     f = Front(40, 28)
@@ -84,15 +44,11 @@ def save_board(folder, key, board):
 
 
 def categories():
-    for key, paint in symbols.items():
+    for key, paint in icons.BUILDINGS.items():
         board = plate(paint)
         save_board("Signs", key, board)
-        if key in icons.BUILDINGS:
-            save_board("Icons", key, board)
-        if key in {"Shop", "Restaurant"}:
+        if key == "Shop":
             save_board("Signs/Billboard", key, billboard(board))
-        elif key not in {"House", "Bunker", "Generator", "Vault", "Wolf", "Zombie"}:
-            save_board("Signs/Mounted", key, board)
 
 
 def planter(bloom):

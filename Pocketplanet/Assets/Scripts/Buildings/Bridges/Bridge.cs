@@ -146,8 +146,6 @@ namespace Buildings
 			shown = BuildingDamage.StageOf(this);
 			Facade.sprite = BridgeArt.Of(Curve, previewed ?? Kind, HasWalkway, shown);
 			BridgeSurface.Apply(Facade, sea, HasWalkway, fall);
-			if (BuildingPlaque.Fit(this) is { } sign)
-				sign.enabled = !IsBroken;
 		}
 
 		internal override Sprite LookAt(PlacementResult plot) =>

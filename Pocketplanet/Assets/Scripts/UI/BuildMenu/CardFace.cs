@@ -25,7 +25,7 @@ internal sealed class CardFace
 	{
 		this.card = card;
 		this.picture = picture;
-		var symbol = BuildingIcons.Of(prefab);
+		var symbol = BuildingIcons.ForCard(prefab);
 		var plot = prefab.GetComponent<Building>() is { } building && IsPlotted(building) ? PlotRules.SizeOf(building) : (PlotSize?)null;
 		Place(picture.rectTransform, symbol == null ? PictureAlone : PictureBeside, new Vector2(symbol == null ? 0 : Side, Middle));
 		picture.preserveAspect = true;

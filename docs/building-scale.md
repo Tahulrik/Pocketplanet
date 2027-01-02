@@ -17,7 +17,7 @@ The electricity and water plants use the same single doorway and window modules 
 
 ## Homes and shops
 
-Keep starter buildings to one or two storeys. Leave room for the mounted sign on a business and keep homes unsigned. Use `BuildingIcons.Load` for the same sign on the facade, in menus and in coverage. Preserve its aspect ratio. `make-building-signs.py` draws each plate once from `make-building-icons.py` and adds posts below it for rooftop billboards.
+Keep starter buildings to one or two storeys. Leave room for a shared service sign where applicable. Use `BuildingIcons.Load` for the same sign on the facade, in menus and in coverage. Preserve its aspect ratio. `make-building-signs.py` draws each plate once from `make-building-icons.py` and adds posts below it for rooftop billboards.
 
 Run `AgentScripts/make-plot-art.py` to rebuild plots. `shop_fronts.py` gives each trade a facade in all three widths. The roof holds a cart billboard on the left and a rocking product above the middle, leaving the right edge for details such as flags and vents. `BuildingSign` reserves space for both edges. Rebuild the app icon with `AgentScripts/make-app-icon.ps1` when changing any of its buildings.
 
@@ -27,7 +27,7 @@ The home generators draw the four starter rooflines and five apartment profiles 
 
 The fire station has a bell tower at the left of the engine bays, the police station a clock above a columned entrance, the hospital staggered wards and the military base a pair of lookout posts. Use the flame, police shield and red cross above the respective entrances and in menus and coverage. Level 2 gives them the full front (`fullFront` on the prefab) and level 3 the taller one in `Resources/StationFronts`. The plot is as wide as the full front from the start (`width` of `PlanetFootprint`). `AgentScripts/make-station-art.py` draws all three sizes. Match the upper storeys in `FacadeMap`. Keep `StationModules.LandingSite` aligned with both the level 2 and level 3 roofs, since older saves can have helipads at level 2. Fire crews land to the right of the bell tower. The hospital has a low and a high pad. Check the flag attachments in `Rooftop` after moving a tower.
 
-Homes have no category sign. `SignMount` places other pictograms on entrance panels or supported billboards. After generating landmark, bank or hotel fronts, run `AgentScripts/make-building-signs.py` to finish their sign panels and draw the category art.
+Homes, banks, vaults, bridges and visiting buildings have no category sign. Keep visitor artwork on event buttons. Shops and restaurants share a cart, resorts and attractions a star, workplaces a briefcase, power plants and generators a bolt. The robot hangar and Blockula’s mansion share the Hero mask. Use transport arrows for stations, harbors and airports, the shelter icon for bunkers and their entrances, and defense for bases and silos. `SignMount` places other pictograms on entrance panels or supported billboards. After generating landmark, bank or hotel fronts, run `AgentScripts/make-building-signs.py` to finish their sign panels and draw the category art.
 
 Harbor, airport, factory and subway station ([GrowingLandmark](../Pocketplanet/Assets/Scripts/Buildings/GrowingLandmark.cs)) work the same way. `make-landmark-art.py` draws their small and their taller fronts.
 

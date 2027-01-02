@@ -81,7 +81,7 @@ namespace PocketPlanet.PlayTests
 		public void EachHasAnIcon()
 		{
 			foreach (var happening in Events)
-				Assert.IsNotNull(Call(GameType("BuildingIcons"), "Load", Get<string>(happening, "Icon")), Get<string>(happening, "Name"));
+				Assert.IsNotNull(Call(GameType("BuildingIcons"), "Menu", Get<string>(happening, "Icon")), Get<string>(happening, "Name"));
 		}
 	}
 }
