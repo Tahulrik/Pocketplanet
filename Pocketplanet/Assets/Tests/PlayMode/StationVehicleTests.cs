@@ -117,6 +117,39 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator SavedPadsStayOnTheirWingsAfterGrowth([Values(FireStation, Police, Hospital)] string prefab)
+		{
+			yield return Build(prefab, Middle(Here) + 2);
+			var record = Make("Saving.SavedValues");
+			Call(record, "Set", "small", "1");
+			Call(record, "Set", "core", "1");
+			Call(record, "Set", "modules", "1 1");
+			Call(Made, "Prepare", record);
+			Call(Made, "LoadUpgrades", record);
+			CheckLandingSites(prefab, .44f, prefab == Hospital ? .74f : .44f);
+			Call(Made, "EnlargeCore");
+			CheckLandingSites(prefab, .59f, prefab == Hospital ? 1.04f : .59f);
+		}
+
+		void CheckLandingSites(string prefab, float low, float high)
+		{
+			var wall = Get<SpriteRenderer>(Made, "Facade");
+			var pads = wall.transform.Cast<Transform>().Where(child => child.name == "Helipad")
+				.Select(child => child.localPosition).OrderBy(p => p.x).ToArray();
+			Assert.AreEqual(2, pads.Length);
+			Assert.AreEqual(low, pads[0].y - wall.sprite.bounds.min.y, .001f);
+			Assert.AreEqual(high, pads[1].y - wall.sprite.bounds.min.y, .001f);
+			Assert.GreaterOrEqual(pads[1].x - pads[0].x, .48f);
+			if (prefab == FireStation)
+			{
+				Assert.GreaterOrEqual(pads[0].x - wall.sprite.bounds.min.x - .24f, .264f);
+				Assert.LessOrEqual(pads[1].x - wall.sprite.bounds.min.x + .18f, 1.174f);
+			}
+			if (prefab == Police)
+				Assert.IsTrue(pads.All(p => Mathf.Abs(p.x) - .24f > .16f));
+		}
+
+		[UnityTest]
 		public IEnumerator ACar_ReachesFurtherThanACrewOnFoot()
 		{
 			var shores = Shores(Here);

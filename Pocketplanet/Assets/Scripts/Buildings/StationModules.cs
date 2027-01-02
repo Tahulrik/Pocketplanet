@@ -59,11 +59,28 @@ namespace Buildings
 		void Put(Part part)
 		{
 			var front = station.Facade.sprite;
-			float roof = part.Module == StationModule.Helipad ? RoofHeight(front) : 0f;
-			part.Spot.localPosition = new Vector2(part.Side * FromCentre * front.bounds.size.x, front.bounds.min.y + roof);
+			float x = part.Side * FromCentre * front.bounds.size.x;
+			Vector2 position = part.Module == StationModule.Helipad
+				? LandingSite(front, part.Side, x) : new Vector2(x, 0);
+			part.Spot.localPosition = position + Vector2.up * front.bounds.min.y;
 		}
 
-		// The helipads sit on the side wings below the central tower.
+		// Old saves can have helipads on the second level. The fire tower occupies the left end of both roofs.
+		static Vector2 LandingSite(Sprite front, float side, float x)
+		{
+			bool left = side < 0;
+			return front.name switch
+			{
+				"FireStation" or "FireStationLarge" =>
+					new Vector2(front.bounds.min.x + (left ? .509f : .992f), RoofHeight(front)),
+				"Hospital" => new Vector2(x, left ? .44f : .74f),
+				"HospitalLarge" => new Vector2(x, left ? .59f : 1.04f),
+				"Police" => new Vector2(side * .415f, .44f),
+				"PoliceLarge" => new Vector2(side * .415f, .59f),
+				_ => new Vector2(x, RoofHeight(front))
+			};
+		}
+
 		internal static float RoofHeight(Sprite facade)
 		{
 			float top = 0f;

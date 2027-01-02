@@ -18,55 +18,160 @@ def steps(f, x, y, half, rise, colour, light):
         f.block(x-w+1, y+2*i+1, w*2-2, 2, colour)
         f.block(x-w+1, y+2*i+1, w, 1, light)
 
-def fire(f, x, y):
-    f.box(x-13,y,26,38,BRICK)
-    for side in (-12,9):
-        f.block(x+side,y+1,3,36,SCARLET)
-        for i in range(3,36,6):
-            f.block(x+side,y+i,3,2,IVORY)
-    beam(f,x-15,y+13,30,IVORY)
-    f.box(x-9,y+17,18,19,NIGHT)
-    for side in (-8,6):
-        f.block(x+side,y+33,2,2,BRICK)
-    f.block(x-1,y+30,2,6,BRONZE)
-    f.block(x-2,y+18,4,3,GOLD)
-    for i,w in enumerate((7,7,5,4,4,4,4,4,4,3,2)):
-        f.block(x-w,y+21+i,w*2,1,BRONZE)
-        f.block(x-w,y+21+i,w+1,1,GOLD)
-        f.dot(x-w+1,y+21+i,CREAM)
-    f.block(x-7,y+22,14,1,PALE)
-    beam(f,x-16,y+35,32,BRICK)
-    steps(f,x,y+39,15,3,COPPER,JADE)
-    f.box(x-2,y+48,4,4,GOLD)
+def windows(f, y, *bays):
+    for i, x in enumerate(bays):
+        f.window(x, y, (i + y // 15) % 3 == 0)
+        f.block(x, y - 1, 12, 1, INK)
 
-def police(f, x, y):
-    f.box(x-15,y,30,17,IVORY)
-    for dx in (-13,10):
-        f.block(x+dx,y+1,3,15,STONE)
-    f.box(x-11,y+15,22,21,NAVY)
-    beam(f,x-16,y+13,32,IVORY)
-    for i,half in enumerate((4,6,7,8,8,8,8,8,8,8,8,7,6,4)):
-        f.block(x-half,y+18+i,half*2,1,GOLD)
-        f.block(x-half+1,y+18+i,half*2-2,1,CREAM)
-    for dx,dy in ((-1,19),(-1,30),(-7,24),(5,24)):
-        f.block(x+dx,y+dy,2,2,BRONZE)
-    f.block(x-1,y+24,2,5,INK)
-    f.block(x,y+24,5,2,INK)
-    beam(f,x-14,y+33,28,IVORY)
-    steps(f,x,y+37,12,3,NAVY,BLUE)
-    f.box(x-2,y+44,4,3,GOLD)
 
-def hospital(f, x, y):
-    f.box(x-18,y,36,10,JADE)
-    f.box(x-14,y,28,20,WHITE)
-    f.box(x-11,y+15,22,17,WHITE)
-    for d in (-17,15):
-        f.block(x+d,y+1,2,8,MINT)
-    beam(f,x-16,y+13,32,JADE)
-    f.block(x-2,y+18,4,12,RED)
-    f.block(x-6,y+22,12,4,RED)
-    beam(f,x-12,y+31,24,JADE)
-    f.box(x-8,y+35,16,3,MINT)
+def engine_house(f, tier):
+    roof = (26, 44, 59)[tier - 1]
+    if tier > 1:
+        f.box(24, 23, 91, roof - 24, RED)
+        masonry(f, 24, 23, 91, roof - 24)
+        windows(f, 28, 30, 72, 87, 102)
+        if tier == 3:
+            beam(f, 24, 39, 92, BRICK)
+            windows(f, 43, 30, 45, 60, 75, 90)
+            f.box(105, 43, 8, 11, BRICK)
+            for y in range(45, 53, 3):
+                f.block(107, y, 4, 1, IVORY)
+        beam(f, 23, roof - 4, 94, IVORY)
+    else:
+        steps(f, 53, 25, 15, 3, BRICK, SCARLET)
+
+    centre = f.width // 2
+    f.box(centre - 12, 23, 24, 17, BRICK)
+    beam(f, centre - 13, 38, 26, IVORY)
+    for edge in (0, f.width - 4):
+        f.box(edge, 3, 4, 22, BRICK)
+        for y in (5, 11, 17, 23):
+            f.block(edge + 1, y, 2, 2, IVORY)
+    bell_tower(f, roof - 2)
+
+
+def bell_tower(f, y):
+    f.box(1, 23, 23, y + 16, RED)
+    masonry(f, 1, 23, 23, y + 16)
+    for x in (2, 20):
+        f.box(x, 24, 4, y + 14, BRICK)
+        for row in range(26, y + 15, 6):
+            f.block(x + 1, row, 2, 2, IVORY)
+    for x in (7, 11, 15):
+        f.box(x, 27, 3, y - 14, NIGHT)
+    for step in range(32, y + 10, 10):
+        f.block(6, step, 14, 2, BRICK)
+    beam(f, 0, y + 13, 26, IVORY)
+    f.box(1, y + 16, 23, 23, BRICK)
+    f.box(4, y + 17, 17, 20, NIGHT)
+    f.block(11, y + 29, 3, 7, BRONZE)
+    f.box(10, y + 18, 5, 5, GOLD)
+    for i, half in enumerate((7, 7, 5, 4, 4, 4, 4, 4, 4, 3, 2)):
+        f.block(13 - half, y + 21 + i, half * 2, 1, BRONZE)
+        f.block(13 - half, y + 21 + i, half + 1, 1, GOLD)
+        f.dot(14 - half, y + 21 + i, CREAM)
+    f.block(6, y + 22, 14, 1, PALE)
+    beam(f, 0, y + 35, 26, IVORY)
+    steps(f, 13, y + 39, 13, 2, COPPER, JADE)
+    f.box(11, y + 48, 4, 4, GOLD)
+
+
+def clock(f, centre, y):
+    for i, half in enumerate((5, 7, 8, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9, 8, 7, 5)):
+        f.block(centre - half, y + i, half * 2, 1, GOLD)
+        f.block(centre - half + 1, y + i, half * 2 - 2, 1, CREAM)
+    for x, row in ((-1, 1), (-1, 14), (-9, 7), (7, 7)):
+        f.block(centre + x, y + row, 2, 2, BRONZE)
+    f.block(centre - 1, y + 7, 2, 7, INK)
+    f.block(centre, y + 7, 6, 2, INK)
+
+
+def precinct(f, tier):
+    c = f.width // 2
+    roof = (26, 44, 59)[tier - 1]
+    if tier > 1:
+        f.box(1, 23, f.width - 2, roof - 23, NAVY)
+        windows(f, 28, 6, 23, 85, 102)
+        if tier == 3:
+            windows(f, 43, 6, 23, 46, 62, 85, 102)
+            f.box(c - 15, 58, 30, 16, NAVY)
+            windows(f, 58, 46, 62)
+            beam(f, c - 16, 70, 32, IVORY)
+        for x in (1, 38, 77, f.width - 6):
+            f.box(x, 3, 5, roof - 5, IVORY)
+            f.block(x + 1, 4, 1, roof - 6, WHITE)
+            for y in (3, roof - 7):
+                beam(f, x - 1, y, 7, STONE)
+        beam(f, 0, roof - 4, f.width, IVORY)
+        for x in (6, 85):
+            for i in range(0, 29, 4):
+                f.block(x + i, roof - 5, 2, 1, GOLD)
+    f.box(c - 14, 23, 28, 18, NAVY)
+    beam(f, c - 16, 38, 32, IVORY)
+    if tier == 1:
+        for x in (2, 23, 45, 66):
+            f.box(x, 3, 4, 29, IVORY)
+            f.block(x + 1, 4, 1, 26, WHITE)
+        for x in (0, 50):
+            beam(f, x, 30, 22, IVORY)
+            f.box(x + 1, 24, 20, 6, NAVY)
+            for dx in (4, 10, 16):
+                f.block(x + dx, 26, 2, 2, GOLD)
+        for i in range(12):
+            half = 36 - i * 3
+            f.box(c - half, 33 + i * 3, 2 * half, 6, NAVY)
+            f.block(c - half + 1, 37 + i * 3, 2 * half - 2, 1, IVORY)
+        f.box(c - 12, 39, 24, 22, NAVY)
+        clock(f, c, 42)
+    else:
+        base = 44 if tier == 2 else 74
+        f.box(c - 15, base - 2, 30, 23, NAVY)
+        for x in (c - 15, c + 11):
+            f.box(x, base, 4, 21, IVORY)
+        clock(f, c, base + 2)
+        beam(f, c - 16, base + 19, 32, IVORY)
+        steps(f, c, base + 22, 16, 2, NAVY, BLUE)
+        f.box(c - 2, base + 36, 4, 6, GOLD)
+
+
+def infirmary(f, tier):
+    c = f.width // 2
+    low, high = ((26, 44), (44, 74), (59, 104))[tier - 1]
+    right = f.width - 2
+    if tier > 1:
+        f.box(3, 22, c, low - 22, WHITE)
+        for y in range(28, low - 6, 15):
+            windows(f, y, 10, 26)
+            beam(f, 0, y + 12, c, JADE)
+    f.box(c + 10, 23, right - c - 10, high - 24, WHITE)
+    for y in range(28, high - 6, 15):
+        f.block(c + 12, y, right - c - 13, 10, COPPER)
+        windows(f, y, *((57,) if tier == 1 else (79, 95, 111)))
+        beam(f, c + 8, y + 12, f.width - c - 8, JADE)
+    shaft = c - 7 if tier == 1 else c - 8
+    f.box(shaft, 24, 21, high - 10, WHITE)
+    for x in range(shaft + 3, shaft + 18, 5):
+        f.box(x, 39, 5, high - 27, COPPER)
+        f.block(x + 1, 40, 2, high - 29, MINT)
+    beam(f, shaft - 1, high + 11, 23, JADE)
+    beam(f, shaft + 3, high + 14, 15, COPPER)
+    f.box(c - 15, 22, 30, 20, WHITE)
+    beam(f, c - 18, 23, 36, COPPER)
+    beam(f, c - 16, 41, 32, JADE)
+    if tier == 1:
+        beam(f, 1, 25, 23, MINT)
+        f.box(6, 29, 12, 5, STEEL)
+        f.block(8, 31, 8, 1, NIGHT)
+    else:
+        for x in (44, 49):
+            f.box(x, 27, 4, low - 32, MINT)
+    for y in range(48, high + 6, 15):
+        f.block(shaft + 2, y, 17, 2, JADE)
+        f.block(shaft + 2, y + 2, 17, 1, MINT)
+    for x in (1, f.width - 6):
+        f.box(x, 3, 5, 20, COPPER)
+        f.block(x + 1, 5, 2, 17, MINT)
+
 
 def watch(f, x, y):
     f.box(x-5,y,10,23,MOSS)
@@ -111,42 +216,26 @@ def wing(f, name, x, w, roof, wall, trim):
         f.block(dx,4,2,roof-7,trim)
     beam(f,x-1,roof-4,w+2,trim)
 
-def upper_floors(f, name, centre, first, floors, roof, trim):
-    width = f.width
+def garrison(f, first, floors, roof):
+    c = f.width // 2
     for i in range(floors):
-        y = 28 + i*15
-        if name in ("Hospital","MilitaryBase"):
-            f.block(2,y-2,width-4,14,WHITE if name=="Hospital" else MOSS)
-            if name=="Hospital":
-                f.block(centre-24,y-2,48,14,JADE)
-                f.block(3,y+1,width-6,8,MINT)
-            else:
-                for side in (first-2,first+78):
-                    f.box(side,y-1,32,12,OLIVE)
-        if name=="Police":
-            f.block(2,y-2,width-4,14,NAVY)
+        y = 28 + i * 15
+        f.block(2, y - 2, f.width - 4, 14, MOSS)
+        for side in (first - 2, first + 78):
+            f.box(side, y - 1, 32, 12, OLIVE)
         for column in range(7):
-            x = first + column*16
-            f.window(x,y,(column+2*i)%5 == 0)
-            f.block(x,y-1,12,1,trim)
-    for d in (-26,-10,10,26) if name=="Police" else (-26,26):
-        f.box(centre+d-2,24,4,roof-26,trim)
-        f.block(centre+d-1,26,1,roof-30,WHITE if name!="MilitaryBase" else KHAKI)
-    if name == "MilitaryBase":
-        for dx in (-13,13):
-            f.box(centre+dx-2,25,4,roof-27,OLIVE)
-    if name == "Police":
-        for dx in (-26,-10,10,26):
-            f.box(centre+dx-3,roof-6,6,3,IVORY)
-            f.box(centre+dx-3,25,6,3,IVORY)
-    beam(f,0,roof-4,width,trim)
-    if name=="Police":
-        steps(f,centre,roof,16,3,NAVY,BLUE)
-    elif name=="Hospital":
-        f.box(centre-15,roof,30,5,COPPER)
-    elif name=="FireStation":
-        steps(f,centre,roof,14,3,BRICK,SCARLET)
-    beam(f,0,22,width,trim)
+            x = first + column * 16
+            f.window(x, y, (column + 2*i) % 5 == 0)
+            f.block(x, y - 1, 12, 1, KHAKI)
+    if floors:
+        for d in (-26, 26):
+            f.box(c + d - 2, 24, 4, roof - 26, KHAKI)
+            f.block(c + d - 1, 26, 1, roof - 30, KHAKI)
+        for dx in (-13, 13):
+            f.box(c + dx - 2, 25, 4, roof - 27, OLIVE)
+        beam(f, 0, roof - 4, f.width, KHAKI)
+        beam(f, 0, 22, f.width, KHAKI)
+
 
 def entrance(f, name, centre, first, small, trim, door):
     width = f.width
@@ -167,8 +256,6 @@ def entrance(f, name, centre, first, small, trim, door):
         if name=="Hospital":
             f.block(a-2,4,b-a+4,3,JADE)
             f.block(a-1,18,b-a+2,3,MINT)
-            if small:
-                f.box(centre+side*24-8,25,16,5,JADE)
         if name=="Police":
             for post in (a-3,b):
                 f.box(post,3,3,20,IVORY)
@@ -178,8 +265,6 @@ def entrance(f, name, centre, first, small, trim, door):
         if small and name=="MilitaryBase":
             for block in (a,a+8):
                 f.box(block,25,6,4,KHAKI)
-        if small and name=="FireStation":
-            steps(f,centre+side*22,26,10,5,BRICK,RED)
     for dx in ((4,44) if small else (1,13,25,71,83,95)):
         f.window(first+dx,8)
     for x in (left-3,width-left):
@@ -189,62 +274,6 @@ def entrance(f, name, centre, first, small, trim, door):
         f.stamp(centre,3,[row[::-1] for row in DOOR],{"A":INK,"S":door,**WARM})
     f.block(left-1,1,width-2*left+2,2,MIST)
     beam(f,left-4,22,width-2*left+8,trim)
-
-def fire_bays(f, first, floors, roof):
-    for x in (0, f.width - 4):
-        f.box(x, 3, 4, roof - 3, BRICK)
-        for y in range(5, roof - 3, 5):
-            f.block(x + 1, y, 2, 2, IVORY)
-    for i in range(floors):
-        y = 28 + i * 15
-        for column in range(7):
-            x = first + column * 16
-            f.block(x - 1, y + 10, 14, 1, BRICK)
-            f.block(x + 1, y + 11, 10, 1, IVORY)
-            f.block(x + 5, y + 10, 2, 2, GOLD)
-    if not floors:
-        for x in (3, f.width - 19):
-            beam(f, x, 24, 16, BRICK)
-            steps(f, x + 8, 28, 8, 2, BRICK, SCARLET)
-
-
-def precinct(f, first, floors, roof):
-    for x in (1, f.width - 5):
-        f.box(x, 3, 4, roof - 4, IVORY)
-        f.block(x + 1, 4, 1, roof - 6, WHITE)
-    if not floors:
-        steps(f, f.width // 2, roof - 1, 34, 5, NAVY, BLUE)
-        return
-    for i in range(floors):
-        for x in (first + 13, first + 93):
-            f.box(x, 26 + i * 15, 3, 15, STONE)
-    for x in (0, f.width - 31):
-        beam(f, x, 22, 31, IVORY)
-        for i in range(0, 29, 4):
-            f.block(x + i, 20, 2, 2, NAVY)
-
-
-def wards(f, first, floors, roof):
-    w = f.width
-    if floors:
-        for i in range(floors):
-            y = 26 + i * 15
-            depth = 1 if i < floors // 2 else 6
-            for edge in (0, w - depth):
-                f.block(edge, y - 2, depth, 17, None)
-            for x in (depth, w - depth - 3):
-                f.box(x, y, 3, 14, JADE)
-            beam(f, depth - 1, y - 2, w - 2 * depth + 2, COPPER)
-        beam(f, 0, roof - 4, w, JADE)
-    for x in (first - 4, w - first - 2):
-        f.box(x, 3, 6, 21, COPPER)
-        f.block(x + 1, 5, 2, 17, MINT)
-    if not floors:
-        for x in (1, w - 26):
-            beam(f, x, 21, 25, COPPER)
-            beam(f, x + 3, 25, 19, JADE)
-            beam(f, x + 6, 29, 13, MINT)
-
 
 def ramparts(f, first, floors, roof):
     for x in (0, f.width - 6):
@@ -263,23 +292,22 @@ def ramparts(f, first, floors, roof):
                 f.box(x + dx, 29, 5, 5, KHAKI)
 
 
-WINGS = {"FireStation": fire_bays, "Police": precinct, "Hospital": wards, "MilitaryBase": ramparts}
-
-
-def front(name, level, first, floors, wall, trim, door, crown, extra):
-    small = level == 1
-    floors = 0 if small else floors[level-2]
-    roof = 26 if small else 44 + 15*(floors-1)
+def front(name, tier, first, wall, trim, door, heights):
+    small = tier == 1
     centre = first + (30 if small else 54)
-    width = centre*2
-    f = Front(width,roof+extra)
-    wing(f,name,1,width-2,roof,wall,trim)
-    if not small:
-        upper_floors(f,name,centre,first,floors,roof,trim)
-    entrance(f,name,centre,first,small,trim,door)
-    WINGS[name](f, first, floors, roof)
-    crown(f,centre,roof-2)
+    f = Front(centre * 2, heights[tier - 1])
+    roof = (26, 44, 59)[tier - 1] if name == "MilitaryBase" else 26
+    wing(f, name, 1, f.width - 2, roof, wall, trim)
+    if name == "MilitaryBase":
+        garrison(f, first, tier - 1, roof)
+    entrance(f, name, centre, first, small, trim, door)
+    if name == "MilitaryBase":
+        ramparts(f, first, tier - 1, roof)
+        military(f, centre, roof - 2)
+    else:
+        {"FireStation": engine_house, "Police": precinct, "Hospital": infirmary}[name](f, tier)
     return f
+
 
 def save(name, tier, frame, width, offset):
     path = ("Resources/StationFronts/" if tier==3 else "Graphics/Blockwork/") + name + ("Small","","Large")[tier-1] + ".png"
@@ -290,14 +318,15 @@ def save(name, tier, frame, width, offset):
     art.save(path,rows,path)
 
 def stations():
-    for name, widths, first, floors, wall, trim, door, crown, extra in (
-        ("FireStation",(699,1179),44,(1,2),RED,IVORY,BRICK,fire,50),
-        ("Hospital",(805,1285),102,(2,4),WHITE,JADE,COPPER,hospital,36),
-        ("Police",(726,1206),63,(1,3),BLUE,IVORY,NAVY,police,45),
-        ("MilitaryBase",(726,1206),63,(1,2),OLIVE,KHAKI,MOSS,military,36)):
-        for tier in (1,2,3):
-            frame = front(name,tier,first//CELL,floors,wall,trim,door,crown,extra)
-            save(name,tier,frame,widths[0 if tier==1 else 1],first%CELL)
+    for name, widths, first, wall, trim, door, heights in (
+        ("FireStation", (699,1179), 44, RED, IVORY, BRICK, (76, 94, 109)),
+        ("Hospital", (805,1285), 102, WHITE, JADE, COPPER, (62, 95, 125)),
+        ("Police", (726,1206), 63, BLUE, IVORY, NAVY, (71, 89, 119)),
+        ("MilitaryBase", (726,1206), 63, OLIVE, KHAKI, MOSS, (62, 80, 95))):
+        for tier in (1, 2, 3):
+            frame = front(name, tier, first // CELL, wall, trim, door, heights)
+            save(name, tier, frame, widths[0 if tier == 1 else 1], first % CELL)
+
 
 if __name__ == "__main__":
     stations()

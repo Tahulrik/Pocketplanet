@@ -2,7 +2,7 @@ from blockwork import *
 import pictures
 
 icons = __import__("make-building-icons")
-symbols = dict(icons.ICONS, Shop=icons.cart, Hospital=icons.medicine, Factory=icons.office, TimeMachine=icons.clock)
+symbols = dict(icons.ICONS, Shop=icons.cart, Factory=icons.office, TimeMachine=icons.clock)
 
 def alien(c):
     c.polygon([(5, 5), (9, 3), (15, 3), (19, 5), (21, 12), (14, 20), (10, 20), (3, 12)], icons.LIME)

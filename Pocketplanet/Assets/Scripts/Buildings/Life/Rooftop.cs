@@ -24,7 +24,8 @@ namespace Buildings
                 return Raise<RadarDish>(building, wall, 0.5f).gameObject;
             if (FlagColor(building) is not { } color)
                 return null;
-            var flag = Raise<RoofFlag>(building, wall, 0.5f);
+            float across = building is Building_PublicService_FireDepartment ? .134f / wall.sprite.bounds.size.x : .5f;
+            var flag = Raise<RoofFlag>(building, wall, across);
             flag.Paint(color);
             return flag.gameObject;
         }

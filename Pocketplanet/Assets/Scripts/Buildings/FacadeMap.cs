@@ -82,10 +82,21 @@ namespace Buildings
             return this;
         }
 
-        static FacadeMap Station(int firstX, int floors) =>
+        static FacadeMap Station(int firstX) =>
             new FacadeMap(null, firstX + 400, 30, 280)
-                .Row(80, firstX + 10, firstX + 130, firstX + 250, firstX + 710, firstX + 830, firstX + 950)
-                .Floors(firstX, 160, 7, floors);
+                .Row(80, firstX + 10, firstX + 130, firstX + 250, firstX + 710, firstX + 830, firstX + 950);
+
+        static FacadeMap FireStation() => Station(44).Row(280, 304, 724, 874, 1024);
+
+        static FacadeMap Precinct() => Station(63).Row(280, 63, 233, 853, 1023);
+
+        static FacadeMap Hospital(bool large)
+        {
+            var map = Station(102).Row(280, 102, 262);
+            if (large)
+                map.Row(430, 102, 262);
+            return map.Floors(792, 160, 3, large ? 5 : 3);
+        }
 
         static FacadeMap ThemePark(int side) => new FacadeMap(null, side + 1010, 30, 280).Row(80, side + 840, side + 1340);
 
@@ -234,17 +245,17 @@ namespace Buildings
                 ["BunkerEntrance"] = BunkerEntrance(90, 160), ["BunkerEntrance2"] = armoredEntrance, ["BunkerEntrance3"] = armoredEntrance,
                 ["Bank"] = new FacadeMap(null, 250, 60).Row(130, 110, 410), ["Bank2"] = Bank(3), ["Bank3"] = Bank(5),
                 ["FireStationSmall"] = SmallStation(44),
-                ["HospitalSmall"] = SmallStation(102),
+                ["HospitalSmall"] = SmallStation(102).Row(280, 572),
                 ["PoliceSmall"] = SmallStation(63),
                 ["MilitaryBaseSmall"] = SmallStation(63),
-                ["FireStation"] = Station(44, 1),
-                ["Hospital"] = Station(102, 2),
-                ["Police"] = Station(63, 1),
-                ["MilitaryBase"] = Station(63, 1),
-                ["FireStationLarge"] = Station(44, 2),
-                ["HospitalLarge"] = Station(102, 4),
-                ["PoliceLarge"] = Station(63, 3),
-                ["MilitaryBaseLarge"] = Station(63, 2),
+                ["FireStation"] = FireStation(),
+                ["Hospital"] = Hospital(false),
+                ["Police"] = Precinct(),
+                ["MilitaryBase"] = Station(63).Floors(63, 160, 7, 1),
+                ["FireStationLarge"] = FireStation().Row(430, 304, 454, 604, 754, 904),
+                ["HospitalLarge"] = Hospital(true),
+                ["PoliceLarge"] = Precinct().Row(430, 63, 233, 463, 623, 853, 1023).Row(580, 463, 623),
+                ["MilitaryBaseLarge"] = Station(63).Floors(63, 160, 7, 2),
                 ["PowerPlant"] = utility, ["WaterPlant"] = utility,
                 ["PowerPlant2"] = Plant().Row(330, 420).Row(480, 420), ["PowerPlant3"] = utility,
                 ["WaterPlant2"] = utility, ["WaterPlant3"] = utility,

@@ -41,6 +41,8 @@ namespace Buildings
 				Casino => Panel(middle, art switch { "Casino2" => 1.08f, "Casino3" => 1.57f, _ => .58f }),
 				AttractionBuilding when art == "StarObservatory" => Panel(middle, .455f),
 				AttractionBuilding => Panel(door.xMin - .07f, .085f, .14f, .11f),
+				Building_PublicService_Hospital => Panel(door.center.x, .265f, .22f, .145f),
+				Building_PublicService_PoliceStation or Building_PublicService_FireDepartment => Panel(door.center.x, .245f),
 				EmergencyStation => Panel(door.center.x, small ? .245f : StationModules.RoofHeight(front) - .015f),
 				Office => Panel(middle, size.y - (art.EndsWith("Large") ? .34f : .16f)),
 				CleanFactory => Panel(.165f, size.y - .22f),

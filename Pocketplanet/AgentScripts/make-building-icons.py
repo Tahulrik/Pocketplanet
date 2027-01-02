@@ -121,23 +121,6 @@ def hospital(c):
     c.rect(14, 15, 14, 19, WINE)
     c.rect(15, 14, 19, 14, WINE)
 
-def fire(c):
-    c.rect(2, 5, 15, 7, SILVER)
-    for x in (4, 7, 10, 13):
-        c.dots(INK, (x, 6), (x + 1, 6))
-    c.rect(17, 5, 19, 6, BLUE)
-    c.rect(2, 9, 21, 18, RED)
-    c.rect(15, 7, 20, 9, RED)
-    c.rect(2, 9, 14, 9, ROSE)
-    c.rect(2, 17, 21, 18, WINE)
-    c.rect(16, 9, 20, 12, GLASS)
-    c.dots(WHITE, (16, 9), (17, 9), (16, 10))
-    c.rect(2, 13, 14, 14, CREAM)
-    c.rect(20, 15, 21, 15, LEMON)
-    for x in (7, 17):
-        c.disc(x, 19, 3, INK)
-        c.disc(x, 19, 1.2, SILVER)
-
 def police(c):
     c.polygon([(12, 1.5), (15, 4), (21, 4), (21, 13), (18, 18), (12, 22), (6, 18), (3, 13), (3, 4), (9, 4)], BLUE)
     c.polygon([(12, 1.5), (12, 22), (18, 18), (21, 13), (21, 4), (15, 4)], NAVY)
@@ -389,14 +372,6 @@ def cart(c):
     for x in (10,18):
         c.disc(x,19,2,GOLD)
 
-def medicine(c):
-    c.rect(11,3,12,21,GOLD)
-    c.disc(12,4,2.4,LEMON)
-    for x,y,w in ((6,6,10),(5,8,3),(6,10,11),(16,12,3),(9,14,9),(7,16,3),(9,18,5)):
-        c.rect(x,y,x+w-1,y+1,LIME)
-    c.rect(14,5,18,8,GREEN)
-    c.dots(INK,(17,6))
-
 def clock(c):
     c.disc(12,12,9,SKY)
     c.disc(12,12,7,CREAM)
@@ -465,7 +440,7 @@ def guest(c):
     c.polygon([(12, 1), (12, 12), (1.5, 8.5), (9, 8)], LEMON)
     c.polygon([(12, 12), (19, 21.5), (12, 17)], AMBER)
 
-ICONS = {"Rainbow": rainbow, "Storm": storm, "Birds": birds, "Fireworks": fireworks, "Guest": guest, "Office": office, "Attraction": attraction, "House": house, "Shop": shop, "Restaurant": restaurant, "Bank": bank, "Hospital": hospital, "Fire": fire, "Police": police,
+ICONS = {"Rainbow": rainbow, "Storm": storm, "Birds": birds, "Fireworks": fireworks, "Guest": guest, "Office": office, "Attraction": attraction, "House": house, "Shop": shop, "Restaurant": restaurant, "Bank": bank, "Hospital": hospital, "Fire": flame, "Police": police,
     "Military": military, "Silo": silo, "Robot": robot, "Factory": factory, "Airport": airport, "Harbor": harbor, "Subway": subway,
     "Bridge": bridge, "Entrance": entrance, "Bunker": bunker, "Vault": vault, "Generator": generator, "Resort": resort, "Power": power,
     "Water": water, "BiggerHome": bigger_home, "Look": look, "Flare": flare, "Debris": debris, "Flame": flame}

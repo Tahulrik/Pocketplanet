@@ -25,7 +25,7 @@ The home generators draw the four starter rooflines and five apartment profiles 
 
 ## Station sizes
 
-The fire station has a bell tower, the police station a clock, the hospital a stepped central pavilion and the military base a pair of lookout posts. Level 2 gives them the full front (`fullFront` on the prefab) and level 3 the taller one in `Resources/StationFronts`. The plot is as wide as the full front from the start (`width` of `PlanetFootprint`). `AgentScripts/make-station-art.py` draws all three sizes. Match the upper storeys in `FacadeMap`. The tops of the windows determine the height of the landing pads on the wings.
+The fire station has a bell tower at the left of the engine bays, the police station a clock above a columned entrance, the hospital staggered wards and the military base a pair of lookout posts. Use the flame, police shield and red cross above the respective entrances and in menus and coverage. Level 2 gives them the full front (`fullFront` on the prefab) and level 3 the taller one in `Resources/StationFronts`. The plot is as wide as the full front from the start (`width` of `PlanetFootprint`). `AgentScripts/make-station-art.py` draws all three sizes. Match the upper storeys in `FacadeMap`. Keep `StationModules.LandingSite` aligned with both the level 2 and level 3 roofs, since older saves can have helipads at level 2. Fire crews land to the right of the bell tower. The hospital has a low and a high pad. Check the flag attachments in `Rooftop` after moving a tower.
 
 Homes have no category sign. `SignMount` places other pictograms on entrance panels or supported billboards. After generating landmark, bank or hotel fronts, run `AgentScripts/make-building-signs.py` to finish their sign panels and draw the category art.
 
