@@ -24,6 +24,8 @@ internal sealed class HeroIntercept
             nextStrike = Time.time + hero.AttackCooldown;
             ComicPunch.Show(target.Centre, hero.transform.up);
             target.Repel(Punch);
+            if (!target.IsThreat)
+                hero.Interventions.TryUse();
         }
         return true;
     }
@@ -33,7 +35,7 @@ internal sealed class HeroIntercept
         var patient = ZombieSickness.Nearest(hero.transform.position, float.PositiveInfinity);
         if (patient == null)
             return false;
-        if (FlyTo(hero.transform, patient.transform.position))
+        if (FlyTo(hero.transform, patient.transform.position) && hero.Interventions.TryUse())
             patient.Sickness.KnockOut();
         return true;
     }
@@ -42,13 +44,13 @@ internal sealed class HeroIntercept
     {
         if (MeteorImpact.Incoming is { } meteor)
         {
-            if (FlyTo(hero.transform, meteor.transform.position))
+            if (FlyTo(hero.transform, meteor.transform.position) && hero.Interventions.TryUse())
                 meteor.ShootDown();
             return true;
         }
         if (Disaster.Fire is not { } fire)
             return false;
-        if (FlyTo(hero.transform, fire.Facade.bounds.center))
+        if (FlyTo(hero.transform, fire.Facade.bounds.center) && hero.Interventions.TryUse())
             fire.StopFire();
         return true;
     }

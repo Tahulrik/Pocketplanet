@@ -37,11 +37,11 @@ namespace Citizens
 
 		internal ResidentOffence Plan(Citizen_Civilian person)
 		{
-			if (Time.time < nextCrime || GodMode.ProtectCity || !Fright.InStreet(person))
+			if (Time.time < nextCrime || GodMode.ProtectCity || !person.Offences.Ready || !Fright.InStreet(person))
 				return null;
 			LastWasMafia = Mafia && (!Robber || !LastWasMafia);
 			var action = ResidentOffence.Find(person, LastWasMafia);
-			nextCrime = Time.time + (action == null ? 15f : 120f);
+			nextCrime = Time.time + 15f;
 			return action;
 		}
 

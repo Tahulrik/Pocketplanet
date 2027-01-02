@@ -5,6 +5,7 @@ namespace Buildings
 {
 	internal sealed class CriminalHideout
 	{
+		internal const int OperationPrice = 1;
 		internal Building_Normal Place { get; }
 		internal int Room { get; }
 		internal bool IsFamily => Place is Building_Normal_Service_Restaurant;
@@ -34,7 +35,7 @@ namespace Buildings
 			if (chosen == null)
 				return null;
 			var site = Establish(chosen, Random.Range(0, chosen.InteriorRooms.Count));
-			ArrivalNotice.Show(chosen, site.Name, "Tap to locate. Clear with police.");
+			ArrivalNotice.Show(chosen, site.Name, "Tap to locate. Police need a Radio room.");
 			return site.Name;
 		}
 
@@ -61,7 +62,7 @@ namespace Buildings
 			person.Crime.Join(this);
 		}
 
-		internal bool CanClear()
+		bool CanRaid()
 		{
 			if (!Active || !Place.Ready)
 				return false;
@@ -73,11 +74,38 @@ namespace Buildings
 
 		internal bool Clear()
 		{
-			if (!CanClear())
+			var payer = GameHandler.Instance;
+			if (!CanRaid() || !UpgradePrice.CanPay(payer, OperationPrice))
 				return false;
+			Disband();
+			UpgradePrice.Pay(payer, OperationPrice);
+			return true;
+		}
+
+		internal static string LuckyBreak()
+		{
+			CriminalHideout chosen = null;
+			int count = 0;
+			foreach (var home in Building_Normal_Residence.All)
+				Consider(home);
+			foreach (var service in GameHandler.Instance.Finances.Services)
+				Consider(service);
+			if (chosen == null)
+				return null;
+			chosen.Disband();
+			return $"{chosen.Name} cleared";
+
+			void Consider(Building_Normal place)
+			{
+				if (place != null && place.Ready && place.Hideout is { Active: true } site && Random.Range(0, ++count) == 0)
+					chosen = site;
+			}
+		}
+
+		void Disband()
+		{
 			Place.Hideout = null;
 			Place.RefreshActions();
-			return true;
 		}
 	}
 }

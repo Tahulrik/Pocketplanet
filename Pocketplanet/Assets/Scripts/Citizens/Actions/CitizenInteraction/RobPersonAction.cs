@@ -109,11 +109,12 @@ namespace Citizens.Actions
 
 		void Begin()
 		{
+			if (!robber.BeginOffence())
+				return;
 			stage = Stage.Robbing;
 			robber.Hold(victim);
 			Self.CurrentState = ActionState.RobPerson;
 			Self.CurrentSubState = SubState.ExecutingAction;
-			Self.committedCrime = true;
 			RobbingPerson?.Invoke(Self.gameObject);
 			AudioManager.Active?.Speak(Speech.Victim, victim);
 			victim.mood.SufferRobbery();

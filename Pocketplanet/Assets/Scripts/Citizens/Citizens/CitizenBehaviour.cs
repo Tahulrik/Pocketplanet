@@ -67,6 +67,15 @@ namespace Citizens
 		public bool isStunned = false;
 		//only neccesarry for lookup methods, if this is not done we cannot use the lookup function
 		public bool committedCrime;
+		internal SpecialActions Offences { get; } = new(1);
+
+		internal bool TryCommitCrime()
+		{
+			if (!Offences.TryUse())
+				return false;
+			committedCrime = true;
+			return true;
+		}
 
 		public CitizenStats stats;
 		public PersonMood mood;

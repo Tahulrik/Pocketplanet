@@ -18,7 +18,7 @@ namespace Citizens
 
 		bool IsSomebodyWorthIt => WorldObjects.People.Exists(person => person is Citizen_Civilian && person != null && Reach.SameLand(this, person));
 
-		internal override void PlanCrime()
+		protected override void FindTarget()
 		{
 			if (!IsSomebodyWorthIt && WorldObjects.GetBuildingTarget(this) is Building_Normal_Service shop)
 			{

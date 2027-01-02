@@ -15,7 +15,23 @@ namespace Citizens
 		internal bool Protected => HomeBuilding is Building_Normal { Hideout: { Active: true } site }
 			&& site.IsFamily == (this is Citizen_Criminal_Mafia);
 
-		internal abstract void PlanCrime();
+		internal void PlanCrime()
+		{
+			if (Offences.Ready)
+				FindTarget();
+			else
+				LayLow();
+		}
+
+		protected abstract void FindTarget();
+
+		internal bool BeginOffence()
+		{
+			if (TryCommitCrime())
+				return true;
+			LayLow();
+			return false;
+		}
 
 		internal void LayLow()
 		{
@@ -56,7 +72,7 @@ namespace Citizens
 				if (HomeBuilding == null)
 					HomeBuilding = Building_Normal_Residence.All.Find(home => home != null && home.Ready);
 			}
-			if (CurrentAction == null && Rest == 0 && !inBuilding && HomeBuilding != null
+			if (CurrentAction == null && Rest == 0 && !inBuilding && HomeBuilding != null && Offences.Ready
 				&& stats.CurrentStatus is Status.Alive or Status.Injured)
 				PlanCrime();
 			base.Update();

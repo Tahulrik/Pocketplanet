@@ -46,10 +46,11 @@ namespace Citizens.Actions
 
 		void Begin()
 		{
+			if (!robber.BeginOffence())
+				return;
 			robbing = true;
 			EnterBuilding(shop);
 			Self.CurrentSubState = SubState.ExecutingAction;
-			Self.committedCrime = true;
 			RobbingStore?.Invoke(Self.gameObject);
 			foreach (var person in shop.PeopleInside)
 				if (person != null && person.TryGetComponent<Citizen_Civilian>(out var victim))

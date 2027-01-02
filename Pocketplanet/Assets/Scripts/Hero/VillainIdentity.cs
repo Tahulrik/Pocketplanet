@@ -10,7 +10,7 @@ internal sealed class VillainIdentity : SecretIdentity
     internal static VillainIdentity Current { get; private set; }
     internal override string Title => "Block Luthor";
     internal override bool Valid => lair != null && lair.Ready;
-    internal override bool Called => Valid && lair.IsOperational && targets.Pick() != null;
+    internal override bool Called => Valid && Actions.Ready && lair.IsOperational && targets.Pick() != null;
 
     internal static void Choose(VillainLair home)
     {

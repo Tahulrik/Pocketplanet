@@ -15,6 +15,8 @@ namespace Citizens
 		internal void Save(SavedValues to)
 		{
 			to.Set("health", stats.Health);
+			Offences.Save(to, "crimeUses");
+			Interventions.Save(to, "interventions");
 			if (RetiredIdentity)
 			{
 				to.Set("retiredIdentity", true);
@@ -40,6 +42,8 @@ namespace Citizens
 		internal void Load(SavedValues from)
 		{
 			AwaitsSavedState = false;
+			Offences.Load(from, "crimeUses");
+			Interventions.Load(from, "interventions");
 			RetiredIdentity = from.Flag("retiredIdentity");
 			RestedAt = Time.time + from.Number("rest");
 			errands = from.Whole("errands");

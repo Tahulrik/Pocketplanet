@@ -28,10 +28,18 @@ public class BuildingActionProvider : IContextActionProvider
 			yield return InsideAction.For(target);
 		if (building is Building_Normal { Hideout: { Active: true } site })
 			yield return new ContextAction(site.IsFamily ? "Clear hideout" : "Clear den", menu =>
-				menu.ShowInfo(site.Clear()
-					? "Recruitment stopped. A sentence can now reform offenders."
-					: "A free police crew must cover this building."),
-				closesMenu: false, icon: BuildingIcons.Load("Police"), availableWhen: () => site.Active);
+			{
+				if (!site.Clear())
+				{
+					menu.ShowInfo("Needs 1 point and a free police crew in range with Dispatch level 3.");
+					return;
+				}
+				menu.Close();
+				ArrivalNotice.Show(site.Place, $"{site.Name} cleared", "A sentence can now reform offenders.");
+			},
+				UpgradePrice.Label(CriminalHideout.OperationPrice), closesMenu: false, icon: BuildingIcons.Load("Police"),
+				availableWhen: () => site.Active)
+				.AskFirst($"Special operation · {site.Name}\nNeeds a free police crew with a Radio room in range.\nStop recruitment and remove protection?");
 		if (building is AlienShip { Hostile: false } ship)
 			yield return new ContextAction("Follow UFO", _ => CameraRig.Controller.Follow(ship.Facade.transform),
 				icon: ActionIcons.Follow, availableWhen: () => ship != null && ship.Ready);

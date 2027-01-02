@@ -55,11 +55,12 @@ namespace Citizens.Actions
 
 		void Begin()
 		{
+			if (!mobster.BeginOffence())
+				return;
 			stage = Stage.Extorting;
 			timer = mobster.ExtortionSpeed / 2;
 			EnterBuilding(target);
 			Self.CurrentSubState = SubState.ExecutingAction;
-			Self.committedCrime = true;
 			ExtortingBuilding?.Invoke(Self.gameObject);
 			ScareEverybody();
 		}
@@ -83,12 +84,10 @@ namespace Citizens.Actions
 				return;
 			timer = 0;
 			if (Random.value < mobster.PayingChance)
-			{
 				target.Wealth.Lower();
-				Leave();
-			}
 			else
 				target.TakeDamage(mobster.GunDamage * DamageShare);
+			Leave();
 		}
 
 		void Leave()

@@ -88,7 +88,11 @@ namespace Citizens.Actions
 				return;
 			}
 			WaitOutside();
-			Self.committedCrime = true;
+			if (!Self.TryCommitCrime())
+			{
+				StopAction();
+				return;
+			}
 			CurrentActionTarget = Self.gameObject;
 			recheck = timer + 12f;
 			if (victim != null)

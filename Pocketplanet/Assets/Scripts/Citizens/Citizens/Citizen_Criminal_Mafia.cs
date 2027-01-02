@@ -20,7 +20,7 @@ namespace Citizens
 			return mobster;
 		}
 
-		internal override void PlanCrime()
+		protected override void FindTarget()
 		{
 			if (PickBuilding() is { } building)
 			{

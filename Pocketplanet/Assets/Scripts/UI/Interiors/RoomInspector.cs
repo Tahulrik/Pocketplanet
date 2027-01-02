@@ -242,6 +242,7 @@ internal sealed class RoomInspector
 			RoomBenefit.Stock => "happiness per customer of its shops",
 			RoomBenefit.CleanAir => "% less smoke",
 			RoomBenefit.Places => house is Building_PublicService_PoliceStation ? "cells" : "beds",
+			RoomBenefit.Crew when house is Building_PublicService_PoliceStation && Room.Level >= 2 => "crew · Special operations",
 			RoomBenefit.Crew => "crew",
 			RoomBenefit.Water => "% stronger water",
 			RoomBenefit.Firepower => "% stronger weapons",

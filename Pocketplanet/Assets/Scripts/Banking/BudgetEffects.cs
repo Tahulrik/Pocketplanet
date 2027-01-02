@@ -84,6 +84,8 @@ internal static class BudgetEffects
 			case BudgetEvent.CriminalDen:
 			case BudgetEvent.FamilyHideout:
 				return CriminalHideout.Appear(effect == BudgetEvent.FamilyHideout);
+			case BudgetEvent.HideoutCleared:
+				return CriminalHideout.LuckyBreak();
 			case BudgetEvent.Robber:
 			case BudgetEvent.Extortion:
 				var crime = effect == BudgetEvent.Robber ? CrimeEvents.PlanRobbery(game.Finances) : CrimeEvents.PlanExtortion();

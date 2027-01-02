@@ -28,7 +28,18 @@ public class Building_PublicService_PoliceStation : CallStation {
 			Destroy(prisoner.gameObject);
 	}
 
-	internal bool CanRaid(Building place) => HasFreeCrew && !IsOnFire && Serves(place);
+	internal bool SpecialOperations
+	{
+		get
+		{
+			foreach (var room in InteriorRooms)
+				if (room.Benefit == RoomBenefit.Crew && room.Complete)
+					return true;
+			return false;
+		}
+	}
+
+	internal bool CanRaid(Building place) => SpecialOperations && HasFreeCrew && !IsOnFire && Serves(place);
 
 	internal override string Livery => "Police";
 	internal override Special.SpecialType Uniform => Special.SpecialType.Police;

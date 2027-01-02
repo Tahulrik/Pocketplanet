@@ -11,6 +11,7 @@ internal abstract class SecretIdentity : MonoBehaviour
     internal bool Known { get; private protected set; }
     internal Component Avatar { get; private set; }
     internal abstract string Title { get; }
+    internal SpecialActions Actions => resident.Interventions;
     internal abstract bool Called { get; }
     internal virtual bool CanRetire => true;
     internal virtual bool Valid => true;

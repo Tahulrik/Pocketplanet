@@ -44,8 +44,9 @@ namespace Citizens.Actions
 		{
 			if (!threatening)
 			{
+				if (!mobster.BeginOffence())
+					return;
 				threatening = true;
-				Self.committedCrime = true;
 				Self.CurrentSubState = SubState.ExecutingAction;
 				ExtortingPerson?.Invoke(Self.gameObject);
 				timer = mobster.ExtortionSpeed / 2;
@@ -64,6 +65,7 @@ namespace Citizens.Actions
 			if (Gunparticle != null)
 				Gunparticle.Play();
 			victim.stats.TakeDamageFrom(Self.transform.position, mobster.GunDamage);
+			Leave();
 		}
 
 		void Leave()

@@ -29,6 +29,7 @@ All rows require enough score remaining on the matching side. “Any” means th
 | Wealth gain | +1 | Any | Any | One ready building can rise one wealth level | — |
 | Grant | +1 | Any | ≥ +600 kr. | Room for one build point | — |
 | Shop upgrade | +2 | Any | ≥ +1,500 kr. | An open shop can upgrade for free | Upgrade |
+| Hideout cleared | +2 | Any | ≥ +1,500 kr. | One active criminal den or family hideout in a ready building is cleared for free. With none available the event spends no score | — |
 | City festival | +2 | Any | ≥ +1,500 kr. | Happiness and wealth both ≥ 40. Safe fireworks at an occupied home above ground, with no show already running | Festival |
 | New home | +3 | Any | ≥ +3,000 kr. | Room to start a free small home | Home |
 | Clean utility grant | +3 | Any | ≥ +3,000 kr. | Happiness and wealth both ≥ 60. A missing solar farm, wind farm or spring waterworks arrives or goes into reserve | Clean plant |
@@ -47,11 +48,16 @@ The festival and clean utility grant need residents. They give a thriving city e
 
 ## Crime and police
 
-Robbers and mafia members can arrive without a hideout. They stay in the city between offences and try again after 90 seconds. They use no housing places. Further offences do not spend daily event points.
+Robbery and extortion each bring a persistent offender into town. They can arrive without a hideout and use no housing places. The daily score pays for the arrival. Each offence uses the offender’s own ability.
 
 A hideout occupies one room in a ready home or restaurant that is free of fire and has no other hideout. Rooms in a home are shared, so the den affects the entire household. A family hideout recruits employees, including relief workers. Customers and visitors are safe from recruitment. Recruits keep their identities and can commit crimes between errands. A person can be both a robber and a mafia member.
 
-Open the building’s **Info** to find the room. Open a resident’s **Info** to see their roles. Choose **Clear den** or **Clear hideout** on the building while a free police crew covers it. Clearance is immediate and costs no points. It stops recruitment. Existing offenders keep their roles until they finish a 30-second sentence.
+Each offender has **one crime per 24 hours of real time**, shared across robbery and extortion. The cooldown starts at the first hold-up or threat. An unsuccessful search costs nothing. Changing roles, finishing a sentence, speeding up play or advancing the mock statement cannot refresh a charge. Time offline counts. Open a citizen’s **Info** to see their roles and remaining cooldown. [Heroes](blockman.md) have three interventions before recharging.
+
+Open the building’s **Info** to find the room. There are two ways to stop recruitment and remove protection.
+
+- **Police special operation.** Upgrade Dispatch in a police station to level 3 (Radio room). Choose **Clear den** or **Clear hideout** on the affected building and confirm. The operation costs **1 build point** and requires a free crew in range. The game checks again at confirmation and only charges for a successful clearance.
+- **Positive event.** A lucky break clears one eligible site without police or build points. It spends **+2 event points** on success. A draw with no eligible site leaves those points available for another event or carryover.
 
 Police can arrest protected offenders. At release, each active recruiting site still protects its own role, even after a move or job change. An arriving criminal gets protection from a matching hideout at their base. Once protection ends, serving a sentence removes the corresponding role from a resident or sends an arriving criminal away. An interrupted sentence never reforms anyone.
 

@@ -6,6 +6,8 @@ There is one save file, `city.json` in `Application.persistentDataPath`. The gam
 
 The [crime system](daily-events.md#crime-and-police) stores hideout rooms on buildings and roles and recruiting sites on residents. The `Criminals` section holds independent offenders, wanted suspects and remaining time in police cells. A chase or escort resumes as a wanted suspect on the street. Older cities start without hideouts.
 
+Special actions save the number used and, once depleted, a UTC deadline in Unix seconds. Residents retain this history even while they have no special role. The device clock determines elapsed real time.
+
 ## Adding something
 
 - **A new building type** saves itself through its prefab. Only what makes it more than its prefab needs code: override `SaveUpgrades` and `LoadUpgrades` in a partial class in `Saving/Buildings`, and `ResumeWork` for work that was under way. Levels of rooms, health, wealth, repair, fire and abandonment are already covered.

@@ -6,6 +6,12 @@ Each hero is an existing resident. The city can have one man who becomes Blockma
 - **Residents keep their roles** across saves, including roles granted with the card. The city fills earned vacancies when an eligible resident is available. The card earns nothing.
 - **Cheats don't count.** Happiness earns nothing during God mode, Protect city, fixed happiness or fixed wealth.
 
+## Special actions
+
+Each hero has three interventions. Stopping a fire, zombie or meteor, driving off a UFO, defeating Blockzilla or winning a duel costs one use. A fight with several punches counts once for the winner. Block Luthor also has three uses, spending one per ray attack or duel won.
+
+After the third use the resident waits 24 hours of real time to regain all three. Partial charges stay with the resident between appearances. The cooldown runs while the game is closed. Citizen **Info** displays charges for a known identity. [Criminal roles](daily-events.md#crime-and-police) have a separate, single-use allowance.
+
 ## Discovering an identity
 
 A fire, incoming meteor, Blockzilla, hostile UFO or active zombie can call a hero into action. A resident free to respond looks for the nearest empty building on the same land. If all suitable buildings are occupied, they use the nearest one, even if another hero is changing there. They wait for a safe building if none is available. The resident takes two seconds to change clothes inside after entering. If the building becomes unsafe, the hero has to find another one. After the danger passes the hero resumes civilian life.

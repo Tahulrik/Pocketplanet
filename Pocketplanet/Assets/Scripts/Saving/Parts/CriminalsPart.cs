@@ -25,6 +25,7 @@ namespace Saving
 					record.Set("mafia", criminal is Citizen_Criminal_Mafia);
 					record.Set("arc", Reach.Land.Shore(Reach.ArcOf(person)));
 					record.Set("rest", criminal.Rest);
+					criminal.Offences.Save(record, "crimeUses");
 				}
 				else if (person is Citizen_Civilian { Crime: not null } &&
 					(person.committedCrime || person.stats.CurrentStatus == Status.Arrested))
@@ -74,6 +75,8 @@ namespace Saving
 				: load.Links.Of<Citizen_Criminal>(record);
 			if (person == null)
 				return;
+			if (person is Citizen_Criminal)
+				person.Offences.Load(record, "crimeUses");
 			if (load.Links.Find<Building_PublicService_PoliceStation>(record, "cell") is { } police)
 			{
 				person.stats.CurrentStatus = Status.Arrested;

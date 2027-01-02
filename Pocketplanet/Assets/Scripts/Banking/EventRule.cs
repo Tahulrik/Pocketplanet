@@ -38,6 +38,7 @@ internal readonly struct EventRule
 		new(BudgetEvent.Extortion, -2, .4m, WeeklyEvent.Attack),
 		new(BudgetEvent.CriminalDen, -3, .75m, WeeklyEvent.Hideout),
 		new(BudgetEvent.FamilyHideout, -3, 1m, WeeklyEvent.Hideout),
+		new(BudgetEvent.HideoutCleared, 2, .25m),
 		new(BudgetEvent.Meteor, -3, .5m, WeeklyEvent.Attack),
 		new(BudgetEvent.Demotion, -2, .5m, WeeklyEvent.Decline),
 		new(BudgetEvent.Abandonment, -3, 3m, WeeklyEvent.Decline)

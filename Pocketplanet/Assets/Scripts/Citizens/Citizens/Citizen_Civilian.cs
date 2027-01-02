@@ -26,6 +26,7 @@ namespace Citizens
 		int errands;
 		internal Jobs.Job Job { get; set; }
 		internal CriminalRecord Crime { get; set; }
+		internal SpecialActions Interventions { get; } = new(3);
 		internal bool RetiredIdentity { get; set; }
 		internal ZombieSickness Sickness { get; set; }
 		internal Werewolf Wolf { get; set; }

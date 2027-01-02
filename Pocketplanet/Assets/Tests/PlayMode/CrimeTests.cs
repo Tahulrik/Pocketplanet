@@ -26,6 +26,9 @@ namespace PocketPlanet.PlayTests
 			int before = Level(victim);
 			yield return Until(() => Get<float>(robber, "Rest") > 0, 120);
 			Assert.IsTrue(robber != null);
+			Assert.IsFalse(Get<bool>(Get<object>(robber, "Offences"), "Ready"));
+			Call(robber, "PlanCrime");
+			Assert.IsNull(ActionOf(robber));
 			Assert.AreEqual(before, Level(victim));
 			Assert.IsFalse(IsStopped(victim));
 		}
@@ -92,6 +95,7 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual(-40, Get<float>(Wealth(building), "push"), 3f);
 			yield return Until(() => Get<float>(mobster, "Rest") > 0, 60);
 			Assert.IsTrue(mobster != null);
+			Assert.IsFalse(Get<bool>(Get<object>(mobster, "Offences"), "Ready"));
 			Assert.IsFalse(Get<List<GameObject>>(building, "PeopleInside").Exists(person => person == null));
 		}
 
@@ -155,13 +159,44 @@ namespace PocketPlanet.PlayTests
 			Call(record, "Serve", first);
 			Assert.AreEqual("Robber and mafia", Get<string>(record, "Title"));
 			yield return Build(Police, Middle(Here) - 1);
+			Call(Game, "RestorePoints", 2);
+			StationRoomsTests.Improve(Made, 1);
+			Assert.IsFalse((bool)Call(den, "Clear"));
+			Assert.AreEqual(2, Get<int>(Game, "gamePoints"));
+			StationRoomsTests.Improve(Made, 1);
+			Call(Game, "RestorePoints", 0);
+			Assert.IsFalse((bool)Call(den, "Clear"));
+			Call(Game, "RestorePoints", 2);
 			Assert.IsTrue((bool)Call(den, "Clear"));
+			Assert.IsFalse((bool)Call(den, "Clear"));
+			Assert.AreEqual(1, Get<int>(Game, "gamePoints"));
 			Assert.IsTrue(Get<bool>(record, "Robber"));
 			Call(record, "Serve", first);
 			Assert.AreEqual("Mafia", Get<string>(record, "Title"));
 			Assert.IsTrue((bool)Call(family, "Clear"));
+			Assert.AreEqual(0, Get<int>(Game, "gamePoints"));
 			Call(record, "Serve", first);
 			Assert.IsNull(Get<object>(first, "Crime"));
+		}
+
+		[UnityTest]
+		public IEnumerator ThreeInterventionsRechargeTogetherAfterTheLastUse()
+		{
+			yield return Until(() => People("Citizen_Civilian").Length > 0, 60);
+			var person = People("Citizen_Civilian").First();
+			var hero = Call(GameType("HeroIdentity"), "Assign", person, false);
+			var charges = Get<object>(hero, "Actions");
+			Assert.IsTrue((bool)Call(charges, "UseAt", 100L));
+			Assert.IsTrue((bool)Call(charges, "UseAt", 200L));
+			var saved = Make("Saving.SavedValues");
+			Call(charges, "Save", saved, "power");
+			var loaded = Make("Citizens.SpecialActions", 3);
+			Call(loaded, "Load", saved, "power");
+			Assert.IsTrue((bool)Call(loaded, "UseAt", 300L));
+			Call(loaded, "Save", saved, "power");
+			Call(charges, "Load", saved, "power");
+			Assert.IsFalse((bool)Call(charges, "UseAt", 300L + 86400 - 1));
+			Assert.AreEqual(3, Call(charges, "RemainingAt", 300L + 86400));
 		}
 
 		[UnityTest]

@@ -75,9 +75,15 @@ internal sealed class VillainDuel
         {
             ComicPunch.Show(villain.position, villain.up);
             if (++HeroHits == ToWin)
+            {
+                hero.Interventions.TryUse();
                 VillainIdentity.Current.Defeat();
+            }
         }
         else if (++VillainHits == ToWin)
+        {
+            VillainIdentity.Current.Actions.TryUse();
             hero.LoseDuel();
+        }
     }
 }
