@@ -49,6 +49,7 @@ public class GameHandler : MonoBehaviour{
 	internal Treasury Treasury { get; private set; }
 	internal BuildingIncome Income { get; private set; }
 	internal BuildingReserve Reserve { get; } = new();
+	PointsCounter counter;
 	int shownCapacity;
 	internal Citizens.CityMood Mood { get; private set; }
 
@@ -83,6 +84,7 @@ public class GameHandler : MonoBehaviour{
 		gameObject.AddComponent<CityVitals>();
 		gameObject.AddComponent<PointsForecast>();
 
+		counter = new PointsCounter(pointsText);
 		ShowPoints();
 
 		ConstructionHandler = FindObjectOfType<ConstructionHandler>();
@@ -151,14 +153,17 @@ public class GameHandler : MonoBehaviour{
 	void ShowPoints()
 	{
 		shownCapacity = Treasury.Capacity;
-		pointsText.text = UnlimitedFunds ? "∞" : $"{gamePoints}/{shownCapacity}";
+		if (UnlimitedFunds)
+			counter.ShowUnlimited();
+		else
+			counter.Show(gamePoints, shownCapacity);
 	}
 
 	/// <summary>A price, or the vaults it takes before the player could save up for it.</summary>
 	internal string PriceTag(int cost)
 	{
 		int missing = Treasury.VaultsMissingFor(cost);
-		return missing == 0 || gamePoints >= cost ? $"{cost} pt" : missing == 1 ? "Needs 1 vault" : $"Needs {missing} vaults";
+		return missing == 0 || gamePoints >= cost ? PointSign.Amount(cost) : missing == 1 ? "Needs 1 vault" : $"Needs {missing} vaults";
 	}
 
 	internal bool HasRoomForPoints => UnlimitedFunds || Treasury.Fitting(1, gamePoints) > 0;

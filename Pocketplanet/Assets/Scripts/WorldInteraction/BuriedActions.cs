@@ -12,7 +12,7 @@ static class BuriedActions
 	{
 		bool standing = !room.HasCollapsed;
 		int cost = standing ? RepairCost : price;
-		return Buy(standing ? "Repair" : "Rebuild", $"{cost} pt", cost, ActionIcons.Repair,
+		return Buy(standing ? "Repair" : "Rebuild", PointSign.Amount(cost), cost, ActionIcons.Repair,
 			() => room != null && room.HasCollapsed != standing && (standing ? room.Repair() : room.Rebuild()), upgrade: false);
 	}
 

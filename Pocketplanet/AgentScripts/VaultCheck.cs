@@ -203,7 +203,7 @@ public static class VaultCheck
         Tell(vault, "Repair");
         await Awaitable.WaitForSecondsAsync(.5f);
         string label = Object.FindObjectsByType<Button>().First(b => b.name == "Upgrade").GetComponentsInChildren<Text>().Last().text;
-        Check(label == "25 pt", "the open menu follows a new vault: " + label);
+        Check(label.StartsWith("25"), "the open menu follows a new vault: " + label);
     }
 
     static void TakeOver()

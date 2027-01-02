@@ -48,7 +48,7 @@ internal sealed class PointsForecast : MonoBehaviour
     void Refresh()
     {
         nextRefresh = Time.unscaledTime + Interval;
-        rate.text = game.HasRoomForPoints ? $"+{game.Income.PerHour} per hour" : "Vaults full";
-        newDay.text = bank != null && bank.NextAward is { } award ? $"New day +{award}" : "";
+        rate.text = game.HasRoomForPoints ? $"{PointSign.Change(game.Income.PerHour)} per hour" : "Vaults full";
+        newDay.text = bank != null && bank.NextAward is { } award ? $"New day {PointSign.Change(award)}" : "";
     }
 }

@@ -98,7 +98,7 @@ internal sealed class ParkView
 			next = Time.unscaledTime + .5f;
 			visitors.Refresh();
 			var growth = park.Growth;
-			status.text = $"{park.Title}   /   Level {growth.Level}    •    {visitors.Count} visiting    •    {GameHandler.Instance.gamePoints} pt";
+			status.text = $"{park.Title}   /   Level {growth.Level}    •    {visitors.Count} visiting    •    {PointSign.Amount(GameHandler.Instance.gamePoints)}";
 			ExpandText.text = growth.Work is { } work
 				? work.Progress >= 1 ? GodMode.Enabled ? "Finishing expansion" : "Return to the city to finish the expansion" : $"Expanding   {work.Progress:P0}"
 				: park.Work is { } job ? $"Work in progress   {job.Progress:P0}"

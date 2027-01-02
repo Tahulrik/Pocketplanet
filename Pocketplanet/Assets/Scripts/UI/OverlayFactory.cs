@@ -44,7 +44,7 @@ public static class OverlayFactory
 		rect.anchorMin = Vector2.zero;
 		rect.anchorMax = Vector2.one;
 		rect.offsetMin = rect.offsetMax = Vector2.zero;
-		var label = rect.gameObject.AddComponent<Text>();
+		var label = rect.gameObject.AddComponent<PointLabel>();
 		label.text = text;
 		label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 		label.fontSize = fontSize;

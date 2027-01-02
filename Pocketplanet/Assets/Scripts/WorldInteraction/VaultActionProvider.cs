@@ -25,7 +25,13 @@ sealed class VaultActionProvider : IContextActionProvider
 		var game = GameHandler.Instance;
 		string points = $"You have {(game.UnlimitedFunds ? "∞" : game.gamePoints.ToString())} points, with room for {game.Treasury.Capacity}";
 		return vault.Standing
-			? $"Health {Mathf.CeilToInt(vault.Health)} / {vault.MaxHealth:0}\nGold {gold.BarsIn(vault)} / {vault.Room}\n{points}"
+			? $"{Raise(vault)}\nHealth {Mathf.CeilToInt(vault.Health)} / {vault.MaxHealth:0}\nGold {gold.BarsIn(vault)} / {vault.Room}\n{points}"
 			: $"Collapsed\nRebuild it to store {Treasury.VaultRoom} more points\n{points}";
+	}
+
+	static string Raise(Vault vault)
+	{
+		string now = $"Raises your maximum by {vault.Room} points";
+		return vault.Level < LevelRules.Highest ? $"{now}\nLevel {vault.Level + 1} raises it by {Vault.RoomAt(vault.Level + 1)}" : now;
 	}
 }

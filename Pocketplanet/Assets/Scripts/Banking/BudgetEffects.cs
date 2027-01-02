@@ -26,7 +26,7 @@ internal static class BudgetEffects
 		else if (points < 0 && before > 0)
 			game.SpendGamePoint(-points);
 		int change = game.gamePoints - before;
-		return Join(full ? "Vaults full" : null, change == 0 ? null : $"{change:+0;-0} pt");
+		return Join(full ? "Vaults full" : null, change == 0 ? null : PointSign.Change(change));
 	}
 
 	public static string Start(BudgetEvent happening, GameHandler game, bool simulation = false) =>

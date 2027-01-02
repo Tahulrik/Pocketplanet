@@ -84,7 +84,7 @@ sealed class SelectionNameplate
 		if (target.TryGetComponent<Bunker>(out var bunker))
 			return bunker.HasCollapsed ? "Collapsed bunker" : "Bunker";
 		if (target.TryGetComponent<Vault>(out var vault))
-			return vault.HasCollapsed ? "Collapsed vault" : "Vault";
+			return vault.HasCollapsed ? "Collapsed vault" : $"Vault · max +{vault.Room}";
 		if (target.TryGetComponent<Generator>(out var generator))
 			return generator.HasCollapsed ? "Collapsed generator" : "Backup generator";
 		if (target.TryGetComponent<Tunnel>(out var tunnel))
@@ -110,6 +110,8 @@ sealed class SelectionNameplate
 			return " · Upgrading";
 		if (building is Bridge { IsBroken: true, IsUnderRepair: false })
 			return " · Broken";
+		if (building is Building_Normal_Service_Bank { IsSpare: false } bank)
+			return $" · max {bank.PointRoom}";
 		var stage = BuildingDamage.StageOf(building);
 		return building.IsUnderRepair ? " · Under repair" : stage == DamageStage.Intact ? "" : " · " + BuildingDamage.NameOf(stage);
 	}

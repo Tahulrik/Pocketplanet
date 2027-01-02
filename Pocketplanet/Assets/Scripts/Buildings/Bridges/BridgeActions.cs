@@ -8,7 +8,7 @@ internal static class BridgeActions
 	{
 		var upgrades = BridgeKinds.All.Select(BridgeUpgrade.To).Prepend(BridgeUpgrade.Walkway).Where(upgrade => !bridge.Has(upgrade)).ToList();
 		List<ContextAction> choices = upgrades.ConvertAll(upgrade => Choice(bridge, upgrade));
-		return new ContextAction("Upgrade", choices, ActionIcons.Upgrade, GodMode.Enabled ? "Free" : $"From {upgrades.Min(upgrade => upgrade.Cost)} pt",
+		return new ContextAction("Upgrade", choices, ActionIcons.Upgrade, GodMode.Enabled ? "Free" : $"From {PointSign.Amount(upgrades.Min(upgrade => upgrade.Cost))}",
 			() => bridge != null && choices.Any(choice => choice.IsAvailable));
 	}
 

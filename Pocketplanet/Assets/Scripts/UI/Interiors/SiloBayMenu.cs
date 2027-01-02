@@ -72,7 +72,7 @@ internal sealed class SiloBayMenu
 		wallet = GameHandler.Instance.gamePoints;
 		busy = silo.IsUnderWork;
 		displayedPrice = silo.Slots.CanExpand ? silo.CoreUpgradeCost : 0;
-		Begin($"Missile silo    •    {wallet} pt");
+		Begin($"Missile silo    •    {PointSign.Amount(wallet)}");
 		for (int i = 0; i < SiloSlots.Capacity; i++)
 			Card(i);
 		if (busy)
@@ -191,7 +191,7 @@ internal sealed class SiloBayMenu
 		if (wallet != GameHandler.Instance.gamePoints)
 		{
 			wallet = GameHandler.Instance.gamePoints;
-			heading.text = $"Missile silo    •    {wallet} pt";
+			heading.text = $"Missile silo    •    {PointSign.Amount(wallet)}";
 		}
 		for (int i = 0; i < silo.Slots.Parts.Count; i++)
 			if (silo.Slots.Parts[i] == SiloPart.RocketPad && silo.Rockets.ProgressAt(i) is { } p)

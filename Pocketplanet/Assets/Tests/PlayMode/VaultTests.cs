@@ -5,6 +5,7 @@ using NUnit.Framework;
 using PocketPlanet.Planet;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace PocketPlanet.PlayTests
@@ -120,7 +121,52 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual("Needs 1 vault", Call(Game, "PriceTag", second));
 			yield return Build(Bank, Middle(Here) + 1.5f);
 			Assert.LessOrEqual(third, Capacity);
-			Assert.AreEqual("35 pt", Call(Game, "PriceTag", third));
+			Assert.AreEqual("35\u2003", Call(Game, "PriceTag", third));
+		}
+
+		string Counter => Get<Text>(Game, "pointsText").text;
+		string Most => Object.FindObjectsByType<Text>().Single(text => text.name == "Most points").text;
+		static string NameOf(Component target) => (string)Call(GameType("SelectionNameplate"), "NameOf", target.gameObject);
+
+		[UnityTest]
+		public IEnumerator TheCounter_ShowsTheWholeLimit()
+		{
+			IgnoreBankNews();
+			yield return Build(Bank, Middle(Here) + 1.5f);
+			Call(Game, "RestorePoints", 90);
+			yield return null;
+			Assert.AreEqual("90", Counter);
+			Assert.AreEqual("max 100", Most);
+			Canvas.ForceUpdateCanvases();
+			foreach (var text in Get<Text>(Game, "pointsText").GetComponentsInChildren<Text>())
+				Assert.AreEqual(text.text.Length, text.cachedTextGenerator.characterCountVisible, text.text);
+		}
+
+		[UnityTest]
+		public IEnumerator ATappedVault_TellsHowMuchItRaisesTheMaximum()
+		{
+			yield return Build(Bank, Middle(Here) + 1.5f);
+			Assert.AreEqual("Planet Bank · max 100", NameOf(Made));
+			var vault = BuildVault(0);
+			Assert.AreEqual("Vault · max +50", NameOf(vault));
+			string info = (string)Call(GameType("VaultActionProvider"), "Describe", vault, Gold);
+			StringAssert.Contains("Raises your maximum by 50 points", info);
+			StringAssert.Contains("Level 2 raises it by 100", info);
+			Call(vault, "TakeDamage", 1000f);
+			Assert.AreEqual("Collapsed vault", NameOf(vault));
+		}
+
+		[UnityTest]
+		public IEnumerator APrice_CarriesOneCoin_AndOtherWordsNone()
+		{
+			var label = (Text)Call(GameType("OverlayFactory"), "CreateText", Object.FindAnyObjectByType<Canvas>().transform, "", 30);
+			int Coins() => label.GetComponentsInChildren<Image>().Count(image => image.enabled);
+			label.text = (string)Call(GameType("PointSign"), "Amount", 25);
+			Assert.AreEqual(1, Coins());
+			label.text = "Free";
+			Assert.AreEqual(0, Coins());
+			Object.Destroy(label.gameObject);
+			yield return null;
 		}
 	}
 }

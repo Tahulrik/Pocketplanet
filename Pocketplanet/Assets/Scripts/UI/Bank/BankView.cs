@@ -110,7 +110,7 @@ internal sealed class BankView
 		Row(0, "Wealth level 3", $"{data.PeopleAt(3)}", Ink);
 		Row(1, "Wealth level 2", $"{data.PeopleAt(2)}", Ink);
 		Row(2, "Wealth level 1  •  No job", $"{data.PeopleAt(1)}  •  {data.PeopleAt(0)}", Ink);
-		note.text = $"Population  {data.Population}   •   Build points  {points}";
+		note.text = $"Population  {data.Population}   •   Build points  {PointSign.Amount(points)}";
 		forecast.text = $"Change in the last minute   {CityScale.Signed((float)(history[^1] - history[0]))}";
 	}
 

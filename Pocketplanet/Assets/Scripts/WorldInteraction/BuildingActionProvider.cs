@@ -89,7 +89,7 @@ public class BuildingActionProvider : IContextActionProvider
 
 	static ContextAction Repair(Building building) =>
 		new ContextAction("Repair", _ => building.TryRepair(GameHandler.Instance),
-			$"{BuildingRepair.PriceOf(building)} pt", closesMenu: false, icon: ActionIcons.Repair,
+			PointSign.Amount(BuildingRepair.PriceOf(building)), closesMenu: false, icon: ActionIcons.Repair,
 			availableWhen: () => building != null && building.NeedsRepair && !building.IsOnFire
 				&& GameHandler.Instance.gamePoints >= BuildingRepair.PriceOf(building));
 
@@ -113,7 +113,7 @@ public class BuildingActionProvider : IContextActionProvider
 					menu.Close();
 				else
 					menu.ShowInfo("Rocket unavailable");
-			}, $"{Building_PublicService_MissileSilo.RocketCost} pt", closesMenu: false, icon: SiloParts.RocketArt(),
+			}, PointSign.Amount(Building_PublicService_MissileSilo.RocketCost), closesMenu: false, icon: SiloParts.RocketArt(),
 				availableWhen: () => silo != null && silo.CanBuildRocket
 					&& GameHandler.Instance.gamePoints >= Building_PublicService_MissileSilo.RocketCost);
 		if (silo.Rockets.HasFinished)
@@ -127,7 +127,7 @@ public class BuildingActionProvider : IContextActionProvider
 				menu.Close();
 			else
 				menu.ShowInfo("Refill unavailable");
-		}, $"{silo.Missiles.RefillPrice} pt", closesMenu: false, icon: SiloParts.Icon(SiloPart.Missiles),
+		}, PointSign.Amount(silo.Missiles.RefillPrice), closesMenu: false, icon: SiloParts.Icon(SiloPart.Missiles),
 			availableWhen: () => silo != null && silo.CanRefill
 				&& GameHandler.Instance.gamePoints >= silo.Missiles.RefillPrice);
 

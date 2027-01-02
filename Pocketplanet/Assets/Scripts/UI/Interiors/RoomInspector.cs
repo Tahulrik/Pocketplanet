@@ -190,7 +190,7 @@ internal sealed class RoomInspector
 		upgradeLock = Room.UpgradeLock;
 		waiting = house.WaitingRoom?.Taken;
 		wallet.gameObject.SetActive(person == null && Room.CanUpgrade);
-		wallet.text = $"{points} pt{(points == 1 ? "" : "s")}";
+		wallet.text = PointSign.Amount(points);
 		action.gameObject.SetActive(person == null && Room.CanUpgrade);
 		if (person != null)
 		{
