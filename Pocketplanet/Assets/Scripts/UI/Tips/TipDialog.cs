@@ -4,13 +4,15 @@ using PocketPlanet.Planet;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>A tip at the bottom of the screen while the camera shows what it is about. The city waits meanwhile.</summary>
+/// <summary>A tip at the bottom of the screen, or at its left when that is wide, while the camera shows what it is about. The city waits meanwhile.</summary>
 internal sealed class TipDialog : MonoBehaviour
 {
 	const int SortingOrder = UndergroundMap.SortingOrder + 10;
 	const float Edge = 40f;
 	const float Padding = 48f;
 	const float MostWidth = 940f;
+	// On a wide screen the middle stays free for what the tip is about.
+	const float WidthBesideSubject = .34f;
 	const float IconSize = 110f;
 	const float TitleHeight = 90f;
 	const int TextSize = 38;
@@ -22,6 +24,7 @@ internal sealed class TipDialog : MonoBehaviour
 	CityHudVisibility hud;
 	Action closed;
 	float pace;
+	bool isBeside;
 
 	internal static bool IsOpen => current != null;
 
@@ -64,14 +67,18 @@ internal sealed class TipDialog : MonoBehaviour
 
 	void Write(Tip tip)
 	{
-		float width = Mathf.Min(MostWidth, ((RectTransform)transform).rect.width - 2f * Edge);
+		var screen = ((RectTransform)transform).rect;
+		isBeside = screen.width > screen.height;
+		float width = Mathf.Min(MostWidth, isBeside ? screen.width * WidthBesideSubject : screen.width - 2f * Edge);
 		panel = HouseWidgets.Frame(transform, "Panel", 0f, 0f, width, 0f, HudFrame.Light).rectTransform;
-		panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(.5f, 0f);
+		panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(isBeside ? 0f : .5f, 0f);
 		float top = Padding;
 		if (tip.Signs.Count > 0)
 			top += ShowSigns(tip, top);
-		AddText(tip.Title, 50, top, TitleHeight, width);
-		top += TitleHeight;
+		var title = AddText(tip.Title, 50, top, TitleHeight, width);
+		float titleHeight = Mathf.Max(TitleHeight, title.preferredHeight + Padding * .6f);
+		title.rectTransform.sizeDelta = new Vector2(width - 2f * Padding, titleHeight);
+		top += titleHeight;
 		var text = AddText(tip.Text, TextSize, top, 0f, width);
 		float height = text.preferredHeight;
 		text.rectTransform.sizeDelta = new Vector2(width - 2f * Padding, height);
@@ -115,7 +122,11 @@ internal sealed class TipDialog : MonoBehaviour
 		rect.anchoredPosition = new Vector2(side, -top);
 	}
 
-	void Place() => panel.anchoredPosition = Vector2.up * (Edge + Screen.safeArea.yMin / canvas.scaleFactor);
+	void Place()
+	{
+		var corner = Screen.safeArea.min / canvas.scaleFactor + Edge * Vector2.one;
+		panel.anchoredPosition = isBeside ? corner : Vector2.up * corner.y;
+	}
 
 	static void PointAt(GameObject subject)
 	{
