@@ -110,9 +110,9 @@ internal sealed class TipDialog : MonoBehaviour
 
 	void AddButton(float top)
 	{
-		var face = HouseWidgets.Frame(panel, "OK", 0f, 0f, ButtonSize.x, ButtonSize.y, HudFrame.Selected);
+		var face = HouseWidgets.Frame(panel, "Got it", 0f, 0f, ButtonSize.x, ButtonSize.y, HudFrame.Selected);
 		HangAt(face.rectTransform, top);
-		HouseWidgets.Label(face.transform, "OK", 40, HudFrame.Ink, 4f);
+		HouseWidgets.Label(face.transform, "Got it", 40, HudFrame.Ink, 4f);
 		HouseWidgets.Click(face, Close);
 	}
 
