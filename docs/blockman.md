@@ -9,7 +9,7 @@ Each hero is an existing resident. The city can have one man who becomes Blockma
 
 ## Discovering an identity
 
-A fire, incoming meteor, Blockzilla, hostile UFO or active zombie can call a hero into action. A resident free to respond looks for the nearest empty building on the same land. Each hero claims a separate building. If none is empty or the journey takes more than six seconds, the resident changes on the spot. After the danger passes the hero resumes civilian life.
+A fire, incoming meteor, Blockzilla, hostile UFO or active zombie can call a hero into action. A resident free to respond looks for the nearest empty building on the same land. If all suitable buildings are occupied, they use the nearest one, even if another hero is changing there. They wait for a safe building if none is available. The resident takes two seconds to change clothes inside after entering. If the building becomes unsafe, the hero has to find another one. After the danger passes the hero resumes civilian life.
 
 Follow a civilian through the change to see both names on both forms. Tapping the flying hero alone keeps the secret. Saves retain the discovery. The name editor changes only the civilian name.
 

@@ -26,6 +26,12 @@ readonly struct MenuStand
 			return;
 		}
 		Hole = null;
+		if (target.TryGetComponent<Buildings.AlienShip>(out var ship) && !ship.Hostile && ship.Flight != null)
+		{
+			Shape = ArchShape.Circle;
+			Anchor = Focus = ship.Centre;
+			return;
+		}
 		bool moving = ActorActionProvider.IsAirborne(target) || target.TryGetComponent<Buildings.VesselTarget>(out _);
 		Shape = moving ? ArchShape.Circle : ArchShape.Surface;
 		Focus = Anchor = moving ? (Vector2)target.transform.position

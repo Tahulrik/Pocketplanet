@@ -5,92 +5,81 @@ using UnityEngine;
 
 internal sealed class HeroDuty : CitizenAction
 {
-    const float WaitForPrivacy = 6;
+    const float ChangeSeconds = 2;
     readonly HeroIdentity identity;
     internal Building Hideout { get; private set; }
     readonly HostileCitizenTarget hostile;
     Collider2D[] colliders;
     bool[] enabled;
     bool hidden;
+    DoorstepWalk entering;
     float changing;
     float quiet;
 
-    internal HeroDuty(Citizen_Civilian person, HeroIdentity identity)
+    internal HeroDuty(Citizen_Civilian person, HeroIdentity identity, Building hideout)
     {
         Self = person;
         this.identity = identity;
         hostile = person.GetComponent<HostileCitizenTarget>();
-        Hideout = EmptyBuilding(person);
+        Hideout = hideout;
         animator = person.anim;
         StartRunning();
     }
-
-    static Building EmptyBuilding(CitizenBehaviour person)
-    {
-        Building best = null;
-        float distance = float.PositiveInfinity;
-        foreach (var place in GameHandler.Instance.GetComponent<WealthGrowth>().Buildings)
-        {
-            if (!Vacant(place) || HeroIdentity.Claimed(place) || !Reach.SameLand(person, place))
-                continue;
-            float walk = Reach.Land.Walk(Reach.ArcOf(person), Reach.ArcOf(place));
-            if (walk >= distance)
-                continue;
-            best = place;
-            distance = walk;
-        }
-        return best;
-    }
-
-    static bool Vacant(Building place) => place != null && place.Ready && !place.IsOnFire
-        && place is not (Bridge or AlienShip) && place.Occupants.Count == 0 && !place.IsUnderWork;
 
     public override void ExecuteAction()
     {
         if (actionPaused || Saving.CitySaver.IsLoading || CityInterior.IsOpen)
             return;
-        if (hidden)
+        if (hidden && changing <= 0)
         {
-            if (changing > 0)
-            {
-                changing -= Time.deltaTime;
-                if (!Disaster.Active)
-                    StopAction();
-                else if (changing <= 0)
-                {
-                    Hideout = null;
-                    identity.Change();
-                }
-                return;
-            }
             quiet = Disaster.Active ? 0 : quiet + Time.deltaTime;
             if (identity.Avatar == null || quiet >= 2 && identity.Avatar.CanRetire)
                 StopAction();
             return;
         }
-        if (!Disaster.Active)
+        if (!Disaster.Active || !HeroHideout.Usable(Hideout) || !Reach.SameLand(Self, Hideout))
         {
             StopAction();
             return;
         }
-        timer += Time.deltaTime;
-        if (Hideout != null && !Vacant(Hideout))
-            Hideout = EmptyBuilding(Self);
-        if (timer < WaitForPrivacy && Hideout != null)
+        if (!hidden)
         {
-            targetPosition = Hideout.transform;
-            if (!ReachedTarget(Self.gameObject, targetPosition.position))
-            {
-                MoveToTarget(Self.CurrentMoveSpeed);
-                return;
-            }
-            Self.transform.position = Hideout.transform.position;
-            DoorstepWalk.In(Self, Hideout);
+            Approach();
+            return;
         }
-        else
+        if (!Self.inBuilding || !Reach.StandsAt(Self, Reach.ArcOf(Hideout)))
+        {
+            StopAction();
+            return;
+        }
+        if (entering != null)
+            return;
+        changing -= Time.deltaTime;
+        if (changing <= 0)
+        {
             Hideout = null;
+            identity.Change();
+        }
+    }
+
+    void Approach()
+    {
+        targetPosition = Hideout.transform;
+        if (!ReachedTarget(Self.gameObject, targetPosition.position))
+        {
+            MoveToTarget(Self.CurrentMoveSpeed);
+            return;
+        }
+        if (!HeroHideout.Private(Hideout, Self) && HeroHideout.Find(Self) is { } alternative
+            && alternative != Hideout && HeroHideout.Private(alternative, Self))
+        {
+            Hideout = alternative;
+            return;
+        }
+        Self.transform.position = targetPosition.position;
+        entering = DoorstepWalk.In(Self, Hideout);
         Hide();
-        changing = .65f;
+        changing = ChangeSeconds;
     }
 
     void Hide()
@@ -114,6 +103,8 @@ internal sealed class HeroDuty : CitizenAction
         StopRunning();
         if (hidden)
         {
+            if (entering != null)
+                Object.Destroy(entering.gameObject);
             identity.Return();
             for (int i = 0; i < colliders.Length; i++)
                 if (colliders[i] != null)

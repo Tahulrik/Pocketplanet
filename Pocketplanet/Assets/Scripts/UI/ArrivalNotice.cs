@@ -54,7 +54,11 @@ internal sealed class ArrivalNotice : MonoBehaviour
     {
         if (building == null || building.Plot is not { } plot)
             return;
-        GameHandler.Instance.CameraController.FocusOn(building.transform);
+        var camera = GameHandler.Instance.CameraController;
+        if (building is AlienShip { Hostile: false } ship)
+            camera.Follow(ship.Facade.transform);
+        else
+            camera.FocusOn(building.transform);
         BuildRowSelection.Active?.Select(plot.Row);
     }
 

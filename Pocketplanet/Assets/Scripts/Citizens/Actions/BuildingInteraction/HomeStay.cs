@@ -14,6 +14,18 @@ namespace Citizens.Actions
 
 		internal HomeStay(Citizen_Guest guest, IGuestHome home, float seconds) : base(guest, home.Building, seconds) => this.home = home;
 
+		internal void ResumeAboard() => Enter(animate: false);
+
+		protected override bool Approach()
+		{
+			if (home is not AlienShip ship)
+				return base.Approach();
+			Self.CurrentSubState = SubState.Waiting;
+			return ship.Flight.Overhead(Self);
+		}
+
+		protected override bool CanFinish => home is not AlienShip ship || ship.Flight.OverLand;
+
 		protected override void OnDeparture(bool completed) { }
 	}
 }

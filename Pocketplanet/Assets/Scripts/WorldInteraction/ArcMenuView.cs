@@ -228,6 +228,12 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 		canvasSize = size;
 		if (!reframe && !(keepZoom && opening))
 			return;
+		var target = Selection.Current;
+		if (target.TryGetComponent<Buildings.AlienShip>(out var ship) && !ship.Hostile)
+		{
+			controller.FrameShip(ship.Facade.transform, fit.MinimumOrtho);
+			return;
+		}
 		if (keepZoom)
 		{
 			float radius = fit.OuterEdge * fit.Scale * canvas.scaleFactor;
@@ -242,7 +248,6 @@ public class ArcMenuView : MonoBehaviour, IContextMenu
 		}
 		if (!controller.HasWideFrame && !fit.NeedsFraming(camera.pixelRect.size, screen, canvas.scaleFactor, camera.orthographicSize))
 			return;
-		var target = Selection.Current;
 		if (target.TryGetComponent<Buildings.VesselTarget>(out var vessel) && vessel.Available && vessel.Journey.IsShip)
 			controller.FrameShip(target.transform, fit.MinimumOrtho);
 		else

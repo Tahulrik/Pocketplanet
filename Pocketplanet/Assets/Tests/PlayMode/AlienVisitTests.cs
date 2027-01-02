@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
+using PocketPlanet.Planet;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -54,6 +55,61 @@ namespace PocketPlanet.PlayTests
             Assert.Less(Get<float>(Home, "Health"), before);
             Call(raid, "Advance", 10f);
             Assert.AreEqual(4, Get<int>(raid, "shots"));
+        }
+
+        [UnityTest]
+        public IEnumerator TheNoticeAndMenuTrackTheFlyingSaucer()
+        {
+            yield return Build("AlienShip", Middle(Here) + 2f);
+            var camera = Get<object>(GameType("CameraRig"), "Controller");
+            Call(GameType("ArrivalNotice"), "VisitBuilding", Made);
+            var facade = Get<SpriteRenderer>(Made, "Facade");
+            Assert.IsTrue((bool)Call(camera, "WatchingNow", facade.transform));
+            var stand = Make("MenuStand", Made.gameObject, Frame);
+            Assert.AreEqual("Circle", Get<object>(stand, "Shape").ToString());
+            Assert.AreEqual((Vector2)Get<Vector3>(Made, "Centre"), Get<Vector2>(stand, "Anchor"));
+        }
+
+        [UnityTest]
+        public IEnumerator TheShipStopsForBothBeamDirectionsAndCarriesItsPassengers()
+        {
+            Assert.IsTrue((bool)Call(GameType("BuildingArrival"), "TryArrive", Get<object>(GameType("ArrivalGroup"), "Aliens")));
+            var ship = (Component)Object.FindAnyObjectByType(GameType("Buildings.AlienShip"));
+            yield return Until(() => People("Citizen_Guest").Length == 4, 5);
+            var flight = Get<object>(ship, "Flight");
+            Assert.IsTrue(Get<bool>(flight, "Hovering"));
+            float start = ArcOf(ship);
+            Call(flight, "Advance", 1f);
+            Assert.AreEqual(start, ArcOf(ship), .001f);
+            yield return Until(() => !Get<bool>(flight, "Hovering"), 4);
+            foreach (var explorer in People("Citizen_Guest"))
+                Hold(explorer);
+            var guest = People("Citizen_Guest").First();
+            float destination = Middle(There);
+            Put(guest, destination);
+            var visit = SetAction(guest, "HomeStay", guest, ship, 30f);
+            Call(visit, "ExecuteAction");
+            Assert.IsFalse(Get<bool>(guest, "inBuilding"));
+            Call(flight, "Advance", Frame.Circumference);
+            Assert.Less(ArcRange.Distance(destination, ArcOf(ship), Frame.Circumference), .001f);
+            Call(visit, "ExecuteAction");
+            Assert.IsTrue(Get<bool>(guest, "inBuilding"));
+            Assert.IsTrue(Get<bool>(flight, "Hovering"));
+            Call(flight, "Advance", 1f);
+            Assert.Less(ArcRange.Distance(destination, ArcOf(ship), Frame.Circumference), .001f);
+            yield return Until(() => !Get<bool>(flight, "Hovering"), 4);
+            Call(flight, "Advance", 1f);
+            Assert.Greater(ArcRange.Distance(destination, ArcOf(ship), Frame.Circumference), 1f);
+            Assert.Less(Vector3.Distance(guest.transform.position, Get<Vector3>(ship, "Centre")), .001f);
+            Call(flight, "FlyTo", Shores(Here)[1] + .11f);
+            Set(visit, "timer", 31f);
+            Call(visit, "ExecuteAction");
+            Assert.IsTrue(Get<bool>(guest, "inBuilding"));
+            Call(flight, "FlyTo", Middle(Here));
+            Call(visit, "ExecuteAction");
+            Assert.IsTrue(Get<bool>(flight, "Hovering"));
+            Assert.IsFalse(Get<bool>(guest, "inBuilding"));
+            Assert.IsTrue(OnLand(guest, Here));
         }
 
         [UnityTest]

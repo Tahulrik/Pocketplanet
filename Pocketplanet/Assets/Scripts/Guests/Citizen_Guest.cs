@@ -54,7 +54,12 @@ namespace Citizens
 		internal void BeginStay()
 		{
 			if (home is AlienShip ship)
-				ship.Beam(this, true);
+			{
+				if (ship.Flight.OverLand)
+					ship.Beam(this, true);
+				else
+					StartAboard();
+			}
 			if (!Leads)
 				return;
 			BringLuck();
@@ -67,8 +72,27 @@ namespace Citizens
 			Stay.Meetings = meetings;
 			Stay.Presents = presents;
 			Stay.Visited.UnionWith(seen);
-			CurrentAction = new HomeStay(this, home);
+			if (home is AlienShip)
+				StartAboard();
+			else
+				CurrentAction = new HomeStay(this, home);
 			CityGuests.Current.Refresh();
+		}
+
+		void StartAboard()
+		{
+			WaitOnDoorstep(true);
+			CurrentAction = new HomeStay(this, home);
+		}
+
+		protected override void Start()
+		{
+			base.Start();
+			if (home is AlienShip && CurrentAction is HomeStay stay)
+			{
+				WaitOnDoorstep(false);
+				stay.ResumeAboard();
+			}
 		}
 
 		internal void Enjoy(AttractionBuilding attraction)
@@ -269,7 +293,8 @@ namespace Citizens
 
 		CitizenAction DropIn() => CityVisit.FindBuilding(this) is { } building ? new CityVisit(this, building) : null;
 
-		CitizenAction Rest() => home.LetsIn && Reach.CanReach(this, home.Building) ? new HomeStay(this, home) : null;
+		CitizenAction Rest() => home.LetsIn && (home is AlienShip || Reach.CanReach(this, home.Building))
+			? new HomeStay(this, home) : null;
 
 		protected override void OnDestroy()
 		{

@@ -21,6 +21,7 @@ namespace Buildings
             var trip = new GameObject("Transport beam").AddComponent<AlienTransport>();
             trip.transform.SetPositionAndRotation(ship.transform.position, ship.transform.rotation);
             trip.ship = ship;
+            ship.Flight.BeginBeam();
             trip.rider = person;
             trip.down = down;
             trip.landing = trip.transform.InverseTransformPoint(person.transform.position);
@@ -64,6 +65,8 @@ namespace Buildings
 
         void OnDisable()
         {
+            if (ship != null)
+                ship.Flight.EndBeam();
             if (down && rider != null)
                 rider.WaitOnDoorstep(false);
         }

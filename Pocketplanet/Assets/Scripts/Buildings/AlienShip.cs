@@ -20,7 +20,9 @@ namespace Buildings
         Transform saucer;
         AlienLights lights;
         float age;
+        float? savedArc;
 
+        internal AlienFlight Flight { get; private set; }
         internal bool Hostile => raider;
         internal bool IsThreat => Hostile && Ready && saucer != null && hull > 0 && left > 0 && !CitySaver.IsLoading;
         internal Vector3 Centre => saucer.TransformPoint(Vector3.up * .22f);
@@ -69,11 +71,7 @@ namespace Buildings
             if (this == null || !Ready || Hostile)
                 return;
             if (down && person is Citizen_Guest guest)
-            {
-                float landing = Reach.ArcOf(this) + (crew.IndexOf(guest) - 1.5f) * .17f;
-                if (Reach.Land.SameLand(Reach.ArcOf(this), landing))
-                    person.transform.position = Reach.Frame.ToWorld(new PlanetCoord(landing, 0));
-            }
+                person.transform.position = Flight.Landing(crew.IndexOf(guest));
             AlienTransport.Begin(this, person, down);
         }
 
@@ -135,6 +133,8 @@ namespace Buildings
         {
             base.Start();
             saucer = Facade.transform;
+            if (!Hostile)
+                Flight = new AlienFlight(this, crew, savedArc);
             lights = new AlienLights(this, saucer);
         }
 
@@ -165,7 +165,10 @@ namespace Buildings
         {
             if (!Ready || CitySaver.IsLoading)
                 return;
-            saucer.localPosition = new Vector3(.16f * Mathf.Sin(age * .48f), 1.25f + .06f * Mathf.Sin(age * 1.7f), 0);
+            if (Hostile)
+                saucer.localPosition = new Vector3(.16f * Mathf.Sin(age * .48f), 1.25f + .06f * Mathf.Sin(age * 1.7f), 0);
+            else if (settled && HouseInterior.Observed != this)
+                Flight.Advance(Time.deltaTime);
             lights.Show(age, raid);
         }
 
@@ -184,7 +187,11 @@ namespace Buildings
         private protected override void SaveUpgrades(SavedValues to)
         {
             if (!Hostile)
+            {
+                if (Flight != null)
+                    to.Set("flightArc", Flight.Arc);
                 return;
+            }
             to.Set("visitLeft", left);
             to.Set("hull", hull);
             raid.Save(to);
@@ -192,6 +199,8 @@ namespace Buildings
 
         internal override void Prepare(SavedValues from)
         {
+            if (from.Has("flightArc"))
+                savedArc = from.Number("flightArc");
             if (from.Has("hull"))
             {
                 BeginRaid();

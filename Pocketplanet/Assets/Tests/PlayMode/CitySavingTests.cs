@@ -96,13 +96,18 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator AReturningSaucerKeepsItsFourGuests()
+		public IEnumerator AReturningSaucerKeepsItsFourGuestsAndFlightPosition()
 		{
 			yield return Build("AlienShip", Middle(Here) + 2f);
+			float offshore = Shores(Here)[1] + .11f;
+			Call(Get<object>(Made, "Flight"), "FlyTo", offshore);
 			yield return SaveAndOpen();
+			var ship = Reopened("AlienShip");
+			Assert.Less(ArcRange.Distance(offshore, ArcOf(ship), Frame.Circumference), 2f);
 			yield return null;
-			Assert.IsFalse(Get<bool>(Reopened("AlienShip"), "Hostile"));
-			Assert.AreEqual(4, People("Citizen_Guest").Count(guest => guest.name.StartsWith("Alien_")));
+			Assert.IsFalse(Get<bool>(ship, "Hostile"));
+			Assert.AreEqual(4, People("Citizen_Guest").Count(guest => guest.name.StartsWith("Alien_") && Get<bool>(guest, "inBuilding")));
+			Assert.AreEqual(4, Get<IList>(ship, "PeopleInside").Count);
 		}
 
 		[UnityTest]

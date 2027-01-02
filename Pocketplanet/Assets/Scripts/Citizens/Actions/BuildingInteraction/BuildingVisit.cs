@@ -21,6 +21,7 @@ namespace Citizens.Actions
 		protected bool Inside => inside;
 		internal float Remaining => actionTimer - timer;
 		protected virtual bool CanEnter => true;
+		protected virtual bool CanFinish => true;
 		protected virtual bool CanStay => destination.IsOperational && !destination.IsOnFire;
 		protected virtual void OnArrival() { }
 		protected abstract void OnDeparture(bool completed);
@@ -36,28 +37,32 @@ namespace Citizens.Actions
 				return;
 			if (!inside)
 			{
-				Approach();
+				if (Approach())
+					Enter();
 				return;
 			}
 			timer += Time.deltaTime;
-			if (timer >= actionTimer)
+			if (timer >= actionTimer && CanFinish)
 				StopAction();
 		}
 
-		void Approach()
+		protected virtual bool Approach()
 		{
-			if (!ReachedTarget(Self.gameObject, targetPosition.position))
-			{
-				MoveToTarget(Self.CurrentMoveSpeed);
-				return;
-			}
+			if (ReachedTarget(Self.gameObject, targetPosition.position))
+				return true;
+			MoveToTarget(Self.CurrentMoveSpeed);
+			return false;
+		}
+
+		protected void Enter(bool animate = true)
+		{
 			if (!CanEnter || Self.inBuilding)
 			{
 				StopAction();
 				return;
 			}
 			inside = true;
-			EnterBuilding(destination);
+			EnterBuilding(destination, animate);
 			OnArrival();
 		}
 

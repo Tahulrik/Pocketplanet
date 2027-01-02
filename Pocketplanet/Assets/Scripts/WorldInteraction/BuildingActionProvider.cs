@@ -26,6 +26,9 @@ public class BuildingActionProvider : IContextActionProvider
 			yield return Repair(building);
 		if (CityInterior.HasInside(target))
 			yield return InsideAction.For(target);
+		if (building is AlienShip { Hostile: false } ship)
+			yield return new ContextAction("Follow UFO", _ => CameraRig.Controller.Follow(ship.Facade.transform),
+				icon: ActionIcons.Follow, availableWhen: () => ship != null && ship.Ready);
 		if (building is Terminal terminal && terminal.Route != null && terminal.BoardingArea.Journey is { HasVehicle: true } journey)
 			yield return new ContextAction(journey.IsShip ? "Follow ship" : "Follow plane",
 				_ => CameraRig.Controller.Follow(journey.transform), icon: ActionIcons.Follow,

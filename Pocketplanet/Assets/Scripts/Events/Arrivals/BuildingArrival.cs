@@ -108,7 +108,7 @@ internal sealed class BuildingArrival : MonoBehaviour
         {
             int offset = (step + 1) / 2 * (step % 2 == 0 ? -1 : 1);
             var range = ArcRange.Centered(start + offset * profile.Spacing, footprint.Width, planet.Frame.Circumference);
-            if (!Reach.Land.IsSea(range.Center) && planet.Surface.Airspace.IsFree(range))
+            if (profile.TerrainAt(range.Center) == TerrainKind.Land && planet.Surface.Airspace.IsFree(range))
                 return new PlacementResult(PlacementReason.None, SurfaceRow.Front, range);
         }
         return null;

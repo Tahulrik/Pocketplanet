@@ -113,6 +113,58 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator HeroesPreferPrivacyButCanShareAndNeverChooseTheStreet()
+		{
+			Component person = null;
+			yield return Outside(Middle(Here), one => person = one);
+			yield return Build("RobotHangar", Middle(Here) + 2f);
+			var hangar = Made;
+			var survey = Game.GetComponent(GameType("Buildings.WealthGrowth"));
+			Call(survey, "Measure");
+			var buildings = Get<IEnumerable>(survey, "Buildings").Cast<Component>().ToArray();
+			var others = buildings.Where(place => place != Home && place != hangar && !Get<bool>(place, "IsOnFire")).ToArray();
+			var occupants = Get<IList>(Home, "PeopleInside");
+			occupants.Add(person.gameObject);
+			foreach (var other in others)
+				Set(other, "IsOnFire", true);
+			try
+			{
+				var selection = GameType("HeroHideout");
+				Assert.AreSame(hangar, Call(selection, "Find", person));
+				Set(hangar, "IsOnFire", true);
+				Assert.AreSame(Home, Call(selection, "Find", person));
+				Set(Home, "IsOnFire", true);
+				Assert.IsNull(Call(selection, "Find", person));
+			}
+			finally
+			{
+				occupants.Remove(person.gameObject);
+				foreach (var place in others.Append(Home).Append(hangar))
+					Set(place, "IsOnFire", false);
+			}
+		}
+
+		[UnityTest]
+		public IEnumerator LosingTheHideoutCancelsTheChange()
+		{
+			Component person = null;
+			yield return Outside(Middle(Here), one => person = one);
+			yield return Until(() => person.transform.GetChild(0).gameObject.activeInHierarchy, 10);
+			var identity = Call(GameType("HeroIdentity"), "Assign", person, false);
+			Assert.IsTrue((bool)Call(GameType("BuildingArrival"), "TryArrive", Get<object>(GameType("ArrivalGroup"), "Raid")));
+			yield return Until(() => ActionOf(person)?.GetType().Name == "HeroDuty" && Get<bool>(person, "inBuilding"), 12);
+			var duty = ActionOf(person);
+			var hideout = Get<Component>(duty, "Hideout");
+			Set(hideout, "IsOnFire", true);
+			Call(duty, "ExecuteAction");
+			Set(hideout, "IsOnFire", false);
+			Assert.IsNull(Get<Component>(identity, "Avatar"));
+			Assert.IsFalse(Get<bool>(person, "inBuilding"));
+			Assert.IsTrue(person.transform.GetChild(0).gameObject.activeInHierarchy);
+			Assert.AreNotSame(duty, ActionOf(person));
+		}
+
+		[UnityTest]
 		public IEnumerator AResidentRespondsToARaidThenReturnsToCivilianLife()
 		{
 			Component person = null;
@@ -122,7 +174,11 @@ namespace PocketPlanet.PlayTests
 			Assert.IsNull(Get<Component>(identity, "Avatar"));
 			Call(Get<object>(GameType("CameraRig"), "Controller"), "Follow", person.transform);
 			Assert.IsTrue((bool)Call(GameType("BuildingArrival"), "TryArrive", Get<object>(GameType("ArrivalGroup"), "Raid")));
+			yield return Until(() => ActionOf(person)?.GetType().Name == "HeroDuty" && Get<bool>(person, "inBuilding"), 12);
+			Assert.IsNotNull(Get<Component>(ActionOf(person), "Hideout"));
+			float entered = Time.time;
 			yield return Until(() => Get<Component>(identity, "Avatar") != null, 12);
+			Assert.GreaterOrEqual(Time.time - entered, 2f - .001f);
 			Assert.IsTrue(Get<bool>(identity, "Known"));
 			Assert.IsFalse(person.transform.GetChild(0).gameObject.activeInHierarchy);
 			yield return Until(() => Get<Component>(identity, "Avatar") == null, 20);

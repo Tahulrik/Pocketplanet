@@ -121,6 +121,7 @@ internal sealed class Evacuation
         civilian.stats.CurrentStatus is (Status.Alive or Status.Injured) &&
         (civilian.stats.CurrentStatus == Status.Injured || !civilian.TryGetComponent<HeroIdentity>(out _) || !Disaster.Active) &&
         civilian.CurrentAction is not WorkVisit { StaysOnDuty: true } &&
+        !(civilian.inBuilding && civilian is Citizen_Guest { Home: AlienShip } && civilian.CurrentAction is HomeStay) &&
         civilian.CurrentAction is (null or BuildingVisit or FreeTime or TalkAction) &&
         !civilian.Travel.Riding && (!civilian.inBuilding || civilian.CurrentAction is BuildingVisit);
 

@@ -180,14 +180,17 @@ namespace Citizens.Actions{
 			target.CurrentSubState = SubState.Waiting;
 		}
 
-		public void EnterBuilding(Building target)
+		public void EnterBuilding(Building target) => EnterBuilding(target, true);
+
+		protected void EnterBuilding(Building target, bool animate)
 		{
 			target.PeopleInside.Add(Self.gameObject);
 
 			Self.inBuilding = true;
 			Self.CurrentSubState = SubState.Waiting;
 
-			DoorstepWalk.In(Self, target);
+			if (animate)
+				DoorstepWalk.In(Self, target);
 			Self.SetPersonActive(false);
 			isBusy = false;
 		}

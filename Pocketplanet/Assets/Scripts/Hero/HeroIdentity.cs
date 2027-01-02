@@ -50,10 +50,10 @@ internal sealed class HeroIdentity : MonoBehaviour
         return false;
     }
 
-    internal static bool Claimed(Buildings.Building place)
+    internal static bool ClaimedByAnother(Buildings.Building place, CitizenBehaviour person)
     {
         foreach (var hero in all)
-            if (hero.resident != null && hero.resident.CurrentAction is HeroDuty duty && duty.Hideout == place)
+            if (hero.resident != null && hero.resident != person && hero.resident.Errand is HeroDuty duty && duty.Hideout == place)
                 return true;
         return false;
     }
@@ -96,16 +96,21 @@ internal sealed class HeroIdentity : MonoBehaviour
             return;
         if (resident.Job is { } job && (job.IsCrewInSpace || job.Place != null && !job.Place.CanRelease(resident)))
             return;
+        if (resident.CurrentAction is not (HomeVisit or WorkVisit or SeekShelter)
+            && (resident.inBuilding || !resident.transform.GetChild(0).gameObject.activeInHierarchy))
+            return;
+        if (resident.CurrentAction is not (null or FreeTime or WaitAction or BuildingVisit or SeekShelter)
+            || resident.CurrentState == ActionState.Talking || HeroHideout.Find(resident) is not { } hideout)
+            return;
         if (resident.CurrentAction is SeekShelter shelter)
             shelter.LeaveAt(resident.transform.position);
         else if (resident.CurrentAction is HomeVisit or WorkVisit)
             resident.CurrentAction.StopAction();
-        if (resident.inBuilding || !resident.transform.GetChild(0).gameObject.activeInHierarchy
-            || resident.CurrentAction is not (null or FreeTime or WaitAction or BuildingVisit) || resident.CurrentState == ActionState.Talking)
+        if (resident.inBuilding || !resident.transform.GetChild(0).gameObject.activeInHierarchy)
             return;
         resident.CurrentAction?.StopAction();
         resident.Job?.Quit();
-        resident.CurrentAction = new HeroDuty(resident, this);
+        resident.CurrentAction = new HeroDuty(resident, this, hideout);
     }
 
     internal void Change()

@@ -30,15 +30,17 @@ namespace Citizens
 		bool holding;
 
 		/// <summary>Call while they are still visible in the street.</summary>
-		internal static void In(CitizenBehaviour person, Building building)
+		internal static DoorstepWalk In(CitizenBehaviour person, Building building)
 		{
 			if (building is AlienShip ship)
 			{
 				ship.Beam(person, false);
-				return;
+				return null;
 			}
-			if (Begin(person, building) is { } walk)
+			var walk = Begin(person, building);
+			if (walk != null)
 				walk.StartCoroutine(walk.GoIn());
+			return walk;
 		}
 
 		/// <summary>Call once they are back in the street. They wait, unseen, until their copy has come out.</summary>
