@@ -8,13 +8,7 @@ using UnityEngine;
 /// <summary>Brings criminals into the city. Each of them says what came, or nothing when there is nobody to send or nothing to take.</summary>
 internal static class CrimeEvents
 {
-	internal static System.Func<string> Plan(CityFinances city)
-	{
-		System.Func<string> Robbery() => PlanMugging() ?? PlanShopRobbery(city);
-		return Random.value < .5f
-			? PlanExtortion() ?? Robbery()
-			: Robbery() ?? PlanExtortion();
-	}
+	internal static System.Func<string> PlanRobbery(CityFinances city) => PlanMugging() ?? PlanShopRobbery(city);
 
 	public static string StartRobbery(CityFinances city) => StartMugging() ?? StartShopRobbery(city);
 
@@ -22,7 +16,7 @@ internal static class CrimeEvents
 	static string StartMugging() => PlanMugging()?.Invoke();
 	static string StartShopRobbery(CityFinances city) => PlanShopRobbery(city)?.Invoke();
 
-	static System.Func<string> PlanExtortion()
+	internal static System.Func<string> PlanExtortion()
 	{
 		var city = Object.FindObjectsByType<Building_Normal>();
 		var hideout = city.Where(CanHide).OrderByDescending(house => house is Building_Normal_Service_Restaurant_ItalianRestaurant)
@@ -73,5 +67,5 @@ internal static class CrimeEvents
 	static IEnumerable<Building_Normal_Residence> Homes() => Building_Normal_Residence.All.Where(CanHide);
 
 	static bool CanHide(Building_Normal building) => building.IsOperational && !building.IsOnFire
-		&& building is Building_Normal_Residence or Building_Normal_Service_Restaurant_ItalianRestaurant;
+		&& building is Building_Normal_Residence or Building_Normal_Service_Restaurant;
 }

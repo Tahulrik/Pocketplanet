@@ -35,12 +35,27 @@ All rows require enough score remaining on the matching side. “Any” means th
 | Targeted shop upgrade | +3 | Any | ≥ +6,000 kr. | An eligible shop. Prioritizes missing food, then cars | Upgrade |
 | Wealth loss | −1 | Any | Any | One ready building can fall one wealth level | — |
 | Fee | −1 | Any | ≤ −600 kr. | At least one resident and one build point to spend | — |
-| Robbery or extortion | −2 | Any | ≤ −1,500 kr. | A criminal can reach a victim or business | Attack |
+| Robbery | −2 | Any | ≤ −1,500 kr. | A robber arrives at a home with a local victim or a reachable open shop | Attack |
+| Extortion | −2 | Any | ≤ −2,400 kr. | A mafia member arrives at a home or restaurant with a reachable extortion target | Attack |
+| Criminal den | −3 | Any | ≤ −4,500 kr. | At least five residents. A room in a home recruits all current and future residents as robbers | Hideout |
+| Family hideout | −3 | Any | ≤ −6,000 kr. | At least five residents. A restaurant recruits all current and future workers into the mafia | Hideout |
 | Demotion | −2 | Any | ≤ −3,000 kr. | At least five residents. A shop loses a level or a larger home downsizes | Decline |
 | Meteor | −3 | Any | ≤ −3,000 kr. | At least five residents | Attack |
 | Abandonment | −3 | Any | ≤ −18,000 kr. | At least five residents. A home or shop closes | Decline |
 
 The festival and clean utility grant need residents. They give a thriving city extra chances at [fireworks](fireworks.md) and [clean plants](arrivals.md). Ordinary arrivals, fireworks, hero rewards, street incidents and other simulation events still have their own timing. They do not spend this daily score. Shop upgrades also lift one building's wealth. Demotion and abandonment lower wealth for a quarter and half of eligible buildings respectively.
+
+## Crime and police
+
+Robbers and mafia members can arrive without a hideout. They stay in the city between offences and try again after 90 seconds. They use no housing places. Further offences do not spend daily event points.
+
+A hideout occupies one room in a ready home or restaurant that is free of fire and has no other hideout. Rooms in a home are shared, so the den affects the entire household. A family hideout recruits employees, including relief workers. Customers and visitors are safe from recruitment. Recruits keep their identities and can commit crimes between errands. A person can be both a robber and a mafia member.
+
+Open the building’s **Info** to find the room. Open a resident’s **Info** to see their roles. Choose **Clear den** or **Clear hideout** on the building while a free police crew covers it. Clearance is immediate and costs no points. It stops recruitment. Existing offenders keep their roles until they finish a 30-second sentence.
+
+Police can arrest protected offenders. At release, each active recruiting site still protects its own role, even after a move or job change. An arriving criminal gets protection from a matching hideout at their base. Once protection ends, serving a sentence removes the corresponding role from a resident or sends an arriving criminal away. An interrupted sentence never reforms anyone.
+
+## Other events
 
 The separate [happiness events](blockman.md) work in both modes. Entering happiness of 80 or higher can bring heroes or a giant robot hangar. Entering −80 or lower can bring Block Luthor’s lair or Blockzilla. These draws have no savings or wealth requirement.
 

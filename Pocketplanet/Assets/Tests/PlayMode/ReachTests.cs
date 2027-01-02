@@ -136,13 +136,13 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator MobsterWithNoTarget_LeavesWithoutAnError()
+		public IEnumerator MobsterWithNoTarget_LaysLow()
 		{
 			foreach (var resident in People("Citizen_Civilian"))
 				Object.Destroy(resident.gameObject);
 			yield return null;
 			var mobster = (Component)Call(GameType("Citizens.Citizen_Criminal_Mafia"), "SpawnAt", Home);
-			yield return Until(() => mobster == null, 10);
+			yield return Until(() => Get<float>(mobster, "Rest") > 0, 10);
 		}
 
 		[UnityTest]

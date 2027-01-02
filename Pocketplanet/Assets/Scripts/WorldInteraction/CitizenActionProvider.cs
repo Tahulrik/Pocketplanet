@@ -30,7 +30,8 @@ public class CitizenActionProvider : IContextActionProvider
 			return role;
 		if (citizen is Citizen_Civilian civilian)
 		{
-			return $"{citizen.stats.CurrentStatus} · {civilian.Wealth.Describe()}\n{citizen.CurrentState} · " +
+			string crime = civilian.Crime == null ? "" : civilian.Crime.Title + " · ";
+			return $"{crime}{citizen.stats.CurrentStatus} · {civilian.Wealth.Describe()}\n{citizen.CurrentState} · " +
 				$"{ShopReport.Meals(civilian)} · {(civilian.Car is { } car ? $"Car {car.Whereabouts}" : "No car")}\n" +
 				$"Happiness {CityScale.Signed(citizen.mood.Happiness)}{HappinessReport.Of(citizen.mood)}{Citizens.Jobs.StaffReport.Of(civilian)}" +
 				(citizen.CurrentAction is SeekShelter { Inside: true } stay ? $"\nSheltered{(stay.IsOutOfFood ? " · No food left" : "")}" : "") +

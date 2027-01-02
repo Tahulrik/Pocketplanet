@@ -1,7 +1,10 @@
 using System;
 
 [Flags]
-internal enum WeeklyEvent { None = 0, Home = 1, Upgrade = 2, Attack = 4, Decline = 8, Festival = 16, CleanPlant = 32 }
+internal enum WeeklyEvent
+{
+	None = 0, Home = 1, Upgrade = 2, Attack = 4, Decline = 8, Festival = 16, CleanPlant = 32, Hideout = 64
+}
 
 internal readonly struct EventRule
 {
@@ -32,6 +35,9 @@ internal readonly struct EventRule
 		new(BudgetEvent.Festival, 2, .25m, WeeklyEvent.Festival, 40),
 		new(BudgetEvent.CleanPlant, 3, .5m, WeeklyEvent.CleanPlant, 60),
 		new(BudgetEvent.Robber, -2, .25m, WeeklyEvent.Attack),
+		new(BudgetEvent.Extortion, -2, .4m, WeeklyEvent.Attack),
+		new(BudgetEvent.CriminalDen, -3, .75m, WeeklyEvent.Hideout),
+		new(BudgetEvent.FamilyHideout, -3, 1m, WeeklyEvent.Hideout),
 		new(BudgetEvent.Meteor, -3, .5m, WeeklyEvent.Attack),
 		new(BudgetEvent.Demotion, -2, .5m, WeeklyEvent.Decline),
 		new(BudgetEvent.Abandonment, -3, 3m, WeeklyEvent.Decline)
@@ -42,7 +48,8 @@ internal readonly struct EventRule
 
 	internal bool MeetsCity(float happiness, float wealth, int population) => Kind switch
 	{
-		BudgetEvent.Meteor or BudgetEvent.Abandonment or BudgetEvent.Demotion => population >= 5,
+		BudgetEvent.Meteor or BudgetEvent.Abandonment or BudgetEvent.Demotion
+			or BudgetEvent.CriminalDen or BudgetEvent.FamilyHideout => population >= 5,
 		BudgetEvent.Fee => population > 0,
 		_ => cityMinimum == 0 || (population > 0 && happiness >= cityMinimum && wealth >= cityMinimum)
 	};

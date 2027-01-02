@@ -28,19 +28,31 @@ namespace Citizens
 				CurrentAction = new ExtortBuildingAction(this, building);
 				return;
 			}
-			CurrentState = ActionState.ExtortPerson;
-			CurrentAction = new ExtortPersonAction(this, WorldObjects.GetPersonTarget(this));
+			if (WorldObjects.GetPersonTarget(this) is Citizen_Civilian victim)
+			{
+				CurrentState = ActionState.ExtortPerson;
+				CurrentAction = new ExtortPersonAction(this, victim);
+				return;
+			}
+			LayLow();
 		}
 
 		Building PickBuilding()
 		{
 			Building chosen = null;
 			int count = 0;
-			foreach (var building in FindObjectsByType<Building_Normal>())
-				if (building != HomeBuilding && ExtortBuildingAction.IsWorthIt(building) && Reach.CanReach(this, building)
+			foreach (var service in GameHandler.Instance.Finances.Services)
+				Consider(service);
+			foreach (var home in Building_Normal_Residence.All)
+				Consider(home);
+			return chosen;
+
+			void Consider(Building_Normal building)
+			{
+				if (building != null && building != HomeBuilding && ExtortBuildingAction.IsWorthIt(building) && Reach.CanReach(this, building)
 					&& Random.Range(0, ++count) == 0)
 					chosen = building;
-			return chosen;
+			}
 		}
 	}
 }

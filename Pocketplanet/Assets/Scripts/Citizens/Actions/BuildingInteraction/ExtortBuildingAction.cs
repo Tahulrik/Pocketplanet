@@ -96,14 +96,19 @@ namespace Citizens.Actions
 			stage = Stage.Leaving;
 			if (Self.inBuilding)
 				ExitBuilding(target);
+			if (Self.HomeBuilding == null)
+			{
+				mobster.LayLow();
+				return;
+			}
 			CurrentActionTarget = Self.HomeBuilding.gameObject;
 			targetPosition = CurrentActionTarget.transform;
 		}
 
 		void GoHome()
 		{
-			if (ReachedTarget(Self.gameObject, targetPosition.position))
-				Object.Destroy(Self.gameObject);
+			if (targetPosition == null || ReachedTarget(Self.gameObject, targetPosition.position))
+				mobster.LayLow();
 			else
 				MoveToTarget(Self.CurrentMoveSpeed);
 		}

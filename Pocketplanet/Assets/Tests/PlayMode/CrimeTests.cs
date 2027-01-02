@@ -24,7 +24,8 @@ namespace PocketPlanet.PlayTests
 			Component victim = null, robber = null;
 			yield return Mug((person, criminal) => (victim, robber) = (person, criminal));
 			int before = Level(victim);
-			yield return Until(() => robber == null, 120, "The robber never left");
+			yield return Until(() => Get<float>(robber, "Rest") > 0, 120);
+			Assert.IsTrue(robber != null);
 			Assert.AreEqual(before, Level(victim));
 			Assert.IsFalse(IsStopped(victim));
 		}
@@ -89,7 +90,8 @@ namespace PocketPlanet.PlayTests
 			Assert.IsTrue(Get<bool>(mobster, "committedCrime"));
 			yield return Until(() => Get<bool>(Wealth(building), "IsFalling"), 20);
 			Assert.AreEqual(-40, Get<float>(Wealth(building), "push"), 3f);
-			yield return Until(() => mobster == null, 60, "The mobster never left");
+			yield return Until(() => Get<float>(mobster, "Rest") > 0, 60);
+			Assert.IsTrue(mobster != null);
 			Assert.IsFalse(Get<List<GameObject>>(building, "PeopleInside").Exists(person => person == null));
 		}
 
@@ -115,6 +117,51 @@ namespace PocketPlanet.PlayTests
 			yield return null;
 			Call(GameType("Buildings.CellBlock"), "Release", mobster);
 			Assert.IsNotNull(ActionOf(mobster));
+		}
+
+		[UnityTest]
+		public IEnumerator EachCrimeBringsItsOwnOffenderWithoutNeedingADen()
+		{
+			yield return Build(Shop, Middle(Here) + 2);
+			yield return Until(() => People("Citizen_Civilian").Length > 0, 60);
+			object Trigger(string name) => Call(GameType("BudgetEffects"), "TryStart", Enum.Parse(GameType("BudgetEvent"), name), Game);
+			Assert.AreEqual("Robber arrived", Trigger("Robber"));
+			Assert.AreEqual(0, People("Citizen_Criminal_Mafia").Length);
+			Assert.AreEqual("Mafia arrived", Trigger("Extortion"));
+			Assert.AreEqual(1, People("Citizen_Criminal_Mafia").Length);
+			Assert.AreEqual(1, People("Citizen_Criminal_Robber").Length);
+			Assert.IsNull(Get<object>(Home, "Hideout"));
+		}
+
+		[UnityTest]
+		public IEnumerator EachSiteProtectsOnlyItsOwnRoleUntilPoliceClearIt()
+		{
+			yield return Build("Building_Special_ItalianRestaurant", Middle(Here) + 1);
+			var restaurant = Made;
+			yield return Until(() => People("Citizen_Civilian").Length > 0, 60);
+			var first = People("Citizen_Civilian").First();
+			var post = Make("Citizens.Jobs.JobPost", restaurant);
+			Call(post, "Hire", first);
+			var sites = GameType("Buildings.CriminalHideout");
+			var den = Call(sites, "Establish", Home, 0);
+			var family = Call(sites, "Establish", restaurant, 0);
+			Assert.IsFalse((bool)Call(den, "Clear"));
+			var newcomer = ((GameObject)Call(Home, "CreatePerson")).GetComponent(GameType("Citizens.Citizen_Civilian"));
+			Assert.AreEqual("Robber", Get<string>(Get<object>(newcomer, "Crime"), "Title"));
+			Call(post, "Hire", newcomer);
+			Assert.AreEqual("Robber and mafia", Get<string>(Get<object>(newcomer, "Crime"), "Title"));
+			var record = Get<object>(first, "Crime");
+			Call(Get<object>(first, "Job"), "Quit");
+			Call(record, "Serve", first);
+			Assert.AreEqual("Robber and mafia", Get<string>(record, "Title"));
+			yield return Build(Police, Middle(Here) - 1);
+			Assert.IsTrue((bool)Call(den, "Clear"));
+			Assert.IsTrue(Get<bool>(record, "Robber"));
+			Call(record, "Serve", first);
+			Assert.AreEqual("Mafia", Get<string>(record, "Title"));
+			Assert.IsTrue((bool)Call(family, "Clear"));
+			Call(record, "Serve", first);
+			Assert.IsNull(Get<object>(first, "Crime"));
 		}
 
 		[UnityTest]

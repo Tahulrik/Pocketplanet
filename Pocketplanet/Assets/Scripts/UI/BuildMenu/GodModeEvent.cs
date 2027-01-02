@@ -17,6 +17,8 @@ internal sealed class GodModeEvent
 		new("Zombie", "Zombie", () => StreetEvents.Summon(false)),
 		new("Severe outbreak", "Zombie", () => StreetEvents.Summon(true)),
 		new("Werewolf", "Wolf", StreetEvents.Moonrise),
+		new("Criminal den", "House", () => Buildings.CriminalHideout.Appear(false) ?? "No available home"),
+		new("Family hideout", "Villain", () => Buildings.CriminalHideout.Appear(true) ?? "No available restaurant"),
 		new("Fireworks", "Fireworks", "Start where you look", () => Of<FireworkNights>().Summon(goesWrong: false)),
 		new("Bad fireworks", "Fireworks", "Can set two buildings on fire", () => Of<FireworkNights>().Summon(goesWrong: true)),
 		new("Block Luthor", "Villain", "A secret lair", ArrivalGroup.Villain),

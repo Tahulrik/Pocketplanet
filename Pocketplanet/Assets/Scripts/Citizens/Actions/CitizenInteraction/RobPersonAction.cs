@@ -142,6 +142,11 @@ namespace Citizens.Actions
 
 		void Leave()
 		{
+			if (Self.HomeBuilding == null)
+			{
+				robber.LayLow();
+				return;
+			}
 			stage = Stage.Leaving;
 			StopRunning();
 			CurrentActionTarget = Self.HomeBuilding.gameObject;
@@ -150,8 +155,8 @@ namespace Citizens.Actions
 
 		void GoHome()
 		{
-			if (ReachedTarget(Self.gameObject, targetPosition.position))
-				Object.Destroy(Self.gameObject);
+			if (targetPosition == null || ReachedTarget(Self.gameObject, targetPosition.position))
+				robber.LayLow();
 			else
 				MoveToTarget(Self.CurrentMoveSpeed);
 		}

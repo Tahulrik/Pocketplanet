@@ -53,12 +53,12 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator RobberCutOff_Disappears()
+		public IEnumerator RobberCutOff_LaysLow()
 		{
 			yield return Build(Shop, Middle(There));
 			var robber = (Component)Call(Home, "SpawnRobber");
 			SetAction(robber, "RobStoreAction", robber, Made);
-			yield return Until(() => robber == null, 5);
+			yield return Until(() => Get<float>(robber, "Rest") > 0, 5);
 		}
 
 		[UnityTest]

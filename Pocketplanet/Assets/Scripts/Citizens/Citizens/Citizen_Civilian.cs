@@ -25,6 +25,7 @@ namespace Citizens
 		const float BankChance = .2f;
 		int errands;
 		internal Jobs.Job Job { get; set; }
+		internal CriminalRecord Crime { get; set; }
 		internal bool RetiredIdentity { get; set; }
 		internal ZombieSickness Sickness { get; set; }
 		internal Werewolf Wolf { get; set; }
@@ -89,6 +90,10 @@ namespace Citizens
 		protected override void Update ()
 		{
 			TrackVisit();
+			if (stats.CurrentStatus == Status.Arrested)
+				return;
+			if (committedCrime && Errand is not ResidentOffence)
+				committedCrime = false;
 			if (Sickness != null && !inBuilding && CurrentAction == null)
 				CurrentAction = new ZombieWalk(this, Sickness);
 			Wolf?.Check();
@@ -121,7 +126,7 @@ namespace Citizens
 			CurrentSubState = SubState.Waiting;
 			CurrentState = ActionState.Idle;
             yield return new WaitForSeconds(time);
-			if (CurrentState == ActionState.Idle && CurrentAction == null && !IsInvited)
+			if (CurrentState == ActionState.Idle && CurrentAction == null && !IsInvited && stats.CurrentStatus != Status.Arrested)
 				GoOn();
 			waiting = false;
         }
@@ -183,10 +188,15 @@ namespace Citizens
 
         public override void GetNewTask()
         {
-			if (Sickness != null)
+			if (Sickness != null || stats.CurrentStatus == Status.Arrested)
 				return;
 			if (inBuilding || CurrentState == ActionState.Visiting)
 				return;
+			if (Crime != null && IsUpAndAbout && Crime.Plan(this) is { } offence)
+			{
+				CurrentAction = offence;
+				return;
+			}
 			// Shops and workplaces can have backup power while the home is dark.
 			CurrentAction = Needs.Meal(this) ?? Job?.Commute() ?? (CitizenAction)Needs.CarPurchase(this) ?? BringCarHome();
 			if (CurrentAction != null || HomeBuilding != null && !HomeBuilding.IsOperational)

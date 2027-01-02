@@ -10,6 +10,8 @@ namespace Buildings
 		internal void Save(SavedValues to)
 		{
 			SaveUpgrades(to);
+			if (this is Building_Normal { Hideout: { Active: true } site })
+				to.Set("criminalRoom", site.Room);
 			InteriorRoom.Save(InteriorRooms, to);
 			Staff?.Save(to);
 			SaveHealth(to);
@@ -37,6 +39,9 @@ namespace Buildings
 		internal void Load(SavedValues from, GameHandler game)
 		{
 			LoadUpgrades(from);
+			if (this is Building_Normal normal && this is Building_Normal_Residence or Building_Normal_Service_Restaurant
+				&& from.Has("criminalRoom") && InteriorRooms.Count > 0)
+				CriminalHideout.Establish(normal, Mathf.Clamp(from.Whole("criminalRoom"), 0, InteriorRooms.Count - 1));
 			InteriorRoom.Load(InteriorRooms, from, game);
 			Citizens.Jobs.Staff.Load(this, from);
 			LoadCondition(from);

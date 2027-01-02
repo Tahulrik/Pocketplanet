@@ -4,6 +4,8 @@ There is one save file, `city.json` in `Application.persistentDataPath`. The gam
 
 `CityStart` reads the file before `PlanetHost` generates the landscape. A new city's `Landscape` section holds the climate seed for its biomes and mountains. Cities without that section keep their original terrain and mountain placement, including on later saves. `CitySaver` uses the same loaded data to restore the town after district setup.
 
+The [crime system](daily-events.md#crime-and-police) stores hideout rooms on buildings and roles and recruiting sites on residents. The `Criminals` section holds independent offenders, wanted suspects and remaining time in police cells. A chase or escort resumes as a wanted suspect on the street. Older cities start without hideouts.
+
 ## Adding something
 
 - **A new building type** saves itself through its prefab. Only what makes it more than its prefab needs code: override `SaveUpgrades` and `LoadUpgrades` in a partial class in `Saving/Buildings`, and `ResumeWork` for work that was under way. Levels of rooms, health, wealth, repair, fire and abandonment are already covered.

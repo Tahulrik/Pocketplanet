@@ -85,7 +85,10 @@ public static class BankReplayCheck
 		robber.HomeBuilding = null;
 		await Awaitable.NextFrameAsync();
 		await Awaitable.NextFrameAsync();
-		Check(robber == null && !shop.PeopleInside.Contains(guest), "Gone robber leaves shop");
+		Check(robber != null, "Losing a base does not remove a robber");
+		Object.Destroy(guest);
+		await Awaitable.NextFrameAsync();
+		Check(!shop.PeopleInside.Contains(guest), "Gone robber leaves shop");
 		officer.transform.position = station.transform.position;
 		await Awaitable.NextFrameAsync();
 		await Awaitable.NextFrameAsync();

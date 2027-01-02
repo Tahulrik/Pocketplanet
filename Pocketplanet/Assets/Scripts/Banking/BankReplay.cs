@@ -4,7 +4,7 @@ using System.Collections.Generic;
 internal enum BudgetEvent
 {
 	None, Home, Robber, Meteor, ShopUpgrade, NeededShop, Demotion, Abandonment,
-	WealthGain, WealthLoss, Grant, Fee, Festival, CleanPlant
+	WealthGain, WealthLoss, Grant, Fee, Festival, CleanPlant, Extortion, CriminalDen, FamilyHideout
 }
 
 internal sealed class BankReplay

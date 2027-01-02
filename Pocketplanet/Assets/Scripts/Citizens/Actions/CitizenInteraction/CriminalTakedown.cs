@@ -25,7 +25,7 @@ namespace Citizens.Actions
 		/// <summary>Somebody who is at it right now, or null.</summary>
 		internal static CitizenBehaviour FindCriminal() => WorldObjects.People.Find(IsAtIt);
 
-		static bool IsAtIt(CitizenBehaviour person) => person is Citizen_Criminal { committedCrime: true } && !person.Travel.Riding
+		static bool IsAtIt(CitizenBehaviour person) => person is Citizen_Criminal { committedCrime: true, Protected: false } && !person.Travel.Riding
 			&& person.stats.CurrentStatus is Status.Alive or Status.Injured;
 
 		public override void ExecuteAction()

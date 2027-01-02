@@ -79,7 +79,7 @@ namespace Buildings
                 return;
             }
             foreach (var actor in WorldObjects.People)
-                if (actor is Citizen_Criminal { committedCrime: true, inBuilding: false } criminal
+                if (actor is Citizen_Criminal { committedCrime: true, inBuilding: false, Protected: false } criminal
                     && !criminal.Travel.Riding && criminal.stats.CurrentStatus != Status.Arrested
                     && (criminal.transform.position - count.position).sqrMagnitude < 1)
                 {

@@ -54,7 +54,7 @@ namespace Citizens.Jobs
 		// The injured count too: without power no medic would ever come for them.
 		internal static bool CanCome(Citizen_Civilian person) => person != null && person.stats != null
 			&& person.Sickness == null && person.Errand is not HeroDuty
-			&& person.stats.CurrentStatus != Status.Incapacitated
+			&& person.stats.CurrentStatus is Status.Alive or Status.Injured
 			&& person.CurrentAction is not (SpaceTrip or BoardPlane or SeekShelter);
 	}
 }

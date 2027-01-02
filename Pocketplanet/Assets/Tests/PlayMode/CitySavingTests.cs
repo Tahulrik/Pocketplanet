@@ -53,6 +53,45 @@ namespace PocketPlanet.PlayTests
 			.Single(building => building.name.StartsWith(prefab));
 
 		[UnityTest]
+		public IEnumerator AResidentFinishesTheSameSentenceAfterReopening([Values] bool clearDen)
+		{
+			yield return Build(Police, Middle(Here) + 1.5f);
+			Component suspect = null;
+			yield return Outside(Middle(Here) + 1, person => suspect = person);
+			var site = Call(GameType("Buildings.CriminalHideout"), "Establish", Home, 0);
+			if (clearDen)
+				Assert.IsTrue((bool)Call(site, "Clear"));
+			Call(GameType("Citizens.Actions.ResidentOffence"), "ResumeChase", suspect);
+			var cells = Get<object>(Made, "Guests");
+			yield return Until(() => (float)Call(cells, "TimeLeft", suspect) > 0, 60);
+			Call(cells, "Tick", 10f);
+			yield return SaveAndOpen();
+			cells = Get<object>(Reopened(Police), "Guests");
+			suspect = People("Citizen_Civilian").Single(person => StatusOf(person) == "Arrested");
+			float left = (float)Call(cells, "TimeLeft", suspect);
+			Assert.That(left, Is.GreaterThan(0f).And.LessThanOrEqualTo(20f));
+			Call(cells, "Tick", left + 1f);
+			Assert.IsTrue(suspect != null && !Get<bool>(suspect, "inBuilding"));
+			Assert.AreEqual(clearDen, Get<object>(suspect, "Crime") == null);
+		}
+
+		[UnityTest]
+		public IEnumerator ReopeningKeepsTheDenItsResidentsAndAnIndependentOffender()
+		{
+			yield return Until(() => People("Citizen_Civilian").Length > 0, 60);
+			Call(GameType("Buildings.CriminalHideout"), "Establish", Home, 0);
+			Call(Call(Home, "SpawnRobber"), "LayLow");
+			yield return SaveAndOpen();
+			var robber = People("Citizen_Criminal_Robber").Single();
+			Assert.Greater(Get<float>(robber, "Rest"), 0);
+			Assert.IsTrue(Get<bool>(robber, "Protected"));
+			var resident = People("Citizen_Civilian").First();
+			var crime = Get<object>(resident, "Crime");
+			Call(crime, "Serve", resident);
+			Assert.IsTrue(Get<bool>(crime, "Robber"));
+		}
+
+		[UnityTest]
 		public IEnumerator TheSavedTownReplacesTheStartingTown()
 		{
 			var peaks = Peaks();

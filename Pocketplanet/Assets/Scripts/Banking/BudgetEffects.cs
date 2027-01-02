@@ -81,8 +81,12 @@ internal static class BudgetEffects
 					return null;
 				var prefab = game.SmallHouses[Random.Range(0, game.SmallHouses.Length)];
 				return game.ConstructionHandler.TryBuildAtRandom(prefab) ? "New home started" : null;
+			case BudgetEvent.CriminalDen:
+			case BudgetEvent.FamilyHideout:
+				return CriminalHideout.Appear(effect == BudgetEvent.FamilyHideout);
 			case BudgetEvent.Robber:
-				var crime = CrimeEvents.Plan(game.Finances);
+			case BudgetEvent.Extortion:
+				var crime = effect == BudgetEvent.Robber ? CrimeEvents.PlanRobbery(game.Finances) : CrimeEvents.PlanExtortion();
 				if (crime == null)
 					return null;
 				return Foiled() ? "Attack called off" : crime();

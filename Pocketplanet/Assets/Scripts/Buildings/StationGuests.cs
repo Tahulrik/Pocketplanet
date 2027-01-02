@@ -45,9 +45,19 @@ namespace Buildings
 				sent.Add(crew);
 		}
 
-		public void Admit(CitizenBehaviour guest)
+		public void Admit(CitizenBehaviour guest) => AdmitFor(guest, staySeconds);
+
+		internal float TimeLeft(CitizenBehaviour guest)
 		{
-			stays.Add(new Stay { Guest = guest, Remaining = staySeconds });
+			foreach (var stay in stays)
+				if (stay.Guest == guest)
+					return stay.Remaining;
+			return 0;
+		}
+
+		internal void AdmitFor(CitizenBehaviour guest, float remaining)
+		{
+			stays.Add(new Stay { Guest = guest, Remaining = remaining });
 			station.PeopleInside.Add(guest.gameObject);
 			guest.CurrentAction?.StopAction();
 			guest.CurrentAction = null;

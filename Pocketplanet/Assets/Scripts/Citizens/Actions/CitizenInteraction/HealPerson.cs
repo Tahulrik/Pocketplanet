@@ -30,7 +30,7 @@ namespace Citizens.Actions
 		internal override bool BringsGuest => stage != Stage.Returning && NeedsBed(patient);
 
 		// Crew and robbers are patched up where they are.
-		internal static bool NeedsBed(CitizenBehaviour person) => person is Citizen_Civilian;
+		internal static bool NeedsBed(CitizenBehaviour person) => person is Citizen_Civilian { committedCrime: false };
 
 		internal static bool IsAttended(CitizenBehaviour person, Component asker) => WorldObjects.People.Exists(other =>
 			other != asker && other is Citizen_PublicServant_Paramedic && other.Errand is HealPerson care

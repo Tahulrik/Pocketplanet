@@ -11,7 +11,9 @@ public static class WorldObjects {
     public static int maxPeople = 100;
 
 	/// <summary>Guests of the city take nobody's place.</summary>
-	internal static bool IsCityFull => People.Count - (CityGuests.Current != null ? CityGuests.Current.All.Count : 0) >= maxPeople;
+	internal static bool IsCityFull => People.Count >= maxPeople
+		&& People.Count - (CityGuests.Current != null ? CityGuests.Current.All.Count : 0)
+			- People.Count(person => person is Citizen_Criminal) >= maxPeople;
 
 	public static Transform Planet;
 

@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Saving
 {
-	/// <summary>Everyone who lives in the city. Criminals, crews and monsters come and go, so they are not remembered.</summary>
+	/// <summary>Residents keep their identities, including any criminal affiliations.</summary>
 	internal sealed class ResidentsPart : ISavedPart
 	{
 		const string LastWorkplace = "lastWork";
@@ -32,6 +32,7 @@ namespace Saving
 				links.Name(person, record);
 				record.Set("arc", Reach.Land.Shore(Reach.ArcOf(person)));
 				links.Refer(record, "home", person.HomeBuilding);
+				person.Crime?.Save(record, links);
 				looks.Save(person.GetComponent<Citizen>(), record);
 				links.Refer(record, LastWorkplace, person.LastWorkplace);
 				SavedJobs.SaveKept(person, record, links);
@@ -91,6 +92,7 @@ namespace Saving
 			if (person == null)
 				return;
 			person.Load(record);
+			CriminalRecord.Restore(person, record, links);
 			person.LastWorkplace = links.Find<Building>(record, LastWorkplace);
 			SavedJobs.LoadKept(person, record, links);
 		}
