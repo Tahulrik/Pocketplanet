@@ -205,6 +205,9 @@ namespace Citizens
 		}
 
 		/// <summary>They are still on their way out of a door, so they stay unseen and do nothing yet.</summary>
+		/// <summary>Still unseen, because something else shows them on their way in or out.</summary>
+		internal bool IsOnDoorstep => onDoorstep;
+
 		internal void WaitOnDoorstep(bool value)
 		{
 			onDoorstep = value;

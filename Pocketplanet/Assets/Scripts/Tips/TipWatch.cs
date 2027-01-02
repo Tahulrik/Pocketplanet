@@ -128,15 +128,12 @@ internal sealed class TipWatch : MonoBehaviour
 
 	void NoticeHideout(CriminalHideout site) => tips.Notice(new TipMoment(TipKind.Hideout, site.Place, () => site.Active));
 
-	// The circus and the aliens bring their own home too, and get no tip.
-	void NoticeGuest(Citizen_Guest guest)
-	{
-		if (guest.Profile.TurnsBackTime || !guest.Profile.BringsHome)
-			tips.Notice(new TipMoment(guest.Profile.TurnsBackTime ? TipKind.TimeTraveler : TipKind.Guest, guest,
-				() => guest.IsStaying, () => IsOutside(guest)));
-	}
+	void NoticeGuest(Citizen_Guest guest) =>
+		tips.Notice(new TipMoment(guest.Profile.BringsHome ? TipKind.Character : TipKind.Guest, guest,
+			() => guest.IsStaying, () => IsOutside(guest)));
 
-	static bool IsOutside(CitizenBehaviour person) => !person.inBuilding && person.Travel.Ride == null;
+	static bool IsOutside(CitizenBehaviour person) =>
+		!person.inBuilding && !person.IsOnDoorstep && person.Travel.Ride == null;
 
 	void NoticeFire(GameObject place)
 	{

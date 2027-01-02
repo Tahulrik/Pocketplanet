@@ -138,14 +138,14 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator TheTimeTraveler_HasATipOfHisOwn()
+		public IEnumerator WhoeverBringsTheirHome_HasATipApartFromHotelGuests()
 		{
 			Begin();
 			yield return Build("TimeMachine", Middle(Here) + 2f);
 			yield return Opens();
-			StringAssert.Contains("needs no hotel", Words);
+			StringAssert.Contains("never book a hotel", Words);
 			yield return Close();
-			Assert.IsTrue(HasSeen("TimeTraveler"));
+			Assert.IsTrue(HasSeen("Character"));
 			Assert.IsFalse(HasSeen("Guest"));
 		}
 
@@ -155,7 +155,7 @@ namespace PocketPlanet.PlayTests
 			yield return Build("TimeMachine", Middle(Here) + 2f);
 			var home = Made;
 			Begin();
-			Call(Progress, "MarkSeen", Kind("TimeTraveler"));
+			Call(Progress, "MarkSeen", Kind("Character"));
 			var profile = Call(GameType("GuestProfile"), "Of", "Guest_Pip");
 			Call(Call(GameType("Citizens.Citizen_Guest"), "Create", "Guest_Pip", profile, home), "BeginStay");
 			yield return Opens();

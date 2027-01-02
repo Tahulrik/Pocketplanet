@@ -41,7 +41,7 @@ internal static class TipTexts
 		TipKind.Guest => Answered("A famous face", "Attraction", handled,
 			"Your guest suite has its first celebrity, who stays for a few minutes. Every one of them has a different effect on town, so tap them and pick Info. Attractions would keep them around longer.",
 			"A star has checked in at your resort! Most bring a talent and a few cause trouble, which Info tells you when you tap them. Your attractions give them a reason to stay longer. What a wonderful host!"),
-		TipKind.TimeTraveler => new Tip("Bigger on the inside", "Doctor Who sleeps in his own time machine, so he needs no hotel. During his visit, the next building to be destroyed stands again as if nothing had happened. Each attraction he sees adds one more."),
+		TipKind.Character => new Tip("No reservation needed", "Some special characters never book a hotel. They turn up on their own and bring the place they live in, be it a circus tent, a time machine or a flying saucer. What they do is unlike anybody else, and their Info explains it."),
 		_ => Utilities(city.HasPlant(UtilityKind.Power), city.HasPlant(UtilityKind.Water))
 	};
 
