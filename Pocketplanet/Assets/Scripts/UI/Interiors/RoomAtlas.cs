@@ -7,7 +7,8 @@ internal static class RoomAtlas
 	const int Columns = 4;
 
 	static (string Name, WorkplaceArt First, int RowsPerLevel) SheetOf(WorkplaceRoom room) =>
-		room.Art == WorkplaceArt.Armory ? ("MilitaryRooms", WorkplaceArt.Armory, 1)
+		room.Art == WorkplaceArt.Hall ? ("WaitingHall", WorkplaceArt.Hall, 1)
+		: room.Art == WorkplaceArt.Armory ? ("MilitaryRooms", WorkplaceArt.Armory, 1)
 		: room.Art >= WorkplaceArt.GameRoom ? ("AttractionRooms", WorkplaceArt.GameRoom, 2)
 		: room.Art >= WorkplaceArt.BeachBar ? ("BeachRooms", WorkplaceArt.BeachBar, 2)
 		: room.Art >= WorkplaceArt.Lounge ? ("ResortRooms", WorkplaceArt.Lounge, 1)
@@ -18,6 +19,8 @@ internal static class RoomAtlas
 
 	public static Rect Frame(InteriorRoom room)
 	{
+		if (room is WorkplaceRoom { Art: WorkplaceArt.Hall })
+			return new Rect(0, 0, 1, 1);
 		int slot = room is HomeRoom home ? (int)home.Kind : room.Index;
 		int rowsPerLevel = 1;
 		if (room is WorkplaceRoom workplace)

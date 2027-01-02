@@ -45,8 +45,8 @@ namespace Citizens
 		/// <summary>Goes back inside, for those who were at work or at home.</summary>
 		internal void Resume(SavedValues from)
 		{
-			if (from.Flag("onDuty") && Job?.Commute() is { } work)
-				CurrentAction = work;
+			if (from.Flag("onDuty") && Job is { Place: not null } job)
+				job.Place.ResumeDuty(job);
 			else if (from.Flag("atHome") && HomeBuilding is Building_Normal_Residence { IsOperational: true, IsOnFire: false } home)
 				Visit(home);
 		}

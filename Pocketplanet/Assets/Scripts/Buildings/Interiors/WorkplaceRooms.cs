@@ -8,7 +8,8 @@ namespace Buildings
 		Police, Power, Water, Control, Stock, Dispatch, Shaft, Vault,
 		Lounge, GuestRoom, Suite, Spa,
 		BeachBar, BeachRoom, BeachSuite, BeachSpa, BeachClub, CampShed,
-		GameRoom, CocktailBar, WaterGarden, ReadingRoom, StarRoom, LectureRoom, CircusRing, DressingWagon, Armory
+		GameRoom, CocktailBar, WaterGarden, ReadingRoom, StarRoom, LectureRoom, CircusRing, DressingWagon, Armory,
+		Hall
 	}
 
 	internal class WorkplaceRoom : InteriorRoom
@@ -30,6 +31,8 @@ namespace Buildings
 			Benefit != RoomBenefit.Capacity || building is not Building_PublicService_MissileSilo { HasLauncher: false } silo ? null
 			: silo.Slots.HasRoom ? "Add missiles from the Upgrade menu"
 			: silo.Slots.CanStillGrow ? "Upgrade the core to make room for missiles" : "Every bay holds a launch pad";
+
+		public override bool CanUpgrade => Art != WorkplaceArt.Hall;
 
 		public override string UpgradeLock => Suite?.Describe() ?? base.UpgradeLock;
 
@@ -249,6 +252,9 @@ namespace Buildings
 				Sell(art, "Sales floor", "Shopping", "Full shelves", "Fresh displays");
 			return art;
 		}
+
+		internal void AddWaitingRoom() =>
+			Add(WorkplaceArt.Hall, "Waiting room", "Waiting", RoomBenefit.Places, "", 0, "", 0);
 
 		void Sell(WorkplaceArt art, string name, string activity, string first, string second) =>
 			Choose(art, name, activity, RoomPick.Happiness, first, second);

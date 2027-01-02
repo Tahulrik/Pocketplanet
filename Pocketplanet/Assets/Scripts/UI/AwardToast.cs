@@ -27,10 +27,12 @@ internal sealed class AwardToast : MonoBehaviour
         group = panel.gameObject.AddComponent<CanvasGroup>();
         group.blocksRaycasts = false;
         Line(panel.transform, $"Daily award  {received}", 46, 36f, HudFrame.Gold);
-        Line(panel.transform, $"Economy {award.Economy}  •  Buildings {award.Buildings}{Saved(award)}", 34, -32f, HudFrame.Cream);
+        Line(panel.transform, $"Economy {award.Economy}  •  Buildings {award.Buildings}{Saved(award)}{Science(award)}", 34, -32f, HudFrame.Cream);
     }
 
     static string Saved(DailyAward award) => award.Interest > 0 ? $"  •  Interest {award.Interest}" : "";
+
+    static string Science(DailyAward award) => award.Science > 0 ? $"  •  Laboratory {award.Science}" : "";
 
     static void Line(Transform panel, string text, int size, float height, Color color)
     {

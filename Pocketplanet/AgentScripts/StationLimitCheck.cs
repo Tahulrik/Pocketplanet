@@ -93,15 +93,6 @@ public static class StationLimitCheck
         report.Add("launch menu " + string.Join(", ", new BuildingActionProvider().ActionsFor(silo.gameObject).First(action => action.Label == "Launch")
             .Children.Select(action => $"{action.Label} [{action.Detail}] {action.IsAvailable}")));
         report.Add("info " + ((string)typeof(BuildingActionProvider).GetMethod("Describe", Any).Invoke(null, new object[] { silo })).Replace("\n", " / "));
-        Press("Find station");
-        await Awaitable.WaitForSecondsAsync(2.5f);
-        await Shoot("found-first");
-        var first = Get(Get(stations, "Shown"), "Arc");
-        Call(stations, "ShowNext");
-        Call(city, "FaceStation");
-        await Awaitable.WaitForSecondsAsync(2.5f);
-        await Shoot("found-second");
-        report.Add($"find station turns from {first:0.00} to {Get(Get(stations, "Shown"), "Arc"):0.00}");
     }
 
     static void Press(string text)

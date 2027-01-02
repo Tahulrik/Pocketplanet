@@ -16,7 +16,7 @@ internal sealed class GeneratorYard : BuriedYard<Generator>, IBackupPower
         grid.Backup = this;
     }
 
-    internal bool Needed => !grid.Has(UtilityKind.Power) && grid.Has(UtilityKind.Water);
+    internal bool Needed => !grid.Has(UtilityKind.Power) && grid.Has(UtilityKind.Water) && !grid.OnSunlight;
 
     public bool Any
     {

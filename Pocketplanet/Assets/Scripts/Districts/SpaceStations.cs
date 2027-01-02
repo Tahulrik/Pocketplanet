@@ -10,13 +10,15 @@ internal sealed partial class SpaceStations
     const float Gap = 1f;
 
     static readonly StationPart[] CoreOnly = { StationPart.Core };
-    static readonly StationPart[] AllParts = { StationPart.Core, StationPart.Habitation };
+    static readonly StationPart[] AllParts = { StationPart.Core, StationPart.Habitation, StationPart.Garden, StationPart.Shield,
+        StationPart.Laboratory, StationPart.Laser, StationPart.MedicalBay, StationPart.SolarPanels };
 
     readonly PlanetFrame frame;
     readonly SpaceStation[] stations = new SpaceStation[Limit];
-    int shown = Limit - 1;
+    int shown;
 
     internal event Action CoreChanged;
+    internal event Action<SpaceStation, List<SpaceTrip>> Abandoned;
 
     internal SpaceStations(PlanetFrame frame)
     {
@@ -25,11 +27,26 @@ internal sealed partial class SpaceStations
         {
             stations[i] = new SpaceStation(frame);
             stations[i].CoreChanged += () => CoreChanged?.Invoke();
+            stations[i].Abandoned += (station, people) => Abandoned?.Invoke(station, people);
         }
     }
 
     internal IReadOnlyList<SpaceStation> All => stations;
     internal bool Any => Array.Exists(stations, station => station.Exists);
+    internal bool CanReceivePlanes => Array.Exists(stations, station => station.CanReceivePlanes);
+    /// <summary>Visitors can stay somewhere.</summary>
+    internal bool Welcomes => Array.Exists(stations, station => station.Welcomes);
+    internal int Laboratories
+    {
+        get
+        {
+            int laboratories = 0;
+            foreach (var station in stations)
+                laboratories += station.Laboratories;
+            return laboratories;
+        }
+    }
+
     /// <summary>Also counts a core that is still on its way.</summary>
     internal int Count
     {
@@ -71,19 +88,14 @@ internal sealed partial class SpaceStations
         return true;
     }
 
-    internal SpaceStation WithFreeBerth(float arc) => Nearest(arc, station => station.HasFreeBerth);
+    /// <summary>Where a plane of this silo flies next. With two stations it visits them in turn.</summary>
+    internal SpaceStation NextFor(Building_PublicService_MissileSilo silo, float arc, SpaceStation last) =>
+        Nearest(arc, station => station != last && IsFor(station, silo) && station.Base == silo)
+        ?? Nearest(arc, station => station != last && IsFor(station, silo))
+        ?? (last != null && IsFor(last, silo) ? last : null);
 
-    internal void ShowNext()
-    {
-        for (int step = 1; step <= Limit; step++)
-        {
-            int next = (shown + step) % Limit;
-            if (!stations[next].Exists)
-                continue;
-            shown = next;
-            return;
-        }
-    }
+    static bool IsFor(SpaceStation station, Building_PublicService_MissileSilo silo) =>
+        station.HasFreeBerth && (station.Base == silo || station.Welcomes || station.Cabin.Holds(silo));
 
     internal SpaceStation At(GameObject target) => Array.Find(stations, station => station.Is(target));
 

@@ -95,7 +95,7 @@ public class BuildingActionProvider : IContextActionProvider
 			}, $"{Building_PublicService_MissileSilo.RocketCost} pt", closesMenu: false, icon: SiloParts.RocketArt(),
 				availableWhen: () => silo != null && silo.CanBuildRocket
 					&& GameHandler.Instance.gamePoints >= Building_PublicService_MissileSilo.RocketCost);
-		if (silo.Rockets.HasFinished || PlanetDistricts.Current?.Orbit.Stations.Any == true)
+		if (silo.Rockets.HasFinished)
 			yield return LaunchChoices(silo);
 	}
 
@@ -117,10 +117,8 @@ public class BuildingActionProvider : IContextActionProvider
 			LaunchChoice("Satellite", SatelliteDetail, DistrictArt.Tile(11), orbit => orbit.Launch(silo), orbit => orbit.CanLaunch(silo))
 		};
 		if (PlanetDistricts.Current?.Orbit.Stations is { } stations)
-			choices.AddRange(stations.Loads.Select(part => LaunchChoice(part.ToString(), LoadDetail(part), StationArt.Icon(part),
+			choices.AddRange(stations.Loads.Select(part => LaunchChoice(StationArt.LabelOf(part), LoadDetail(part), StationArt.Icon(part),
 				orbit => orbit.LaunchPart(silo, part) && ShowStation(), orbit => orbit.CanLaunchPart(silo, part))));
-		if (PlanetDistricts.Current?.Orbit.Stations.Any == true)
-			choices.Add(new ContextAction("Find station", _ => FindStation(), icon: ActionIcons.Follow));
 		return new ContextAction("Launch", choices, SiloParts.RocketArt("Launch"),
 			available: () => choices.Any(choice => choice.IsAvailable));
 	}
@@ -132,19 +130,20 @@ public class BuildingActionProvider : IContextActionProvider
 	{
 		StationPart.Core when PlanetDistricts.Current.Orbit.Stations is { Full: true } stations => $"Full · {stations.Count} / {SpaceStations.Limit}",
 		StationPart.Core => "To visit later",
-		_ => PlanetDistricts.Current.Orbit.HasSpaceport ? $"{Spaceport.Seats} visitors" : "No plane yet"
+		StationPart.Shield => "1 meteor",
+		StationPart.Laser => $"Every {StationLaser.RechargeSeconds:0} s",
+		StationPart.Laboratory => $"+{PointRates.PerLaboratory} per day",
+		StationPart.SolarPanels => "Backup power",
+		_ when !PlanetDistricts.Current.Orbit.HasSpaceport => "No plane yet",
+		StationPart.MedicalBay => $"{MedicalBay.Beds} beds",
+		StationPart.Garden => $"+{SpaceStation.GardenBoost} per trip",
+		_ => $"{Spaceport.Seats} visitors"
 	};
 
 	static bool ShowStation()
 	{
 		PlanetDistricts.Current.FaceStation();
 		return true;
-	}
-
-	static void FindStation()
-	{
-		PlanetDistricts.Current.Orbit.Stations.ShowNext();
-		ShowStation();
 	}
 
 	static string OrbitState()

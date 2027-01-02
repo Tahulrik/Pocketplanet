@@ -34,7 +34,7 @@ namespace Buildings
             || SmokeStacks.AreOn(wall.sprite);
 
         public static bool IsOccupied(Building building) =>
-            building is Building_PublicService && (building.Posts == 0 || !Citizens.Jobs.LabourMarket.StaffNeeded || building.Staff is { AnyoneAtWork: true })
+            building is Building_PublicService && (building.Posts == 0 || building is Building_PublicService_MissileSilo || !Citizens.Jobs.LabourMarket.StaffNeeded || building.Staff is { AnyoneAtWork: true })
             || building.PeopleInside.Count > 0;
 
         void OnEnable() => Building.OnDestroyed += CollapseWith;

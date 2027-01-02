@@ -46,17 +46,19 @@ internal sealed partial class SpaceStation
 		to.Set("stationArc" + key, Arc);
 		to.Set("docks" + key, docks);
 		to.Set("parts" + key, docks.Select(dock => (int)plan.PartAt(dock)));
+		to.Set("charges" + key, docks.Select(Modules.ChargeAt));
 	}
 
 	internal void Load(SavedValues from, string key)
 	{
 		var docks = from.Wholes("docks" + key);
 		var parts = from.Wholes("parts" + key);
+		var charges = from.Numbers("charges" + key);
 		Arc = from.Number("stationArc" + key);
 		for (int i = 0; i < Math.Min(docks.Length, parts.Length); i++)
 		{
 			plan.Restore(docks[i], (StationPart)parts[i]);
-			AddModule(docks[i]);
+			AddModule(docks[i], i < charges.Length ? charges[i] : 0f);
 		}
 		if (Exists)
 			CoreChanged?.Invoke();

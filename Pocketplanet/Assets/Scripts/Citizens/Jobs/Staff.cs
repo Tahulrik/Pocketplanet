@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Buildings;
+using UnityEngine;
 
 namespace Citizens.Jobs
 {
@@ -56,6 +57,17 @@ namespace Citizens.Jobs
 					if (post.IsStaffed)
 						present++;
 				return present;
+			}
+		}
+
+		public int IndexOf(JobPost post) => posts.IndexOf(post);
+
+		public void Remove(int first, int count)
+		{
+			for (int i = Mathf.Min(first + count, posts.Count) - 1; i >= first; i--)
+			{
+				posts[i].Abolish();
+				posts.RemoveAt(i);
 			}
 		}
 

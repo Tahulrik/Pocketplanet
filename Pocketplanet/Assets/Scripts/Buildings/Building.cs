@@ -37,6 +37,9 @@ namespace Buildings
 		public List<GameObject> Inhabitants = new List<GameObject>();
 
 		public List<GameObject> PeopleInside = new List<GameObject>();
+		/// <summary>Everyone the Inside view shows, which includes people waiting to leave by plane.</summary>
+		internal virtual IReadOnlyList<GameObject> Occupants => PeopleInside;
+		internal virtual WaitingRoom WaitingRoom => null;
 		internal WorkplaceRooms Workplace { get; set; }
 		internal int DamageReduction { get; set; }
 		internal BuildingWealth Wealth { get; set; } = new();
@@ -49,6 +52,14 @@ namespace Buildings
 		internal virtual bool IsVital => false;
 		internal virtual bool DoesBusiness => IsOperational;
 		internal virtual bool CanRelease(Citizen_Civilian worker) => true;
+		/// <summary>How somebody gets to their work here.</summary>
+		internal virtual CitizenAction CommuteFor(Job job) => new WorkVisit(job);
+		/// <summary>Puts somebody who was at work when the city was saved back there.</summary>
+		internal virtual void ResumeDuty(Job job)
+		{
+			if (job.Commute() is { } work)
+				job.Person.CurrentAction = work;
+		}
 		protected bool IsStaffed => !LabourMarket.StaffNeeded || Staff is { AnyoneAtWork: true };
 		RoomDamage roomDamage;
 		internal IReadOnlyList<InteriorRoom> InteriorRooms => this is Building_Normal_Residence home

@@ -77,7 +77,7 @@ namespace PocketPlanet.PlayTests
 			PrepareRocket();
 			Assert.IsFalse(Send(StationPart.Habitation));
 			var size = Extent();
-			Assert.LessOrEqual(size.x, 7.01f);
+			Assert.LessOrEqual(size.x, 4.81f);
 			Assert.LessOrEqual(size.y, 3f);
 			Assert.IsTrue((bool)Call(Orbit, "Launch", silo), "A satellite still fits");
 			yield return null;
@@ -236,7 +236,26 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator NoMeteorSlipsThroughTheTruss([Values(0f, .78f, 1.475f, 2.25f, 3.4f)] float across)
+		public IEnumerator AShieldTakesTheMeteor_AndIsUsedUp()
+		{
+			Install(SiloPart.RocketPad);
+			Add(StationPart.Core);
+			Add(StationPart.Shield);
+			Add(StationPart.Habitation);
+			Assert.IsNotNull(GameObject.Find("Station shield"));
+			var centre = (Vector2)Body.transform.position;
+			Assert.IsTrue(Meteor(centre));
+			Assert.AreEqual("Shield", Get<string>(Orbit, "LastLoss"));
+			Assert.AreEqual(1, Wings);
+			Fly(1f);
+			yield return null;
+			Assert.IsNull(GameObject.Find("Station shield"));
+			Assert.IsTrue(Meteor(centre));
+			Assert.AreEqual("Habitation wing", Get<string>(Orbit, "LastLoss"));
+		}
+
+		[UnityTest]
+		public IEnumerator NoMeteorSlipsThroughTheCore([Values(0f, .4f, .78f)] float across)
 		{
 			Install(SiloPart.RocketPad);
 			Add(StationPart.Core);
@@ -256,7 +275,7 @@ namespace PocketPlanet.PlayTests
 			var picker = GameType("WorldPicker").GetMethod("Pick", Members);
 			GameObject Tap(Vector3 local) => (GameObject)picker.Invoke(null, new object[] { (Vector2)Body.transform.TransformPoint(local), .1f });
 			Assert.AreEqual(Body, Tap(Vector3.zero));
-			Assert.AreEqual(Body, Tap(Vector3.right * 3f));
+			Assert.AreEqual(Body, Tap(Vector3.right * .6f));
 			Assert.AreNotEqual(Body, Tap(new Vector3(2.4f, 1.2f)));
 			Assert.AreNotEqual(Body, Tap(new Vector3(-2.4f, -1.2f)));
 			yield return null;

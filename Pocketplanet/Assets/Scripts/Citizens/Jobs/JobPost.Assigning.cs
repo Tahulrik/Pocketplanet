@@ -55,11 +55,11 @@ namespace Citizens.Jobs
 			person.KeptAt = this;
 		}
 
-		// A plant the city depends on, and somebody out on a call, wait until the new one is there.
+		// A plant the city depends on, a crew in space, and somebody out on a call, wait until the new one is there.
 		void TakeOverNow(Citizen_Civilian person)
 		{
 			person.RestedAt = 0f;
-			if (Worker is { } worker && !Place.IsVital && (worker.Person == null || Place.CanRelease(worker.Person)))
+			if (Worker is { } worker && !Place.IsVital && !worker.IsCrewInSpace && (worker.Person == null || Place.CanRelease(worker.Person)))
 				Dismiss(worker);
 		}
 	}

@@ -8,6 +8,8 @@ internal static class MissileDefence
 
 	internal static void Answer(MeteorImpact meteor)
 	{
+		if (PlanetDistricts.Current != null && PlanetDistricts.Current.Orbit.Lasers.Answers(meteor))
+			return;
 		if (!MissileBehaviour.IsChased(meteor) && NearestAbleTo(meteor) is { } silo)
 			silo.Fire(meteor);
 	}

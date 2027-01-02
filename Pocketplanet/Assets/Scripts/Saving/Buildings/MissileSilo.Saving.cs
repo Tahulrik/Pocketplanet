@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Buildings;
 using PocketPlanet.Planet;
@@ -12,6 +13,8 @@ public partial class Building_PublicService_MissileSilo
 		to.Set("parts", Slots.Parts.Select(part => (int)part));
 		to.Set("rockets", Enumerable.Range(0, SiloSlots.Capacity).Select(slot => Rockets.ProgressAt(slot) ?? -1f));
 		to.Set("missiles", Missiles.Count);
+		if (PlanetDistricts.Current is { } districts)
+			to.Set("crewed", crewed.Select(station => IndexOf(districts.Orbit.Stations.All, station)));
 		if (work == null)
 			return;
 		to.Set("pending", underway.ToString());
@@ -32,6 +35,18 @@ public partial class Building_PublicService_MissileSilo
 		for (int slot = 0; slot < rockets.Length; slot++)
 			if (rockets[slot] >= 0f)
 				Pads.Resume(slot, rockets[slot]);
+		// Before the work slots get their rules back.
+		foreach (int station in from.Wholes("crewed"))
+			if (Lounge != null && station >= 0 && station < SpaceStations.Limit)
+				TakeOn(PlanetDistricts.Current.Orbit.Stations.All[station]);
+	}
+
+	static int IndexOf(IReadOnlyList<SpaceStation> stations, SpaceStation station)
+	{
+		for (int i = 0; i < stations.Count; i++)
+			if (stations[i] == station)
+				return i;
+		return -1;
 	}
 
 	// The launch bay has its level back by now, so the stock fits. Older saves know no stock and get a full one.

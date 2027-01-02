@@ -31,6 +31,7 @@ internal sealed class RoomInspector
 	CitizenBehaviour Person => portrait?.Person;
 	int points = -1;
 	int secondsLeft;
+	int? waiting;
 	int level;
 	string upgradeLock;
 	bool asking;
@@ -130,9 +131,9 @@ internal sealed class RoomInspector
 	{
 		if (Room == null)
 			return;
-		if (portrait != null && (portrait.Root == null || Person == null || !house.PeopleInside.Contains(Person.gameObject)))
+		if (portrait != null && (portrait.Root == null || Person == null || !house.Occupants.Contains(Person.gameObject)))
 			Dismiss();
-		else if (points != GameHandler.Instance.gamePoints || secondsLeft != SecondsLeft
+		else if (house.WaitingRoom?.Taken != waiting || points != GameHandler.Instance.gamePoints || secondsLeft != SecondsLeft
 			|| level != Room.Level || upgradeLock != Room.UpgradeLock)
 			Refresh();
 		slots.Update();
@@ -184,9 +185,10 @@ internal sealed class RoomInspector
 		secondsLeft = SecondsLeft;
 		level = Room.Level;
 		upgradeLock = Room.UpgradeLock;
-		wallet.gameObject.SetActive(person == null);
+		waiting = house.WaitingRoom?.Taken;
+		wallet.gameObject.SetActive(person == null && Room.CanUpgrade);
 		wallet.text = $"{points} pt{(points == 1 ? "" : "s")}";
-		action.gameObject.SetActive(person == null);
+		action.gameObject.SetActive(person == null && Room.CanUpgrade);
 		if (person != null)
 		{
 			heading.text = Activity(person);
@@ -199,6 +201,11 @@ internal sealed class RoomInspector
 		if (Room.IsPlanned)
 		{
 			DescribePlan();
+			return;
+		}
+		if (!Room.CanUpgrade)
+		{
+			DescribeHall();
 			return;
 		}
 		if (Room.LockReason != null)
@@ -262,6 +269,19 @@ internal sealed class RoomInspector
 			!Room.Complete && affordable);
 	}
 
+	void DescribeHall()
+	{
+		heading.text = Room.Name;
+		if (house.WaitingRoom is not { } hall)
+		{
+			item.text = "Closed";
+			effect.text = "";
+			return;
+		}
+		item.text = $"{hall.Taken} / {hall.Places} places taken";
+		effect.text = hall.IsFull ? "Full: others look for another way" : "Fills up until the next departure";
+	}
+
 	string Activity(CitizenBehaviour citizen)
 	{
 		bool local = house.Inhabitants.Contains(citizen.gameObject);
@@ -270,6 +290,8 @@ internal sealed class RoomInspector
 			RobStoreAction => "Robbery in progress",
 			ExtortBuildingAction => "Extortion in progress",
 			CatchCriminal => local ? "Officer   ·   At station" : "Officer   ·   Responding",
+			BoardPlane { Job: not null } => "Crew   ·   Waiting for the spaceplane",
+			BoardPlane => "Traveller   ·   Waiting to leave",
 			HealPerson => "Paramedic   ·   On duty",
 			BuyFromStore { Product: Goods.Food } => "Customer   ·   Buying food",
 			BuyFromStore { Product: Goods.Cars } => "Customer   ·   Buying a car",
@@ -310,8 +332,8 @@ internal sealed class RoomInspector
 		SetButton(SecondsLeft >= 0 ? WorkTimes.Left(SecondsLeft) : "Free", false);
 	}
 
-	// A station's crew waits in its second room. Everywhere else people work in the first.
-	int WorkRoom => house is EmergencyStation ? 1 : 0;
+	// The crew of an emergency station or a space station belongs to the second room. Everywhere else people work in the first.
+	int WorkRoom => house is EmergencyStation or Building_PublicService_MissileSilo ? 1 : 0;
 
 	void ShowWork(CitizenBehaviour person)
 	{

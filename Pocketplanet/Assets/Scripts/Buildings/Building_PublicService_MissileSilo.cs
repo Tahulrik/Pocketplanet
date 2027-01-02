@@ -1,5 +1,7 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 using Buildings;
+using Citizens.Actions;
 using Citizens;
 using PocketPlanet.Planet;
 
@@ -27,7 +29,30 @@ public partial class Building_PublicService_MissileSilo : Building_PublicService
 	RocketPads pads;
 	readonly SiloDoors[] doors = new SiloDoors[SiloSlots.Capacity];
 	readonly Spaceport[] ports = new Spaceport[SiloSlots.Capacity];
+	readonly List<GameObject> occupants = new();
 	int lastLauncher = -1;
+
+	/// <summary>Null until there is a spaceplane.</summary>
+	internal SpaceLounge Lounge { get; private set; }
+	internal override WaitingRoom WaitingRoom => Lounge?.Room;
+
+	// Whoever sits in a plane is seen there, not in the building.
+	internal override IReadOnlyList<GameObject> Occupants
+	{
+		get
+		{
+			if (Lounge == null)
+				return PeopleInside;
+			occupants.Clear();
+			foreach (var person in PeopleInside)
+				if (person != null && !IsOnPlane(person))
+					occupants.Add(person);
+			return occupants;
+		}
+	}
+
+	bool IsOnPlane(GameObject person) => person.TryGetComponent<CitizenBehaviour>(out var citizen)
+		&& citizen.CurrentAction is BoardPlane booking && !Lounge.Seats(booking);
 
 	/// <summary>A plane finds its way back to the pad it left from.</summary>
 	internal override bool CanLeaveNow
@@ -65,29 +90,37 @@ public partial class Building_PublicService_MissileSilo : Building_PublicService
 		if (CanBuild && Pads.Advance(Time.deltaTime))
 			RefreshCondition();
 		if (Ready)
-			foreach (var port in ports)
-				port?.Tick(Time.deltaTime);
+			AdvancePlanes(Time.deltaTime);
 		else
 			ClosePorts();
 	}
 
-	void ClosePorts()
+	void AdvancePlanes(float seconds)
 	{
+		Lounge?.Refresh();
 		foreach (var port in ports)
-			port?.Close();
+			port?.Tick(seconds);
 	}
 
-	internal Spaceport PortFor(CitizenBehaviour person)
+	void ClosePorts()
+	{
+		Lounge?.Close();
+		foreach (var port in ports)
+			port?.Close();
+		LoseCrew();
+	}
+
+	internal bool TryHitPlane(MeteorPath meteor)
 	{
 		foreach (var port in ports)
-			if (port != null && port.Accepts(person))
-				return port;
-		return null;
+			if (port != null && port.TryHit(meteor))
+				return true;
+		return false;
 	}
 
 	internal string DescribePlanes()
 	{
-		string planes = "";
+		string planes = Lounge == null ? "" : $"\nWaiting room {Lounge.Room.Taken} / {Lounge.Room.Places}";
 		foreach (var port in ports)
 			if (port != null)
 				planes += $"\n{port.Describe()}";
@@ -99,7 +132,17 @@ public partial class Building_PublicService_MissileSilo : Building_PublicService
 		Slots.TryReplace(slot, SiloPart.SpaceplanePad);
 		SiloParts.FitSpaceplane(this, slot);
 		var districts = PlanetDistricts.Current;
-		ports[slot] = new Spaceport(this, districts.Orbit, districts.Planet.Frame, slot);
+		if (Lounge == null)
+			OpenLounge(districts.Orbit);
+		ports[slot] = new Spaceport(this, Lounge, districts.Orbit, districts.Planet.Frame, slot);
+		Lounge.Add(ports[slot]);
+	}
+
+	void OpenLounge(OrbitFleet orbit)
+	{
+		Lounge = new SpaceLounge(this, orbit);
+		Workplace ??= new WorkplaceRooms(this);
+		Workplace.AddWaitingRoom();
 	}
 
 	internal bool TryBuildRocket(GameHandler payer)

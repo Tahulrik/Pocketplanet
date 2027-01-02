@@ -21,6 +21,10 @@ namespace Citizens.Jobs
 			foreach (var attraction in AttractionBuilding.Active)
 				if (Employs(attraction))
 					yield return attraction;
+			if (PlanetDistricts.Current is { } districts)
+				foreach (var silo in districts.Orbit.Silos)
+					if (Employs(silo))
+						yield return silo;
 			foreach (var plant in PlanetUtilities.For(PlanetHost.Active).Plants)
 				if (Employs(plant))
 					yield return plant;

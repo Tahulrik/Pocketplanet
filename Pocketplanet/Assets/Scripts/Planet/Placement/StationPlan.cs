@@ -3,7 +3,13 @@ namespace PocketPlanet.Planet
     public enum StationPart
     {
         Core,
-        Habitation
+        Habitation,
+        Garden,
+        Shield,
+        Laboratory,
+        Laser,
+        MedicalBay,
+        SolarPanels
     }
 
     // Which parts the space station has, and which are still on their way. Dock 0 is the core's own place.
@@ -14,6 +20,10 @@ namespace PocketPlanet.Planet
         public const int None = -1;
         // From below first. The top wing comes last, because a plane has to pass the station to reach it.
         static readonly int[] BerthOrder = { 4, 1, 2, 3 };
+        // Gardens look best on top and shields below, but every wing fits every dock.
+        static readonly int[] SideFirst = { 1, 2, 3, 4 };
+        static readonly int[] TopFirst = { 3, 4, 1, 2 };
+        static readonly int[] BottomFirst = { 4, 3, 1, 2 };
 
         enum Stage
         {
@@ -45,6 +55,18 @@ namespace PocketPlanet.Planet
             }
         }
 
+        public int Wings
+        {
+            get
+            {
+                int wings = 0;
+                for (int dock = CoreDock + 1; dock < Places; dock++)
+                    if (IsDocked(dock))
+                        wings++;
+                return wings;
+            }
+        }
+
         public int Count(StationPart part)
         {
             int count = 0;
@@ -73,6 +95,11 @@ namespace PocketPlanet.Planet
             int dock = FreeBerth;
             return dock == None ? null : berths[dock] = new Berth(dock);
         }
+
+        /// <summary>The place below the core, which is only for stations without a habitation wing.</summary>
+        public bool HasFreeCoreBerth => HasCore && berths[CoreDock] == null && Count(StationPart.Habitation) == 0;
+
+        public Berth ReserveCore() => HasFreeCoreBerth ? berths[CoreDock] = new Berth(CoreDock) : null;
 
         public void Release(Berth berth)
         {
@@ -122,13 +149,12 @@ namespace PocketPlanet.Planet
                 stages[dock] = Stage.Empty;
         }
 
-        // Takes the newest wing, or the core when there are no wings. Returns the emptied dock.
-        public int TakeHit()
+        // Takes a shield that is up first, then the newest wing, then the core. Returns the emptied dock.
+        public int TakeHit(bool shieldsUp = true)
         {
-            int newest = None;
-            for (int dock = CoreDock + 1; dock < Places; dock++)
-                if (IsDocked(dock) && (newest == None || arrivals[dock] > arrivals[newest]))
-                    newest = dock;
+            int newest = shieldsUp ? NewestWing(shieldsOnly: true) : None;
+            if (newest == None)
+                newest = NewestWing(shieldsOnly: false);
             if (newest == None && HasCore)
             {
                 newest = CoreDock;
@@ -143,6 +169,16 @@ namespace PocketPlanet.Planet
             return newest;
         }
 
+        int NewestWing(bool shieldsOnly)
+        {
+            int newest = None;
+            for (int dock = CoreDock + 1; dock < Places; dock++)
+                if (IsDocked(dock) && (!shieldsOnly || parts[dock] == StationPart.Shield)
+                    && (newest == None || arrivals[dock] > arrivals[newest]))
+                    newest = dock;
+            return newest;
+        }
+
         // Their docks stay taken until the rockets are gone, so a new core never receives an old wing.
         void StrandWings()
         {
@@ -151,13 +187,20 @@ namespace PocketPlanet.Planet
                     stages[dock] = Stage.Stranded;
         }
 
+        static int[] DocksFor(StationPart wing) => wing switch
+        {
+            StationPart.Garden or StationPart.Laser => TopFirst,
+            StationPart.Shield => BottomFirst,
+            _ => SideFirst
+        };
+
         int FreePlace(StationPart part)
         {
             if (part == StationPart.Core)
                 return stages[CoreDock] == Stage.Empty ? CoreDock : None;
             if (!HasCore)
                 return None;
-            for (int dock = CoreDock + 1; dock < Places; dock++)
+            foreach (int dock in DocksFor(part))
                 if (stages[dock] == Stage.Empty)
                     return dock;
             return None;

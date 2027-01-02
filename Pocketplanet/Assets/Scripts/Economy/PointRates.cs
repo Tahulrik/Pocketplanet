@@ -5,6 +5,7 @@ internal static class PointRates
     internal const int BestEconomy = 10;
     internal const int WorthPerAwardPoint = 2;
     internal const int MostFromBuildings = 10;
+    internal const int PerLaboratory = 1;
 
     /// <summary>A city worth 8 earns a point every 2 minutes.</summary>
     internal const float WorthMinutesPerPoint = 16f;

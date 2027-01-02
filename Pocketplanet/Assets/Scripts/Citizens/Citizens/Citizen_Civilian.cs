@@ -160,9 +160,11 @@ namespace Citizens
 		{
 			if (Random.value < AttractionChance && AttractionBuilding.Pick(this) is { } attraction)
 				return new AttractionTrip(this, attraction);
-			if (PlanetDistricts.Current?.Orbit.PortFor(this) is { } port)
-				return port.Book(this);
-			return Resort.Pick(this) is { } resort ? new ResortVisit(this, resort) : null;
+			var lounge = PlanetDistricts.Current?.Orbit.LoungeFor(this);
+			var resort = Resort.Pick(this);
+			if (lounge != null && (resort == null || Random.value < .5f))
+				return lounge.Book(this);
+			return resort != null ? new ResortVisit(this, resort) : null;
 		}
 
         public override void GetNewTask()

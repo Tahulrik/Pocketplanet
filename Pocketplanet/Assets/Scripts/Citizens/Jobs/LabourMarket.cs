@@ -188,7 +188,7 @@ namespace Citizens.Jobs
 		void BeginExtraShift(JobPost post)
 		{
 			var worker = post.Worker;
-			if (!worker.AtWork || !post.Place.CanRelease(worker.Person))
+			if (!worker.AtWork || worker.IsCrewInSpace || !post.Place.CanRelease(worker.Person))
 				return;
 			if (!post.Place.IsVital && post.Rule != SlotRule.First && !post.IsKept(worker) && FindBetterPost(post, worker.Person) is { } better)
 			{

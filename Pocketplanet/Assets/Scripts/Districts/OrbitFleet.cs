@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Buildings;
 using Citizens;
 using PocketPlanet.Planet;
@@ -16,6 +17,10 @@ internal sealed partial class OrbitFleet : IRocketLoad
     int satellitesClimbing;
     internal float Altitude { get; }
     internal SpaceStations Stations { get; }
+    internal MonsterWatch Monster { get; } = new();
+    internal LaserDefence Lasers { get; }
+    internal IEnumerable<Building_PublicService_MissileSilo> Silos => sites;
+    readonly CrewBases bases;
     internal int Count => satellites.Count + satellitesClimbing;
     /// <summary>Those that have reached orbit.</summary>
     internal int Satellites => satellites.Count;
@@ -32,6 +37,34 @@ internal sealed partial class OrbitFleet : IRocketLoad
         satelliteCourse = new SatelliteCourse(frame, Altitude);
         Stations = new SpaceStations(frame);
         Stations.CoreChanged += RefreshSites;
+        Stations.Abandoned += BringDown;
+        Lasers = new LaserDefence(frame, Stations);
+        bases = new CrewBases(Stations, sites);
+        PlanetUtilities.For(PlanetHost.Active).Sun = new SolarPower(Stations);
+    }
+
+    /// <summary>Each to the silo they came from.</summary>
+    void BringDown(SpaceStation station, List<SpaceTrip> people)
+    {
+        foreach (var group in people.Where(trip => trip.Exists).GroupBy(trip => trip.Silo))
+        {
+            var ground = group.Key != null ? group.Key.transform.position : group.First().Self.transform.position;
+            Escape(new EscapeCapsule(frame, frame.ToCoord(station.Position), frame.ToCoord(ground), group.ToList(), 0));
+        }
+    }
+
+    /// <summary>For a silo that is gone: nobody could fetch its people any more.</summary>
+    internal void BringHome(Building_PublicService_MissileSilo silo)
+    {
+        foreach (var station in Stations.All)
+        {
+            if (!station.Cabin.Holds(silo))
+                continue;
+            var people = station.Cabin.Aboard.Where(trip => trip.Silo == silo).ToList();
+            foreach (var trip in people)
+                station.Cabin.Release(trip);
+            BringDown(station, people);
+        }
     }
 
     internal void Register(Building_PublicService_MissileSilo site) => sites.Add(site);
@@ -81,14 +114,14 @@ internal sealed partial class OrbitFleet : IRocketLoad
         }
     }
 
-    /// <summary>A spaceplane this person can still catch, or null.</summary>
-    internal Spaceport PortFor(CitizenBehaviour person)
+    /// <summary>A waiting room for a spaceplane that this person can go to, or null.</summary>
+    internal SpaceLounge LoungeFor(CitizenBehaviour person)
     {
         if (!Stations.Any)
             return null;
         foreach (var site in sites)
-            if (site != null && site.PortFor(person) is { } port)
-                return port;
+            if (site != null && site.Lounge is { } lounge && lounge.Accepts(person))
+                return lounge;
         return null;
     }
 
@@ -126,7 +159,9 @@ internal sealed partial class OrbitFleet : IRocketLoad
 
     internal void Move(float delta)
     {
+        bases.Tick(delta);
         Stations.Move(delta);
+        Lasers.Tick(delta);
         foreach (var satellite in satellites)
             satellite.Move(delta);
         for (int i = shells.Count - 1; i >= 0; i--)
@@ -171,6 +206,8 @@ internal sealed partial class OrbitFleet : IRocketLoad
             LastLoss = "Rocket";
             flight.Load.Lose();
         }
+        else if (TryHitPlane(meteor))
+            LastLoss = "Spaceplane";
         else if (Stations.Hit(meteor) is { } part)
             LastLoss = part;
         else
@@ -179,6 +216,14 @@ internal sealed partial class OrbitFleet : IRocketLoad
         if (wasFull != Full || stationsWereFull != Stations.Full)
             RefreshSites();
         return true;
+    }
+
+    bool TryHitPlane(MeteorPath meteor)
+    {
+        foreach (var site in sites)
+            if (site != null && site.TryHitPlane(meteor))
+                return true;
+        return false;
     }
 
     static bool TryDestroy<T>(List<T> targets, MeteorPath meteor, out T destroyed) where T : class, IMeteorTarget
@@ -199,6 +244,8 @@ internal sealed partial class OrbitFleet : IRocketLoad
     internal void Dispose()
     {
         Stations.CoreChanged -= RefreshSites;
+        Stations.Abandoned -= BringDown;
+        Lasers.Dispose();
         Stations.Remove();
         RemoveAll(satellites);
         RemoveAll(climbing);

@@ -57,27 +57,44 @@ The silo's **Info** shows how many satellites and station wings are up, and what
 
 ### Space station
 
-The first station rocket builds the core. It makes nobody happier by itself, only people who visit it. Each later one adds a habitation wing, up to four. Each wing has room for the four visitors of one spaceplane. The rocket flies to its dock in four to eight seconds, also from the far side of the planet. Satellites and station parts have separate limits.
+The first station rocket builds the core. It makes nobody happier by itself, only people who visit it. Each later one adds a wing, up to four in any mix:
 
-At most two stations fit in orbit, counting a core on its way. At the limit the Launch menu greys the core out and says "Full · 2 / 2". A lost station can be replaced. Each stays above the pad its core was launched from, below the satellites; when the other one hangs there, the new one goes right beside it. Wings and spaceplanes go to the nearest station that has room for them. The camera turns to it when a part is launched. **Find station** under **Launch** turns back to it later. With two stations it goes to the other one each time. Tap it for **Follow** and **Info**.
+- **Habitation:** room for the four visitors of one spaceplane.
+- **Garden:** visitors come home 15 happier for each dome.
+- **Shield:** a bubble that stops one meteor and is then used up. It protects only the station.
+- **Laboratory:** 1 point more in every daily award.
+- **Defense laser:** burns one meteor on its side of the planet, then recharges for 120 seconds. A new one arrives empty. It fires before the silos do, so it saves missiles.
+- **Medical bay:** two beds. A visitor without a job who had bad events stays until they are forgotten, one point every 10 seconds.
+- **Solar panels:** power for the whole city while no power plant works. They save the fuel of the underground generators.
 
-A meteor that meets the station takes the newest wing, or the core when there are no wings. Without a core, wings still on their way are lost too.
+**Crew.** The core has two work slots, and nothing on the station works until somebody is there. One of the two is enough, however many wings there are. The slots belong to the nearest silo with a spaceplane pad that people can reach, and are in its **Mission control** room. The crew is hired, relieved and replaced like all other staff. They wait in the hall and fly with the spaceplane like visitors, but stay when it leaves, and come down with a later one when their shift is over. They get no extra happiness for the trip. A station without a habitation wing takes one plane below its core. Without a crew, shields are down, gardens don't count and visitors can't come. In a blackout no plane flies, so solar panels only help when somebody is already up there.
 
-[Core](superpowers/previews/station-core.png) · [Full station](superpowers/previews/station-full.png) · [Choosing a load](superpowers/previews/station-menu.png) · [Info](superpowers/previews/station-info.png)
+When the core is destroyed, a capsule brings everybody aboard back to their silo. A lost medical bay does the same for its patients.
+
+The rocket flies to its dock in four to eight seconds, also from the far side of the planet. Satellites and station parts have separate limits.
+
+At most two stations fit in orbit, counting a core on its way. At the limit the Launch menu greys the core out and says "Full · 2 / 2". A lost station can be replaced. Each stays above the pad its core was launched from, below the satellites; when the other one hangs there, the new one goes right beside it. Wings go to the nearest station that has room for them. Spaceplanes visit in turn the stations their silo has a crew for. The camera turns to it when a part is launched. Tap it for **Follow** and **Info**.
+
+A meteor that meets the station takes a shield that is up first, then the newest wing, or the core when there are no wings. Without a core, wings still on their way are lost too.
+
+[Core](superpowers/previews/station-core.png) · [Full station](superpowers/previews/station-full.png) · [Choosing a load](superpowers/previews/station-menu.png) · [Info](superpowers/previews/station-info.png) · [Garden and shield](superpowers/previews/station-shield-garden.png) · [Shield hit](superpowers/previews/station-shield-hit.png) · [Wings in the menu](superpowers/previews/station-wings-menu.png)
 
 ### Spaceplane
 
 **Upgrade** turns an empty rocket pad into a spaceplane pad for 6 points, plane included. That pad builds no more rockets, also while the work goes on.
 
-- Trips are free and start by themselves when an idle resident who can walk to the silo feels like an outing. So the silo needs homes on its own continent. Up to four go along. The plane leaves when everyone on the way has boarded, or 40 seconds after the first one did.
-- It stays at the station for 40 seconds and rests for 20 after landing.
-- Back home, a traveller is 30 happier, even past 100, until they faint or are extorted. Later trips add nothing more. A star floats beside their head for two minutes.
-- A plane needs a habitation wing of its own, so a second wing only helps a second plane. It also needs power and water to leave, and waits during a repair.
-- Nobody is lost. When their wing or the silo is destroyed, an escape capsule brings everyone down. The plane goes with its silo.
+- **Timer.** The plane leaves 40 seconds after it lands, empty or full, and stays 40 seconds at the station. The time starts again after a fire, a power or water outage or a lost wing. A repair pauses it.
+- **Passengers.** An idle resident who can walk to the silo may choose the trip, or a resort when there is one, so the silo needs homes on its own continent. People board as soon as the plane is home. When it is full or away they wait in the silo. In an alarm residents stay off, and the plane leaves without them.
+- **Waiting room.** The first spaceplane pad adds a hall with eight places to the silo's Inside view, two full loads. A second plane shares it. A place is taken at the door, so whoever finds it full does something else.
+- **Windows.** One for each of the four seats, with the passenger's face in a helmet.
+- **Happiness.** Back home, a traveller is 30 happier, even past 100, and 15 more for each garden dome that was there when they left the station. It lasts until they faint or are extorted. Later trips add only what is more than before. A star floats beside their head for two minutes.
+- **Wings.** A flying plane keeps one habitation wing. Two planes with one wing take turns.
+- **Crashes.** While it climbs or lands, a meteor or Blockzilla can hit it, as with airplanes. Everyone aboard lands on the ground below or the nearest shore, fainted and without the extra happiness. A new plane comes after 20 seconds.
+- **Escape.** When the wing they visit or the silo is destroyed, a capsule brings everyone down unharmed. The plane goes with its silo.
 
-[Plane on its pad](superpowers/previews/spaceplane-pad.png) · [Liftoff](superpowers/previews/spaceplane-liftoff.png) · [At the station](superpowers/previews/spaceplane-docked.png) · [Landing](superpowers/previews/spaceplane-landing.png) · [Back home](superpowers/previews/spaceplane-home.png)
+[Plane on its pad](superpowers/previews/spaceplane-pad.png) · [Windows](superpowers/previews/spaceplane-windows.png) · [Waiting room](superpowers/previews/spaceplane-waiting-room.png) · [Liftoff](superpowers/previews/spaceplane-liftoff.png) · [At the station](superpowers/previews/spaceplane-docked.png) · [Crash](superpowers/previews/spaceplane-crash.png)
 
-`StationPlan` holds the rules, `SpaceStation` the picture and hits of one station, `SpaceStations` the two of them, and `OrbitFleet` the flights. `Spaceport` flies one plane, `BoardPlane` and `SpaceTrip` are its passengers' actions, and `Berth` is the wing it keeps. The garden dome and shield are designed in the [space station spec](superpowers/specs/2026-12-31-space-station-design.md) and not built.
+`StationPlan` holds the rules, `SpaceStation` the picture and hits of one station, `SpaceStations` the two of them, and `OrbitFleet` the flights. `Spaceport` flies one plane, `SpaceLounge` is the waiting room its passengers come from, `BoardPlane` and `SpaceTrip` are its passengers' actions, and `Berth` is the wing it keeps. `StationShield` draws the bubble, and `CrashLanding` puts people on the ground. `CrewBases` gives a station the silo its crew flies from, `StationCabin` holds who stays aboard, `StationSystems` the beds and lasers, `LaserDefence` picks the meteors and `SolarPower` is the backup for `PlanetUtilities`. The designs are the [space station](superpowers/specs/2026-12-31-space-station-design.md) and the [crew and modules](superpowers/specs/2027-01-02-station-crew-and-modules-design.md).
 
 All structures, occupancy and upgrades use the live city session.
 

@@ -9,117 +9,23 @@ using UnityEngine.TestTools;
 
 namespace PocketPlanet.PlayTests
 {
-	public class SpaceportTests : SiloFixture
+	public class SpaceportTests : SpaceportFixture
 	{
 		const int SpaceplaneCost = 6;
-		const int Boost = 30;
-		const float LongestFlight = 8.1f;
-		readonly List<Component> people = new();
 
-		static object Station => ((IEnumerable)Get<object>(Get<object>(Orbit, "Stations"), "All")).Cast<object>().First();
-		object Port => ((IEnumerable)Get<object>(silo, "ports")).Cast<object>().First(port => port != null);
-		string State => (string)Call(Port, "Describe");
-		bool Fit() => Finished("TryFitSpaceplane", silo, game);
-		void Tick(float seconds) => Call(Port, "Tick", seconds);
-		static void Move(float seconds) => Call(Orbit, "Move", seconds);
-		static bool Accepts(object port, Component person) => (bool)Call(port, "Accepts", person);
-		static bool Hidden(Component person) => Get<bool>(person, "inBuilding");
-		static object Action(Component person) => Get<object>(person, "CurrentAction");
-		static int Happiness(Component person) => Get<int>(Get<object>(person, "mood"), "Happiness");
-		static bool Boosted(Component person) => Get<bool>(Get<object>(person, "mood"), "IsBackFromSpace");
-		static void HitStation() => Call(Orbit, "Intercept", StationPlace, StationPlace, .1f);
-		static Vector2 StationPlace => Get<Vector2>(Station, "Position");
-
-		void AddPart(StationPart part)
+		[UnityTest]
+		public IEnumerator PassengersMoveIntoTheirWingAndBackAboardForLanding()
 		{
-			Call(Station, "TrySend", part, PlanetHost.Active.Planet.Frame.ToCoord(silo.transform.position).Arc, 0);
-			int dock = part == StationPart.Core ? 0 : Enumerable.Range(1, 4).First(place => !IsDocked(place));
-			Assert.IsTrue((bool)Call(Station, "TryDock", dock));
-		}
-
-		static bool IsDocked(int dock) => ((StationPlan)Get<object>(Station, "plan")).IsDocked(dock);
-
-		void PrepareSpaceport()
-		{
-			Install(SiloPart.RocketPad);
-			AddPart(StationPart.Core);
-			AddPart(StationPart.Habitation);
-			Assert.IsTrue(Fit());
-		}
-
-		// Someone without a home, dressed the way a house dresses its residents.
-		Component Civilian()
-		{
-			var home = Resources.Load<GameObject>("Buildings/SmallHouses/Building_Small_001").GetComponent("Building_Normal_Residence");
-			var person = Object.Instantiate(Get<GameObject>(home, "personPrefab"), silo.transform.position, silo.transform.rotation);
-			var civilian = person.AddComponent(GameType("Citizens.Citizen_Civilian"));
-			Call(person.GetComponent("Citizen"), "CreateCitizen");
-			return civilian;
-		}
-
-		// Before there is a plane, so that nobody books a trip of their own.
-		IEnumerator Invite(int count)
-		{
-			foreach (var resident in Object.FindObjectsByType(GameType("Citizens.Citizen_Civilian")).Cast<MonoBehaviour>())
-				resident.enabled = false;
-			for (int i = 0; i < count; i++)
-				people.Add(Civilian());
+			yield return Board(3);
+			ReachStation();
+			var visitors = GameObject.Find("Space station/Habitation wing/Visitors").transform;
+			Assert.AreEqual(3, visitors.childCount);
+			Assert.AreEqual(0, Helmets);
+			Tick(Timer);
 			yield return null;
-			yield return null;
-			foreach (var person in people)
-			{
-				((MonoBehaviour)person).StopAllCoroutines();
-				if (Action(person) is { } action)
-					Call(action, "StopAction");
-			}
-		}
-
-		void Book(Component person)
-		{
-			Assert.IsTrue(Accepts(Port, person));
-			person.GetType().GetField("CurrentAction", Members).SetValue(person, Call(Port, "Book", person));
-		}
-
-		IEnumerator Board(int count)
-		{
-			yield return Invite(count);
-			PrepareSpaceport();
-			foreach (var person in people)
-				Book(person);
-			for (int frame = 0; frame < 300 && !people.All(Hidden); frame++)
-				yield return null;
-			Assert.IsTrue(people.All(Hidden));
-			Tick(.01f);
-			StringAssert.Contains($"{count} on board", State);
-		}
-
-		void ReachStation()
-		{
+			Assert.AreEqual(0, visitors.childCount);
+			Assert.AreEqual(3, Helmets);
 			Tick(LongestFlight);
-			StringAssert.Contains("at the station", State);
-		}
-
-		void ReturnHome()
-		{
-			Tick(40.1f);
-			Tick(LongestFlight);
-		}
-
-		void AssertEveryoneIsBack()
-		{
-			foreach (var person in people)
-			{
-				Assert.IsFalse(Hidden(person));
-				Assert.IsTrue(person.transform.GetChild(0).gameObject.activeSelf);
-				Assert.AreNotEqual("SpaceTrip", Action(person)?.GetType().Name);
-			}
-		}
-
-		[UnityTearDown]
-		public IEnumerator SendEveryoneAway()
-		{
-			people.Clear();
-			yield return null;
 		}
 
 		[UnityTest]
@@ -145,11 +51,11 @@ namespace PocketPlanet.PlayTests
 			Install(SiloPart.RocketPad);
 			AddPart(StationPart.Core);
 			Fit();
-			Assert.IsFalse(Accepts(Port, people[0]));
+			Assert.IsFalse(Accepts(people[0]));
 			AddPart(StationPart.Habitation);
-			Assert.IsTrue(Accepts(Port, people[0]));
+			Assert.IsTrue(Accepts(people[0]));
 			Call(silo, "StartFire");
-			Assert.IsFalse(Accepts(Port, people[0]));
+			Assert.IsFalse(Accepts(people[0]));
 		}
 
 		[UnityTest]
@@ -163,9 +69,10 @@ namespace PocketPlanet.PlayTests
 			Assert.IsTrue(people.All(Boosted));
 			Assert.GreaterOrEqual(Happiness(people[0]), Mathf.Min(100, before) + Boost - 5, "They may have got hungry on the way");
 			Assert.AreEqual(4, Object.FindObjectsByType(GameType("Citizens.TravellerStar")).Length);
-			Assert.IsFalse(Accepts(Port, people[0]), "The plane rests first");
-			Tick(20.1f);
-			Assert.IsTrue(Accepts(Port, people[0]));
+			Assert.AreEqual(0, Helmets);
+			Assert.IsTrue(Accepts(people[0]));
+			Tick(.01f);
+			StringAssert.Contains("leaves in 40 s · 0 / 4", State);
 		}
 
 		[UnityTest]
@@ -181,28 +88,106 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual(100 + Boost, Happiness(people[0]), "The star goes, the happiness stays");
 		}
 
-		[UnityTest]
-		public IEnumerator TheFifthPersonFindsNoSeat()
+		IEnumerator SendToTheDoor(IEnumerable<Component> group)
 		{
-			yield return Invite(5);
-			PrepareSpaceport();
-			for (int i = 0; i < 4; i++)
-				Book(people[i]);
-			Assert.IsFalse(Accepts(Port, people[4]));
+			foreach (var person in group)
+				Book(person);
+			for (int frame = 0; frame < 300 && group.Any(person => Action(person)?.GetType().Name == "BoardPlane" && !Hidden(person)); frame++)
+				yield return null;
+			Tick(.01f);
 		}
 
 		[UnityTest]
-		public IEnumerator TwoPlanesNeverShareAWing()
+		public IEnumerator AFullPlaneFillsTheWaitingRoom_AndTheNextOneIsTurnedAway()
 		{
-			yield return Invite(2);
+			const int places = 8;
+			yield return Invite(4 + places + 1);
+			PrepareSpaceport();
+			yield return SendToTheDoor(people.Take(4));
+			Assert.AreEqual(0, Waiting, "They board at once");
+			yield return SendToTheDoor(people.Skip(4));
+			Assert.AreEqual(4, Helmets);
+			Assert.AreEqual(places, Waiting);
+			Assert.AreEqual(4 + places, people.Count(Hidden));
+			Assert.IsFalse(people.Where(person => !Hidden(person)).Any(Accepts));
+			Tick(Timer);
+			StringAssert.Contains("4 on board", State);
+			Assert.AreEqual(places, Waiting, "They wait for the next departure");
+			ReachStation();
+			ReturnHome();
+			Tick(.01f);
+			Assert.AreEqual(places - 4, Waiting);
+			Assert.AreEqual(4, Helmets);
+		}
+
+		[UnityTest]
+		public IEnumerator TroubleEmptiesTheWaitingRoom([Values("fire", "wing")] string trouble)
+		{
+			yield return Invite(6);
+			PrepareSpaceport();
+			yield return SendToTheDoor(people.Take(4));
+			yield return SendToTheDoor(people.Skip(4));
+			Assert.AreEqual(2, Waiting);
+			if (trouble == "fire")
+				Call(silo, "StartFire");
+			else
+				HitStation();
+			Tick(.01f);
+			yield return null;
+			yield return null;
+			Assert.AreEqual(0, Waiting);
+			AssertEveryoneIsBack();
+		}
+
+		[UnityTest]
+		public IEnumerator TheWaitingRoomIsInTheSilo_OnceThereIsAPlane()
+		{
+			yield return Invite(0);
+			int Rooms() => ((IEnumerable)Get<object>(silo, "InteriorRooms")).Cast<object>().Count();
+			Assert.IsNull(Lounge);
+			Assert.AreEqual(3, Rooms());
+			PrepareSpaceport();
+			Install(SiloPart.RocketPad);
+			Assert.IsTrue(Fit());
+			Assert.AreEqual(4, Rooms());
+		}
+
+		[UnityTest]
+		public IEnumerator TwoPlanesNeverShareAWing_AndTakeTurns()
+		{
+			yield return Invite(0);
 			PrepareSpaceport();
 			Install(SiloPart.RocketPad);
 			Assert.IsTrue(Fit());
 			var ports = ((IEnumerable)Get<object>(silo, "ports")).Cast<object>().ToArray();
-			people[0].GetType().GetField("CurrentAction", Members).SetValue(people[0], Call(ports[0], "Book", people[0]));
-			Assert.IsFalse(Accepts(ports[1], people[1]));
+			string Of(int port) => (string)Call(ports[port], "Describe");
+			Tick(Timer);
+			StringAssert.Contains("flying up", Of(0));
+			StringAssert.Contains("waits for a free wing", Of(1));
+			Tick(LongestFlight);
+			Tick(40.1f);
+			Tick(LongestFlight);
+			StringAssert.Contains("flying up", Of(1), "It was ready, so it leaves as soon as the wing is free");
+			Tick(.01f);
+			StringAssert.Contains("waits for a free wing", Of(0));
 			AddPart(StationPart.Habitation);
-			Assert.IsTrue(Accepts(ports[1], people[1]));
+			Tick(.01f);
+			StringAssert.Contains("leaves in", Of(0));
+		}
+
+		[UnityTest]
+		public IEnumerator AnEmptyPlaneLeavesOnTime()
+		{
+			yield return Invite(0);
+			PrepareSpaceport();
+			Tick(30f);
+			StringAssert.Contains("0 / 4", State);
+			Tick(10.1f);
+			StringAssert.Contains("flying up · 0 on board", State);
+			ReachStation();
+			ReturnHome();
+			Tick(.01f);
+			StringAssert.Contains("leaves in", State);
 		}
 
 		// The first person waits inside while the second never gets there.
@@ -218,7 +203,8 @@ namespace PocketPlanet.PlayTests
 				yield return null;
 			Assert.IsTrue(Hidden(people[0]));
 			Assert.IsFalse(Hidden(people[1]));
-			StringAssert.Contains("boarding 1", State);
+			Tick(.01f);
+			StringAssert.Contains("1 / 4", State);
 		}
 
 		[UnityTest]
@@ -233,20 +219,18 @@ namespace PocketPlanet.PlayTests
 			yield return null;
 			yield return null;
 			AssertEveryoneIsBack();
-			Assert.AreEqual(trouble == "fire", Get<bool>(Station, "HasFreeBerth"));
+			Assert.AreEqual(trouble == "fire", FreeWing);
 		}
 
 		[UnityTest]
-		public IEnumerator ALatecomerIsLeftBehind_AfterFortySeconds()
+		public IEnumerator ALatecomerWaits_ForTheNextTrip()
 		{
 			yield return WaitForALatecomer();
-			Tick(30f);
-			StringAssert.Contains("boarding", State);
-			Tick(11f);
+			Tick(Timer);
 			StringAssert.Contains("1 on board", State);
 			yield return null;
 			Assert.IsTrue(Hidden(people[0]));
-			Assert.AreNotEqual("BoardPlane", Action(people[1])?.GetType().Name);
+			Assert.AreEqual("BoardPlane", Action(people[1])?.GetType().Name);
 		}
 
 		[UnityTest]
@@ -256,8 +240,35 @@ namespace PocketPlanet.PlayTests
 			Call(silo, "TakeDamage", 5f);
 			Assert.IsTrue((bool)Call(silo, "TryRepair", game));
 			Tick(60f);
-			StringAssert.Contains("boarding 1", State);
+			StringAssert.Contains("grounded", State);
+			yield return null;
+			yield return null;
 			Assert.IsTrue(Hidden(people[0]));
+		}
+
+		[UnityTest]
+		public IEnumerator EveryGardenMakesTheTripBetter()
+		{
+			yield return Board(1);
+			AddPart(StationPart.Garden);
+			AddPart(StationPart.Garden);
+			ReachStation();
+			int before = Happiness(people[0]);
+			ReturnHome();
+			AssertEveryoneIsBack();
+			Assert.AreEqual(before + Boost + 30, Happiness(people[0]));
+		}
+
+		[UnityTest]
+		public IEnumerator AGardenLostDuringTheVisit_NoLongerHelps()
+		{
+			yield return Board(1);
+			AddPart(StationPart.Garden);
+			ReachStation();
+			int before = Happiness(people[0]);
+			HitStation();
+			ReturnHome();
+			Assert.AreEqual(before + Boost, Happiness(people[0]));
 		}
 
 		[UnityTest]
@@ -272,8 +283,61 @@ namespace PocketPlanet.PlayTests
 			AssertEveryoneIsBack();
 			Assert.IsFalse(people.Any(Boosted));
 			Tick(LongestFlight);
+			StringAssert.Contains("needs a habitation wing", State);
+		}
+
+		static bool Fainted(Component person) => Get<object>(Get<object>(person, "stats"), "CurrentStatus").ToString() == "Incapacitated";
+		static Vector2 PlanePlace => GameObject.Find("Spaceplane 1").transform.TransformPoint(Vector3.up * .27f);
+
+		[UnityTest]
+		public IEnumerator AMeteorInTheAir_FlingsEveryoneOutFainted([Values("up", "down")] string way)
+		{
+			yield return Board(3);
+			if (way == "down")
+			{
+				ReachStation();
+				Tick(40.1f);
+			}
+			Tick(1.5f);
+			Assert.IsTrue((bool)Call(Orbit, "Intercept", PlanePlace, PlanePlace, .1f));
+			AssertEveryoneIsBack();
+			Assert.IsTrue(people.All(Fainted));
+			Assert.IsFalse(people.Any(Boosted));
+			var frame = PlanetHost.Active.Planet.Frame;
+			foreach (var person in people)
+				Assert.AreEqual(0f, frame.ToCoord(person.transform.position).Height, .01f);
+			Assert.AreEqual("Spaceplane", Get<string>(Orbit, "LastLoss"));
+			Assert.IsTrue(Get<bool>(Station, "Exists"));
+			Assert.IsTrue(FreeWing);
+			StringAssert.Contains("New spaceplane in 20 s", State);
 			Tick(20.1f);
-			StringAssert.Contains("needs a free habitation wing", State);
+			Tick(.01f);
+			StringAssert.Contains("leaves in", State);
+			Assert.IsNotNull(GameObject.Find("Spaceplane 1"));
+		}
+
+		[UnityTest]
+		public IEnumerator InAnAlarm_ResidentsStayOff_AndThePlaneStillLeaves()
+		{
+			yield return WaitForALatecomer();
+			var emergency = Get<object>(GameType("PlanetDistricts").GetProperty("Current", Members).GetValue(null), "Emergency");
+			Call(emergency, "Alert", 18f);
+			Tick(Timer);
+			StringAssert.Contains("0 on board", State);
+			Assert.IsFalse(Accepts(people[0]));
+			yield return null;
+			yield return null;
+			Assert.AreNotEqual("BoardPlane", Action(people[0])?.GetType().Name);
+			Assert.AreNotEqual("BoardPlane", Action(people[1])?.GetType().Name);
+		}
+
+		[UnityTest]
+		public IEnumerator OnItsPad_ThePlaneIsNoTarget()
+		{
+			yield return Invite(0);
+			PrepareSpaceport();
+			Tick(.01f);
+			Assert.IsFalse((bool)Call(Orbit, "Intercept", PlanePlace, PlanePlace, .1f));
 		}
 
 		[UnityTest]
@@ -285,23 +349,19 @@ namespace PocketPlanet.PlayTests
 			yield return null;
 			Move(3.1f);
 			AssertEveryoneIsBack();
-			Assert.IsTrue(Get<bool>(Station, "HasFreeBerth"));
+			Assert.IsTrue(FreeWing);
 			Assert.IsNull(GameObject.Find("Spaceplane 1"));
 		}
 
 		[UnityTest]
-		public IEnumerator SomeoneHeldUpOnTheWay_DoesNotKeepTheWing()
+		public IEnumerator SomeoneHeldUpOnTheWay_IsNoLongerExpected()
 		{
-			yield return Invite(1);
-			PrepareSpaceport();
-			Book(people[0]);
+			yield return WaitForALatecomer();
+			Call(Action(people[1]), "PauseAction", true);
 			Tick(.01f);
-			Assert.IsFalse(Get<bool>(Station, "HasFreeBerth"));
-			Call(Action(people[0]), "PauseAction", true);
-			Tick(.01f);
-			Assert.IsTrue(Get<bool>(Station, "HasFreeBerth"));
 			yield return null;
-			Assert.AreNotEqual("BoardPlane", Action(people[0])?.GetType().Name);
+			Assert.AreNotEqual("BoardPlane", Action(people[1])?.GetType().Name);
+			StringAssert.Contains("1 / 4", State);
 		}
 
 		[UnityTest]

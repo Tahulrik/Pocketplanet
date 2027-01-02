@@ -66,6 +66,69 @@ namespace PocketPlanet.Planet.Tests
         }
 
         [Test]
+        public void AShieldIsLostBeforeNewerWings()
+        {
+            Add(StationPart.Core);
+            int shield = Add(StationPart.Shield);
+            int garden = Add(StationPart.Garden);
+            Assert.AreEqual(shield, plan.TakeHit());
+            Assert.AreEqual(garden, plan.TakeHit());
+            Assert.AreEqual(StationPlan.CoreDock, plan.TakeHit());
+        }
+
+        [Test]
+        public void AShieldOnTheWayProtectsNothing()
+        {
+            Add(StationPart.Core);
+            int wing = Add(StationPart.Habitation);
+            plan.TrySend(StationPart.Shield, out _);
+            Assert.AreEqual(wing, plan.TakeHit());
+        }
+
+        [Test]
+        public void AnyMixOfWingsFillsTheFourDocks([Values(StationPart.Habitation, StationPart.Garden, StationPart.Shield,
+            StationPart.Laboratory, StationPart.Laser, StationPart.MedicalBay, StationPart.SolarPanels)] StationPart kind)
+        {
+            Add(StationPart.Core);
+            Add(StationPart.Garden);
+            for (int i = 0; i < 3; i++)
+                Add(kind);
+            Assert.AreEqual(4, plan.Wings);
+            Assert.IsFalse(plan.CanSend(StationPart.Habitation) || plan.CanSend(StationPart.Garden) || plan.CanSend(StationPart.Shield));
+        }
+
+        [Test]
+        public void OnlyHabitationTakesPlanes()
+        {
+            Add(StationPart.Core);
+            Add(StationPart.Garden);
+            Add(StationPart.Shield);
+            Assert.IsFalse(plan.HasFreeBerth);
+        }
+
+        [Test]
+        public void WithoutCrew_AShieldProtectsNothing()
+        {
+            Add(StationPart.Core);
+            Add(StationPart.Shield);
+            int garden = Add(StationPart.Garden);
+            Assert.AreEqual(garden, plan.TakeHit(shieldsUp: false));
+        }
+
+        [Test]
+        public void TheCoreTakesAPlane_OnlyWithoutAHabitationWing()
+        {
+            Assert.IsNull(plan.ReserveCore());
+            Add(StationPart.Core);
+            var berth = plan.ReserveCore();
+            Assert.AreEqual(StationPlan.CoreDock, berth.Dock);
+            Assert.IsNull(plan.ReserveCore());
+            plan.Release(berth);
+            Add(StationPart.Habitation);
+            Assert.IsNull(plan.ReserveCore());
+        }
+
+        [Test]
         public void AWingWithoutACoreIsLost()
         {
             Add(StationPart.Core);

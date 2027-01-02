@@ -26,7 +26,7 @@ namespace Citizens.Jobs
 		static void LetGo(JobPost post)
 		{
 			if (post.Worker is { } worker && post.IsKept(worker)
-				&& (worker.Person.stats.CurrentStatus == Status.Incapacitated || worker.Person.CurrentAction is SpaceTrip)
+				&& (worker.Person.stats.CurrentStatus == Status.Incapacitated || worker.Person.CurrentAction is SpaceTrip && !worker.IsCrewInSpace)
 				&& post.Place.CanRelease(worker.Person))
 				post.Dismiss(worker);
 		}

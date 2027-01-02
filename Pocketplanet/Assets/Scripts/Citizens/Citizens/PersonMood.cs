@@ -103,6 +103,9 @@ namespace Citizens
 			ShowChange(before);
 		}
 
+		/// <summary>Care that takes back part of what bad events cost.</summary>
+		internal void Treat(int amount) => Recover(amount);
+
 		void Recover(int amount) => Setbacks = Mathf.Max(0, Setbacks - Mathf.Max(0, amount));
 
 		void ShowChange(int before) => ShowSymbol(Happiness - before);

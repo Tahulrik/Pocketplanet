@@ -19,6 +19,7 @@ internal sealed class RoomTile
 
 	public RectTransform Bounds { get; }
 	public Transform Floor { get; }
+	public HallSeats Seats { get; private set; }
 
 	public RoomTile(RectTransform parent, InteriorRoom room, Texture atlas, System.Action<InteriorRoom> select,
 		Rect area)
@@ -40,6 +41,8 @@ internal sealed class RoomTile
 		Floor = Occupants(art.rectTransform);
 		Refresh(false);
 	}
+
+	public void AddSeats(int places) => Seats = new HallSeats(Floor, places);
 
 	static Sprite WarmLight()
 	{

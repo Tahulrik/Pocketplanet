@@ -10,7 +10,7 @@ namespace Buildings
 		// These are measured from a bay's bottom centre.
 		static readonly Vector2 PadStand = new(0, 90);
 		static readonly Vector2 RocketStand = new(70, 150);
-		static readonly Vector2 SpaceplaneStand = new(70, 130);
+		static readonly Vector2 SpaceplaneStand = new(30, 130);
 		static readonly Vector2 Shaft = new(0, -450);
 		const float PixelsPerUnit = 1000f;
 		// Parts share one sorting order with the bay they stand on, so they sit slightly closer to the camera.
@@ -19,7 +19,7 @@ namespace Buildings
 		public static Sprite Icon(SiloPart part) => Art(part switch
 		{
 			SiloPart.Missiles => "MissilesIcon",
-			SiloPart.SpaceplanePad => "Spaceplane",
+			SiloPart.SpaceplanePad => "SpaceplaneIcon",
 			_ => "RocketPad"
 		});
 

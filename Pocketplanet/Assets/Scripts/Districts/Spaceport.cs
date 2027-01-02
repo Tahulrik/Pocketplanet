@@ -5,82 +5,81 @@ using Citizens.Actions;
 using PocketPlanet.Planet;
 using UnityEngine;
 
-/// <summary>One spaceplane and its pad: who boards, when it flies, and how everyone gets home.</summary>
+/// <summary>One spaceplane and its pad: who sits in it, its fixed timetable, and how everyone gets home.</summary>
 internal sealed class Spaceport
 {
     internal const int Seats = 4;
     internal const int Boost = 30;
-    const float BoardingSeconds = 40f;
+    const float PadSeconds = 40f;
     const float StaySeconds = 40f;
-    const float RestSeconds = 20f;
+    const float ReplacementSeconds = 20f;
     const float LandingBurn = .35f;
+    const float PlaneRadius = .3f;
+    const float DockingSpeed = 1.5f;
 
     enum Stage
     {
         Home,
-        Boarding,
         Climbing,
         Docked,
-        Landing
+        Landing,
+        Wrecked
     }
 
     readonly Building_PublicService_MissileSilo silo;
     readonly OrbitFleet orbit;
     readonly PlanetFrame frame;
     readonly SpaceplaneModel plane;
-    readonly List<BoardPlane> bookings = new();
+    readonly SpaceLounge lounge;
+    readonly List<BoardPlane> seated = new();
+    readonly System.Predicate<BoardPlane> hasLeft;
+    readonly List<CitizenBehaviour> riders = new();
     List<SpaceTrip> passengers = new();
     Stage stage = Stage.Home;
     SpaceStation station;
     Berth berth;
     RocketCourse course;
-    float clock = RestSeconds;
+    Vector2 place;
+    float clock;
     float flight;
+    int boost;
     bool closed;
 
-    internal Spaceport(Building_PublicService_MissileSilo silo, OrbitFleet orbit, PlanetFrame frame, int slot)
+    internal Spaceport(Building_PublicService_MissileSilo silo, SpaceLounge lounge, OrbitFleet orbit, PlanetFrame frame, int slot)
     {
         this.silo = silo;
+        this.lounge = lounge;
+        hasLeft = booking => !booking.IsWaiting || !lounge.Expects(booking);
         this.orbit = orbit;
         this.frame = frame;
         plane = new SpaceplaneModel(silo.Facade, silo.GetComponent<RowDepthStyle>(), slot);
     }
 
-    internal bool Expects(BoardPlane booking) => stage == Stage.Boarding && bookings.Contains(booking);
+    internal IReadOnlyList<SpaceTrip> Passengers => passengers;
 
-    internal bool Accepts(CitizenBehaviour person) =>
-        !closed && silo.IsOperational && !silo.IsOnFire && !silo.IsUnderRepair && IsOpenForBooking && Reach.SameLand(person, silo);
-
-    /// <summary>On its way to or from the station.</summary>
-    internal bool InTheAir => stage is Stage.Climbing or Stage.Landing;
-
-    bool IsOpenForBooking => stage == Stage.Boarding ? bookings.Count < Seats
-        : stage == Stage.Home && clock >= RestSeconds && NextStation != null;
-
-    /// <summary>Only for someone the port accepts. The first booking keeps a wing for the whole trip.</summary>
-    internal BoardPlane Book(Citizen_Civilian person)
+    /// <summary>Crew only board for their own station. Visitors leave a seat to everyone who waits up there for a way home.</summary>
+    internal bool HasSeatFor(BoardPlane booking)
     {
-        if (stage == Stage.Home)
-        {
-            station = NextStation;
-            berth = station.Reserve();
-            stage = Stage.Boarding;
-            clock = 0;
-        }
-        var booking = new BoardPlane(person, silo, this);
-        bookings.Add(booking);
-        return booking;
+        if (closed || stage != Stage.Home || seated.Count >= Seats)
+            return false;
+        if (booking.Job != null)
+            return berth != null && silo.StationOf(booking.Job) == station;
+        return berth == null || station.Welcomes && seated.Count + station.Cabin.Waiting(silo) < Seats;
     }
+
+    /// <summary>For two planes on their pads. The one that has a wing goes first.</summary>
+    internal bool LeavesBefore(Spaceport other) =>
+        berth != null == (other.berth != null) ? clock > other.clock : berth != null;
+
+    internal void Board(BoardPlane booking) => seated.Add(booking);
 
     internal void Tick(float seconds)
     {
+        seated.RemoveAll(hasLeft);
         switch (stage)
         {
             case Stage.Home:
-                clock += seconds;
-                break;
-            case Stage.Boarding:
-                Board(seconds);
+                WaitOnPad(seconds);
                 break;
             case Stage.Climbing:
                 Climb(seconds);
@@ -91,59 +90,103 @@ internal sealed class Spaceport
             case Stage.Landing:
                 Descend(seconds);
                 break;
+            case Stage.Wrecked:
+                AwaitReplacement(seconds);
+                break;
         }
+        if (InTheAir && orbit.Monster.Grabs(plane.Centre))
+        {
+            MonsterWatch.Explode(plane.Centre);
+            Wreck();
+        }
+        ShowRiders();
     }
 
-    void Board(float seconds)
+    // At the station and on its pad, the plane is as safe as they are.
+    internal bool InTheAir => stage is Stage.Climbing or Stage.Landing;
+
+    /// <summary>Whether a falling meteor hits the plane, which then explodes.</summary>
+    internal bool TryHit(MeteorPath meteor)
     {
-        bookings.RemoveAll(booking => !booking.Holds);
-        if (bookings.Count == 0 || berth.Lost || !silo.IsOperational || silo.IsOnFire)
+        if (closed || !InTheAir || !meteor.Meets(plane.Centre, PlaneRadius))
+            return false;
+        Wreck();
+        return true;
+    }
+
+    void Wreck()
+    {
+        var people = new List<CitizenBehaviour>();
+        foreach (var passenger in passengers)
         {
-            CancelBoarding();
-            return;
+            if (passenger.Exists)
+                people.Add(passenger.Self);
+            passenger.End(0);
         }
-        int waiting = Waiting;
-        if (waiting == 0 || silo.IsUnderRepair)
-            return;
+        passengers.Clear();
+        CrashLanding.Scatter(people, frame, frame.ToCoord(plane.Centre).Arc);
+        ReleaseBerth();
+        plane.Hide();
+        clock = 0;
+        stage = Stage.Wrecked;
+    }
+
+    void AwaitReplacement(float seconds)
+    {
         clock += seconds;
-        if (waiting == bookings.Count || clock >= BoardingSeconds)
+        if (clock < ReplacementSeconds)
+            return;
+        plane.Settle();
+        clock = 0;
+        stage = Stage.Home;
+    }
+
+    // It leaves on time, empty or full. Trouble starts the wait again, so people can come back.
+    void WaitOnPad(float seconds)
+    {
+        if (!lounge.CanFly || berth is { Lost: true })
+        {
+            ReleaseBerth();
+            clock = 0;
+        }
+        if (!lounge.CanFly || silo.IsUnderRepair)
+            return;
+        berth ??= ReserveBerth();
+        clock = Mathf.Min(PadSeconds, clock + seconds);
+        if (berth != null && clock >= PadSeconds)
             Depart();
     }
 
-    int Waiting
+    Berth ReserveBerth()
     {
-        get
-        {
-            int people = 0;
-            foreach (var booking in bookings)
-                if (booking.IsWaiting)
-                    people++;
-            return people;
-        }
+        station = orbit.Stations.NextFor(silo, frame.ToCoord(plane.PadCentre).Arc, station);
+        return station?.Reserve();
     }
 
-    SpaceStation NextStation => orbit.Stations.WithFreeBerth(frame.ToCoord(plane.PadCentre).Arc);
-
-    // Everyone inside or on the way finds that the port no longer expects them, and leaves.
-    void CancelBoarding()
+    void ShowRiders()
     {
-        bookings.Clear();
-        ReleaseBerth();
-        stage = Stage.Home;
-        clock = RestSeconds;
+        riders.Clear();
+        foreach (var booking in seated)
+            riders.Add(booking.Self);
+        foreach (var passenger in passengers)
+            if (passenger.Exists)
+                riders.Add(passenger.Self);
+        if (stage == Stage.Docked)
+        {
+            station.ShowVisitors(berth, riders);
+            riders.Clear();
+        }
+        plane.Seat(riders);
     }
 
     void Depart()
     {
-        foreach (var booking in bookings)
+        foreach (var booking in seated)
         {
-            if (!booking.IsWaiting)
-                continue;
-            var person = booking.Self;
             booking.StopAction();
-            passengers.Add(new SpaceTrip(person));
+            passengers.Add(new SpaceTrip(booking.Self, silo, booking.Job));
         }
-        bookings.Clear();
+        seated.Clear();
         course = new DockCourse(frame, frame.ToCoord(station.BerthPoint(berth)), frame.ToCoord(plane.PadCentre).Arc);
         plane.LiftOff();
         AudioManager.Active?.At(Cue.Launch, plane.Centre, .49f);
@@ -164,6 +207,10 @@ internal sealed class Spaceport
             return;
         clock = 0;
         stage = Stage.Docked;
+        place = plane.Centre;
+        for (int i = passengers.Count - 1; i >= 0; i--)
+            if (station.TryKeep(passengers[i]))
+                passengers.RemoveAt(i);
         berth.Visitors = Aboard;
     }
 
@@ -175,13 +222,20 @@ internal sealed class Spaceport
             return;
         }
         berth.Visitors = Aboard;
-        plane.Fly(station.BerthPoint(berth), frame.UprightRotation(station.Arc), 1, 0, seconds);
+        place = Vector2.MoveTowards(place, station.BerthPoint(berth), DockingSpeed * seconds);
+        plane.Fly(place, frame.UprightRotation(station.Arc), 1, 0, seconds);
         clock += seconds;
         if (clock < StaySeconds)
             return;
+        station.ClearVisitors(berth);
         berth.Visitors = 0;
+        boost = VisitBoost;
+        station.Cabin.TakeHome(silo, passengers, Seats);
         stage = Stage.Landing;
     }
+
+    // Counted when they leave the station, so a garden lost during the visit no longer helps.
+    int VisitBoost => Boost + station.VisitBoost;
 
     void TurnBack()
     {
@@ -197,7 +251,7 @@ internal sealed class Spaceport
             return;
         plane.Settle();
         foreach (var passenger in passengers)
-            passenger.End(Boost);
+            passenger.End(boost);
         passengers.Clear();
         ReleaseBerth();
         clock = 0;
@@ -212,6 +266,8 @@ internal sealed class Spaceport
         var below = frame.ToWorld(course.At(pad, Mathf.Max(0, flight - nearby)));
         var above = frame.ToWorld(course.At(pad, Mathf.Min(1, flight + nearby)));
         plane.Fly(frame.ToWorld(course.At(pad, flight)), Quaternion.LookRotation(Vector3.forward, above - below), flight, burn, seconds);
+        if (burn > 0)
+            AudioManager.Active?.Fly(plane.Centre, burn, rocket: true);
     }
 
     int Aboard
@@ -248,20 +304,35 @@ internal sealed class Spaceport
         if (closed)
             return;
         closed = true;
-        bookings.Clear();
-        Escape(stage is Stage.Docked or Stage.Landing ? Boost : 0);
+        seated.Clear();
+        Escape(stage switch
+        {
+            Stage.Docked => VisitBoost,
+            Stage.Landing => boost,
+            _ => 0
+        });
         ReleaseBerth();
-        if (stage is Stage.Climbing or Stage.Docked or Stage.Landing)
+        if (stage != Stage.Home)
             plane.Remove();
         stage = Stage.Home;
     }
 
     internal string Describe() => stage switch
     {
-        Stage.Boarding => $"Spaceplane boarding {Waiting} / {Seats}",
         Stage.Climbing => $"Spaceplane flying up · {Aboard} on board",
         Stage.Docked => $"Spaceplane at the station · {Aboard} visiting",
         Stage.Landing => "Spaceplane flying home",
-        _ => NextStation != null ? "Spaceplane ready" : "Spaceplane needs a free habitation wing"
+        Stage.Wrecked => $"New spaceplane in {Mathf.CeilToInt(ReplacementSeconds - clock)} s",
+        _ => DescribeWait()
     };
+
+    string DescribeWait()
+    {
+        if (!orbit.Stations.CanReceivePlanes)
+            return "Spaceplane needs a habitation wing";
+        if (!lounge.CanFly || silo.IsUnderRepair)
+            return "Spaceplane grounded";
+        return berth == null ? $"Spaceplane waits for a free wing · {seated.Count} / {Seats}"
+            : $"Spaceplane leaves in {Mathf.CeilToInt(PadSeconds - clock)} s · {seated.Count} / {Seats}";
+    }
 }

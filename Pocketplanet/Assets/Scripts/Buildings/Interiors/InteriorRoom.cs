@@ -22,6 +22,7 @@ namespace Buildings
 		public virtual string LockReason => null;
 		/// <summary>Why it can't get its next level now.</summary>
 		public virtual string UpgradeLock => LockReason;
+		public virtual bool CanUpgrade => true;
 		public string UpgradeName => upgrades[Complete ? Level - 2 : Level - 1];
 
 		internal InteriorRoom(int index, string name, string activity, RoomBenefit benefit,
@@ -53,7 +54,7 @@ namespace Buildings
 
 		public bool TryUpgrade(GameHandler game)
 		{
-			if (closed || IsUnderConstruction || UpgradeLock != null || Complete || game == null || game.gamePoints < Price)
+			if (closed || !CanUpgrade || IsUnderConstruction || UpgradeLock != null || Complete || game == null || game.gamePoints < Price)
 				return false;
 			IsUnderConstruction = true;
 			worked = 0;

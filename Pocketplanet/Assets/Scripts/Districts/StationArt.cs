@@ -9,8 +9,21 @@ internal static class StationArt
 
     internal static Sprite Picture(StationPart part) => Resources.Load<Sprite>($"StationParts/{part}");
     internal static Sprite Icon(StationPart part) => part == StationPart.Core ? Resources.Load<Sprite>("StationParts/CoreIcon") : Picture(part);
+    internal const int BottomDock = 4;
     internal static Vector2 Dock(int dock) => Docks[dock];
     // Planes hang below the wings. Only the top wing is reached from above.
     internal static Vector2 Berth(int dock) => Docks[dock] + (Docks[dock].y > 0 ? Vector2.up : Vector2.down) * BerthDistance;
-    internal static string NameOf(StationPart part) => part == StationPart.Core ? "Core" : "Habitation wing";
+    /// <summary>Short enough for the menu.</summary>
+    internal static string LabelOf(StationPart part) => part == StationPart.Habitation ? "Habitation" : part == StationPart.Garden ? "Garden" : NameOf(part);
+    internal static string NameOf(StationPart part) => part switch
+    {
+        StationPart.Core => "Core",
+        StationPart.Garden => "Garden dome",
+        StationPart.Shield => "Shield",
+        StationPart.Laboratory => "Laboratory",
+        StationPart.Laser => "Defense laser",
+        StationPart.MedicalBay => "Medical bay",
+        StationPart.SolarPanels => "Solar panels",
+        _ => "Habitation wing"
+    };
 }

@@ -11,7 +11,7 @@ namespace Citizens.Jobs
 				return "";
 			if (person.stats.CurrentStatus == Status.Incapacitated)
 				return "Fainted";
-			if (person.CurrentAction is SpaceTrip)
+			if (person.CurrentAction is SpaceTrip && person.Job is not { AtWork: true })
 				return "In space";
 			if (!post.Employs(person))
 				return Absence(person, post);

@@ -100,7 +100,8 @@ public sealed class BankEventHandler : MonoBehaviour
 				game.Mood.FeelBudget(replay.MoraleChange);
 			}
 		news.Add(days, DailyAward.For(replay.Morale, BuildingWorth.OfStandingCity())
-			+ DailyAward.OfInterest(Interest.On(game.gamePoints, game.Treasury.Bank)));
+			+ DailyAward.OfInterest(Interest.On(game.gamePoints, game.Treasury.Bank))
+			+ DailyAward.OfScience(PlanetDistricts.Current?.Orbit.Stations.Laboratories ?? 0));
 		game.Income.BeginDay();
 		played = reached;
 		pointsNote = null;
