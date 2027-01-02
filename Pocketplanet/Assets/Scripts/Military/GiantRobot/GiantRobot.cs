@@ -80,7 +80,7 @@ namespace Military
 
 		public void TakeHit(float amount)
 		{
-			if (state != State.Fighting || GodMode.Enabled)
+			if (state != State.Fighting || GodMode.ProtectCity)
 				return;
 			condition.Hurt(amount);
 			if (condition.IsDown)

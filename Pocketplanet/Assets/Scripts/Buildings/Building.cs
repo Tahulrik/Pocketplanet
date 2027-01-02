@@ -371,24 +371,30 @@ namespace Buildings
 			SettleRooms();
 		}
 
-		public void StartFire()
+		internal bool CanStartFire => CanBurn && !IsAbandoned && !destroyed && !IsOnFire && Health > 0 && !GodMode.Protects(this);
+
+		public void StartFire() => TryStartFire();
+
+		internal bool TryStartFire()
 		{
-			if (!CanBurn || IsAbandoned || destroyed || IsOnFire || Health <= 0 || GodMode.Protects(this))
-				return;
+			if (!CanStartFire)
+				return false;
 
 			CurrentFireHealth = MaxFireHealth;
 			IsOnFire = true;
 			WorldObjects.BuildingsOnFire.Add(gameObject);
 			burning = OnFire();
 			StartCoroutine(burning);
+			// The first tick can destroy the building or turn back time before the coroutine yields.
 			if (!IsOnFire)
-				return;
+				return true;
 
 			if (fire == null && Openings != null)
 				fire = HouseFire.Create(this, Facade);
 			if (fire != null)
 				fire.Ignite();
 			FireStarted?.Invoke(gameObject);
+			return true;
 		}
 
 		public void StopFire()

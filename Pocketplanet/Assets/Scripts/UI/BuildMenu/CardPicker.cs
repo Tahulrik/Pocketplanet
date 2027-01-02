@@ -89,6 +89,8 @@ public sealed class CardPicker : MonoBehaviour
 
 	static string Describe(DragObjectToWorld card)
 	{
+		if (GodMode.ProtectCity && card.IsFire)
+			return "Turn off Protect city to start a fire";
 		string price = card.CanPlace ? $"Costs {card.Price}" : $"Costs {card.Price}, you have {GameHandler.Instance.gamePoints}";
 		return card.Info.Detail.Length == 0 ? price : card.Info.Detail + "\n" + price;
 	}

@@ -93,7 +93,7 @@ public class ObjectSpawner : MonoBehaviour {
 		if (finger != SpawnFinger)
 			return;
 
-		if (!finger.IsOverGui)
+		if (!finger.IsOverGui && (currentType == EventCategory.Building || GodMode.Enabled))
 		{
 			if (GameHandler.Instance.gamePoints >= costScript.Cost)
 				Place();
@@ -120,6 +120,8 @@ public class ObjectSpawner : MonoBehaviour {
 
 	IBuildSite CreateSite()
 	{
+		if (currentType == EventCategory.Fire)
+			return new FireSite();
 		if (currentType != EventCategory.Building)
 			return new EventSite(Release);
 		var districts = PlanetDistricts.Current;

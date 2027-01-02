@@ -66,6 +66,7 @@ public sealed class DebugMenu : MonoBehaviour
 		var game = GetComponent<GameHandler>();
 		var wealth = GetComponent<WealthGrowth>();
 		rows.Add(new DebugToggle(list, "God mode", RowWidth, () => GodMode.Enabled, on => GodMode.Enabled = on));
+		rows.Add(new DebugToggle(list, "Protect city", RowWidth, () => GodMode.ProtectCity, on => GodMode.ProtectCity = on));
 		rows.Add(new DebugToggle(list, "Unlimited funds", RowWidth, () => game.UnlimitedFunds, game.SetUnlimitedFunds));
 		rows.Add(new DebugAction(list, "Next bank day", RowWidth, SkipDay));
 		rows.Add(new DebugChoice<float>(list, "Time speed", RowWidth,

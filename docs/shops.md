@@ -55,7 +55,7 @@ Select a civilian and choose **Info** to see hunger, car ownership and happiness
 
 A resident without a car fetches one from a dealership, auto mall or car plaza whose range covers their **home**. The range around their work doesn't count. Cars are free, but each one comes out of the stock. They drive it away themselves: to their next errand, or home.
 
-Blockzilla, meteors and crashing aircraft destroy every car they hit on the street, driving or parked. The driver gets out unharmed by that and walks on, or takes the subway, until they have fetched another car. A car in a garage is safe, and so is one that is its owner's only way home. God mode protects them all. Cars in saved cities stay.
+Blockzilla, meteors, falling wreckage and crashing aircraft destroy every car they hit on the street, driving or parked. The driver gets out unharmed by that and walks on, or takes the subway, until they have fetched another car. A car in a garage is safe, and so is one that is its owner's only way home. **Protect city** protects them all. Cars in saved cities stay.
 
 ## Events
 

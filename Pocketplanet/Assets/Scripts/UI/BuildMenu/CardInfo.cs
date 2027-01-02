@@ -32,7 +32,7 @@ public readonly struct CardInfo
 		prefab.TryGetComponent<IBuried>(out _), ComesByItself(prefab));
 
 	static bool ComesByItself(GameObject prefab) => prefab.TryGetComponent<IComesByItself>(out _)
-		|| prefab.TryGetComponent<EventTypeTag>(out var tag) && tag._EventType == EventCategory.BlockMan;
+		|| prefab.TryGetComponent<EventTypeTag>(out var tag) && tag._EventType != EventCategory.Building;
 
 	/// <summary>Shops and homes are offered once for each plot. What they become is chosen later. Every city has its bank from the start.</summary>
 	public static bool IsOffered(GameObject prefab)
@@ -107,6 +107,7 @@ public readonly struct CardInfo
 	{
 		EventCategory.Mafia => new CardInfo(CardCategory.Special, "Mafia", "Mobsters take wealth from buildings"),
 		EventCategory.Robber => new CardInfo(CardCategory.Special, "Robber", "Takes wealth from people"),
+		EventCategory.Fire => new CardInfo(CardCategory.Special, "Fire", "Drop on a building to set it on fire"),
 		EventCategory.Meteor => new CardInfo(CardCategory.Special, "Meteor", "Hits the spot you drop it on"),
 		EventCategory.MeteorShower => new CardInfo(CardCategory.Special, "Meteor shower", "Many meteors at once"),
 		EventCategory.Blockzilla => new CardInfo(CardCategory.Special, "Blockzilla", "A monster that wrecks buildings"),

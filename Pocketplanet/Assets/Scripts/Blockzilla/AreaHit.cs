@@ -9,6 +9,8 @@ internal static class AreaHit
 {
 	public static void Around(Vector2 centre, float reach, float damage, bool ignites = false)
 	{
+		if (GodMode.ProtectCity)
+			return;
 		Strike(Physics2D.OverlapCircleAll(centre, reach), damage, ignites);
 		StrikeCars(centre, reach);
 	}
@@ -16,6 +18,8 @@ internal static class AreaHit
 	/// <summary>For what comes from above and may burst on a high roof: it also reaches the lower houses beside it.</summary>
 	public static void DownToTheGround(Vector2 top, float reach, float damage, bool ignites = false)
 	{
+		if (GodMode.ProtectCity)
+			return;
 		var frame = PlanetHost.Active.Planet.Frame;
 		var place = frame.ToCoord(top);
 		float height = Mathf.Max(0f, place.Height);
@@ -28,8 +32,6 @@ internal static class AreaHit
 
 	static void StrikeCars(Vector2 centre, float reach)
 	{
-		if (GodMode.Enabled)
-			return;
 		foreach (var person in WorldObjects.People)
 			if (person is Citizen_Civilian owner && owner != null)
 				owner.StrikeCar(centre, reach);

@@ -16,7 +16,15 @@ Blockzilla leaves helicopters and jets alone, or no medic could get near him and
 - **Birds.** A flock of seven comes towards the next plane in the air. Three hit an engine, the rest fly on.
 - **How often.** Every 30 seconds of play there is a 6% chance of a storm (about every 8 minutes) and a 10% chance of birds (about every 5 minutes, only with airports). While a building is open from the inside nothing new begins and no lightning strikes. Nothing of it is saved.
 
-The status line says "Plane in trouble" while one limps or falls. The **Debug** menu has **Thunderstorm here** and **Birds hit the next plane**.
+The status line says "Plane in trouble" while one limps or falls.
+
+## Choosing events
+
+In **Debug**, turn on **God mode** to reveal **Events** beside **Build**. Turning it off closes Events and cancels any event card you are dragging. Random events continue in normal play.
+
+Drag **Fire** over a building in the selected layer and release to ignite it for 3 points. An invalid drop costs nothing. Buildings that cannot burn, including the bank and bridges, stay fireproof. Tap **Thunderstorm**, **Bird strike**, **Solar flare** or **Space debris** to trigger those events for free.
+
+**Protect city** is an independent switch in Debug. Both switches start off. Protection prevents new fires and damage to buildings, residents, street cars and the giant robot. It stops damage from existing fires without putting them out. Criminals, monsters, aircraft and orbital hardware remain vulnerable.
 
 ## Code
 

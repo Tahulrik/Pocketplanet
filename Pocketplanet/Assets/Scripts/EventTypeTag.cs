@@ -11,7 +11,8 @@ public enum EventCategory
     Blockzilla,
     BlockMan,
     Building,
-	Missile
+	Missile,
+	Fire
 }
 
 // Was "EventType", renamed so it no longer clashes with UnityEngine.EventType.

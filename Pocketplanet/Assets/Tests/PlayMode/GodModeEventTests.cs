@@ -25,17 +25,28 @@ namespace PocketPlanet.PlayTests
 		public void LeaveGodMode() => GodMode(false);
 
 		[UnityTest]
-		public IEnumerator TheirCards_AreOnlyShownInGodMode()
+		public IEnumerator TheEntireEventsMenu_IsOnlyShownInGodMode()
 		{
 			yield return null;
 			Assert.IsNotEmpty(Events);
-			foreach (bool on in new[] { false, true, false })
+			var hud = (Component)Object.FindAnyObjectByType(GameType("CityHudLayout"));
+			var trigger = Get<GameObject>(hud, "eventsButton");
+			var panel = Get<RectTransform>(hud, "eventsPanel");
+			foreach (bool on in new[] { false, true, false, true })
 			{
 				GodMode(on);
 				yield return null;
 				yield return null;
+				Assert.AreEqual(on, trigger.activeInHierarchy);
+				Assert.AreEqual(on, panel.gameObject.activeInHierarchy);
+				Assert.AreEqual(0, panel.anchoredPosition.x, .1f);
+				if (!on)
+					continue;
+				Assert.IsNotNull(panel.GetComponentsInChildren(GameType("DragObjectToWorld")).Single(card => card.transform.parent.name == "Fire Button"));
 				foreach (var happening in Events)
-					Assert.AreEqual(on, CardOf(happening).activeSelf, Get<string>(happening, "Name"));
+					Assert.IsTrue(CardOf(happening).activeInHierarchy, Get<string>(happening, "Name"));
+				trigger.GetComponent<Button>().onClick.Invoke();
+				yield return null;
 			}
 		}
 

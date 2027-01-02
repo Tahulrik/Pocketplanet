@@ -10,14 +10,14 @@ internal sealed class EventCards : MonoBehaviour
 	HudTooltip tooltip;
 	float hideAt;
 
-	internal void Fill(GameObject template, GodModeCards godModeCards)
+	internal void Fill(GameObject template)
 	{
 		tooltip = new HudTooltip(null);
 		foreach (var happening in GodModeEvent.All)
-			godModeCards.Add(AddCard(template, happening));
+			AddCard(template, happening);
 	}
 
-	GameObject AddCard(GameObject template, GodModeEvent happening)
+	void AddCard(GameObject template, GodModeEvent happening)
 	{
 		var button = Instantiate(template, transform);
 		button.name = happening.Name + " Button";
@@ -29,11 +29,12 @@ internal sealed class EventCards : MonoBehaviour
 		HudFrame.Apply(frame, HudFrame.Dark, 9f);
 		_ = new CardFace(card, card.Find("SelectionImage").GetComponent<Image>(), BuildingIcons.Load(happening.Icon), happening.Name);
 		BankWidgets.ClickButton(frame, () => Begin(happening, card));
-		return button;
 	}
 
 	void Begin(GodModeEvent happening, RectTransform card)
 	{
+		if (!GodMode.Enabled)
+			return;
 		string detail = happening.Start();
 		card.GetWorldCorners(corners);
 		tooltip.Show(happening.Name, detail, (corners[1] + corners[2]) / 2f);

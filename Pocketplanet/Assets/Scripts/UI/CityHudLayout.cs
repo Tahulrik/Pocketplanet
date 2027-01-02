@@ -13,6 +13,7 @@ public sealed class CityHudLayout : MonoBehaviour
 	[SerializeField] RectTransform points;
 	[SerializeField] RectTransform tray;
 	[SerializeField] RectTransform buildings;
+	[SerializeField] GameObject eventsButton;
 	[SerializeField] RectTransform eventsPanel;
 	[SerializeField] RectTransform eventsMenu;
 
@@ -26,7 +27,19 @@ public sealed class CityHudLayout : MonoBehaviour
 	/// <summary>How far the status bar reaches down from the top of the screen, in pixels.</summary>
 	internal float HeaderInset => ((status.rect.height * .5f + stripHeight) * status.localScale.y - status.anchoredPosition.y) * ((RectTransform)transform).lossyScale.y;
 
-	void OnEnable() => Layout();
+	void OnEnable()
+	{
+		ShowEvents(GodMode.Enabled);
+		Layout();
+	}
+
+	void ShowEvents(bool visible)
+	{
+		eventsButton.SetActive(visible);
+		eventsPanel.gameObject.SetActive(visible);
+		if (!visible)
+			eventsPanel.anchoredPosition = Vector2.zero;
+	}
 
 	/// <summary>Adds room for more readings right below the planet panel, which it follows on every screen shape.</summary>
 	internal RectTransform AddStrip(string title, Vector2 size)
@@ -78,6 +91,8 @@ public sealed class CityHudLayout : MonoBehaviour
 
 	void LateUpdate()
 	{
+		if (eventsButton.activeSelf != GodMode.Enabled)
+			ShowEvents(GodMode.Enabled);
 		if (!compact)
 			return;
 		// The events clip slides its parent while the menu starts one tray width to the left.

@@ -20,7 +20,7 @@ internal sealed class HeroArrival : MonoBehaviour
     WealthGrowth wealth;
 
     // What the debug menu pretends is not an achievement.
-    bool IsPretending => GodMode.Enabled || mood.Fixed.HasValue || wealth.Fixed.HasValue;
+    bool IsPretending => GodMode.Enabled || GodMode.ProtectCity || mood.Fixed.HasValue || wealth.Fixed.HasValue;
 
     bool IsFlourishing => !IsPretending && mood.IsKnown && wealth.Average is { } average
         && HeroRules.AreMet(wealth.Buildings.Count(building => building != null && building.Ready), mood.Average, average);

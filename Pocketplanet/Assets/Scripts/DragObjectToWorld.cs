@@ -21,6 +21,7 @@ public class DragObjectToWorld : MonoBehaviour
 	internal CardInfo Info { get; private set; }
 	internal bool CanPlace { get; private set; }
 	internal int Price => cost.Cost;
+	internal bool IsFire => category == EventCategory.Fire;
 	internal Vector2 TopOnScreen
 	{
 		get

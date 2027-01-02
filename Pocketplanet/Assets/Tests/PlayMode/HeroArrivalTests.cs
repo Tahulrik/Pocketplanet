@@ -32,14 +32,13 @@ namespace PocketPlanet.PlayTests
 		public IEnumerator ThePlayer_CanOnlyPlaceHimInGodMode()
 		{
 			yield return null;
-			var card = Object.FindObjectsByType(GameType("DragObjectToWorld"), FindObjectsInactive.Include).Cast<Component>()
-				.Single(one => Get<string>(Get<object>(one, "Info"), "Name") == "Blockman").transform.parent.gameObject;
 			foreach (bool on in new[] { false, true, false })
 			{
 				GodMode(on);
 				yield return null;
 				yield return null;
-				Assert.AreEqual(on, card.activeSelf);
+				var cards = Object.FindObjectsByType(GameType("DragObjectToWorld")).Cast<Component>();
+				Assert.AreEqual(on, cards.Any(one => Get<string>(Get<object>(one, "Info"), "Name") == "Blockman"));
 			}
 		}
 

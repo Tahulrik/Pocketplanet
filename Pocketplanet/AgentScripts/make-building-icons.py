@@ -424,6 +424,14 @@ def birds(c):
         c.rect(x - 1, y - 1, x, y + 2, WHITE)
         c.dots(GOLD, (x - 1, y + 3), (x, y + 3))
 
+def flame(c):
+    c.polygon([(3, 15), (6, 8), (8, 11), (12, 6), (11, 1), (16, 5), (18, 12),
+               (20, 9), (21, 16), (18, 20), (14, 22), (9, 22), (5, 20)], RED)
+    c.polygon([(6, 16), (9, 12), (10, 15), (14, 8), (18, 16), (16, 20),
+               (13, 22), (10, 22), (7, 20)], GOLD)
+    c.polygon([(9, 19), (13, 14), (15, 19), (13, 22), (10, 22)], CREAM)
+    c.rect(6, 3, 7, 4, GOLD)
+
 def flare(c):
     c.polygon([(3, 10), (6, 8), (5, 3), (10, 5), (13, 1), (15, 6), (21, 5),
                (19, 10), (23, 13), (17, 15), (19, 21), (12, 18), (8, 22)], RED)
@@ -453,7 +461,7 @@ def guest(c):
 ICONS = {"Rainbow": rainbow, "Storm": storm, "Birds": birds, "Guest": guest, "Office": office, "Attraction": attraction, "House": house, "Shop": shop, "Restaurant": restaurant, "Bank": bank, "Hospital": hospital, "Fire": fire, "Police": police,
     "Military": military, "Silo": silo, "Robot": robot, "Factory": factory, "Airport": airport, "Harbor": harbor, "Subway": subway,
     "Bridge": bridge, "Entrance": entrance, "Bunker": bunker, "Vault": vault, "Generator": generator, "Resort": resort, "Power": power,
-    "Water": water, "BiggerHome": bigger_home, "Look": look, "Flare": flare, "Debris": debris}
+    "Water": water, "BiggerHome": bigger_home, "Look": look, "Flare": flare, "Debris": debris, "Flame": flame}
 
 def icon(paint):
     canvas = Canvas()

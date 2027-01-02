@@ -11,34 +11,40 @@ namespace PocketPlanet.PlayTests
 	public class DebugCheatTests : TownTest
 	{
 		static void SetGodMode(bool on) => GameType("GodMode").GetProperty("Enabled", Members).SetValue(null, on);
+		static void Protect(bool on) => GameType("GodMode").GetProperty("ProtectCity", Members).SetValue(null, on);
 
 		[TearDown]
-		public void LeaveGodMode() => SetGodMode(false);
+		public void LeaveGodMode()
+		{
+			SetGodMode(false);
+			Protect(false);
+		}
 
 		[UnityTest]
-		public IEnumerator GodModeKeepsBuildingsWholeAndOutOfTheFlames()
+		public IEnumerator ProtectionIsIndependentOfGodMode([Values(false, true)] bool tools)
 		{
-			SetGodMode(true);
+			SetGodMode(tools);
+			Protect(true);
 			float health = Get<float>(Home, "Health");
 			Call(Home, "TakeDamage", 9999f);
 			Call(Home, "StartFire");
 			Assert.AreEqual(health, Get<float>(Home, "Health"));
 			Assert.IsFalse(Get<bool>(Home, "IsOnFire"));
 
-			SetGodMode(false);
+			Protect(false);
 			Call(Home, "TakeDamage", 1f);
 			Assert.Less(Get<float>(Home, "Health"), health);
 			yield break;
 		}
 
 		[UnityTest]
-		public IEnumerator GodModeProtectsResidentsButNotRobbers()
+		public IEnumerator ProtectionKeepsResidentsSafeButNotRobbers()
 		{
 			Component person = null;
 			yield return Outside(Middle(Here), found => person = found);
 			var robber = (Component)Call(Home, "SpawnRobber");
 			yield return null;
-			SetGodMode(true);
+			Protect(true);
 			Call(Stats(person), "TakeDamage", 9999f);
 			Call(Stats(robber), "TakeDamage", 9999f);
 			Assert.AreEqual("Alive", StatusOf(person));

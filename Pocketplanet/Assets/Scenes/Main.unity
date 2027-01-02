@@ -1340,6 +1340,7 @@ MonoBehaviour:
   points: {fileID: 2107022288}
   tray: {fileID: 1114272745}
   buildings: {fileID: 1910954418}
+  eventsButton: {fileID: 242282139}
   eventsPanel: {fileID: 7633937}
   eventsMenu: {fileID: 1054789250}
 --- !u!1001 &848644551

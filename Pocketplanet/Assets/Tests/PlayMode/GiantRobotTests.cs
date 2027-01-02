@@ -21,6 +21,7 @@ namespace PocketPlanet.PlayTests
 		static string Look(Component hangar) => Get<SpriteRenderer>(hangar, "Facade").sprite.name;
 		static float Health(Component monster) => Get<float>(monster, "Health");
 		static void GodMode(bool on) => GameType("GodMode").GetProperty("Enabled", Members).SetValue(null, on);
+		static void Protect(bool on) => GameType("GodMode").GetProperty("ProtectCity", Members).SetValue(null, on);
 		static Component[] Hangars => Object.FindObjectsByType(GameType("Buildings.RobotHangar")).Cast<Component>().ToArray();
 
 		static object Robots => GameType("ArrivalGroup").GetField("Robot", Members).GetValue(null);
@@ -28,7 +29,11 @@ namespace PocketPlanet.PlayTests
 		static bool IsExpected() => (bool)Call(GameType("BuildingArrival"), "IsExpected", Robots);
 
 		[TearDown]
-		public void LeaveGodMode() => GodMode(false);
+		public void LeaveGodMode()
+		{
+			GodMode(false);
+			Protect(false);
+		}
 
 		Component Summon(float arc)
 		{
@@ -102,15 +107,15 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator WithoutItsHangar_ItCanStillBeBeaten_AndLeavesForGood([Values(false, true)] bool godMode)
+		public IEnumerator WithoutItsHangar_ItCanStillBeBeaten_AndLeavesForGood([Values(false, true)] bool protectedCity)
 		{
 			Component monster = null;
 			yield return StartFight(found => monster = found);
 			Call(Made, "Kill");
 			yield return Until(() => Made == null, 8);
-			GodMode(godMode);
+			Protect(protectedCity);
 			Call(Robot, "TakeHit", 1000f);
-			Assert.AreEqual(godMode, IsStanding);
+			Assert.AreEqual(protectedCity, IsStanding);
 			Object.Destroy(monster.gameObject);
 			yield return Until(() => Robot == null, 30);
 		}

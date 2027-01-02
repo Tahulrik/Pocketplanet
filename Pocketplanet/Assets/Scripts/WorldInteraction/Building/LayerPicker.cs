@@ -22,7 +22,7 @@ internal sealed class LayerPicker : MonoBehaviour
 
 	public static void Attach(ObjectSpawner spawner, GameObject prefab)
 	{
-		if (spawner.currentType == EventCategory.Building && !prefab.TryGetComponent<BuriedBuilding>(out _))
+		if (spawner.currentType is EventCategory.Building or EventCategory.Fire && !prefab.TryGetComponent<BuriedBuilding>(out _))
 			Open(spawner.gameObject, () => spawner.OverWorld && spawner.Spot.Fits ? spawner.Spot.Row : null);
 	}
 
