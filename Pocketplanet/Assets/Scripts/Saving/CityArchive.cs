@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using PocketPlanet.Planet;
 
 namespace Saving
 {
@@ -33,6 +34,8 @@ namespace Saving
 		public SavedCity Collect()
 		{
 			var city = new SavedCity();
+			if (PlanetHost.Active != null && PlanetHost.Active.ClimateSeed is { } climate)
+				city.AddSection("Landscape").Values.Set("climate", climate);
 			var links = new SavedLinks();
 			foreach (var part in parts)
 				part.Save(city.AddSection(part.Name), links);

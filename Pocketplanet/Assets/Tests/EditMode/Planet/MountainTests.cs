@@ -26,43 +26,51 @@ namespace PocketPlanet.Planet.Tests
         }
 
         [Test]
-        public void Mountains_StandOnlyOnGreenOrSnowyLand()
+        public void Mountains_MatchTheLandUnderTheWholeSlope()
         {
             for (int seed = 1; seed <= 20; seed++)
             {
                 var planet = TestPlanets.GenerateWithMountains(seed);
                 foreach (var mountain in planet.Surface.Mountains)
-                    Assert.IsTrue(planet.Surface.Profile.IsAll(mountain.Range, s => !planet.Biomes[s.Biome].HasTag("Arid")), $"Seed {seed}, {mountain.Id}");
+                {
+                    string tag = mountain.Climate switch
+                    {
+                        MountainKind.Snow => "Cold",
+                        MountainKind.Desert => "Arid",
+                        _ => "Fertile"
+                    };
+                    Assert.IsTrue(planet.Surface.Profile.IsAll(mountain.Range, sample => planet.Biomes[sample.Biome].HasTag(tag)),
+                        $"Seed {seed}, {mountain.Id}");
+                }
             }
         }
 
         [Test]
-        public void SnowyMountains_StandOnlyInSnow_AndTheOthersOnlyOutsideIt()
+        public void DesertMountain_CanFitExactlyBetweenTwoCoastalMargins()
         {
-            for (int seed = 1; seed <= 20; seed++)
-            {
-                var planet = TestPlanets.GenerateWithMountains(seed);
-                foreach (var mountain in planet.Surface.Mountains)
-                    Assert.IsTrue(planet.Surface.Profile.IsAll(mountain.Range,
-                        s => planet.Biomes[s.Biome].HasTag("Cold") == mountain.IsSnowy), $"Seed {seed}, {mountain.Id}");
-            }
+            var settings = TestPlanets.Settings(1, mountainsPerLandUnit: .1f);
+            var biomes = new BiomeTable(settings.BiomeTable);
+            var desert = new SurfaceSample(TerrainKind.Land, (byte)settings.BiomeTable.FindIndex(b => b.HasTag("Arid")), false);
+            var water = new SurfaceSample(TerrainKind.Water, biomes.DeepWater, false);
+            SurfaceProfile Coast(int blocks) => new(Enumerable.Repeat(water, 20).Concat(Enumerable.Repeat(desert, blocks)).ToArray(), .2f);
+            var peak = MountainLayout.Generate(Coast(22), biomes, settings, 17).Single();
+            Assert.AreEqual(MountainKind.Desert, peak.Climate);
+            Assert.AreEqual(5f, peak.Range.Start, .0001f);
+            Assert.AreEqual(2.4f, peak.Range.Length, .0001f);
+            Assert.IsEmpty(MountainLayout.Generate(Coast(21), biomes, settings, 17));
         }
 
         [Test]
-        public void SnowWithRoomForAMountain_AlwaysHasOne()
+        public void OneMountainCanBeAnyOfThreeEligibleClimates()
         {
-            for (int seed = 1; seed <= 20; seed++)
-            {
-                var planet = TestPlanets.GenerateWithMountains(seed);
-                var profile = planet.Surface.Profile;
-                var width = planet.Settings.MountainWidth.x + profile.Spacing;
-                var hasRoom = Enumerable.Range(0, profile.SampleCount).Select(i => (i + 0.5f) * profile.Spacing).Any(arc =>
-                    profile.IsAll(ArcRange.Centered(arc, width, profile.Circumference), s => planet.Biomes[s.Biome].HasTag("Cold"))
-                    && profile.IsAll(ArcRange.Centered(arc, width + 2f * planet.Settings.MountainToCoast, profile.Circumference),
-                        s => s.Terrain == TerrainKind.Land));
-                if (hasRoom)
-                    Assert.IsTrue(planet.Surface.Mountains.Any(m => m.IsSnowy), $"Seed {seed}");
-            }
+            var settings = TestPlanets.Settings(1, mountainsPerLandUnit: .01f);
+            var biomes = new BiomeTable(settings.BiomeTable);
+            var samples = new[] { "Cold", "Arid", "Fertile" }.SelectMany(tag =>
+                Enumerable.Repeat(new SurfaceSample(TerrainKind.Land,
+                    (byte)settings.BiomeTable.FindIndex(b => b.HasTag(tag)), false), 12));
+            var profile = new SurfaceProfile(samples.ToArray(), .5f);
+            var kinds = Enumerable.Range(1, 16).Select(seed => MountainLayout.Generate(profile, biomes, settings, seed).Single().Climate);
+            CollectionAssert.AreEquivalent(new[] { MountainKind.Snow, MountainKind.Desert, MountainKind.Woodland }, kinds.Distinct());
         }
 
         [Test]
@@ -71,7 +79,7 @@ namespace PocketPlanet.Planet.Tests
             for (int seed = 1; seed <= 20; seed++)
             {
                 var planet = TestPlanets.GenerateWithMountains(seed);
-                var margin = planet.Settings.MountainToCoast - planet.Surface.Profile.Spacing;
+                var margin = planet.Settings.MountainToCoast;
                 foreach (var mountain in planet.Surface.Mountains)
                     Assert.IsTrue(planet.Surface.Profile.IsAll(
                         ArcRange.Centered(mountain.Range.Center, mountain.Range.Length + 2f * margin, mountain.Range.Circumference),
@@ -103,14 +111,13 @@ namespace PocketPlanet.Planet.Tests
         }
 
         [Test]
-        public void Mountains_InTheSameRow_NeverOverlap()
+        public void Mountains_NeverHideOneAnother()
         {
             var planet = TestPlanets.GenerateWithMountains(5, 0.3f);
             var mountains = planet.Surface.Mountains;
             for (int i = 0; i < mountains.Count; i++)
                 for (int j = i + 1; j < mountains.Count; j++)
-                    if (mountains[i].Row == mountains[j].Row)
-                        Assert.IsFalse(mountains[i].Range.Overlaps(mountains[j].Range));
+                    Assert.IsFalse(mountains[i].Range.Overlaps(mountains[j].Range));
         }
 
         [Test]

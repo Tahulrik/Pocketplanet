@@ -138,6 +138,7 @@ namespace Citizens
 			shops = from.Whole(Shops);
 			lostShops = from.Whole(LostShops);
 			satellites = from.Whole(Satellites);
+			Array.Clear(troubles, 0, troubles.Length);
 			var felt = from.Wholes(Felt);
 			var better = from.Numbers(BetterFor);
 			for (int i = 0; i < Mathf.Min(troubles.Length, felt.Length, better.Length); i++)

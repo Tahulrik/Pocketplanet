@@ -141,7 +141,7 @@ namespace PocketPlanet.PlayTests
 			Assert.IsTrue(All.All(station => Get<bool>(station, "Exists")));
 			var frame = PlanetHost.Active.Planet.Frame;
 			float apart = ArcRange.Distance(ArcOf(All[0]), ArcOf(All[1]), frame.Circumference) * (frame.Radius + 7.5f) / frame.Radius;
-			Assert.Greater(apart, 7f, "They don't overlap");
+			Assert.Greater(apart, (float)GameType("SpaceStation").GetField("Width", Members).GetValue(null), "They overlap");
 			PrepareRocket();
 			Assert.IsFalse(Send(StationPart.Core));
 			var centre = (Vector2)Body.transform.position;

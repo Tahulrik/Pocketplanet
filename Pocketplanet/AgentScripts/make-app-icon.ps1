@@ -138,7 +138,7 @@ function Draw-Planet {
 }
 $r=$R0+39
 Disc $r '#327965'
-Stand 'Graphics\Nature\Mountain_01' -21 140 $r .24
+Stand 'Graphics\Nature\Mountain_Green_03' -21 140 $r .24
 Stand 'Graphics\Nature\Mountain_01' 16 151 $r .25
 Stand 'Resources\HomeFronts\Tower_Small_5' -11 228 $r .17
 Stand 'Graphics\Blockwork\Highrise3' -2 272 $r .10
@@ -148,6 +148,7 @@ $r=$R0+22
 Disc $r '#24ad52'
 Stand 'Graphics\Nature\Tree_Pine_01' -24 104 $r
 Stand 'Graphics\Blockwork\CountryHouse' -16.7 147 $r
+Stand 'Resources\Signs\Mounted\Resort' -16.7 27 $r 0 59
 Stand 'Graphics\Blockwork\FireStationSmall' -4 171 $r
 Stand 'Resources\Signs\Mounted\Fire' -4 31 $r 0 55
 Stand 'Graphics\Blockwork\BeachHotel' 22 148 $r

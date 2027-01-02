@@ -106,7 +106,7 @@ namespace Buildings
 					Store("Pantry", "Spice racks", "Cold store");
 					break;
 				case Building_Normal_Service_Store shop:
-					FurnishShop(shop.Type);
+					FurnishShop(shop.Type, shop.RoomsEarned);
 					break;
 				case UtilityPlant plant:
 					if (plant.Service == UtilityKind.Power)
@@ -196,6 +196,11 @@ namespace Buildings
 				Add(WorkplaceArt.BeachBar, "Beach bar", "Having a drink", RoomBenefit.Durability, "Hardwood posts", 25, "Storm shutters", 50);
 				Add(WorkplaceArt.BeachClub, "Beach club", "Working", RoomBenefit.Chairs, "More sun chairs", 2, "Shaded sun chairs", 4);
 			}
+			else if (level == ResortLevel.Lodge && kind == ResortKind.Desert)
+			{
+				Add(WorkplaceArt.Lounge, "Tea lounge", "Resting", RoomBenefit.Durability, "Adobe walls", 25, "Wind towers", 50);
+				Add(WorkplaceArt.CampShed, "Trail lodge", "Working", RoomBenefit.Chairs, "More log seats", 2, "Tents by the fire", 4);
+			}
 			else if (level == ResortLevel.Lodge && kind == ResortKind.Country)
 			{
 				Add(WorkplaceArt.Lounge, "Fireside lounge", "Chatting by the fire", RoomBenefit.Durability, "Timber beams", 25, "Stone hearth", 50);
@@ -210,7 +215,8 @@ namespace Buildings
 			{
 				Add(beach ? WorkplaceArt.BeachRoom : WorkplaceArt.GuestRoom, "Guest rooms", "Resting", RoomBenefit.Guests, "Twin beds", 2, "Bunk beds", 4);
 				Add(WorkplaceArt.Restaurant, "Dining hall", "Eating", RoomBenefit.Happiness,
-					beach ? "Fruit bar" : "Hot chocolate bar", 1, beach ? "Seafood night" : "Fondue night", 3);
+					beach ? "Fruit bar" : kind == ResortKind.Desert ? "Mint tea" : "Hot chocolate bar", 1,
+					beach ? "Seafood night" : kind == ResortKind.Desert ? "Courtyard supper" : "Fondue night", 3);
 			}
 			else
 			{

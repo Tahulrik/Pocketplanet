@@ -19,6 +19,7 @@ namespace Buildings
 		[SerializeField] Sprite pylon;
 		[SerializeField] Sprite station;
 		[SerializeField] Sprite skis;
+		[SerializeField] Sprite flag;
 
 		SkiRun run;
 		ChairLift lift;
@@ -40,9 +41,22 @@ namespace Buildings
 				Add("Pylon", pylon, PylonOrder, Vector2.Lerp(run.Base, run.Top, share)).transform.localScale = Vector3.one * PylonScale;
 			Add("Lift station", station, PylonOrder, run.Base);
 			Add("Lift station", station, PylonOrder, run.Top);
+			MarkTurns();
 			StretchCable(Vector2.zero);
 			StretchCable(ReturnCable);
 			return true;
+		}
+
+		void MarkTurns()
+		{
+			for (int gate = 1; gate <= 5; gate++)
+			{
+				float side = gate % 2 == 0 ? -1 : 1;
+				var edge = run.Piste.Line(gate / 6f) + Vector2.right * (side * run.Piste.Margin);
+				var marker = Add("Slalom flag", flag, PylonOrder, edge + Vector2.right * (side * .04f));
+				marker.transform.localScale = Vector3.one * .52f;
+				marker.flipX = side < 0;
+			}
 		}
 
 		private protected override void Fit() => cars.Fit(Owner.Chairs, Owner.HasCabins);

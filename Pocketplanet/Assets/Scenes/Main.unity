@@ -1460,6 +1460,7 @@ GameObject:
   m_Component:
   - component: {fileID: 904218787}
   - component: {fileID: 904218786}
+  - component: {fileID: 904218788}
   m_Layer: 0
   m_Name: GameHandler
   m_TagString: Untagged
@@ -1495,6 +1496,18 @@ MonoBehaviour:
   gamePoints: 30
   selectionAvailable: {r: 0.51, g: 0.81, b: 0.75, a: 1}
   selectionUnavailable: {r: 0.43382353, g: 0.43382353, b: 0.43382353, a: 1}
+--- !u!114 &904218788
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 904218785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7551e33c66c740069bf734adc4eb12ea, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Saving.CityStart
 --- !u!4 &904218787
 Transform:
   m_ObjectHideFlags: 0

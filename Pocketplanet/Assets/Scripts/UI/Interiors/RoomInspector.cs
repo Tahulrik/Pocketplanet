@@ -392,7 +392,7 @@ internal sealed class RoomInspector
 	static string PlacesAt(Resort resort) => resort?.Kind switch
 	{
 		ResortKind.Ski => "places on the lift",
-		ResortKind.Country => "seats by the fire",
+		ResortKind.Country or ResortKind.Desert => "seats by the fire",
 		_ => "sun chairs"
 	};
 

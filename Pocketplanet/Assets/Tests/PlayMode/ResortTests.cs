@@ -41,6 +41,7 @@ namespace PocketPlanet.PlayTests
 			AudioSource Loop(string name) => sounds.Single(s => s.clip && s.clip.name == name);
 			Assert.Greater(Loop("Ski").volume, 0);
 			Assert.AreEqual(0, Loop("Country").volume);
+			Assert.AreEqual(5, resort.transform.Find("Slope").Cast<Transform>().Count(t => t.name == "Slalom flag"));
 			Assert.AreEqual(0, Loop("Beach").volume);
 			resort.gameObject.SetActive(false);
 			yield return new WaitForSecondsRealtime(.8f);
@@ -186,6 +187,7 @@ namespace PocketPlanet.PlayTests
 			Assert.IsNotNull(resort);
 			Assert.IsTrue(Get<bool>(resort, "Open"));
 			Assert.IsNull(resort.transform.Find("Foundation"));
+			Assert.IsNull(resort.transform.Find("Garden/Trail"));
 			Assert.AreEqual(PlacementReason.Occupied, planet.Placement.Check(footprint, arc, mountain.Row).Reason);
 
 			Call(resort, "Kill");
@@ -271,7 +273,34 @@ namespace PocketPlanet.PlayTests
 			((IEnumerable)Get<object>(resort, "InteriorRooms")).Cast<object>().ToArray();
 
 		[UnityTest]
-		public IEnumerator OnAMountainOutsideTheSnow_ItIsAnOrdinaryResort()
+		public IEnumerator ADesertLodgeGrowsAShadedLookout()
+		{
+			var surface = PlanetHost.Active.Planet.Surface;
+			var profile = surface.Profile;
+			var site = Enumerable.Range(0, profile.SampleCount)
+				.Select(i => ArcRange.Centered((i + .5f) * profile.Spacing, 2.4f, profile.Circumference))
+				.Where(range => profile.IsAll(range, s => s.Terrain == TerrainKind.Land))
+				.First(range => surface.Row(SurfaceRow.Front).IsFree(range) && surface.Mountains.All(m => !m.Range.Overlaps(range)));
+			Assert.IsTrue(surface.TryAddMountain(new MountainFeature(surface.Mountains.Count, site,
+				SurfaceRow.Front, 2f, MountainLayout.PeakShare, 0, MountainKind.Desert)));
+			Component resort = null;
+			yield return OpenAt(site.Center, r => resort = r);
+			Assert.AreEqual("Desert lodge", Get<string>(resort, "DisplayName"));
+			var garden = resort.transform.Find("Garden");
+			Assert.AreEqual("ResortCactus", garden.Find("Plant").GetComponent<SpriteRenderer>().sprite.name);
+			Call(resort, "Rise");
+			yield return null;
+			var shade = garden.Find("Shelter").GetComponent<SpriteRenderer>();
+			Assert.IsTrue(shade.enabled);
+			Assert.AreEqual("DesertCanopy", shade.sprite.name);
+			Call(resort, "Rise");
+			yield return null;
+			Assert.AreEqual("Desert grand hotel", Get<string>(resort, "DisplayName"));
+			Assert.IsTrue(garden.Find("Summit flag").GetComponent<SpriteRenderer>().enabled);
+		}
+
+		[UnityTest]
+		public IEnumerator OnAGreenMountain_TheLookoutGrowsWithTheResort()
 		{
 			Component resort = null;
 			yield return OpenAt(MountainArc(snowy: false), r => resort = r);
@@ -279,6 +308,31 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual("Country house", Get<string>(resort, "DisplayName"));
 			Assert.IsNull(resort.transform.Find("Slope/Chair"));
 			Assert.IsNull(resort.transform.Find("Slope/Piste"));
+			var garden = resort.transform.Find("Garden");
+			Assert.IsTrue(garden.Find("Trail").GetComponent<SpriteRenderer>().sprite);
+			var deck = garden.Find("Lookout");
+			var shelter = garden.Find("Shelter").GetComponent<SpriteRenderer>();
+			var flag = garden.Find("Summit flag").GetComponent<SpriteRenderer>();
+			Assert.IsFalse(shelter.enabled);
+			Assert.IsFalse(flag.enabled);
+			var planet = PlanetHost.Active.Planet;
+			var row = resort.GetComponent<RowDepthStyle>().Row;
+			var mountain = planet.Surface.MountainAt(row, planet.Frame.ToCoord(resort.transform.position).Arc);
+			var art = GameObject.Find(mountain.Id).GetComponentInChildren<SpriteRenderer>();
+			foreach (var active in SurfaceRows.FrontToBack)
+			{
+				BuildRowSelection.Active.Select(active);
+				yield return null;
+				var summit = art.transform.TransformPoint(0f, art.sprite.bounds.max.y, 0f);
+				Assert.Less(Vector2.Distance(summit, deck.TransformPoint(0, .15f, 0)), .005f);
+			}
+			for (int level = 2; level <= 3; level++)
+			{
+				Call(resort, "Rise");
+				yield return null;
+				Assert.IsTrue(shelter.enabled);
+				Assert.AreEqual(level == 3, flag.enabled);
+			}
 		}
 
 		[UnityTest]
@@ -303,6 +357,15 @@ namespace PocketPlanet.PlayTests
 			}
 			Assert.IsTrue(sat, "Nobody sat down by the fire");
 			Assert.IsTrue(fire.enabled);
+			var camper = garden.Find("Camper");
+			float peak = garden.Find("Lookout").localPosition.y + .15f;
+			for (float end = Time.time + 16f; Time.time < end;)
+			{
+				yield return null;
+				if (camper && camper.gameObject.activeInHierarchy && Mathf.Abs(camper.localPosition.y - peak) < .005f)
+					yield break;
+			}
+			Assert.Fail("The guest never reached the lookout");
 		}
 
 		[UnityTest]

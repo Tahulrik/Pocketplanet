@@ -51,6 +51,25 @@ namespace PocketPlanet.Planet
             Quad(center - x - y, center + x - y, center + x + y, center - x + y, color);
         }
 
+        /// <summary>A round light that fades out towards its edge.</summary>
+        public void Glow(Vector2 center, float radius, Color32 color)
+        {
+            const int Corners = 24;
+            int middle = vertices.Count;
+            vertices.Add(center);
+            colors.Add(color);
+            color.a = 0;
+            for (int i = 0; i < Corners; i++)
+            {
+                float angle = i * 2f * Mathf.PI / Corners;
+                vertices.Add(center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius);
+                colors.Add(color);
+                indices.Add(middle);
+                indices.Add(middle + 1 + i);
+                indices.Add(middle + 1 + (i + 1) % Corners);
+            }
+        }
+
         public void Present()
         {
             mesh.Clear();

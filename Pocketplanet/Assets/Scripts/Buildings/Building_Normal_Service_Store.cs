@@ -27,6 +27,8 @@ public partial class Building_Normal_Service_Store : Building_Normal_Service, IH
 	internal Goods FutureProducts => Upcoming?.Products ?? Products;
 	internal string DisplayName => Type.Name;
 	internal bool IsBroad => originalTrade is Goods.Food or Goods.Electronics;
+	/// <summary>The rooms from the highest level it has had. It keeps them as a smaller trade.</summary>
+	internal int RoomsEarned => PlotRules.For(this).RoomsFor(past.Best);
 	PlotSize Footprint => PlotRules.SizeOf(this);
 	private protected override string Sign => Type.Sign;
 

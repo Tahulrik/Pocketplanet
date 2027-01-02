@@ -19,6 +19,7 @@ namespace Buildings
 
 		internal override float StaySeconds(int outings) => outings * longestDay + Slack;
 
+		private protected virtual Sprite Plant => palm;
 		private protected abstract GroundColors Colors { get; }
 		private protected abstract IReadOnlyList<float> SeatPlaces { get; }
 		/// <summary>Null when this kind of ground doesn't fit here.</summary>
@@ -45,7 +46,7 @@ namespace Buildings
 			var ground = AddPainted("Ground", BeachArt.Paint(shape, Colors), GroundOrder);
 			Furniture = new TerraceFurniture(shape, seats, Style, ground.transform, AddSeat);
 			foreach (float place in PlantPlaces)
-				Stand("Plant", palm, PlantOrder, place);
+				Stand("Plant", Plant, PlantOrder, place);
 			Furnish();
 			return true;
 		}

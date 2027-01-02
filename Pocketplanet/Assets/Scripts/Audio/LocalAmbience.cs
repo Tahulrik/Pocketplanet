@@ -68,7 +68,7 @@ internal sealed class LocalAmbience
             var kind = resort.Kind;
             float indoors = .09f * gain * HouseInterior.Openness;
             sounds[(int)Cue.Beach].Fade(kind == ResortKind.Beach ? indoors : 0, 1.6f);
-            sounds[(int)Cue.Country].Fade(kind == ResortKind.Country ? indoors : 0, 1.6f);
+            sounds[(int)Cue.Country].Fade(kind is ResortKind.Country or ResortKind.Desert ? indoors : 0, 1.6f);
             sounds[(int)Cue.Ski].Fade(kind == ResortKind.Ski ? indoors : 0, 1.6f);
             return;
         }
@@ -114,7 +114,7 @@ internal sealed class LocalAmbience
             switch (resort.Kind)
             {
                 case ResortKind.Beach: beach.Include(camera, position); break;
-                case ResortKind.Country: country.Include(camera, position); break;
+                case ResortKind.Country or ResortKind.Desert: country.Include(camera, position); break;
                 case ResortKind.Ski: ski.Include(camera, position); break;
             }
         }
