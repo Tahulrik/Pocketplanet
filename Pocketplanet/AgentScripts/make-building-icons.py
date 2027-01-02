@@ -123,11 +123,45 @@ def hero(c):
     c.grid(0, 6, [row + row[::-1] for row in half],
            {"L": LEMON, "G": GOLD, "A": AMBER, "I": INK, "W": WHITE})
 
-def transport(c):
-    c.rect(2, 5, 16, 8, SKY)
-    c.polygon([(15, 1), (23, 7), (15, 13)], SKY)
-    c.rect(7, 15, 21, 18, LIME)
-    c.polygon([(9, 11), (1, 17), (9, 23)], LIME)
+def airport(c):
+    c.polygon([(12, 8), (22, 14), (22, 17), (12, 14), (2, 17), (2, 14)], SILVER)
+    c.polygon([(12, 8), (22, 14), (22, 17), (12, 14)], STEEL)
+    c.polygon([(12, 16), (17, 20), (17, 22), (12, 20.5), (7, 22), (7, 20)], BLUE)
+    c.rect(10, 4, 13, 20, WHITE)
+    c.rect(13, 4, 13, 20, SILVER)
+    c.rect(11, 2, 12, 3, WHITE)
+    c.rect(10, 5, 13, 6, NAVY)
+    for x in (5, 17):
+        c.rect(x, 11, x + 1, 13, BLUE)
+
+def harbor(c):
+    c.ring(12, 11, 7.2, 10.4, BLUE)
+    c.pixels = {(x, y): colour for (x, y), colour in c.pixels.items() if y >= 14}
+    c.polygon([(1, 15), (4, 10.5), (7.5, 15)], BLUE)
+    c.polygon([(16.5, 15), (20, 10.5), (23, 15)], BLUE)
+    c.rect(9, 2, 14, 6, BLUE)
+    c.rect(11, 3, 12, 5, INK)
+    c.rect(11, 7, 12, 21, BLUE)
+    c.rect(7, 8, 16, 9, BLUE)
+    c.rect(7, 8, 16, 8, SKY)
+    c.rect(11, 10, 11, 20, SKY)
+    c.rect(9, 2, 14, 2, SKY)
+
+def subway(c):
+    c.polygon([(5, 19), (8, 19), (5, 22), (2, 22)], STEEL)
+    c.polygon([(19, 19), (16, 19), (19, 22), (22, 22)], STEEL)
+    c.rect(4, 3, 19, 19, GREEN)
+    c.rect(6, 2, 17, 2, LIME)
+    c.rect(4, 3, 4, 18, LIME)
+    c.rect(19, 3, 19, 19, MOSS)
+    c.rect(4, 18, 19, 19, MOSS)
+    c.rect(8, 3, 15, 5, LEMON)
+    c.rect(6, 7, 11, 12, GLASS)
+    c.rect(13, 7, 17, 12, GLASS)
+    c.rect(12, 7, 12, 12, INK)
+    c.dots(WHITE, (6, 7), (7, 7), (6, 8), (13, 7), (14, 7), (13, 8))
+    c.rect(6, 15, 8, 16, LEMON)
+    c.rect(15, 15, 17, 16, LEMON)
 
 def bunker(c):
     c.rect(2, 2, 21, 4, GREEN)
@@ -306,7 +340,8 @@ def wolf(c):
 BUILDINGS = {
     "Office": office, "Attraction": attraction, "Shop": cart, "Hero": hero,
     "Hospital": hospital, "Fire": flame, "Police": police, "Military": military,
-    "Transport": transport, "Bunker": bunker, "Power": power, "Water": water
+    "Airport": airport, "Harbor": harbor, "Subway": subway,
+    "Bunker": bunker, "Power": power, "Water": water
 }
 
 ICONS = {

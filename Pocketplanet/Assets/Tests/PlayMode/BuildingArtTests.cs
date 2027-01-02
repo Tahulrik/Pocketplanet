@@ -26,8 +26,11 @@ namespace PocketPlanet.PlayTests
 			Check("Generator", "Power");
 			Check("Factory", "Office");
 			Check("BunkerEntrance", "Bunker");
+			Check("Airport", "Airport");
+			Check("Harbor", "Harbor");
+			Check("SubwayStation", "Subway");
 			Check("Special_Building_Missile_Silo", "Military");
-			foreach (var name in new[] { "Bridge", "Building_Small_Bank", "Vault", "Circus", "TimeMachine" })
+			foreach (var name in new[] { "Bridge", "Building_Small_Bank", "Vault", "Bunker", "Circus", "TimeMachine" })
 				Assert.IsNull(Call(icons, "Of", Prefab(name)), name);
 		}
 
@@ -52,7 +55,7 @@ namespace PocketPlanet.PlayTests
 			yield return Build("SubwayStation", Middle(Here) - 2);
 			var wall = Get<SpriteRenderer>(Made, "Facade");
 			var sign = wall.transform.Find("Building type");
-			var icon = Resources.Load<Sprite>("Signs/Transport");
+			var icon = Resources.Load<Sprite>("Signs/Subway");
 			Assert.NotNull(icon);
 			Assert.AreSame(icon, sign.GetComponent<SpriteRenderer>().sprite);
 			Assert.AreEqual(sign.localScale.x, sign.localScale.y, .0001f);

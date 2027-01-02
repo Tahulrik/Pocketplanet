@@ -21,7 +21,7 @@ internal sealed class ShelterCabin
     {
         bunker = shelter;
         image = HouseWidgets.Panel(parent, bunker.name, 0, 0, 930, 560, Color.white);
-        Finish = UndergroundFinish.Add(Root, "Bunker", shelter);
+        Finish = UndergroundFinish.Add(Root, room: shelter);
         floors = new BuriedFloors(Root, FloorArt);
         warning = HouseWidgets.Frame(Root, "Warning", 0, 0, 780, 200, HudFrame.Dark, 12);
         var text = OverlayFactory.CreateText(warning.transform, "No entrance", 120);
