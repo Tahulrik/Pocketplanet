@@ -132,8 +132,11 @@ internal sealed class TipDialog : MonoBehaviour
 	{
 		if (!RowDepthStyle.IsInteractiveObject(subject))
 			BuildRowSelection.Active?.Select(subject.GetComponent<RowDepthStyle>().Row);
-		CameraRig.Controller.ShowPlace(subject.transform.position, subject.TryGetComponent<Citizens.CitizenBehaviour>(out _));
+		CameraRig.Controller.ShowPlace(subject.transform.position, IsSmall(subject));
 	}
+
+	static bool IsSmall(GameObject subject) =>
+		subject.TryGetComponent<Citizens.CitizenBehaviour>(out _) || subject.TryGetComponent<VillainFlight>(out _);
 
 	void HideHud()
 	{

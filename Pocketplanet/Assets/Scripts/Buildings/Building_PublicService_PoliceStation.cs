@@ -39,7 +39,10 @@ public class Building_PublicService_PoliceStation : CallStation {
 		}
 	}
 
-	internal bool CanRaid(Building place) => SpecialOperations && HasFreeCrew && !IsOnFire && Serves(place);
+	/// <summary>Whether it could clear a hideout there, as soon as a crew is free.</summary>
+	internal bool CoversRaids(Building place) => SpecialOperations && Serves(place);
+
+	internal bool CanRaid(Building place) => HasFreeCrew && !IsOnFire && CoversRaids(place);
 
 	internal override string Livery => "Police";
 	internal override Special.SpecialType Uniform => Special.SpecialType.Police;

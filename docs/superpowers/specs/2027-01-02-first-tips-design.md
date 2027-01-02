@@ -13,6 +13,11 @@ Ulrik, 2027-01-02: small tutorial tips. The first time something happens the gam
 | Utilities | 2 minutes of play in which a power or a water plant was neither standing nor being built | The bank, with the red needs icons | Never: with both plants there is no such moment |
 | Shop | The player's first shop or restaurant is finished | It | A factory makes its goods and reaches it. Any factory for a general store |
 | Factory | The first factory is finished, 3 seconds later so that people can be hired | It | No workplace is without an employee, except where the player closed the work slots |
+| Hero | Blockman or Blockwoman takes off for the first time | Them | The player has found out who it is |
+| Villain | Block Luthor is out in costume for the first time | Him | The city has a hero |
+| Hideout | The first criminal den or family hideout appears | Its building | A police station in range with Dispatch at level 3 |
+
+The last three were added later that day, after Ulrik: "I could imagine first time blockman is on screen, or block luthor perhaps. Perhaps the new criminal dens". The hero tip never says who it is.
 
 ## How it works
 
@@ -22,6 +27,6 @@ Ulrik, 2027-01-02: small tutorial tips. The first time something happens the gam
 - `TipDialog` sits at the bottom, and at the left on a wide screen so that the middle stays free. It is a modal screen like the character editor: it counts as `CityInterior.IsOpen`, sets `Time.timeScale` to 0 and puts the old pace back in `OnDestroy`, and hides the HUD with `CityHudVisibility`. In the layers tip the HUD stays, and two fingers show the swipe while the layers really change. The layer from before comes back at the end. "Got it", Escape or Android's back closes it. A kind counts as seen once its tip is closed.
 - `CameraController.ShowPlace` clears other motion and moves in unscaled time, also up to a meteor above the height limit. People get a close-up, since they are small. Closing the tip brings the camera back to the usual distance, and from a meteor down to the ground where it lands. It uses `overviewFloor` so that the closing round menu (`ReleaseSelectionFrame`) doesn't stop it.
 - A station counts as the answer wherever it stands. The camera switches to the layer of what it shows.
-- Factories have no work slots themselves, and a shop only depends on a factory once one makes its goods. The texts speak of buildings and supplies in general. Whether those rules should change is up to Ulrik.
+- Shops need a factory and factories need a worker, as the texts say, since [the rules](2027-01-02-supplies-and-factory-workers-design.md) changed on the same day.
 - `TipsPart` saves what was seen, how many buildings the player placed, whether the player has swiped, and the time spent without utilities. A city from before this has seen nothing.
 - Tips stay off when Play Mode was started by a script or a test. Those switch the component on when they need it.

@@ -17,6 +17,7 @@ internal sealed class TipWatch : MonoBehaviour
 	const float FallSeconds = 1.5f;
 	const float FlameSeconds = 5f;
 	const float HiringSeconds = 3f;
+	const float TakeOffSeconds = .7f;
 
 	FirstTips tips;
 	float sinceLook;
@@ -34,6 +35,8 @@ internal sealed class TipWatch : MonoBehaviour
 		CitizenStats.Incapacitated += NoticeFainting;
 		Building.FireStarted += NoticeFire;
 		Building_ConstructionSite.Finished += NoticeFinished;
+		SecretIdentity.Appeared += NoticeCostume;
+		CriminalHideout.Appeared += NoticeHideout;
 	}
 
 	void OnDisable()
@@ -46,6 +49,8 @@ internal sealed class TipWatch : MonoBehaviour
 		CitizenStats.Incapacitated -= NoticeFainting;
 		Building.FireStarted -= NoticeFire;
 		Building_ConstructionSite.Finished -= NoticeFinished;
+		SecretIdentity.Appeared -= NoticeCostume;
+		CriminalHideout.Appeared -= NoticeHideout;
 	}
 
 	void Update()
@@ -111,6 +116,15 @@ internal sealed class TipWatch : MonoBehaviour
 			tips.Notice(new TipMoment(TipKind.Fainting, person,
 				() => person.stats.CurrentStatus == Status.Incapacitated, () => IsOutside(person), FallSeconds));
 	}
+
+	void NoticeCostume(SecretIdentity identity)
+	{
+		var flyer = identity.Avatar;
+		tips.Notice(new TipMoment(identity is VillainIdentity ? TipKind.Villain : TipKind.Hero, flyer,
+			() => flyer.gameObject.activeInHierarchy, delay: TakeOffSeconds));
+	}
+
+	void NoticeHideout(CriminalHideout site) => tips.Notice(new TipMoment(TipKind.Hideout, site.Place, () => site.Active));
 
 	static bool IsOutside(CitizenBehaviour person) => !person.inBuilding && person.Travel.Ride == null;
 

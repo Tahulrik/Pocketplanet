@@ -29,6 +29,15 @@ internal static class TipTexts
 		TipKind.Factory => Answered("Hands wanted", "Office", handled,
 			"Buildings that offer jobs only function while people work in them. If positions stay empty, more homes bring more residents.",
 			"Without workers, a city full of fine buildings does nothing at all. No workplace of yours stands empty, so you clearly know how this works."),
+		TipKind.Hero => new Tip("Is it a bird?", handled
+			? "You followed a resident into their disguise, so this secret is yours already. Sharp eyes! Whoever wears the cape returns to everyday life once the danger is gone."
+			: "One of your residents leads a double life. They slip into a costume when disaster strikes, and change back afterwards. Who could it be?", ("Hero", NeedLevel.Supplied)),
+		TipKind.Villain => Answered("Block Luthor", "Hero", handled,
+			"This villain attacks jets, tanks and police officers, and his lair keeps him in business. Only a costumed hero can beat him, and those show up where everyone is very happy.",
+			"He is out to ruin your hero's day, and the two will settle it in a duel. Luckily somebody brave already lives here, or nobody could stand up to him!"),
+		TipKind.Hideout => Answered("A secret address", "Police", handled,
+			"Criminals have taken over a room, and the people who live or work in there join them. Give police within range a level 3 Dispatch room, then tap this building and pay 1 point to clear it out.",
+			"Crooks are recruiting behind this door. Your officers have the Radio room they need for a raid, so select the building and send them in. Excellent preparation!"),
 		_ => Utilities(city.HasPlant(UtilityKind.Power), city.HasPlant(UtilityKind.Water))
 	};
 

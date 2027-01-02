@@ -110,6 +110,34 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator TheFirstCriminalDen_ExplainsHowToClearIt()
+		{
+			Begin();
+			Assert.IsNotNull(Call(GameType("Buildings.CriminalHideout"), "Appear", false));
+			yield return Opens();
+			StringAssert.Contains("level 3 Dispatch room", Words);
+			yield return Close();
+			Assert.IsTrue(HasSeen("Hideout"));
+		}
+
+		[UnityTest]
+		public IEnumerator TheFirstHero_IsShown_WithoutGivingAwayWhoItIs()
+		{
+			yield return Build(Shop, Middle(Here) + 2f);
+			Component resident = null;
+			yield return Outside(Middle(Here) + 1f, found => resident = found);
+			LetGo(resident);
+			Begin();
+			Call(Progress, "MarkSeen", Kind("Fire"));
+			Call(GameType("HeroIdentity"), "Assign", resident, false);
+			Call(Home, "StartFire");
+			yield return Opens();
+			StringAssert.Contains("Who could it be?", Words);
+			yield return Close();
+			Assert.IsTrue(HasSeen("Hero"));
+		}
+
+		[UnityTest]
 		public IEnumerator WhatWasSeen_IsSaved()
 		{
 			yield return null;

@@ -6,6 +6,9 @@ namespace Buildings
 	internal sealed class CriminalHideout
 	{
 		internal const int OperationPrice = 1;
+
+		internal static event System.Action<CriminalHideout> Appeared;
+
 		internal Building_Normal Place { get; }
 		internal int Room { get; }
 		internal bool IsFamily => Place is Building_Normal_Service_Restaurant;
@@ -36,6 +39,7 @@ namespace Buildings
 				return null;
 			var site = Establish(chosen, Random.Range(0, chosen.InteriorRooms.Count));
 			ArrivalNotice.Show(chosen, site.Name, "Tap to locate. Police need a Radio room.");
+			Appeared?.Invoke(site);
 			return site.Name;
 		}
 

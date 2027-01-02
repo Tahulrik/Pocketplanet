@@ -5,6 +5,9 @@ using UnityEngine;
 
 internal abstract class SecretIdentity : MonoBehaviour
 {
+    /// <summary>Somebody has just put on their costume.</summary>
+    internal static event System.Action<SecretIdentity> Appeared;
+
     protected Citizen_Civilian resident;
     float nextCheck;
 
@@ -70,6 +73,7 @@ internal abstract class SecretIdentity : MonoBehaviour
         Avatar = Appear();
         if (witnessed)
             camera.Follow(Avatar.transform);
+        Appeared?.Invoke(this);
     }
 
     internal void Defeat()

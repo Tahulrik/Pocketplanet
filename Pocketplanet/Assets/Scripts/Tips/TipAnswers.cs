@@ -23,6 +23,9 @@ internal sealed class TipAnswers
 		TipKind.Fire => Has<Building_PublicService_FireDepartment>(),
 		TipKind.Shop => subject is Building_Normal_Service shop && Stands<Factory>(factory => Supplies(factory, shop)),
 		TipKind.Factory => !LabourMarket.StaffNeeded || Workplaces.All().All(place => place.Staff is { AnyoneHired: true } or { IsClosed: true }),
+		TipKind.Hero => subject is Citizen_Blockman { Identity: { Known: true } },
+		TipKind.Villain => HeroIdentity.Count > 0,
+		TipKind.Hideout => subject is Building den && Stands<Building_PublicService_PoliceStation>(station => station.CoversRaids(den)),
 		_ => false
 	};
 
