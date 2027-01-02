@@ -31,15 +31,8 @@ namespace PocketPlanet.PlayTests
 		static bool CanPlace(string prefab) => Get<bool>(Card(prefab), "CanPlace");
 		static string NumberOn(string prefab) => Get<Text>(Card(prefab), "price").text;
 
-		[SetUp]
-		public void NoChance() => GameType("BuildingArrival").GetProperty("IsOn", Members).SetValue(null, false);
-
 		[TearDown]
-		public void LeaveGodMode()
-		{
-			GodMode(false);
-			GameType("BuildingArrival").GetProperty("IsOn", Members).SetValue(null, true);
-		}
+		public void LeaveGodMode() => GodMode(false);
 
 		[UnityTest]
 		public IEnumerator WithSpace_TheCircusTakesAPlotOfItsOwn()
