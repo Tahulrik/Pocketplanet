@@ -6,69 +6,126 @@ TEAL = (50, 147, 149)
 BRICK = (177, 64, 59)
 
 
+SKY = object()
+LEAF = (73, 156, 100)
+GREEN = (40, 104, 85)
+GOLD = (190, 118, 51)
+BLUE = (100, 186, 212)
+
+
+def ledge(f, x, y, w, fill, shine=CREAM):
+    f.box(x, y, w, 4, fill)
+    f.block(x + 1, y + 2, w - 2, 1, shine)
+
+
+def garden(f, x, y):
+    for i, size in enumerate((5, 9, 7)):
+        left = x + 5 * i
+        f.box(left, y, 7, size, GREEN)
+        f.block(left + 1, y + size - 3, 5, 2, LEAF)
+    ledge(f, x - 1, y - 2, 19, BRICK)
+
+
+def tank(f, x, y):
+    for leg in (x + 3, x + 13):
+        f.box(leg, y, 3, 6, STEEL)
+    f.round(x, y + 4, 19, 8, ((239, 167, 96), (180, 95, 62), (123, 66, 55)))
+    for h in (5, 10):
+        f.block(x, y + h, 19, 1, NIGHT)
+    f.box(x - 1, y + 11, 21, 3, SLATE)
+    f.box(x + 4, y + 13, 11, 3, STEEL)
+
+
 def crown(f, look, base):
     w, c = f.width, f.width // 2
-    f.box(0, base, w, 4, SLATE)
-    f.block(1, base + 2, w - 2, 1, MIST)
-    y = base + 3
     if look == 1:
-        f.box(5, y, w - 10, 5, BRICK)
-        for x in range(6, w - 9, 7):
-            f.box(x, y + 4, 5, 4, (220, 122, 79))
-        f.box(w - 18, y + 4, 7, 9, NIGHT)
-        f.box(w - 19, y + 10, 9, 3, STEEL)
+        ledge(f, 0, base, w, BRICK)
+        tank(f, w - 26, base + 1)
+        for x in (4, 15):
+            f.box(x, base + 3, 7, 8, BRICK)
+            ledge(f, x - 1, base + 9, 9, NIGHT, STEEL)
     elif look == 2:
-        for i in range(4):
-            inset = 2 + i * 5
-            f.box(inset, y + i * 2, w - inset * 2, 4, TEAL)
-        f.box(c - 7, y + 3, 15, 8, CREAM)
-        f.box(c - 3, y + 5, 7, 4, NIGHT)
+        ledge(f, 1, base, w - 2, TEAL)
+        garden(f, 5, base + 4)
+        garden(f, w - 22, base + 4)
+        for x in (6, 24):
+            f.box(x, base + 3, 3, 11, MIST)
+        ledge(f, 2, base + 13, 30, TEAL)
     elif look == 3:
-        for x in (8, w - 19):
-            f.box(x, y, 11, 6, STEEL)
-            f.block(x + 2, y + 2, 7, 1, NIGHT)
-        f.box(c - 9, y, 18, 12, (177, 100, 58))
-        for x in range(c - 7, c + 8, 4):
-            f.block(x, y + 1, 1, 10, AMBER)
-        f.box(c - 11, y + 9, 22, 4, MIST)
+        for i in range(5):
+            inset = 4 + (c - 9) * i // 4
+            ledge(f, inset, base + 3 * i, w - 2 * inset, GOLD, AMBER)
+        for x in (c - 5, c, c + 5):
+            f.box(x - 1, base, 3, 17 if x == c else 12, CREAM)
     elif look == 4:
-        f.box(6, y, w - 12, 4, STEEL)
-        f.box(10, y + 3, w - 20, 4, NIGHT)
-        f.box(c - 8, y + 6, 16, 4, MIST)
-        f.box(c - 2, y + 9, 4, 5, AMBER)
+        ledge(f, 0, base, w, NIGHT, BLUE)
+        for i in range(6):
+            x = 5 + (w - 10) * i // 6
+            f.box(x, base + 2, (w - 10) // 6 + 2, 5 + i * 2, SLATE)
+            f.block(x + 1, base + 5 + i * 2, (w - 10) // 6, 1, BLUE)
     else:
-        for x in (4, w - 23):
-            f.box(x, y, 19, 9, NIGHT)
-            f.box(x + 3, y + 8, 13, 4, (191, 117, 122))
-            for k in (3, 7, 11, 15):
-                f.block(x + k, y + 2, 2, 4, AMBER)
-        f.box(c - 6, y, 12, 4, STEEL)
+        for x in (1, w - 21):
+            for i in range(4):
+                ledge(f, x + 2 * i, base + 3 * i, 20 - 4 * i, NIGHT, (218, 136, 158))
+            f.box(x + 8, base + 12, 4, 5, AMBER)
+        ledge(f, 23 if w < 70 else 41, base, w - (44 if w < 70 else 62), SLATE)
+        if w >= 70:
+            ledge(f, 20, base, 17, SLATE)
+
+
+def cut_edges(f, y, left, right, shade):
+    for x, depth in ((0, left), (f.width - right, right)):
+        f.block(x, y, depth, 15, SKY)
+    for x in (left, f.width - right - 2):
+        f.block(x, y, 2, 15, INK)
+        f.block(x + 1, y + 1, 1, 13, shade)
 
 
 def accents(f, look, count):
     w = f.width
+    narrow = w < 70
+    seam = 19 if narrow else 37
     for i in range(count):
         y = 28 + i * 15
         if look == 1:
-            f.box(2 if i % 2 else w - 22, y - 4, 20, 4, CREAM)
+            left = 0 if i % 2 else w - 22
+            ledge(f, left, y - 4, 22, NIGHT, MIST)
+            for x in range(left + 1, left + 21, 4):
+                f.block(x, y, 1, 3, INK)
+            f.block(left, y + 3, 22, 1, NIGHT)
+            f.box(seam, y - 4, 4, 15, BRICK)
         elif look == 2:
-            f.box(1, y - 4, w - 2, 4, TEAL)
-            for x in (2, w - 5):
-                f.block(x, y, 3, 11, CREAM)
+            depth = 3 if i < 2 else 4
+            cut_edges(f, y - 4, depth, depth, TEAL)
+            ledge(f, 0, y - 4, w, TEAL)
+            for x in (0, w - 18):
+                f.block(x, y, 18, 2, MIST)
+                f.block(x, y + 2, 18, 1, INK)
         elif look == 3:
-            for x in (2, w - 5):
-                f.block(x, y - 3, 3, 15, (173, 94, 55))
+            inset = min(4, i)
+            cut_edges(f, y - 4, inset, inset, GOLD)
+            for x in range(19 if narrow else 20, w - 10, 17):
+                f.box(x, y - 4, 4, 16, GOLD)
+                f.block(x + 1, y - 4, 1, 16, AMBER)
             if i % 3 == 0:
-                f.box(0, y - 4, w, 4, AMBER)
+                ledge(f, 0, y - 4, w, GOLD, AMBER)
         elif look == 4:
-            for x in (1, w - 5):
-                f.box(x, y - 4, 4, 16, MIST)
-            if i % 2:
-                f.box(0, y - 4, w, 3, NIGHT)
-        elif i % 2 == 0:
-            for x in (0, w - 22):
-                f.box(x, y - 4, 22, 4, SLATE)
-                f.block(x + 2, y - 2, 18, 1, MIST)
+            depth = 3 if i < 2 else 4
+            cut_edges(f, y - 4, depth if i % 2 else 0, 0 if i % 2 else depth, BLUE)
+            ledge(f, depth if i % 2 else 0, y - 4, w - depth, NIGHT, BLUE)
+            for x in range(19 if narrow else 20, w - 10, 17):
+                f.block(x, y, 4, 11, NIGHT)
+                f.block(x, y + 1, 1, 9, BLUE)
+        else:
+            f.block(seam, y - 4, 4, 15, SKY if i >= 2 else NIGHT)
+            for x in (seam - 1, seam + 4):
+                f.block(x, y - 4, 1, 15, INK)
+            if i % 3 == 0:
+                f.box(seam - 1, y - 4, 6, 12, SLATE)
+                f.block(seam, y, 4, 5, MIST)
+                ledge(f, seam - 4, y - 4, 12, SLATE)
+            for x in (1, w - 21):
+                ledge(f, x, y - 4, 20, SLATE, MIST)
 
 
 def finish(rows, look, floors):
@@ -77,8 +134,8 @@ def finish(rows, look, floors):
     width = len(rows[0]) // 4
     overlay = Front(width // 10, len(result) // 10)
     base = overlay.height - 17
-    crown(overlay, look, base)
     accents(overlay, look, floors - cut)
+    crown(overlay, look, base)
     for i, row in enumerate(overlay.rows):
         start = len(result) - (overlay.height - i) * 10
         if not any(row) and i >= 17:
@@ -86,7 +143,9 @@ def finish(rows, look, floors):
         for line in range(start, start + 10):
             data = bytearray(width * 4) if i < 17 else bytearray(result[line])
             for x, colour in enumerate(row):
-                if colour:
+                if colour is SKY:
+                    data[x*40:x*40+40] = bytes(40)
+                elif colour:
                     data[x*40:x*40+40] = (bytes(colour) + b"\xff") * 10
             result[line] = bytes(data)
     result[0] = bytes(width * 4)

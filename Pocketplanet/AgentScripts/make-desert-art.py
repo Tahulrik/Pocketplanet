@@ -111,9 +111,14 @@ def lodge(level):
         adobe(f, 4, 20, 72, 62)
         for x in (1, 61):
             adobe(f, x, 20, 18, 69)
-            wind_tower(f, x + 2, 82)
+        for x in (26, 40):
+            wind_tower(f, x, 82)
+        for x in (3, 62):
+            shade(f, x - 2, 85, 20)
         adobe(f, 26, 62, 28, 21)
-        shade(f, 24, 82, 32)
+        shade(f, 21, 82, 38)
+        for x in (1, 60):
+            shade(f, x, 55, 19)
     elif level == 2:
         adobe(f, 3, 20, 72, 42)
         adobe(f, 25, 20, 28, 61)
@@ -143,7 +148,7 @@ def lodge(level):
         f.door(door + 14, 3, TEAL)
     for x in (door - 6, w - door + 1):
         f.box(x, 12, 5, 7, AMBER)
-    shade(f, door - 4, 23 if grand else 35 if level == 2 else 44, w - 2 * door + 8)
+    shade(f, door - 4, 23 if grand else 40 if level == 2 else 44, w - 2 * door + 8)
     f.box(door - 2, 0, w - 2 * door + 4, 3, SAND)
     save(f, ["DesertLodge", "DesertHotel", "DesertGrandHotel"][level - 1])
 

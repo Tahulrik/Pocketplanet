@@ -31,8 +31,9 @@ namespace Buildings
 			sign.sprite = art;
 			var ground = facade.sprite.bounds;
 			const float billboardSpace = .21f;
-			float space = ground.size.x - billboardSpace;
-			float scale = Mathf.Min(1, space / (art.bounds.size.x * 1.1f));
+			const float roofDetail = .17f;
+			float space = ground.size.x - billboardSpace - roofDetail;
+			float scale = Mathf.Min(1, Mathf.Min(.36f / art.bounds.size.y, space / (art.bounds.size.x * 1.1f)));
 			sign.GetComponent<SignWobble>().Fit(scale);
 			float centre = Mathf.Max(ground.center.x, ground.min.x + billboardSpace + art.bounds.size.x * scale * .55f);
 			sign.transform.localPosition = new Vector3(centre, ground.min.y + RoofOf(facade.sprite.name));
