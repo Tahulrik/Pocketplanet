@@ -39,8 +39,9 @@ internal static class TipTexts
 			"Criminals have taken over a room, and the people who live or work in there join them. Give police within range a level 3 Dispatch room, then tap this building and pay 1 point to clear it out.",
 			"Crooks are recruiting behind this door. Your officers have the Radio room they need for a raid, so select the building and send them in. Excellent preparation!"),
 		TipKind.Guest => Answered("A famous face", "Attraction", handled,
-			"Special guests drop by for a few minutes, and each of them changes something in town. Tap them and pick Info to find out what. To invite more, turn a room of a bigger resort into a guest suite.",
-			"A celebrity is in town! Every one brings a talent, though a few cause trouble, and attractions make them stay longer. Since a suite is ready, you are a wonderful host."),
+			"Your guest suite has its first celebrity, who stays for a few minutes. Every one of them has a different effect on town, so tap them and pick Info. Attractions would keep them around longer.",
+			"A star has checked in at your resort! Most bring a talent and a few cause trouble, which Info tells you when you tap them. Your attractions give them a reason to stay longer. What a wonderful host!"),
+		TipKind.TimeTraveler => new Tip("Bigger on the inside", "Doctor Who sleeps in his own time machine, so he needs no hotel. During his visit, the next building to be destroyed stands again as if nothing had happened. Each attraction he sees adds one more."),
 		_ => Utilities(city.HasPlant(UtilityKind.Power), city.HasPlant(UtilityKind.Water))
 	};
 

@@ -16,9 +16,10 @@ Ulrik, 2027-01-02: small tutorial tips. The first time something happens the gam
 | Hero | Blockman or Blockwoman takes off for the first time | Them | The player has found out who it is |
 | Villain | Block Luthor is out in costume for the first time | Him | The city has a hero |
 | Hideout | The first criminal den or family hideout appears | Its building | A police station in range with Dispatch at level 3 |
-| Guest | The first special guest is outside | Them | A resort has a finished guest suite |
+| Guest | The first special guest from a resort is outside | Them | An attraction takes visitors |
+| TimeTraveler | Doctor Who is outside for the first time | Him | Never: there is nothing to prepare |
 
-The guest tip came last ("Final element i would want is when the first guest appears"). The three before it were added later that day, after Ulrik: "I could imagine first time blockman is on screen, or block luthor perhaps. Perhaps the new criminal dens". The hero tip never says who it is.
+The guest tip came last ("Final element i would want is when the first guest appears"). Doctor Who got his own one because he "is different from the resort guests". The three before them were added later that day, after Ulrik: "I could imagine first time blockman is on screen, or block luthor perhaps. Perhaps the new criminal dens". The hero tip never says who it is.
 
 ## How it works
 

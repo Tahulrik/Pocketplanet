@@ -26,7 +26,7 @@ internal sealed class TipAnswers
 		TipKind.Hero => subject is Citizen_Blockman { Identity: { Known: true } },
 		TipKind.Villain => HeroIdentity.Count > 0,
 		TipKind.Hideout => subject is Building den && Stands<Building_PublicService_PoliceStation>(station => station.CoversRaids(den)),
-		TipKind.Guest => Resort.ActiveResorts.Any(resort => resort.Suites.All.Any(suite => suite.IsReady)),
+		TipKind.Guest => AttractionBuilding.Active.Any(attraction => attraction.TakesVisitors),
 		_ => false
 	};
 
