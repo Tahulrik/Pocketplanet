@@ -106,7 +106,7 @@ namespace Buildings
 					Store("Pantry", "Spice racks", "Cold store");
 					break;
 				case Building_Normal_Service_Store shop:
-					FurnishShop(shop.Type);
+					FurnishShop(shop.Type, shop.RoomsEarned);
 					break;
 				case UtilityPlant plant:
 					if (plant.Service == UtilityKind.Power)

@@ -302,6 +302,7 @@ namespace PocketPlanet.PlayTests
 			Component person = null;
 			yield return Resident(found => person = found);
 			yield return Build("Factory", ArcOf(Home) + 3f);
+			yield return new WaitForSeconds(1.1f);
 			var saved = Saved();
 			Write(saved, "happinessPoints", 20);
 			Call(Mood(person), "Load", saved);

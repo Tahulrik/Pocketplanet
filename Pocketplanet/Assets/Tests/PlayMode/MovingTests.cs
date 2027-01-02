@@ -52,6 +52,7 @@ namespace PocketPlanet.PlayTests
 			Call(Home, "TakeDamage", 5f);
 			foreach (var room in Get<IEnumerable>(Home, "InteriorRooms"))
 				Call(room, "RaiseTo", 2);
+			yield return Until(() => Get<int>(Home, "Vacancies") == 0, 5, "Nobody took the place the better bedroom adds");
 			float health = Get<float>(Home, "Health");
 			var residents = Get<List<GameObject>>(Home, "Inhabitants").ToArray();
 			var old = PlotOf(Home).Value;

@@ -32,8 +32,10 @@ namespace PocketPlanet.PlayTests
 			found(patient);
 		}
 
+		static readonly string[] VehicleSirens = { "PoliceSiren", "AmbulanceSiren", "FireTruckSiren" };
+
 		static AudioSource Siren => GameObject.Find("AudioManager").GetComponents<AudioSource>()
-			.Single(source => source.clip && source.clip.name.EndsWith("Siren", StringComparison.Ordinal));
+			.Single(source => source.clip && VehicleSirens.Contains(source.clip.name));
 
 		[UnityTest]
 		public IEnumerator APoliceCarSoundsItsSirenOnlyDuringPursuit()
