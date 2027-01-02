@@ -34,8 +34,7 @@ internal static class BuildingIcons
 	{
 		if (prefab.TryGetComponent<Building>(out var building))
 			return Category(building) is { } icon ? Load(icon) : null;
-		return prefab.TryGetComponent<Bunker>(out _) ? Load("Bunker")
-			: prefab.TryGetComponent<Generator>(out _) ? Load("Power") : null;
+		return prefab.TryGetComponent<Generator>(out _) ? Load("Power") : null;
 	}
 
 	internal static string Category(Building building) => building switch
@@ -51,7 +50,9 @@ internal static class BuildingIcons
 		AttractionBuilding or Resort => "Attraction",
 		Office or Factory => "Office",
 		RobotHangar or BlockulaMansion => "Hero",
-		Airport or Harbor or SubwayStation => "Transport",
+		Airport => "Airport",
+		Harbor => "Harbor",
+		SubwayStation => "Subway",
 		BunkerEntrance => "Bunker",
 		_ => null
 	};
