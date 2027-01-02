@@ -10,7 +10,7 @@
 | --- | --- |
 | Starting Town | The old starting town in three layers: tool shop, six small homes, power, water. Points as in a new game |
 | Every Building | The town, more homes and one of every other building, also bunker, vault and generator |
-| Shops | The town, more homes, every shop and restaurant, and a factory for each kind of goods |
+| Shops | The town, more homes, every shop and restaurant, and a factory for each of them. For a car dealership, switch one to cars |
 | Emergency Services | The town, more homes, hospital, police, fire station and missile silo |
 | Travel | Homes, harbor, airport and subway on two continents, and a bridge |
 

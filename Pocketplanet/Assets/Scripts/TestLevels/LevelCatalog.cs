@@ -41,8 +41,9 @@ namespace TestLevels
 			StartingTown => Town,
 			// Not everything fits on the first land, and somebody has to work on the other one.
 			EveryBuilding => Town.Concat(Homes(6, City)).Concat(Homes(6, OtherLand)).Concat(Missing()),
-			Shops => Town.Concat(Homes(10, City)).Concat(Near(City, "Building_Normal_Store_Donut", "Building_Normal_Store_Barber",
-				"Building_Normal_Store_Electric", "Building_Special_ItalianRestaurant")).Concat(Factories()),
+			// The factories take the most room, and have to stand in range of the shops.
+			Shops => Town.Concat(Factories()).Concat(Near(City, "Building_Normal_Store_Donut", "Building_Normal_Store_Barber",
+				"Building_Normal_Store_Electric", "Building_Special_ItalianRestaurant")).Concat(Homes(10, City)),
 			EmergencyServices => Town.Concat(Homes(8, City)).Concat(Near(City, "Special_Building_Hospital_White", "Special_Building_Politi",
 				"Special_Building_BrandStation", "Special_Building_Missile_Silo")),
 			Travel => Town.Concat(Near(Sea, "Bridge")).Concat(Homes(4, City)).Concat(Near(City, "Harbor", "Airport", "SubwayStation"))
@@ -52,8 +53,8 @@ namespace TestLevels
 
 		static IEnumerable<LevelBuilding> Homes(int amount, float arc) => Enumerable.Repeat(new LevelBuilding(Home, arc), amount);
 
-		// Every kind of shop needs one that makes its goods.
-		static IEnumerable<LevelBuilding> Factories() => new[] { Goods.Food, Goods.Construction, Goods.Haircuts, Goods.Electronics, Goods.Cars }
+		// One for each shop of this level. For cars, one of them has to switch.
+		static IEnumerable<LevelBuilding> Factories() => new[] { Goods.Food, Goods.Construction, Goods.Haircuts, Goods.Electronics }
 			.Select(product => new LevelBuilding("Factory", City, product: product));
 
 		static IEnumerable<LevelBuilding> Near(float arc, params string[] prefabs) => prefabs.Select(prefab => new LevelBuilding(prefab, arc));
