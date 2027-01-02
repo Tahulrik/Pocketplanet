@@ -157,6 +157,24 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator SomebodyRestingBetweenShifts_DoesNotGoToAnEmergencyStation_UntilTheirShopIsGone()
+		{
+			NeedNoStaff();
+			yield return Until(() => People("Citizen_Civilian").Length > 0, 30, "Nobody moved in");
+			var person = People("Citizen_Civilian")[0];
+			yield return Build(FireStation, Middle(Here) - 2);
+			var station = Made;
+			yield return Build(Shop, Middle(There));
+			var shop = Made;
+			Set(person, "<LastWorkplace>k__BackingField", shop);
+			NeedStaff();
+			yield return new WaitForSeconds(20);
+			Assert.IsNull(WorkerAt(station));
+			UnityEngine.Object.Destroy(shop.gameObject);
+			yield return Until(() => WorkerAt(station) == person, 20, "Nobody came once the shop was gone");
+		}
+
+		[UnityTest]
 		public IEnumerator TheFirefighterHasTheWorkersFace_AndHandsOverAfterTheCall()
 		{
 			yield return Build(FireStation, Middle(Here) - 2);

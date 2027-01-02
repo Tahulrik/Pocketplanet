@@ -194,6 +194,8 @@ namespace PocketPlanet.PlayTests
 			yield return new WaitForSeconds(2);
 			SetRule(shop, "First");
 			SetEveryRule(station, "Automatic");
+			foreach (var person in People("Citizen_Civilian"))
+				Set(person, "<LastWorkplace>k__BackingField", null);
 			yield return Until(() => WorkerAt(shop) != null || WorkerAt(station) != null, 90);
 			Assert.IsNotNull(WorkerAt(shop));
 			Assert.IsNull(WorkerAt(station));

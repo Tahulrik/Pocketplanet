@@ -160,10 +160,14 @@ namespace Citizens.Jobs
 			CanServeEmergencies(person, post) && person.Wealth.SuitsHome(post.Place);
 
 		static bool CanTake(Citizen_Civilian person, JobPost post) =>
-			person.Wealth.Accepts(post.Place) && Reach.Connected(person, post.Place);
+			person.Wealth.Accepts(post.Place) && !IsLeftToPlayer(person, post) && Reach.Connected(person, post.Place);
+
+		// Moving somebody from their job to an emergency station, even between two shifts.
+		static bool IsLeftToPlayer(Citizen_Civilian person, JobPost post) =>
+			post.IsForEmergencies && post.Rule != SlotRule.First && person.Wealth.HasJobElsewhere(post.Place);
 
 		static bool WouldSuitHome(Citizen_Civilian person, JobPost post) =>
-			person.Wealth.IsBelowHome && person.Wealth.SuitsHome(post.Place) && Reach.Connected(person, post.Place);
+			person.Wealth.IsBelowHome && person.Wealth.SuitsHome(post.Place) && CanTake(person, post);
 
 		void BeginExtraShift(JobPost post)
 		{
@@ -183,7 +187,6 @@ namespace Citizens.Jobs
 		static bool MayLeave(JobPost post, Job worker) => !post.Place.IsVital && post.Rule != SlotRule.First && !post.IsKept(worker)
 			&& (!post.IsForEmergencies || worker.Person.Wealth.IsBelowHome);
 
-		// Moving somebody from their job to an emergency station is up to the player.
 		JobPost FindBetterPost(JobPost current, Citizen_Civilian person)
 		{
 			JobPost best = null;
@@ -191,7 +194,7 @@ namespace Citizens.Jobs
 			foreach (var post in posts)
 			{
 				int level = WorkLevel.Of(post.Place);
-				if (level <= bestLevel || post.IsForEmergencies || !post.IsOpen || !post.Place.Ready || post.Priority < current.Priority || !CanTake(person, post)
+				if (level <= bestLevel || !post.IsOpen || !post.Place.Ready || post.Priority < current.Priority || !CanTake(person, post)
 					|| WouldCloseForExtraHand(current, post))
 					continue;
 				best = post;

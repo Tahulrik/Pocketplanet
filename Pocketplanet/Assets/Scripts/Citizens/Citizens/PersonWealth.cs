@@ -17,6 +17,9 @@ namespace Citizens
 		bool HasJob => person.LastWorkplace is { } place && place != null && !place.IsAbandoned && place.Posts > 0
 			&& (person.Job != null || person.KeptAt != null || place.Staff is not { HasRoomForReturn: false });
 
+		/// <summary>Also while they rest between two shifts.</summary>
+		public bool HasJobElsewhere(Building place) => HasJob && person.LastWorkplace != place;
+
 		/// <summary>Nobody who has a job is sent to work below the level of their home, except to a plant without workers.</summary>
 		public int LeastWork => Mathf.Min(Level, HomeLevel);
 
