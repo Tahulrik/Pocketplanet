@@ -1,6 +1,6 @@
 # New games and test levels
 
-**A new game** has only the bank on the planet, nobody lives there, and the player has 30 points, which is what power (3), water (3) and eight small homes (3 each) cost. Each home brings one resident, and each plant needs one worker, so with fewer homes nobody is left for the bank and everyone works without a break. The bank holds at most 20 points, so the first daily award only counts once the player has spent more than 10.
+**A new game** has only the bank on the planet, nobody lives there, and the player has 30 points, which is what power (3), water (3) and eight small homes (3 each) cost. Each home brings one resident, and each plant needs one worker, so with fewer homes nobody is left for the bank and everyone works without a break. The bank holds at most 50 points, so the flat 20 of the first new day bonus still fit, and the rest counts once the player has spent some.
 
 `CityGround` in `Main.unity` keeps the land around the bank free of mountains. Don't move or resize it: the mountains of every saved city depend on it.
 

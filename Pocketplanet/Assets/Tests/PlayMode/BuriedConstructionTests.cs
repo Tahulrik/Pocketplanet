@@ -91,7 +91,7 @@ namespace PocketPlanet.PlayTests
 			Assert.AreEqual(before, Capacity);
 			Begin(vault, .99f);
 			yield return Until(() => Stands(vault), 20);
-			Assert.AreEqual(before + 10, Capacity);
+			Assert.AreEqual(before + 25, Capacity);
 		}
 
 		[UnityTest]

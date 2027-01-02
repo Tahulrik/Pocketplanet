@@ -75,18 +75,18 @@ namespace PocketPlanet.PlayTests
 		public IEnumerator ABiggerBank_HoldsMorePoints_AndPaysInterest()
 		{
 			yield return Build(Bank, Middle(Here) + 1.5f);
-			Assert.AreEqual(20, Get<int>(Treasury, "Capacity"));
+			Assert.AreEqual(50, Get<int>(Treasury, "Capacity"));
 			Assert.AreEqual(0, InterestOn(20, Made));
 			float small = Width(Made);
 			Raise(Made);
 			Assert.AreEqual("Bank2", Picture(Made));
 			Assert.Greater(Width(Made), small * 1.4f);
 			Assert.LessOrEqual(Width(Made), Get<float>(Made.GetComponent<PlanetFootprint>(), "width") + .001f);
-			Assert.AreEqual(30, Get<int>(Treasury, "Capacity"));
+			Assert.AreEqual(75, Get<int>(Treasury, "Capacity"));
 			Assert.AreEqual(2, InterestOn(29, Made));
 			Assert.AreEqual(3, InterestOn(90, Made));
 			Raise(Made);
-			Assert.AreEqual(40, Get<int>(Treasury, "Capacity"));
+			Assert.AreEqual(100, Get<int>(Treasury, "Capacity"));
 			Assert.AreEqual(4, InterestOn(29, Made));
 			Assert.AreEqual(5, InterestOn(90, Made));
 			Assert.AreEqual("Bank3", Picture(Made));

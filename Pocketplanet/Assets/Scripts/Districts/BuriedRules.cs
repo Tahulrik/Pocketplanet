@@ -2,7 +2,7 @@
 internal static class BuriedRules
 {
     internal static readonly int[] Beds = { 4, 8, 12 };
-    internal static readonly int[] VaultRoom = { Treasury.VaultRoom, 20, 30 };
+    internal static readonly int[] VaultRoom = { Treasury.VaultRoom, 50, 75 };
     internal static readonly float[] Fuel = { 90f, 180f, 300f };
     /// <summary>How far a generator reaches to each side.</summary>
     internal static readonly float[] GeneratorReach = { 6f, 8f, 10f };

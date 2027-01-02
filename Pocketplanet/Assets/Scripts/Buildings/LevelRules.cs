@@ -27,7 +27,7 @@ namespace Buildings
 		/// <summary>The share of its damage that a fire still does, by the best water plant.</summary>
 		internal static readonly float[] FireShare = { 1f, .75f, .5f };
 
-		internal static readonly int[] BankRoom = { Treasury.BankRoom, 30, 40 };
+		internal static readonly int[] BankRoom = { Treasury.BankRoom, 75, 100 };
 		/// <summary>Points a day for every ten saved.</summary>
 		internal static readonly int[] InterestPerTen = { 0, 1, 2 };
 		internal static readonly int[] MostInterest = { 0, 3, 5 };

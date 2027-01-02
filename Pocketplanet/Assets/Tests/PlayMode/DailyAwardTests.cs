@@ -151,7 +151,7 @@ namespace PocketPlanet.PlayTests
 			Earn(120);
 			Assert.That(Points, Is.EqualTo(2 * Get<int>(Income, "PerHour")).Within(1));
 			Earn(600);
-			Assert.AreEqual(20, Points);
+			Assert.AreEqual(50, Points);
 			Set(Game, "gamePoints", 0);
 			Call(Income, "Advance", 0f);
 			Assert.AreEqual(0, Points, "Nothing was kept back while the vaults were full");
