@@ -1,64 +1,45 @@
 using System.Collections.Generic;
-using Buildings;
-using Citizens;
 using UnityEngine;
 
-/// <summary>Brings Blockman and Blockwoman to a city that is happy enough. They are the greatest reward in the game.</summary>
-internal sealed class HeroArrival : MonoBehaviour
+/// <summary>Brings Blockman and Blockwoman, and keeps both roles filled from then on. They are the greatest reward in the game.</summary>
+internal sealed class HeroArrival : MonoBehaviour, IHappinessEvent
 {
+    const float CheckSeconds = 5f;
+
     /// <summary>Tests switch it off, so that nobody turns up in the middle of one.</summary>
     internal static bool IsOn { get; set; } = true;
 
-    float untilCheck = HeroRules.CheckSeconds;
-    bool earned;
-    CityMood mood;
-    WealthGrowth wealth;
+    float untilCheck = CheckSeconds;
 
-    // What the debug menu pretends is not an achievement.
-    bool IsPretending => GodMode.Enabled || GodMode.ProtectCity || mood.Fixed.HasValue || wealth.Fixed.HasValue;
+    public bool HasHappened { get; private set; }
 
-    bool IsHappy => !IsPretending && mood.IsKnown && mood.Average >= HeroRules.Happiness;
-
-    bool IsWatching => IsOn && !Saving.CitySaver.IsLoading && !CityInterior.IsOpen;
-
-    void Start()
+    public void Begin()
     {
-        mood = GetComponent<CityMood>();
-        wealth = GetComponent<WealthGrowth>();
+        HasHappened = true;
+        FillRoles();
     }
 
     void Update()
     {
-        if (!IsWatching)
+        if (!IsOn || !HasHappened || Saving.CitySaver.IsLoading || CityInterior.IsOpen)
             return;
-        // The average still holds a pretended happiness for a moment after it is released.
-        if (!earned && IsPretending)
-            untilCheck = HeroRules.CheckSeconds;
         untilCheck -= Time.deltaTime;
         if (untilCheck > 0f)
             return;
-        untilCheck += HeroRules.CheckSeconds;
-        Check();
+        untilCheck += CheckSeconds;
+        FillRoles();
     }
 
-    internal void Check()
-    {
-        earned |= IsHappy;
-        EnsureHeroes();
-    }
-
-    internal void Save(Saving.SavedValues to) => to.Set("earned", earned);
+    internal void Save(Saving.SavedValues to) => to.Set("earned", HasHappened);
 
     internal void Load(Saving.SavedValues from)
     {
-        earned = from.Flag("earned");
-        EnsureHeroes();
+        if (from.Flag("earned"))
+            Begin();
     }
 
-    void EnsureHeroes()
+    static void FillRoles()
     {
-        if (!earned)
-            return;
         var arrived = new List<HeroIdentity>();
         while (HeroIdentity.Choose() is { } hero)
             arrived.Add(hero);

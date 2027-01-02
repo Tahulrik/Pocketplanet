@@ -13,8 +13,7 @@ public static class HeroCheck
     public static string Arrive()
     {
         var arrival = Object.FindAnyObjectByType(Game.GetType("HeroArrival"));
-        arrival.GetType().GetField("earned", Any).SetValue(arrival, true);
-        arrival.GetType().GetMethod("Check", Any).Invoke(arrival, null);
+        arrival.GetType().GetMethod("Begin", Any).Invoke(arrival, null);
         return State();
     }
 

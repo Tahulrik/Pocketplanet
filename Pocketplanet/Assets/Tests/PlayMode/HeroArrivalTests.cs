@@ -11,7 +11,7 @@ namespace PocketPlanet.PlayTests
 {
 	public class HeroArrivalTests : TownTest
 	{
-		static float Threshold => Get<float>(GameType("HeroRules"), "Happiness");
+		static float Threshold => Get<float>(GameType("HappinessEvents"), "Threshold");
 		static int Heroes => Object.FindObjectsByType(GameType("HeroIdentity")).Length;
 		Component Arrival => Game.GetComponent(GameType("HeroArrival"));
 		object Mood => Get<object>(Game, "Mood");
@@ -19,7 +19,7 @@ namespace PocketPlanet.PlayTests
 		void CheckAt(float happiness)
 		{
 			Set(Mood, "average", happiness);
-			Call(Arrival, "Check");
+			Call(Game.GetComponent(GameType("HappinessEvents")), "Check");
 		}
 
 		IEnumerator OneManAndOneWoman()
