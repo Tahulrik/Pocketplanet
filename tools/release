@@ -2,8 +2,9 @@
 # Numbers a version, merges it into master and tags it there. This is how a version is made:
 #
 #   tools/release start major|minor|patch   a checkout of origin/Development with the next version in the game's files
-#                                           (.superpowers/sdd/release). The first version takes no word: it is the number
-#                                           Development already carries. It also opens a section in CHANGELOG.md
+#                                           (.superpowers/sdd/release). The first version counts on from the number
+#                                           Development carries, or takes that number without a word. It also opens
+#                                           a section in CHANGELOG.md
 #   tools/release changes                   what changed since the last version, to write that section from; commit it there
 #   .superpowers/sdd/release/tools/build    builds that checkout, once the section is written
 #   tools/release finish                    merges the built commit into master, tags the merge v1.2.3, pushes both, and
@@ -65,9 +66,8 @@ choose_version() {
   local last
   last="$(latest_tag)"
   if [ -z "$last" ]; then
-    [ -z "$1" ] || fail "There is no version yet: run tools/release start without a word."
-    version_at "$main" origin/Development
-    return
+    last="$(version_at "$main" origin/Development)"
+    [ -n "$1" ] || { echo "$last"; return; }
   fi
   case "$1" in major|minor|patch) next_version "$1" "$last" ;; *) fail "The last version is $last. Usage: tools/release start major|minor|patch" ;; esac
 }
