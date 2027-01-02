@@ -95,6 +95,8 @@ namespace PocketPlanet.PlayTests
             yield return LoadCity();
             var monster = Summon("BlockZilla", "Blockzilla", "BlockZillaBehaviour", Vector2.up);
             yield return new WaitForSeconds(RisingSeconds + .2f);
+            // Otherwise an attack of his own on a nearby house replaces the one that is looked at.
+            ((Behaviour)monster).enabled = false;
             var body = monster.GetComponentInChildren<Animator>();
             var attacks = Activator.CreateInstance(Type.GetType("BlockzillaAttacks, Assembly-CSharp"), new object[] { body });
             var unseen = new[] { "Blockzilla_Attack", "Blockzilla_Slam", "Blockzilla_TailSweep", "Blockzilla_Fireballs" }.ToList();
