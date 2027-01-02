@@ -52,7 +52,10 @@ internal sealed class HeroArrival : MonoBehaviour, IHappinessEvent
         while (HeroIdentity.Choose() is { } hero)
             arrived.Add(hero);
         if (arrived.Count > 0 && !Saving.CitySaver.IsLoading)
+        {
+            EventJingles.Play(Jingle.Hero);
             ArrivalNotice.Show(null, arrived.Count == 1 ? arrived[0].Title + " is among us" : "Two heroes are among us",
                 "Watch who changes during a disaster");
+        }
     }
 }

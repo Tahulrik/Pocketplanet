@@ -80,6 +80,7 @@ internal sealed class OrbitalHazards
         bool aimAtSatellite = kind == OrbitalEvent.SpaceDebris && satellites.Count > 0;
         var target = aimAtSatellite ? SatelliteCrossing() : StationSite();
         strike = new OrbitalStrike(frame, fleet, kind, target, aimAtSatellite);
+        EventJingles.Play(kind == OrbitalEvent.SolarFlare ? Jingle.Flare : Jingle.Debris);
         untilCheck = CheckSeconds;
         Status = kind == OrbitalEvent.SolarFlare ? "Solar flare" : "Space debris";
         return aimAtSatellite ? "Crossing a satellite’s path" : "Heading for a space station";

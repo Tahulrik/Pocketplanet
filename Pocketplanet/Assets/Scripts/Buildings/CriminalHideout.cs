@@ -35,6 +35,7 @@ namespace Buildings
 			if (chosen == null)
 				return null;
 			var site = Establish(chosen, Random.Range(0, chosen.InteriorRooms.Count));
+			EventJingles.Play(family ? Jingle.FamilyHideout : Jingle.CriminalDen);
 			ArrivalNotice.Show(chosen, site.Name, "Tap to locate. Police need a Radio room.");
 			return site.Name;
 		}
@@ -105,6 +106,7 @@ namespace Buildings
 		void Disband()
 		{
 			Place.Hideout = null;
+			EventJingles.Play(Jingle.HideoutCleared);
 			Place.RefreshActions();
 		}
 	}

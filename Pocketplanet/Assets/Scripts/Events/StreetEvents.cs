@@ -39,6 +39,7 @@ internal static class StreetEvents
         if (selected == null)
             return null;
         selected.Wolf = new Werewolf(selected);
+        EventJingles.Play(Jingle.Werewolf);
         ArrivalNotice.Show(null, "A werewolf lives here", "Watch the streets after sunset");
         return selected;
     }
@@ -56,7 +57,10 @@ internal static class StreetEvents
                 break;
         }
         if (first != null)
+        {
+            EventJingles.Play(severe ? Jingle.Outbreak : Jingle.Zombie);
             ArrivalNotice.Show(first, severe ? "Severe zombie outbreak" : "Zombie outbreak", "Stop the spread and get them to a hospital");
+        }
         return added;
     }
 }

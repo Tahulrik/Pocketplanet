@@ -27,6 +27,7 @@ internal static class CrimeEvents
 		return () =>
 		{
 			Citizen_Criminal_Mafia.SpawnAt(hideout);
+			EventJingles.Play(Jingle.Extortion);
 			return "Mafia arrived";
 		};
 	}
@@ -40,6 +41,7 @@ internal static class CrimeEvents
 		return () =>
 		{
 			homes[Random.Range(0, homes.Length)].SpawnRobber();
+			EventJingles.Play(Jingle.Robber);
 			return "Robber arrived";
 		};
 	}
@@ -58,6 +60,7 @@ internal static class CrimeEvents
 				var robber = home.SpawnRobber();
 				robber.CurrentState = ActionState.RobStore;
 				robber.CurrentAction = new RobStoreAction(robber, shop);
+				EventJingles.Play(Jingle.Robber);
 				return "Robber arrived";
 			};
 		}

@@ -173,6 +173,7 @@ namespace Buildings
 			SettleRooms();
 			ConditionChanged?.Invoke(this);
 			ArrivalNotice.Show(this, "Time was turned back", "A destroyed building stands again. Tap to see it");
+			EventJingles.Play(Jingle.Traveler);
 			return true;
 		}
 
@@ -384,6 +385,7 @@ namespace Buildings
 
 			CurrentFireHealth = MaxFireHealth;
 			IsOnFire = true;
+			EventJingles.Play(Jingle.Fire);
 			WorldObjects.BuildingsOnFire.Add(gameObject);
 			burning = OnFire();
 			StartCoroutine(burning);

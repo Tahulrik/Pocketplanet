@@ -180,6 +180,7 @@ namespace Buildings
             Military.Blast.At(Centre, hull > 0 ? .12f : .45f, 4001);
             if (hull > 0)
                 return;
+            EventJingles.Play(Jingle.Foiled);
             ArrivalNotice.Show(null, "UFO driven off", "The city is safe from this ship");
             Vanish();
         }

@@ -69,7 +69,11 @@ internal sealed class RainbowSky : MonoBehaviour
 		Show(new RainbowPath(arc, 0, Within(radius), Within(lifetime)), _ => 1f);
 	}
 
-	void Show(RainbowPath path, System.Func<Vector2, float> light) => rainbow = Rainbow.Show(clouds.transform, frame, path, light);
+	void Show(RainbowPath path, System.Func<Vector2, float> light)
+	{
+		rainbow = Rainbow.Show(clouds.transform, frame, path, light);
+		EventJingles.Play(Jingle.Rainbow);
+	}
 
 	float LightAt(Vector2 place) => Rainbow.LightAtHour(daylight.HourAt(place));
 

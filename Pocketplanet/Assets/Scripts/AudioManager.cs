@@ -17,6 +17,7 @@ public sealed class AudioManager : MonoBehaviour
     readonly List<MeteorImpact> incoming = new();
     PlanetSound[] sounds;
     CitizenVoices voices;
+    EventJingles jingles;
     CameraController zoom;
     Camera view;
     float legacySurface;
@@ -40,6 +41,7 @@ public sealed class AudioManager : MonoBehaviour
         zoom = FindAnyObjectByType<CameraController>();
         view = Camera.main;
         City = new CityAudio(gameObject, view);
+        jingles = new EventJingles(gameObject);
     }
 
     void OnEnable()
@@ -72,6 +74,7 @@ public sealed class AudioManager : MonoBehaviour
         monsters.Clear();
         panic.Reset();
         voices.Stop();
+        jingles.Stop();
         interiors.Stop();
         foreach (var sound in sounds)
             sound.Stop();
@@ -116,7 +119,8 @@ public sealed class AudioManager : MonoBehaviour
 
     void MixMusic(float depth, bool speaking, float dt)
     {
-        float target = Time.unscaledTime < duckUntil ? .25f : speaking ? .68f : 1;
+        bool notifying = jingles.Mix(effectsVolume);
+        float target = Time.unscaledTime < duckUntil ? .25f : notifying ? .4f : speaking ? .68f : 1;
         duck = Mathf.MoveTowards(duck, target, dt * (target < duck ? 3 : 1.4f));
         float score = musicVolume * duck * Mathf.Lerp(CityInterior.IsOpen ? .58f : .85f, .4f, depth);
         Sound(Cue.Orbit).Fade(score * (1 - attack) * (1 - surface), .6f);
@@ -125,6 +129,8 @@ public sealed class AudioManager : MonoBehaviour
     }
 
     PlanetSound Sound(Cue cue) => sounds[(int)cue];
+
+    internal void Notify(Jingle cue) => jingles.Enqueue(cue, effectsVolume);
 
     internal void ConstructionAt(Vector3 position)
     {
@@ -137,6 +143,7 @@ public sealed class AudioManager : MonoBehaviour
         if (!monsters.Contains(monster))
             monsters.Add(monster);
         Warn();
+        Notify(Jingle.Monster);
         At(Cue.Roar, monster.transform.position, .25f, 3);
     }
 

@@ -125,7 +125,10 @@ public class EventHandler : MonoBehaviour {
 	public static void TriggerBlockman(EventCategory type, Vector2 position, GameObject prefab, bool fromPlayer)
 	{
 		if (type == EventCategory.BlockMan && (!fromPlayer || GodMode.Enabled) && HeroIdentity.Choose() is { } hero)
+		{
+			EventJingles.Play(Jingle.Hero);
 			ArrivalNotice.Show(null, hero.Title + " is among us", "Watch who changes during a disaster");
+		}
 	}
 
 	internal static Citizen_Blockman FlyOut(GameObject prefab, Vector2 position, Citizen.Gender gender)

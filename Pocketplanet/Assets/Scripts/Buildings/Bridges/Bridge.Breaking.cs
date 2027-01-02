@@ -25,6 +25,7 @@ namespace Buildings
 			Break();
 			AudioManager.Active?.At(Cue.Stomp, transform.position, .37f, pitch: .7f);
 			ArrivalNotice.Show(this, "A bridge broke", "Nobody can cross until it is repaired. Tap to see it");
+			EventJingles.Play(Jingle.Abandonment);
 			RefreshActions();
 			RefreshCondition();
 		}
