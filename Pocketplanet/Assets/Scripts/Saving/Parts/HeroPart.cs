@@ -1,6 +1,6 @@
 namespace Saving
 {
-	/// <summary>How far the city is on its way to Blockman. One that has earned him gets him back.</summary>
+	/// <summary>Whether the city has earned Blockman and Blockwoman. Once it has, it keeps them.</summary>
 	internal sealed class HeroPart : ISavedPart
 	{
 		readonly HeroArrival arrival;

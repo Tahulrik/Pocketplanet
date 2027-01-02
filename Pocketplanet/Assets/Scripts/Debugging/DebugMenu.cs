@@ -86,8 +86,8 @@ public sealed class DebugMenu : MonoBehaviour
 
 	void SkipDay()
 	{
-		if (FindAnyObjectByType<BankEventHandler>() is { } bank && bank.SkipDay())
-			GetComponent<HeroArrival>().BeginDay();
+		if (FindAnyObjectByType<BankEventHandler>() is { } bank)
+			bank.SkipDay();
 	}
 
 	void StackRows()
