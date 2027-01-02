@@ -104,6 +104,23 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator TheRayOnlyWrecksADeployedTankAndReleasesItsDriver()
+		{
+			yield return BuildBase(Middle(Here), "Garage");
+			var tank = Machine("Tank");
+			Call(tank, "DisableByRay");
+			Assert.IsFalse(Get<bool>(Get<object>(tank, "crash"), "IsLost"));
+			Summon(Middle(Here) + 4);
+			yield return Until(() => Get<bool>(tank, "Exposed"), 15);
+			var driver = Get<Component>(tank, "Driver");
+			Call(tank, "DisableByRay");
+			Assert.IsFalse(Get<bool>(tank, "Exposed"));
+			yield return Until(() => !Get<bool>(tank, "IsOut"), 5);
+			Assert.IsTrue(Get<bool>(Get<object>(tank, "crash"), "IsLost"));
+			Assert.IsFalse(Get<bool>(Get<object>(driver, "Travel"), "Riding"));
+		}
+
+		[UnityTest]
 		public IEnumerator AJetCanRepelARaiderWithoutAMonster()
 		{
 			yield return BuildBase(Middle(Here), "Helipad");

@@ -82,7 +82,15 @@ namespace PocketPlanet.PlayTests
 		{
 			Component monster = null;
 			yield return StartFight(found => monster = found);
-			yield return Until(() => Health(monster) < 100f, 10);
+			var clash = GameType("Clash");
+			object Outcome(string name) => Enum.Parse(GameType("Outcome"), name);
+			float before = Health(monster);
+			Call(clash, "Contact", monster, Robot, false, Outcome("Block"));
+			Assert.AreEqual(before, Health(monster));
+			Call(clash, "Contact", monster, Robot, false, Outcome("Hit"));
+			Assert.AreEqual(before - 20f, Health(monster), .001f);
+			Call(clash, "Contact", monster, Robot, false, Outcome("Counter"));
+			Assert.AreEqual(144f, HealthOf(Made), .001f);
 			Assert.Less(ArcRange.Distance(ArcOf(Robot), ArcOf(monster), Frame.Circumference), 2f);
 			Object.Destroy(monster.gameObject);
 			yield return Until(() => Robot == null, 30);

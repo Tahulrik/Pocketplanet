@@ -11,12 +11,14 @@ namespace Military
 		const float TrailSeconds = .25f;
 
 		readonly BlockZillaBehaviour monster;
+		readonly GiantRobot robot;
 		RobotBlow blow;
 		float age;
 		bool hasLanded;
 
-		internal RobotDuel(BlockZillaBehaviour monster)
+		internal RobotDuel(BlockZillaBehaviour monster, GiantRobot robot)
 		{
+			this.robot = robot;
 			this.monster = monster;
 			Prepare();
 		}
@@ -54,21 +56,8 @@ namespace Military
 		void Land()
 		{
 			hasLanded = true;
-			ArmyRules.Hurt(monster, RobotRules.Blow);
-			var place = Chest;
-			if (blow.Weapon == RobotWeapon.Shield)
-				ComicPunch.Show(place, monster.transform.up);
-			else
-				Blast.At(place, .28f, GiantRobot.InFront + 1);
-			AudioManager.Active?.At(SoundOf(blow.Weapon), place, .36f);
+			Clash.AgainstMonster(monster, robot, monsterAttacks: false);
 		}
-
-		static Cue SoundOf(RobotWeapon weapon) => weapon switch
-		{
-			RobotWeapon.Blade => Cue.Swipe,
-			RobotWeapon.Shield => Cue.Strike,
-			_ => Cue.Impact
-		};
 
 		// The side of the monster that faces it.
 		Vector3 Chest => monster.transform.position + monster.transform.up * ChestHeight - monster.transform.right * .3f;

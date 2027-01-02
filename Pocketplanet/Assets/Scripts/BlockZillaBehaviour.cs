@@ -149,8 +149,8 @@ public class BlockZillaBehaviour : Damageable {
 	IEnumerator Hit(IMonsterRival rival)
 	{
 		yield return new WaitForSeconds(BlockzillaRules.SecondsUntilHit);
-		if (!isDead && rivals.Includes(rival))
-			rival.TakeHit(Random.Range(BlockzillaRules.WeakestHit, BlockzillaRules.HardestHit));
+		if (IsThreat && rivals.Includes(rival))
+			Clash.AgainstMonster(this, rival, monsterAttacks: true);
 	}
 
 	void Hunt(Building house)

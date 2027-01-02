@@ -30,7 +30,7 @@ internal sealed class BlockmanPunches : MonoBehaviour
         float current = Side();
         if (current * side < 0)
         {
-            AudioManager.Active?.At(Cue.Strike, body.position, Gain, Cooldown, skip: WindUp);
+            AudioManager.Active?.At(Cue.Swipe, body.position, Gain * .45f, Cooldown, skip: WindUp);
             Landed?.Invoke(body.position);
         }
         if (current != 0)

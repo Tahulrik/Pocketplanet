@@ -13,6 +13,14 @@ internal sealed class HeroArrival : MonoBehaviour, IHappinessEvent
 
     public bool HasHappened { get; private set; }
 
+    public bool TryBegin()
+    {
+        if (HasHappened)
+            return false;
+        Begin();
+        return true;
+    }
+
     public void Begin()
     {
         HasHappened = true;

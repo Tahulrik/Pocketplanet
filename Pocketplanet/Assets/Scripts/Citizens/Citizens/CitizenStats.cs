@@ -25,6 +25,13 @@ namespace Citizens
 		public Status CurrentStatus = Status.Alive;
 
 		float fainted;
+		internal float FaintedSeconds => fainted;
+
+		internal void ResumeFaint(float elapsed)
+		{
+			Sedate();
+			fainted = Mathf.Clamp(elapsed, 0, FaintDuration);
+		}
 
 		void Update()
 		{

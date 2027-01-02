@@ -287,6 +287,16 @@ def zombie(c):
     c.rect(8, 15, 15, 17, INK)
     c.rect(12, 15, 13, 16, WHITE)
 
+def villain(c):
+    c.rect(3, 5, 20, 20, (70, 45, 99))
+    c.rect(4, 3, 19, 9, (121, 71, 179))
+    c.rect(10, 2, 13, 8, LIME)
+    c.rect(2, 9, 21, 15, INK)
+    for x in (4, 14):
+        c.rect(x, 11, x+5, 13, LIME)
+    for x in range(7, 18, 3):
+        c.rect(x, 17, x+1, 19, STEEL)
+
 def wolf(c):
     c.polygon([(3,3),(10,7),(14,7),(21,3),(19,15),(12,21),(5,15)], SLATE)
     c.rect(7, 10, 9, 12, GOLD)
@@ -300,7 +310,7 @@ BUILDINGS = {
 }
 
 ICONS = {
-    "House": house, "Alien": alien, "Raider": raider, "Wolf": wolf, "Zombie": zombie, "TimeMachine": clock,
+    "Villain": villain, "House": house, "Alien": alien, "Raider": raider, "Wolf": wolf, "Zombie": zombie, "TimeMachine": clock,
     "Rainbow": rainbow, "Storm": storm, "Birds": birds, "Fireworks": fireworks, "Guest": guest,
     "BiggerHome": bigger_home, "Look": look, "Flare": flare, "Debris": debris, "Flame": flame
 }

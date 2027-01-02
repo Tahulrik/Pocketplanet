@@ -1,8 +1,8 @@
-# Blockman and Blockwoman
+# Blockman, Blockwoman and Block Luthor
 
 Each hero is an existing resident. The city can have one man who becomes Blockman and one woman who becomes Blockwoman. The **Blockman** card in God mode's Events drawer chooses a resident for an available role. Dropping it with no eligible resident costs nothing.
 
-- **Earn the heroes** by reaching an average happiness of 80. Nothing else is needed. Reaching it chooses one of the possible events at random, and the heroes are the only one so far. Both roles are earned at once, and stay earned when happiness falls again.
+- A city entering the high happiness range (80 or more) draws either the two hero roles or a giant robot hangar. A city entering the low range (−80 or less) draws either Block Luthor’s lair or Blockzilla. Both choices have equal odds. If one is unavailable, the other gets a turn. Leaving and re-entering the range allows another draw. The last range is saved.
 - **Residents keep their roles** across saves, including roles granted with the card. The city fills earned vacancies when an eligible resident is available. The card earns nothing.
 - **Cheats don't count.** Happiness earns nothing during God mode, Protect city, fixed happiness or fixed wealth.
 
@@ -12,4 +12,14 @@ A fire, incoming meteor, Blockzilla, hostile UFO or active zombie can call a her
 
 Follow a civilian through the change to see both names on both forms. Tapping the flying hero alone keeps the secret. Saves retain the discovery. The name editor changes only the civilian name.
 
-The threshold is in `Assets/Scripts/Hero/HappinessEvents.cs`, which checks the city and chooses the event. Another event is a component that implements `IHappinessEvent`, added in `GameHandler`, and it has to save that it happened. One event is chosen for each city; whether a city can earn another one is not decided. `HeroArrival` brings the heroes and `HeroPart` saves that the heroes are earned. The resident record stores the role and discovery.
+## Block Luthor
+
+One civilian takes the villain role when a lair stands in town. It can also be summoned from the God mode event menu. The lair stays until destroyed. It cannot be moved or demolished. Its owner follows the same eligibility, privacy and two-second change rules as a hero. The villain takes on one active hero, leaving any other hero free. With no hero out, he can shoot down deployed jets, wreck deployed tanks or stun officers on foot who are chasing criminals. Protect city suspends his attacks.
+
+## Duels
+
+The hero and Block Luthor each block the opening attack. They then take turns until one scores three hits. The colored squares show their scores. A blue guard absorbs the attack. Gold sparks indicate a hit and red sparks show a counter. Half of ordinary exchanges are blocked. Even opponents split the remaining outcomes equally. A hero scores on 32% of exchanges with Blockzilla, who scores on 18%. Blockzilla and the robot are evenly matched. A successful blow in a monster fight costs a fifth of the target’s full health.
+
+On defeat the costume disappears. The original resident faints on reachable land and the medical service can take them to hospital. The resident survives and permanently retires from secret roles. Earned hero slots and an intact lair can choose other residents. The resident record saves retirement and outstanding care.
+
+`Hero/HappinessEvents.cs` handles threshold crossings. `Hero/SecretIdentity.cs` and `Hero/HeroDuty.cs` handle transformations. `Hero/Clash.cs` resolves attacks. Run `AgentScripts/make-villain-art.py` for Block Luthor and the lair, and `AgentScripts/make-building-icons.py` for the event button.

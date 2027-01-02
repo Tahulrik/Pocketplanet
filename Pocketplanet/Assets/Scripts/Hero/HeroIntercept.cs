@@ -53,7 +53,7 @@ internal sealed class HeroIntercept
         return true;
     }
 
-    static bool FlyTo(Transform hero, Vector3 point)
+    internal static bool FlyTo(Transform hero, Vector3 point)
     {
         var frame = Reach.Frame;
         var here = frame.ToCoord(hero.position);

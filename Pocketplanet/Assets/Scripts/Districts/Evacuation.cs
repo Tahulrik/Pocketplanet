@@ -119,7 +119,7 @@ internal sealed class Evacuation
     static bool MayTakeShelter(CitizenBehaviour civilian) =>
         civilian != null && civilian.stats != null && civilian.isActiveAndEnabled &&
         civilian.stats.CurrentStatus is (Status.Alive or Status.Injured) &&
-        (civilian.stats.CurrentStatus == Status.Injured || !civilian.TryGetComponent<HeroIdentity>(out _) || !Disaster.Active) &&
+        (civilian.stats.CurrentStatus == Status.Injured || !civilian.TryGetComponent<SecretIdentity>(out var identity) || !identity.Called) &&
         civilian.CurrentAction is not WorkVisit { StaysOnDuty: true } &&
         !(civilian.inBuilding && civilian is Citizen_Guest { Home: AlienShip } && civilian.CurrentAction is HomeStay) &&
         civilian.CurrentAction is (null or BuildingVisit or FreeTime or TalkAction) &&

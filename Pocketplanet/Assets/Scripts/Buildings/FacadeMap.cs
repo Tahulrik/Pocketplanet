@@ -206,6 +206,7 @@ namespace Buildings
                 ["Circus"] = new FacadeMap(null, 520, 30, 280).Row(80, 100, 300, 900, 1100),
                 ["AlienShip"] = new FacadeMap(null, 510, 30, 180, 60).WithLeaves(0),
                 ["Raider"] = new FacadeMap(null, 510, 30, 180, 60).WithLeaves(0),
+                ["VillainLair"] = new FacadeMap(null, 410, 30).Row(90, 150, 690).Row(290, 240, 600),
                 ["BlockulaMansion"] = new FacadeMap(null, 410, 30).Row(90, 150, 690).Row(270, 150, 690),
                 ["Zoo"] = new FacadeMap(null, 850, 30).Row(120, 680, 1040),
                 ["ThemePark"] = ThemePark(0), ["ThemePark2"] = ThemePark(0), ["ThemePark3"] = ThemePark(0),

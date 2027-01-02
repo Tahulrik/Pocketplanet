@@ -4,7 +4,7 @@ using Citizens;
 internal static class HeroHideout
 {
     internal static bool Usable(Building place) => place != null && place.Ready && !place.IsOnFire
-        && place is not (Bridge or AlienShip) && !place.IsUnderWork && !Reach.Land.IsSea(Reach.ArcOf(place));
+        && place is not (Bridge or AlienShip or VillainLair) && !place.IsUnderWork && !Reach.Land.IsSea(Reach.ArcOf(place));
 
     internal static bool Private(Building place, CitizenBehaviour person) =>
         place.Occupants.Count == 0 && !HeroIdentity.ClaimedByAnother(place, person);

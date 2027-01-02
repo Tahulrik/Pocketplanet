@@ -50,15 +50,22 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator HappinessAloneBringsBothHeroes_AndOnlyOnce()
+		public IEnumerator HappinessAwardsOneAvailableEventPerCrossing()
 		{
 			yield return OneManAndOneWoman();
 			CheckAt(Threshold - 1f);
 			Assert.AreEqual(0, Heroes);
 			CheckAt(Threshold);
-			Assert.AreEqual(2, Heroes);
+			bool heroesFirst = Heroes == 2;
+			bool RobotPresent() => Object.FindAnyObjectByType(GameType("Buildings.RobotHangar")) != null;
+			Assert.AreNotEqual(heroesFirst, RobotPresent());
+			CheckAt(Threshold);
+			Assert.AreEqual(heroesFirst, Heroes == 2);
+			Assert.AreNotEqual(heroesFirst, RobotPresent());
+			CheckAt(0f);
 			CheckAt(Threshold);
 			Assert.AreEqual(2, Heroes);
+			Assert.IsTrue(RobotPresent());
 		}
 
 		[UnityTest]
@@ -79,7 +86,7 @@ namespace PocketPlanet.PlayTests
 		public IEnumerator ACityThatEarnedThem_GetsThemBack_HoweverUnhappyItIs()
 		{
 			yield return OneManAndOneWoman();
-			CheckAt(Threshold);
+			Call(Arrival, "Begin");
 			var saved = Make("Saving.SavedValues");
 			Call(Arrival, "Save", saved);
 			foreach (Component hero in Object.FindObjectsByType(GameType("HeroIdentity")))

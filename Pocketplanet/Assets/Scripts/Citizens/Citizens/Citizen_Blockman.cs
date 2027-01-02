@@ -14,15 +14,17 @@ public class Citizen_Blockman : CitizenBehaviour, IMonsterRival {
 	bool moveIdle = false;
 	bool fighting = false;
 	bool endingfight = false;
+	bool distracted;
+	internal bool CanDuel => isActiveAndEnabled && knockout != null && !knockout.IsOut && stats.Health > 0;
 
 	public float currentOrbitDistance = 0;
 	public float AttackCooldown = 2;
-	public float AttackDamage = 60f;
+	bool impactPending;
 	float takeoff;
 
 	public BlockZillaBehaviour currentTarget;
 	internal HeroIdentity Identity { get; set; }
-	internal bool CanRetire => !fighting && !endingfight && knockout != null && !knockout.IsOut;
+	internal bool CanRetire => !VillainFlight.Engages(this) && !fighting && !endingfight && knockout != null && !knockout.IsOut;
 	BlockmanPunches punches;
 	BlockmanDepth depth;
 	BlockmanAttacks attacks;
@@ -97,10 +99,21 @@ public class Citizen_Blockman : CitizenBehaviour, IMonsterRival {
 			return;
 		if (stats.Health <= 0)
 		{
-			GoDown ();
+			LoseDuel();
 			return;
 		}
 
+		if (VillainFlight.Engages(this))
+		{
+			if (!distracted)
+				BreakAway();
+			return;
+		}
+		if (distracted)
+		{
+			distracted = false;
+			CheckForBlockzilla();
+		}
 		if (fighting) {
 			return;
 		}
@@ -195,7 +208,7 @@ public class Citizen_Blockman : CitizenBehaviour, IMonsterRival {
 
 	void CheckForBlockzilla()
 	{
-		if (fighting || (currentTarget != null && currentTarget.IsThreat))
+		if (distracted || fighting || (currentTarget != null && currentTarget.IsThreat))
 			return;
 
 		currentTarget = FindClosestBlockzilla(FindObjectsByType<BlockZillaBehaviour>(), currentTarget);
@@ -218,23 +231,23 @@ public class Citizen_Blockman : CitizenBehaviour, IMonsterRival {
 	{
 		anim.SetBool ("ExecutingAction", true);
 		while (fighting && !endingfight) {
-			DealDamage ();
-			if (!endingfight)
-				attacks.Strike ();
-			yield return new WaitForSeconds (AttackCooldown + RestBetweenBlows);
+			impactPending = true;
+			attacks.Strike();
+			yield return new WaitForSeconds(AttackCooldown);
+			ResolvePunch();
+			yield return new WaitForSeconds(RestBetweenBlows);
 		}
 	}
 
-
-
-	public void DealDamage()
+	void ResolvePunch()
 	{
-		if (currentTarget)
-			currentTarget.TakeDamage (AttackDamage);
-
-		if (!currentTarget || currentTarget.Health <= 0)
+		if (impactPending && currentTarget != null && !currentTarget.isSpawning)
+		{
+			impactPending = false;
+			Clash.AgainstMonster(currentTarget, this, monsterAttacks: false);
+		}
+		if (!endingfight && (!currentTarget || !currentTarget.IsThreat))
 			StartCoroutine(StopFighting());
-
 	}
 
 	IEnumerator StopFighting()
@@ -253,8 +266,32 @@ public class Citizen_Blockman : CitizenBehaviour, IMonsterRival {
 	{
 		endingfight = false;
 		fighting = false;
+		impactPending = false;
 		punches.End();
 		depth.End();
+	}
+
+	void BreakAway()
+	{
+		distracted = true;
+		if (currentTarget != null)
+			currentTarget.Release(this);
+		currentTarget = null;
+		StopAllCoroutines();
+		LeaveFight();
+		anim.SetBool("ExecutingAction", false);
+		anim.SetInteger("Movement", 0);
+	}
+
+	internal void LoseDuel()
+	{
+		if (Identity != null && !GodMode.ProtectCity)
+		{
+			BreakAway();
+			Identity.Defeat();
+			return;
+		}
+		GoDown();
 	}
 
 	void GoDown()
@@ -275,7 +312,8 @@ public class Citizen_Blockman : CitizenBehaviour, IMonsterRival {
 	void OnPunchLanded(Vector3 place)
 	{
 		depth.Strike();
-		ComicPunch.Show(place, transform.up);
+		if (impactPending)
+			ResolvePunch();
 	}
 
 	void StartFight()
@@ -290,7 +328,7 @@ public class Citizen_Blockman : CitizenBehaviour, IMonsterRival {
 		}
 	}
 
-	protected void FindDirectionToTarget(Vector2 targetPosition)
+	internal void FindDirectionToTarget(Vector2 targetPosition)
 	{
 		//print ("finding direction to blockzilla");
 		Vector2 heading = targetPosition - (Vector2)transform.localPosition;

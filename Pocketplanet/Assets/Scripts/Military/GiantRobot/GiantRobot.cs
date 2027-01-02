@@ -131,7 +131,7 @@ namespace Military
 		void Engage()
 		{
 			Enter(State.Fighting);
-			duel = new RobotDuel(monster);
+			duel = new RobotDuel(monster, this);
 			monster.Intercept(this);
 			GroundImpact.Play(transform, .9f);
 			AudioManager.Active?.At(Cue.Stomp, transform.position, .4f);
@@ -146,7 +146,8 @@ namespace Military
 				return;
 			}
 			duel.Fight();
-			MoveLimbs(duel.Pose);
+			if (duel != null)
+				MoveLimbs(duel.Pose);
 		}
 
 		void Disengage()

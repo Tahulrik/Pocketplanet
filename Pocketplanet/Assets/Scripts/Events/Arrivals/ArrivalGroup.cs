@@ -3,7 +3,7 @@ using System.Collections.Generic;
 /// <summary>Buildings that take turns turning up. One of each can stand at a time.</summary>
 internal sealed class ArrivalGroup
 {
-    internal static readonly ArrivalGroup Robot = new(25f,
+    internal static readonly ArrivalGroup Robot = new(0f,
         new Arrival("RobotHangar", "A giant robot has appeared", "Tap to take a look"));
 
     internal static readonly ArrivalGroup CleanPlants = new(20f,
@@ -30,10 +30,13 @@ internal sealed class ArrivalGroup
     internal static readonly ArrivalGroup Aliens = new(25f,
         new Arrival("AlienShip", "Visitors from space", "Four explorers have made their home in the sky"));
 
+    internal static readonly ArrivalGroup Villain = new(0f,
+        new Arrival("VillainLair", "A strange lair has appeared", "Block Luthor is among us"));
+
     internal static readonly ArrivalGroup Raid = new(50f,
         new Arrival("Raider", "Hostile UFO", "Heroes and fighter jets can drive it off"));
 
-    internal static readonly IReadOnlyList<ArrivalGroup> All = new[] { Robot, CleanPlants, Attractions, Circus, CleanFactories, TimeTraveler, Aliens, Raid };
+    internal static readonly IReadOnlyList<ArrivalGroup> Timed = new[] { CleanPlants, Attractions, Circus, CleanFactories, TimeTraveler, Aliens, Raid };
 
     /// <summary>How long it takes until one of them turns up, on average and while the game is played.</summary>
     internal float Minutes { get; }

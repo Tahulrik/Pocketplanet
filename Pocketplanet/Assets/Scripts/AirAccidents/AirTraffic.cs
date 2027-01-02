@@ -42,6 +42,14 @@ internal static class AirTraffic
         return nearest;
     }
 
+    internal static Military.WarMachine DeployedWeapon()
+    {
+        foreach (var aircraft in all)
+            if (aircraft is Military.WarMachine machine && machine != null && machine.Exposed)
+                return machine;
+        return null;
+    }
+
     internal static IEnumerable<Airliner> Airliners
     {
         get

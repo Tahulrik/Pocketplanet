@@ -64,7 +64,7 @@ public class BuildingActionProvider : IContextActionProvider
 				else
 					menu.ShowInfo("Bank unavailable");
 			}, closesMenu: false, icon: ActionIcons.Inside);
-		if (building is not (TimeMachine or AlienShip))
+		if (building is not (TimeMachine or AlienShip or VillainLair))
 			yield return MoveActions.For(building);
 		if (building.CanBeDemolished)
 			yield return Demolish(building);
@@ -263,6 +263,8 @@ public class BuildingActionProvider : IContextActionProvider
 	{
 		if (building is AlienShip ship)
 			return ship.Report;
+		if (building is VillainLair)
+			return "Block Luthor’s lair\n" + Condition(building);
 		if (building is BlockulaMansion mansion)
 			return mansion.Report + "\n" + Condition(building);
 		string status = building.IsOnFire && building.IsUnderWork ? "On fire, work is paused" : building.IsOnFire ? "On fire" : building.IsUnderRepair ? "Under repair"

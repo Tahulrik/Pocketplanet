@@ -5,11 +5,25 @@ namespace Saving
 	{
 		readonly HeroArrival arrival;
 
-		public HeroPart(GameHandler game) => arrival = game.GetComponent<HeroArrival>();
+		readonly HappinessEvents events;
+
+		public HeroPart(GameHandler game)
+		{
+			arrival = game.GetComponent<HeroArrival>();
+			events = game.GetComponent<HappinessEvents>();
+		}
 
 		public string Name => "Hero";
-		public void Save(SavedSection to, SavedLinks links) => arrival.Save(to.Values);
+		public void Save(SavedSection to, SavedLinks links)
+		{
+			arrival.Save(to.Values);
+			events.Save(to.Values);
+		}
 		public void Place(SavedSection from, CityLoad load) { }
-		public void Restore(SavedSection from, CityLoad load) => arrival.Load(from.Values);
+		public void Restore(SavedSection from, CityLoad load)
+		{
+			events.Load(from.Values);
+			arrival.Load(from.Values);
+		}
 	}
 }

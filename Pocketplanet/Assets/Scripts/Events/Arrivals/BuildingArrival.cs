@@ -33,7 +33,7 @@ internal sealed class BuildingArrival : MonoBehaviour
     // At most one at a time, so that two notices never cover each other.
     static void ArriveByChance()
     {
-        foreach (var group in ArrivalGroup.All)
+        foreach (var group in ArrivalGroup.Timed)
             if (Random.value < CheckSeconds / 60f / group.Minutes && IsExpected(group) && TryArrive(group))
                 return;
         if (!StreetEvents.TryByChance())
@@ -71,6 +71,8 @@ internal sealed class BuildingArrival : MonoBehaviour
         }
         if (FindPlot(prefab) is { } plot)
             Raise(arrival, prefab, plot);
+        else if (prefab.TryGetComponent<VillainLair>(out _))
+            return false;
         else if (!prefab.TryGetComponent<ITemporaryBuilding>(out _))
             KeepForLater(prefab);
         else if (FindCoveredPlot(prefab) is { } shared)

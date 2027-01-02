@@ -134,6 +134,7 @@ sealed class SelectionNameplate
 		Factory => "Factory",
 		TimeMachine => "Time machine",
 		AlienShip ship => ship.Hostile ? "Hostile UFO" : "Alien ship",
+		VillainLair => "Block Luthor’s lair",
 		BlockulaMansion => "Blockula’s mansion",
 		RobotHangar => "Robot hangar",
 		CleanPlant plant => plant.Title,

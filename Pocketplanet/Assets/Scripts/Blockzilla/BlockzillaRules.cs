@@ -7,8 +7,6 @@ internal static class BlockzillaRules
 	internal const float Lightning = 12f;
 	internal const float Fireball = 8f;
 
-	internal const float WeakestHit = 14f;
-	internal const float HardestHit = 33f;
 	internal const float SecondsUntilHit = .6f;
 
 	/// <summary>How far from a house he stops to attack it.</summary>

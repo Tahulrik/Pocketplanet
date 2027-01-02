@@ -4,7 +4,6 @@ import pictures
 from blockwork import Front, INK, SLATE, NIGHT, MIST, STEEL, AMBER, CREAM
 
 people = __import__("make-guest-art")
-signs = __import__("make-building-signs")
 assets = Path(pictures.ASSETS)
 wine, rose, violet = (98, 36, 76), (212, 64, 80), (88, 59, 117)
 
@@ -106,8 +105,3 @@ if __name__ == "__main__":
     monster("Blockula",(201,196,233),(139,119,164),NIGHT,rose)
     monster("Wolf",(153,103,84),(87,58,68),violet,AMBER)
     monster("Zombie",(157,202,99),(67,126,93),violet,CREAM)
-    for key in ("Blockula","Zombie","Wolf"):
-        paint = signs.symbols[key]
-        signs.save_board("",key,signs.sign(paint),7)
-        if key == "Blockula":
-            signs.save_board("Mounted/",key,signs.mounted(paint,False),5)

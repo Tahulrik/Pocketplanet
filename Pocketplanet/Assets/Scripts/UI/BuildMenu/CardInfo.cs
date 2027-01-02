@@ -45,7 +45,7 @@ public readonly struct CardInfo
 	/// <summary>Shops and homes are offered once for each plot. What they become is chosen later. Every city has its bank from the start.</summary>
 	public static bool IsOffered(GameObject prefab)
 	{
-		if (prefab.TryGetComponent<AlienShip>(out _))
+		if (prefab.TryGetComponent<AlienShip>(out _) || prefab.TryGetComponent<VillainLair>(out _))
 			return false;
 		if (prefab.TryGetComponent<Building_Normal_Service_Bank>(out _))
 			return false;
@@ -96,6 +96,7 @@ public readonly struct CardInfo
 		Building_PublicService_MissileSilo => new CardInfo(CardCategory.Special, "Missile silo", "Launch facilities"),
 		TimeMachine => new CardInfo(CardCategory.Special, "Time machine", "Visitors from another age"),
 		AlienShip => new CardInfo(CardCategory.Special, "Alien ship", "Friendly visitors from space"),
+		VillainLair => new CardInfo(CardCategory.Special, "Block Luthor’s lair", "A secret laboratory"),
 		BlockulaMansion => new CardInfo(CardCategory.Special, "Blockula’s mansion", "A frightening ally after dark"),
 		RobotHangar => new CardInfo(CardCategory.Special, "Giant robot", "A guardian on standby"),
 		Resort => new CardInfo(CardCategory.Special, "Resort", "Mountain, beach or countryside"),

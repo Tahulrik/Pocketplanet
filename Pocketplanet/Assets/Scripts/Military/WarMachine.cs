@@ -109,6 +109,19 @@ namespace Military
 
 		public void Strike() => BringDown();
 
+		internal bool Exposed => isOut && !isRetired && !isHeadingHome && !crash.IsLost
+			&& crew != null && crew.Exists && (!Flies || InTheAir.HasValue);
+
+		internal void DisableByRay()
+		{
+			if (!Exposed || GodMode.ProtectCity)
+				return;
+			if (Flies)
+				BringDown();
+			else
+				crash.Begin(Reach.Frame, transform.position, 0f);
+		}
+
 		public void BringDown()
 		{
 			if (InTheAir is not { } place)

@@ -44,7 +44,7 @@ namespace Citizens
             && person.stats.CurrentStatus == Status.Alive && person.CurrentState == ActionState.Idle
             && person.CurrentAction is null or FreeTime { actionPaused: false } or WaitAction { actionPaused: false }
             && person.transform.GetChild(0).gameObject.activeInHierarchy && person.HomeBuilding != null
-            && !person.TryGetComponent<HeroIdentity>(out _);
+            && !person.TryGetComponent<SecretIdentity>(out _);
 
         internal static bool Infect(Citizen_Civilian person, bool severe)
         {

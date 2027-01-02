@@ -15,11 +15,17 @@ namespace Citizens
 		internal void Save(SavedValues to)
 		{
 			to.Set("health", stats.Health);
+			if (RetiredIdentity)
+			{
+				to.Set("retiredIdentity", true);
+				if (stats.CurrentStatus == Status.Incapacitated)
+					to.Set("faintedSeconds", stats.FaintedSeconds);
+			}
 			Sickness?.Save(to);
 			to.Set("werewolf", Wolf != null);
-			if (TryGetComponent<HeroIdentity>(out var hero))
+			if (!RetiredIdentity && TryGetComponent<SecretIdentity>(out var hero) && hero.Valid)
 			{
-				to.Set("hero", true);
+				to.Set(hero is VillainIdentity ? "villain" : "hero", true);
 				to.Set("revealed", hero.Known);
 			}
 			to.Set("rest", Mathf.Max(0f, RestedAt - Time.time));
@@ -34,6 +40,7 @@ namespace Citizens
 		internal void Load(SavedValues from)
 		{
 			AwaitsSavedState = false;
+			RetiredIdentity = from.Flag("retiredIdentity");
 			RestedAt = Time.time + from.Number("rest");
 			errands = from.Whole("errands");
 			mood.Load(from);
@@ -43,6 +50,8 @@ namespace Citizens
 				ZombieSickness.Restore(this, from);
 			else if (from.Flag("werewolf"))
 				Wolf = new Werewolf(this);
+			else if (from.Flag("villain"))
+				VillainIdentity.Restore(this, from.Flag("revealed"));
 			else if (from.Flag("hero"))
 				HeroIdentity.Assign(this, from.Flag("revealed"));
 			LoadHealth(from);
@@ -52,9 +61,12 @@ namespace Citizens
 		void LoadHealth(SavedValues from)
 		{
 			float health = from.Number("health", stats.MaxHealth);
-			stats.Health = Mathf.Min(health > 0f || Sickness != null ? health : stats.MaxHealth * WakingShare, stats.MaxHealth);
+			bool awaitingCare = RetiredIdentity && from.Has("faintedSeconds");
+			stats.Health = Mathf.Min(health > 0f || Sickness != null || awaitingCare ? health : stats.MaxHealth * WakingShare, stats.MaxHealth);
 			stats.CheckHealthStatus();
-			if (Sickness != null && from.Flag("knockedOut"))
+			if (awaitingCare)
+				stats.ResumeFaint(from.Number("faintedSeconds"));
+			else if (Sickness != null && from.Flag("knockedOut"))
 				stats.Sedate();
 			stats.CallForHelp();
 		}

@@ -25,6 +25,7 @@ namespace Citizens
 		const float BankChance = .2f;
 		int errands;
 		internal Jobs.Job Job { get; set; }
+		internal bool RetiredIdentity { get; set; }
 		internal ZombieSickness Sickness { get; set; }
 		internal Werewolf Wolf { get; set; }
 		internal Fright Fear { get; set; }

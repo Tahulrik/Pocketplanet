@@ -4,7 +4,6 @@ import re
 import pictures
 
 guests = __import__("make-guest-art")
-signs = __import__("make-building-signs")
 assets = Path(pictures.ASSETS)
 mint, lake, blue = (105, 255, 210), (51, 180, 177), (46, 103, 148)
 iris, plum = (150, 124, 222), (92, 75, 162)
@@ -85,6 +84,3 @@ if __name__ == "__main__":
     for key, name, draw in guests.GUESTS:
         if key.startswith("Alien_"):
             guests.save(key, name, draw())
-    for name, paint in (("Alien", signs.alien), ("Raider", signs.raider)):
-        signs.save_board("", name, signs.sign(paint), 7)
-        signs.save_board("Mounted/", name, signs.mounted(paint, False), 5)

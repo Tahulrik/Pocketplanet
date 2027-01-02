@@ -19,6 +19,7 @@ internal sealed class GodModeEvent
 		new("Werewolf", "Wolf", StreetEvents.Moonrise),
 		new("Fireworks", "Fireworks", "Start where you look", () => Of<FireworkNights>().Summon(goesWrong: false)),
 		new("Bad fireworks", "Fireworks", "Can set two buildings on fire", () => Of<FireworkNights>().Summon(goesWrong: true)),
+		new("Block Luthor", "Villain", "A secret lair", ArrivalGroup.Villain),
 		new("Giant robot", "Hero", "Random location", ArrivalGroup.Robot),
 		new("Clean plant", "Power", "Random location", ArrivalGroup.CleanPlants),
 		new("Clean factory", "Office", "Random location", ArrivalGroup.CleanFactories),

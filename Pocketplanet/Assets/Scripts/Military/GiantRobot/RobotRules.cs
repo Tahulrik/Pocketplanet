@@ -8,7 +8,6 @@ namespace Military
 		/// <summary>The share of its health it needs before it leaves its hangar.</summary>
 		internal const float ReadyShare = .6f;
 
-		internal const float Blow = 9f;
 		internal const float BlowInterval = 2.8f;
 		/// <summary>How far from the middle of the monster it fights.</summary>
 		internal const float Reach = 1.35f;

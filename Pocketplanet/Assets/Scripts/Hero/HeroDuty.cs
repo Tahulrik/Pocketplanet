@@ -6,7 +6,7 @@ using UnityEngine;
 internal sealed class HeroDuty : CitizenAction
 {
     const float ChangeSeconds = 2;
-    readonly HeroIdentity identity;
+    readonly SecretIdentity identity;
     internal Building Hideout { get; private set; }
     readonly HostileCitizenTarget hostile;
     Collider2D[] colliders;
@@ -16,7 +16,7 @@ internal sealed class HeroDuty : CitizenAction
     float changing;
     float quiet;
 
-    internal HeroDuty(Citizen_Civilian person, HeroIdentity identity, Building hideout)
+    internal HeroDuty(Citizen_Civilian person, SecretIdentity identity, Building hideout)
     {
         Self = person;
         this.identity = identity;
@@ -30,14 +30,19 @@ internal sealed class HeroDuty : CitizenAction
     {
         if (actionPaused || Saving.CitySaver.IsLoading || CityInterior.IsOpen)
             return;
+        if (identity == null || !identity.Valid)
+        {
+            StopAction();
+            return;
+        }
         if (hidden && changing <= 0)
         {
-            quiet = Disaster.Active ? 0 : quiet + Time.deltaTime;
-            if (identity.Avatar == null || quiet >= 2 && identity.Avatar.CanRetire)
+            quiet = identity.Called ? 0 : quiet + Time.deltaTime;
+            if (identity.Avatar == null || quiet >= 2 && identity.CanRetire)
                 StopAction();
             return;
         }
-        if (!Disaster.Active || !HeroHideout.Usable(Hideout) || !Reach.SameLand(Self, Hideout))
+        if (!identity.Called || !HeroHideout.Usable(Hideout) || !Reach.SameLand(Self, Hideout))
         {
             StopAction();
             return;
@@ -105,7 +110,8 @@ internal sealed class HeroDuty : CitizenAction
         {
             if (entering != null)
                 Object.Destroy(entering.gameObject);
-            identity.Return();
+            if (identity != null)
+                identity.Return();
             for (int i = 0; i < colliders.Length; i++)
                 if (colliders[i] != null)
                     colliders[i].enabled = enabled[i];

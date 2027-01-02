@@ -109,7 +109,7 @@ namespace PocketPlanet.PlayTests
 			Set(monster, "Health", 99999f);
 			var hero = SummonHero(ArcOf(monster));
 			yield return Until(() => IsIntercepted(monster), 40, "He never stepped in");
-			Set(Stats(hero), "Health", 1f);
+			Call(Stats(hero), "TakeDamage", 1000f);
 			yield return Until(() => Get<bool>(Get<object>(hero, "knockout"), "IsOut"), 15, "He was not knocked out");
 			Assert.IsFalse(IsIntercepted(monster));
 			yield return new WaitForSeconds(4f);

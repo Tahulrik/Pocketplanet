@@ -8,7 +8,7 @@ public static class CharacterNames
 	{
 		if (person.TryGetComponent<Citizen_Blockman>(out var hero) && hero.Identity is { Known: true } owner)
 			return $"{owner.Title} · {owner.CivilianName}";
-		if (person.TryGetComponent<HeroIdentity>(out var identity) && identity.Known)
+		if (person.TryGetComponent<SecretIdentity>(out var identity) && identity.Known)
 			return $"{Ordinary(person)} · {identity.Title}";
 		return Ordinary(person);
 	}
