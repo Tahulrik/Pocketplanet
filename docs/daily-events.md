@@ -72,9 +72,9 @@ An event plays its jingle when it takes effect, including a building granted in 
 | Money | Grant and fee, wealth gain and loss | Three notes rise on a gain and fall on a loss. Grants and fees use the brighter bells |
 | Construction | Shop upgrade, targeted shop, home, clean plant and clean factory | A rising leap on wooden keys. Bigger grants add a ringing answer |
 | Decline | Demotion, abandonment and a broken bridge | A falling version of the construction theme with a lower ending for a closure |
-| Robbery | Robber, criminal den | Two close notes, a hop up and a drop. The den shifts lower and adds two bass notes |
-| Extortion | Mafia, family hideout | A slower upward sneak and a downward turn. The hideout adds a low brass ending |
-| Relief | Hideout cleared, attack foiled and UFO driven off | The robbery opening resolves upward into a bell |
+| Robbery | Robber, criminal den | Plucked strings tiptoe up a half step, pause and drop. The den repeats the phrase lower with a second bass accent |
+| Extortion | Mafia, family hideout | A muted trumpet slides down over the same plucked strings. The hideout slows the phrase and adds a low string chord |
+| Relief | Hideout cleared, attack foiled and UFO driven off | A quick wooden pickup resolves upward into a bell |
 | Sky | Meteor, meteor shower, storm, birds, space debris and solar flare | A small rise and a sharp fall. Showers and flares have an extra echo |
 | Celebrations | Festival, bad fireworks, attraction and circus | A bouncing opening with a falling ending for dangerous fireworks |
 | Street | Zombie, severe outbreak and werewolf | A falling leap and a half-step back. The outbreak descends again |
