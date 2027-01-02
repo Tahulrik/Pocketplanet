@@ -240,7 +240,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99a707767438448f389b68f9fe9a7762, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Cost: 8
+  Cost: 5
 --- !u!114 &8813681750003302965
 MonoBehaviour:
   m_ObjectHideFlags: 0

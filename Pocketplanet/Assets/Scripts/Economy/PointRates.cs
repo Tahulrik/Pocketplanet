@@ -4,7 +4,7 @@ using System;
 internal static class PointRates
 {
     /// <summary>The part of the new day bonus that even the poorest city gets.</summary>
-    internal const int Flat = 10;
+    internal const int Flat = 20;
     /// <summary>The largest part, so keeping the budget pays more than anything else on a new day.</summary>
     internal const int BestEconomy = 15;
     internal const int BestWealth = 10;

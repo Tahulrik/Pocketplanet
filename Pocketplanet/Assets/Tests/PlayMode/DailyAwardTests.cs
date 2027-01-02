@@ -59,8 +59,8 @@ namespace PocketPlanet.PlayTests
 		public void TheWealthPart_FollowsTheWealthOfTheCity(float wealth, int expected) =>
 			Assert.AreEqual(expected, Get<int>(Award(0, wealth), "Wealth"));
 
-		[TestCase(-50, -100, 10)]
-		[TestCase(50, 100, 35)]
+		[TestCase(-50, -100, 20)]
+		[TestCase(50, 100, 45)]
 		public void EvenThePoorestCity_GetsTheFlatPart(int morale, float wealth, int expected) =>
 			Assert.AreEqual(expected, Get<int>(Award(morale, wealth), "Total"));
 
@@ -86,7 +86,7 @@ namespace PocketPlanet.PlayTests
 			Call(NewsOf(Award(50, 100), 3), "Save", saved);
 			var reopened = Make("BankNews");
 			Call(reopened, "Load", saved);
-			Assert.AreEqual(35, Get<int>(Call(reopened, "TakeAward"), "Total"));
+			Assert.AreEqual(45, Get<int>(Call(reopened, "TakeAward"), "Total"));
 
 			saved = Make("Saving.SavedValues");
 			Call(reopened, "Save", saved);
@@ -100,7 +100,7 @@ namespace PocketPlanet.PlayTests
 		{
 			var news = NewsOf(Award(20, 0), 3);
 			Call(news, "Add", Days(3), Award(20, 0));
-			Assert.AreEqual(50, Get<int>(Call(news, "TakeAward"), "Total"));
+			Assert.AreEqual(70, Get<int>(Call(news, "TakeAward"), "Total"));
 		}
 
 		[TestCase(-1, false)]
@@ -111,6 +111,7 @@ namespace PocketPlanet.PlayTests
 		[UnityTest]
 		public IEnumerator ALossFromMissedDays_LeavesTheAwardWhole()
 		{
+			yield return Build("Building_Small_Bank", Middle(Here) + 1.5f);
 			var bank = Object.FindAnyObjectByType(GameType("BankEventHandler"));
 			yield return Until(() => Get<int>(bank, "DayNumber") > 0, 60);
 			var news = Get<object>(bank, "news");
@@ -118,7 +119,7 @@ namespace PocketPlanet.PlayTests
 			Set(Game, "gamePoints", 3);
 			Call(news, "Add", Days(-1, -1, -1, -1, -1, -1, 3), Award(-50, -100));
 			yield return Until(() => Get<bool>(news, "IsEmpty"), 60);
-			Assert.AreEqual(10, Points);
+			Assert.AreEqual(20, Points);
 			StringAssert.Contains("Daily award", Get<string>(bank, "Outcome"));
 		}
 

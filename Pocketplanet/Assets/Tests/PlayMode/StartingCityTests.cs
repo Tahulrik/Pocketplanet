@@ -30,12 +30,12 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
-		public IEnumerator ANewPlayerCanAffordPowerWaterAndFourHomes()
+		public IEnumerator ANewPlayerCanAffordPowerWaterAndEightHomes()
 		{
 			yield return TestTown.LoadNewGame();
 			var game = Object.FindAnyObjectByType(Game("GameHandler"));
 			int points = (int)Game("GameHandler").GetField("gamePoints").GetValue(game);
-			int needed = PriceOf("Utilities/PowerPlant") + PriceOf("Utilities/WaterPlant") + 4 * PriceOf("SmallHouses/Building_Small_001");
+			int needed = PriceOf("Utilities/PowerPlant") + PriceOf("Utilities/WaterPlant") + 8 * PriceOf("SmallHouses/Building_Small_001");
 			Assert.GreaterOrEqual(points, needed);
 		}
 

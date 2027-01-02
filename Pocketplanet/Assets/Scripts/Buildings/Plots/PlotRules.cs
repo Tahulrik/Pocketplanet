@@ -3,9 +3,9 @@ namespace Buildings
 	/// <summary>What a plot costs and what fits on it.</summary>
 	internal sealed class PlotRules
 	{
-		static readonly PlotRules Small = new(.64f, 5, 2, 4f, 4, 1, 3, 5);
-		static readonly PlotRules Medium = new(.80f, 8, 3, 6f, 6, 2, 4, 7);
-		static readonly PlotRules Wide = new(.99f, 12, 4, 8f, 8, 3, 6, 10);
+		static readonly PlotRules Small = new(.64f, 3, 2, 4f, 4, 1, 3, 5);
+		static readonly PlotRules Medium = new(.80f, 5, 3, 6f, 6, 2, 4, 7);
+		static readonly PlotRules Wide = new(.99f, 8, 4, 8f, 8, 3, 6, 10);
 
 		readonly int firstResidents;
 		readonly int secondResidents;

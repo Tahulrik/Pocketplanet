@@ -28,7 +28,7 @@ Surface meteors transfer 42% of their damage to nearby bunkers. Blockzilla's foo
 
 ## Spaceport
 
-A missile silo costs 12 points and starts as an empty base that neither fires nor launches. It is a command bunker with a bay on each side. The right bay is open from the start. The left one is closed off by a barbed-wire fence until the **Core upgrade** for 25 points. A second core upgrade for 35 points builds a taller bunker with a third bay on its roof. Tap the silo and choose **Upgrade** for the core, or to fill an open bay for 3 points:
+A missile silo costs 8 points and starts as an empty base that neither fires nor launches. It is a command bunker with a bay on each side. The right bay is open from the start. The left one is closed off by a barbed-wire fence until the **Core upgrade** for 25 points. A second core upgrade for 35 points builds a taller bunker with a third bay on its roof. Tap the silo and choose **Upgrade** for the core, or to fill an open bay for 3 points:
 
 - **Missiles** stand underground, below two doors. The doors open just before a launch and shut again after it. Each bay holds [four missiles](#missiles) and comes loaded. Missile bays take turns. The first one unlocks the underground launch bay, which makes room for up to two more.
 - **Rocket pad** lets the silo build one rocket at a time and keep it until launch. Every further pad holds another rocket.
