@@ -19,6 +19,7 @@ namespace Saving
 			to.Set("length", plot.Range.Length);
 			to.Set("deep", plot.DeepFoundation);
 			to.Set("mountain", plot.OnMountain);
+			to.Set("overlaps", plot.Overlaps);
 			to.Set("terrain", TerrainAt(plot).ToString());
 		}
 
@@ -49,7 +50,7 @@ namespace Saving
 
 		static PlacementResult Read(SavedValues from) => new(PlacementReason.None, from.Choice("row", SurfaceRow.Front),
 			new ArcRange(from.Number("start"), from.Number("length"), PlanetHost.Active.Planet.Frame.Circumference),
-			from.Flag("deep"), from.Flag("mountain"));
+			from.Flag("deep"), from.Flag("mountain"), from.Flag("overlaps"));
 
 		static bool SuitsPlanet(PlacementResult plot, SavedValues from) => plot.Range.Length > 0f
 			&& from.Text("terrain") == TerrainAt(plot).ToString()

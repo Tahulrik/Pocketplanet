@@ -47,6 +47,7 @@ public class GameHandler : MonoBehaviour{
 	internal float CityWealth => wealth != null && wealth.Average is { } average ? average : CityScale.Start;
 	internal Treasury Treasury { get; private set; }
 	internal BuildingIncome Income { get; private set; }
+	internal BuildingReserve Reserve { get; } = new();
 	int shownCapacity;
 	internal Citizens.CityMood Mood { get; private set; }
 

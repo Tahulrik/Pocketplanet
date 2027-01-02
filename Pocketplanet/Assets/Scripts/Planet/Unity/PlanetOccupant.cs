@@ -6,6 +6,11 @@ namespace PocketPlanet.Planet
 {
     public class PlanetOccupant : MonoBehaviour, IPlanetOccupant, IShoreOccupant
     {
+        // Half as wide as the narrowest building.
+        const float SlimWidth = 0.3f;
+        // Nearer than the scaffolding of a move, which has the same sorting order.
+        const float InFrontDepth = -0.02f;
+
         [SerializeField] OccupantKind kind;
         [SerializeField] string[] tags = new string[0];
 
@@ -13,6 +18,7 @@ namespace PocketPlanet.Planet
         OccupancyTrack foundation;
         SurfaceRow row;
         bool onMountain;
+        bool overlaps;
 
         public string Id => GetEntityId().ToString();
         public IReadOnlyCollection<string> Tags => tags;
@@ -43,10 +49,14 @@ namespace PocketPlanet.Planet
         public bool HasHarbor => TryGetComponent<IHarborSite>(out var site) && site.IsHarbor;
         public bool OnMountain => onMountain;
         public SurfaceRow Row => row;
+        /// <summary>A visitor that shares its ground with the buildings there.</summary>
+        public bool Overlaps => IsReserved && overlaps;
+        /// <summary>Narrow enough to stand in front of a building without hiding it. Anything wider stands behind.</summary>
+        public bool OverlapsInFront => Overlaps && Placement is { } plot && plot.Range.Length < SlimWidth;
 
         /// <summary>The ground it has reserved, or null.</summary>
         public PlacementResult? Placement => track != null && track.TryGetRange(this, out var range)
-            ? new PlacementResult(PlacementReason.None, row, range, foundation != null, onMountain) : null;
+            ? new PlacementResult(PlacementReason.None, row, range, foundation != null, onMountain, overlaps) : null;
 
         public bool SettleOnNearestValidSpot(Footprint footprint)
         {
@@ -75,7 +85,8 @@ namespace PocketPlanet.Planet
             if (IsReserved || !placement.IsValid)
                 return false;
             var planet = PlanetHost.Active.Planet;
-            var rowTrack = placement.OnMountain ? planet.Surface.Slopes(placement.Row) : planet.Surface.Row(placement.Row);
+            var rowTrack = placement.Overlaps ? planet.Surface.Overlays(placement.Row)
+                : placement.OnMountain ? planet.Surface.Slopes(placement.Row) : planet.Surface.Row(placement.Row);
             if (placement.DeepFoundation)
             {
                 var underground = planet.Underground.Track(0);
@@ -89,6 +100,7 @@ namespace PocketPlanet.Planet
                 return false;
             }
             onMountain = placement.OnMountain;
+            overlaps = placement.Overlaps;
             Occupy(rowTrack, placement.Row, placement.Range);
             return true;
         }
@@ -124,6 +136,8 @@ namespace PocketPlanet.Planet
             if (!onMountain && GetComponent<IShapesItsGround>() == null)
                 BuildingFoundation.Ensure(gameObject, range.Length, PlanetHost.Active.Planet.Frame.Radius);
             RowDepthStyle.Apply(gameObject, surfaceRow, DepthKind);
+            if (OverlapsInFront)
+                transform.position = new Vector3(transform.position.x, transform.position.y, InFrontDepth);
         }
 
         void StandAcrossLayers()
@@ -134,7 +148,9 @@ namespace PocketPlanet.Planet
             RoadLayer.Attach(gameObject);
         }
 
-        RowDepthKind DepthKind => kind == OccupantKind.ConstructionSite ? RowDepthKind.Scaffold : RowDepthKind.Building;
+        // The orders right behind and in front of buildings are those of trees and scaffolding.
+        RowDepthKind DepthKind => Overlaps ? OverlapsInFront ? RowDepthKind.Scaffold : RowDepthKind.Flora
+            : kind == OccupantKind.ConstructionSite ? RowDepthKind.Scaffold : RowDepthKind.Building;
 
         void OnDestroy() => Release();
     }

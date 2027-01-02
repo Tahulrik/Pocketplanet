@@ -89,6 +89,8 @@ public sealed class CardPicker : MonoBehaviour
 
 	static string Describe(DragObjectToWorld card)
 	{
+		if (card.Info.IsReserved)
+			return card.Info.Detail + "\n" + (card.Available > 0 ? $"{card.Available} to build for free" : card.CanPlace ? "Free" : "None left to build");
 		string price = card.CanPlace ? $"Costs {card.Price}" : $"Costs {card.Price}, you have {GameHandler.Instance.gamePoints}";
 		return card.Info.Detail.Length == 0 ? price : card.Info.Detail + "\n" + price;
 	}

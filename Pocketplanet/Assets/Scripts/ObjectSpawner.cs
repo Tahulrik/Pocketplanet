@@ -112,6 +112,7 @@ public class ObjectSpawner : MonoBehaviour {
 		if (Spot.Fits && site.Build(Spot))
 		{
 			GameHandler.Instance.SpendGamePoint(costScript.Cost);
+			GameHandler.Instance.Reserve.Take(prefab.name);
 			CityAudio.Current?.Feedback(currentType == EventCategory.Building ? CityCue.Place : CityCue.Accept);
 		}
 		else

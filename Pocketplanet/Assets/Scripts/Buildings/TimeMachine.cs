@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Buildings
 {
 	/// <summary>The time traveler's home during a visit. It fades in with its guest, and is gone again once they left and nobody is looking.</summary>
-	public sealed class TimeMachine : Building, ILandmark, IComesByItself, IGuestHome
+	public sealed class TimeMachine : Building, ILandmark, ITemporaryBuilding, IGuestHome
 	{
 		const string Expected = "guestExpected";
 

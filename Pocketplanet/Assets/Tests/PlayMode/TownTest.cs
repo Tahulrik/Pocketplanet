@@ -116,6 +116,14 @@ namespace PocketPlanet.PlayTests
 		}
 
 		protected IEnumerator PlaceHome(float arc) => Place(Get<GameObject[]>(Game, "SmallHouses")[0], arc);
+		/// <summary>Homes so close together that nothing fits between them, and wider than a circus.</summary>
+		protected IEnumerator StreetOfHomes()
+		{
+			for (int i = -2; i <= 2; i++)
+				if (i != 0)
+					yield return PlaceHome(ArcOf(Home) + i * .65f);
+		}
+
 		protected IEnumerator Build(string name, float arc) => Place(Prefab(name), arc);
 
 		protected static GameObject Prefab(string name) => Resources.LoadAll<GameObject>("Buildings").First(prefab => prefab.name == name);

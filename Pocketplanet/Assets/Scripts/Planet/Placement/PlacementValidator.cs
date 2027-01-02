@@ -10,6 +10,8 @@ namespace PocketPlanet.Planet
         static readonly SurfaceRow[] BackOnly = { SurfaceRow.Back };
         static readonly SurfaceRow[] AnyRow = SurfaceRows.FrontToBack.ToArray();
 
+        const float CostTolerance = 0.0001f;
+
         readonly SurfaceLayer surface;
         readonly BiomeTable biomes;
 
@@ -71,6 +73,51 @@ namespace PocketPlanet.Planet
 
         public PlacementResult? FindAnywhere(Footprint footprint, float startArc, System.Func<float, bool> allowed = null) =>
             FindNearestValid(footprint, startArc, Profile.Circumference / 2f, null, allowed);
+
+        /// <summary>
+        /// Where a visitor hides the least, on ground that is taken everywhere. The cost is for each unit of width that gets hidden,
+        /// or null for what must stay uncovered. The place closest to the start wins among equals.
+        /// </summary>
+        public PlacementResult? FindOverlapping(Footprint footprint, float startArc,
+            System.Func<IPlanetOccupant, float?> costOfCovering, System.Func<float, bool> allowed = null)
+        {
+            var rows = RowArrayFor(footprint.Row);
+            var standing = rows.Select(row => StandingIn(row, costOfCovering)).ToArray();
+            PlacementResult? best = null;
+            var lowest = float.PositiveInfinity;
+            for (int step = 0; step < Profile.SampleCount; step++)
+            {
+                var offset = (step + 1) / 2 * (step % 2 == 0 ? -1 : 1);
+                var range = RangeFor(footprint, startArc + offset * Profile.Spacing);
+                if (footprint.Rule.Evaluate(range, Profile, biomes) != PlacementReason.None
+                    || CheckBiomeTags(footprint, range) != PlacementReason.None || allowed != null && !allowed(range.Center))
+                    continue;
+                for (int i = 0; i < rows.Length; i++)
+                {
+                    if (!surface.Overlays(rows[i]).IsFree(range) || !(CostAt(range, standing[i]) < lowest - CostTolerance))
+                        continue;
+                    lowest = CostAt(range, standing[i]);
+                    best = new PlacementResult(PlacementReason.None, rows[i], range, overlaps: true);
+                }
+            }
+            return best;
+        }
+
+        List<(ArcRange Range, float Cost)> StandingIn(SurfaceRow row, System.Func<IPlanetOccupant, float?> costOfCovering)
+        {
+            var everywhere = new ArcRange(0f, Profile.Circumference, Profile.Circumference);
+            return surface.Row(row).OccupantsIn(everywhere)
+                .Select(entry => (entry.Range, costOfCovering(entry.Occupant) ?? float.PositiveInfinity)).ToList();
+        }
+
+        static float CostAt(ArcRange range, List<(ArcRange Range, float Cost)> standing)
+        {
+            var sum = 0f;
+            foreach (var (taken, cost) in standing)
+                if (taken.Overlaps(range))
+                    sum += float.IsPositiveInfinity(cost) ? cost : cost * taken.SharedWith(range);
+            return sum;
+        }
 
         static bool IsAllowed(PlacementResult result, System.Func<float, bool> allowed) =>
             allowed == null || allowed(result.Range.Center);

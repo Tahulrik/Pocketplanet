@@ -5,6 +5,8 @@ using UnityEngine.UI;
 
 public class DragObjectToWorld : MonoBehaviour
 {
+	const float NoneLeft = .5f;
+
 	[SerializeField] ObjectSpawner spawner;
 	[SerializeField] Image icon;
 	[SerializeField] Text price;
@@ -16,11 +18,15 @@ public class DragObjectToWorld : MonoBehaviour
 	ObjectSpawner placement;
 	EventCategory category;
 	CardFace face;
+	CanvasGroup look;
 	readonly Vector3[] corners = new Vector3[4];
 
 	internal CardInfo Info { get; private set; }
 	internal bool CanPlace { get; private set; }
 	internal int Price => cost.Cost;
+	internal string PrefabName => prefab.name;
+	/// <summary>How many of a special building can be built.</summary>
+	internal int Available => GameHandler.Instance.Reserve.CountOf(prefab.name);
 	internal Vector2 TopOnScreen
 	{
 		get
@@ -43,7 +49,18 @@ public class DragObjectToWorld : MonoBehaviour
 		face.Show(item);
 		ShowAnyLook();
 		price.text = cost.Cost.ToString();
+		if (Info.IsReserved)
+			MakeCounter();
 		Refresh();
+	}
+
+	// The price tag has the symbol for points in its picture, which would make the number look like a price.
+	void MakeCounter()
+	{
+		HudFrame.Apply(price.transform.parent.GetComponent<Image>(), HudFrame.Light, 6f);
+		price.rectTransform.anchoredPosition = Vector2.zero;
+		price.rectTransform.sizeDelta = new Vector2(-20f, -18f);
+		look = transform.parent.gameObject.AddComponent<CanvasGroup>();
 	}
 
 	void OnEnable()
@@ -98,12 +115,16 @@ public class DragObjectToWorld : MonoBehaviour
 		face.Show(prefab);
 	}
 
-	void Refresh(int delta = 0)
+	internal void Refresh(int delta = 0)
 	{
 		if (cost == null || GameHandler.Instance == null || selection == null)
 			return;
 
-		CanPlace = GameHandler.Instance.gamePoints >= cost.Cost;
+		CanPlace = GameHandler.Instance.gamePoints >= cost.Cost && (!Info.IsReserved || Available > 0 || GodMode.Enabled);
+		if (look != null)
+			look.alpha = CanPlace ? 1f : NoneLeft;
+		if (Info.IsReserved)
+			price.text = Available > 0 || !CanPlace ? $"×{Available}" : "Free";
 		selection.sprite = placement != null ? HudFrame.Selected : CanPlace ? HudFrame.Dark : HudFrame.Disabled;
 		price.color = CanPlace ? HudFrame.Ink : new Color32(171, 53, 47, 255);
 	}

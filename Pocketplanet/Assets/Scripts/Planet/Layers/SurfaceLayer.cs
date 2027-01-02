@@ -19,6 +19,7 @@ namespace PocketPlanet.Planet
     {
         readonly Dictionary<SurfaceRow, OccupancyTrack> rows = new Dictionary<SurfaceRow, OccupancyTrack>();
         readonly Dictionary<SurfaceRow, OccupancyTrack> slopes = new Dictionary<SurfaceRow, OccupancyTrack>();
+        readonly Dictionary<SurfaceRow, OccupancyTrack> overlays = new Dictionary<SurfaceRow, OccupancyTrack>();
         readonly List<MountainFeature> mountains = new List<MountainFeature>();
 
         public SurfaceLayer(SurfaceProfile profile)
@@ -28,6 +29,7 @@ namespace PocketPlanet.Planet
             {
                 rows[row] = new OccupancyTrack(profile.Circumference);
                 slopes[row] = new OccupancyTrack(profile.Circumference);
+                overlays[row] = new OccupancyTrack(profile.Circumference);
             }
         }
 
@@ -39,6 +41,20 @@ namespace PocketPlanet.Planet
 
         // What stands on the mountains of a row. The mountains themselves occupy the row.
         public OccupancyTrack Slopes(SurfaceRow row) => slopes[row];
+
+        // Visitors that share the ground of a row with its buildings. They never keep anything from being built.
+        public OccupancyTrack Overlays(SurfaceRow row) => overlays[row];
+
+        // Whether nothing is seen there, not even an overlapping visitor.
+        public bool IsBare(SurfaceRow row, ArcRange range) => rows[row].IsFree(range) && overlays[row].IsFree(range);
+
+        public bool IsBareInAllRows(ArcRange range)
+        {
+            foreach (var row in SurfaceRows.FrontToBack)
+                if (!IsBare(row, range))
+                    return false;
+            return true;
+        }
 
         public MountainFeature MountainAt(SurfaceRow row, float arc)
         {
