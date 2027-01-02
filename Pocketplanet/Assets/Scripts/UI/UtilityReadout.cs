@@ -70,6 +70,10 @@ public sealed class UtilityReadout : MonoBehaviour
 		incoming.RemoveAll(impact => impact == null || impact.isDestroyed);
 		if (incoming.Count > 0)
 			return "Meteor incoming";
+		if (PlanetDistricts.Current?.Orbit.Wreckage.Warning is { } danger)
+			return danger;
+		if (PlanetDistricts.Current?.Orbit.Hazards.Status is { } warning)
+			return warning;
 		if (AirTraffic.HasPlaneInTrouble)
 			return "Plane in trouble";
 		foreach (var target in WorldObjects.BuildingsOnFire)

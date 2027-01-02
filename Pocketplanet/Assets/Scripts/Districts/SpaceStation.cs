@@ -7,6 +7,22 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using Object = UnityEngine.Object;
 
+internal readonly struct StationLoss
+{
+    internal readonly SpaceStation Station;
+    internal readonly Vector2 Position;
+    internal readonly StationPart Part;
+    internal readonly bool Shielded;
+
+    internal StationLoss(SpaceStation station, int dock, StationPart part)
+    {
+        Station = station;
+        Position = station.DockPoint(dock);
+        Part = part;
+        Shielded = part == StationPart.Shield && station.IsStaffed;
+    }
+}
+
 internal sealed partial class SpaceStation
 {
     internal const float Altitude = 7.5f;
@@ -149,14 +165,13 @@ internal sealed partial class SpaceStation
         }
     }
 
-    // Names the lost part, or returns null when the meteor passes.
-    internal string Hit(MeteorPath meteor)
+    internal StationLoss? Hit(MeteorPath meteor)
     {
         if (!Meets(meteor))
             return null;
         int lost = plan.TakeHit(IsStaffed);
-        var part = plan.PartAt(lost);
-        if (part == StationPart.Shield && IsStaffed)
+        var loss = new StationLoss(this, lost, plan.PartAt(lost));
+        if (loss.Shielded)
             shield.Flash();
         Abandon(lost);
         if (lost == StationPlan.CoreDock)
@@ -169,7 +184,7 @@ internal sealed partial class SpaceStation
             windows[lost] = null;
             Discard(modules[lost]);
         }
-        return StationArt.NameOf(part);
+        return loss;
     }
 
     void Abandon(int lost)

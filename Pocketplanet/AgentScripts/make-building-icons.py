@@ -424,6 +424,27 @@ def birds(c):
         c.rect(x - 1, y - 1, x, y + 2, WHITE)
         c.dots(GOLD, (x - 1, y + 3), (x, y + 3))
 
+def flare(c):
+    c.polygon([(3, 10), (6, 8), (5, 3), (10, 5), (13, 1), (15, 6), (21, 5),
+               (19, 10), (23, 13), (17, 15), (19, 21), (12, 18), (8, 22)], RED)
+    c.disc(9, 15, 7, AMBER)
+    c.disc(8, 14, 6, GOLD)
+    c.disc(7, 13, 4, LEMON)
+    c.grid(12, 5, BOLT, {"#": WHITE})
+
+def debris(c):
+    for x, y, length in ((8, 12, 10), (12, 13, 9), (15, 15, 5)):
+        for i in range(length):
+            c.rect(x + i, y - i, x + i + 1, y - i + 1, RED if i > 5 else GOLD)
+    c.rect(2, 14, 14, 15, AMBER)
+    c.rect(4, 11, 12, 18, SILVER)
+    for x in (5, 9):
+        c.rect(x, 12, x + 2, 14, BLUE)
+        c.rect(x, 16, x + 2, 17, NAVY)
+    c.rect(3, 6, 5, 8, SKY)
+    c.rect(15, 19, 17, 21, STEEL)
+    c.dots(WHITE, (4, 11), (5, 11), (4, 12), (3, 6), (15, 19))
+
 def guest(c):
     c.polygon([(12, 1), (15, 8), (22.5, 8.5), (17, 13.5), (19, 21.5), (12, 17), (5, 21.5), (7, 13.5), (1.5, 8.5), (9, 8)], GOLD)
     c.polygon([(12, 1), (12, 12), (1.5, 8.5), (9, 8)], LEMON)
@@ -432,7 +453,7 @@ def guest(c):
 ICONS = {"Rainbow": rainbow, "Storm": storm, "Birds": birds, "Guest": guest, "Office": office, "Attraction": attraction, "House": house, "Shop": shop, "Restaurant": restaurant, "Bank": bank, "Hospital": hospital, "Fire": fire, "Police": police,
     "Military": military, "Silo": silo, "Robot": robot, "Factory": factory, "Airport": airport, "Harbor": harbor, "Subway": subway,
     "Bridge": bridge, "Entrance": entrance, "Bunker": bunker, "Vault": vault, "Generator": generator, "Resort": resort, "Power": power,
-    "Water": water, "BiggerHome": bigger_home, "Look": look}
+    "Water": water, "BiggerHome": bigger_home, "Look": look, "Flare": flare, "Debris": debris}
 
 def icon(paint):
     canvas = Canvas()

@@ -66,7 +66,14 @@ namespace Buildings
 				row.SetBaseColor(part, Color.white);
 		}
 
-		public void Hide() => sorting.gameObject.SetActive(false);
+		internal void Plunge(CrashDive dive, float seconds)
+		{
+			flame.enabled = false;
+			if (dive.Heading.sqrMagnitude > 0)
+				Root.rotation = Quaternion.RotateTowards(Root.rotation,
+					Quaternion.LookRotation(Vector3.forward, dive.Heading), DegreesPerSecond * seconds);
+			Root.position = dive.Place - (Vector2)Root.up * (height * Root.localScale.y / 2);
+		}
 
 		public void LiftOff()
 		{

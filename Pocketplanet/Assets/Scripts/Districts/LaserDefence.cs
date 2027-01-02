@@ -69,11 +69,37 @@ internal sealed class LaserDefence
             var muzzle = station.DockPoint(dock);
             if (!Sees(muzzle, target.transform.position))
                 continue;
-            beams.Add(new LaserBeam(muzzle, target.transform.position));
-            AudioManager.Active?.At(Cue.Launch, muzzle, .3f);
+            Fire(laser, muzzle, target.transform.position);
             target.ShootDown();
-            laser.Discharge();
         }
+    }
+
+    internal bool BurnDebris(Vector2 point)
+    {
+        for (int i = 0; i < stations.All.Count; i++)
+        {
+            var station = stations.All[i];
+            if (!station.Works)
+                continue;
+            for (int dock = 1; dock < StationPlan.Places; dock++)
+            {
+                if (station.Modules.LaserAt(dock) is not { IsFree: true } laser)
+                    continue;
+                var muzzle = station.DockPoint(dock);
+                if (!Sees(muzzle, point))
+                    continue;
+                Fire(laser, muzzle, point);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void Fire(StationLaser laser, Vector2 muzzle, Vector2 point)
+    {
+        beams.Add(new LaserBeam(muzzle, point));
+        AudioManager.Active?.At(Cue.Launch, muzzle, .3f);
+        laser.Discharge();
     }
 
     bool WillSee(Vector2 place, Vector2 meteor)

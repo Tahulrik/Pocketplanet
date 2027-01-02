@@ -19,6 +19,8 @@ internal sealed partial class OrbitFleet : IRocketLoad
     internal SpaceStations Stations { get; }
     internal MonsterWatch Monster { get; } = new();
     internal LaserDefence Lasers { get; }
+    internal OrbitalHazards Hazards { get; }
+    internal OrbitWreckage Wreckage { get; }
     internal IEnumerable<Building_PublicService_MissileSilo> Silos => sites;
     readonly CrewBases bases;
     internal int Count => satellites.Count + satellitesClimbing;
@@ -28,6 +30,7 @@ internal sealed partial class OrbitFleet : IRocketLoad
     const float TargetRadius = .38f;
     internal bool Full => Count >= Limit;
     internal string LastLoss { get; private set; }
+    internal string LossCause { get; private set; }
 
     internal OrbitFleet(IPlanet planet)
     {
@@ -39,6 +42,8 @@ internal sealed partial class OrbitFleet : IRocketLoad
         Stations.CoreChanged += RefreshSites;
         Stations.Abandoned += BringDown;
         Lasers = new LaserDefence(frame, Stations);
+        Hazards = new OrbitalHazards(frame, this, satellites);
+        Wreckage = new OrbitWreckage(frame, this);
         bases = new CrewBases(Stations, sites);
     }
 
@@ -154,6 +159,7 @@ internal sealed partial class OrbitFleet : IRocketLoad
     {
         climbing.Add(new RocketFlight(frame, rocket, course, load));
         LastLoss = null;
+        LossCause = null;
     }
 
     internal void Move(float delta)
@@ -175,6 +181,8 @@ internal sealed partial class OrbitFleet : IRocketLoad
             if (climbing[i].Arrived)
                 Arrive(i);
         }
+        Wreckage.Tick(delta);
+        Hazards.Tick(delta);
     }
 
     void Arrive(int index)
@@ -194,24 +202,51 @@ internal sealed partial class OrbitFleet : IRocketLoad
 
     void IRocketLoad.Lose() => satellitesClimbing--;
 
-    internal bool Intercept(Vector2 before, Vector2 after, float radius)
+    internal bool Intercept(Vector2 before, Vector2 after, float radius) =>
+        Strike(new MeteorPath(before, after, radius), "a meteor");
+
+    internal bool HitByDebris(MeteorPath path) => Strike(path, "space debris");
+
+    internal bool HitByFragment(MeteorPath path, SpaceStation source) =>
+        Strike(path, "falling debris", secondary: true, source);
+
+    internal bool HitByFlare(Vector2 point)
     {
-        var meteor = new MeteorPath(before, after, radius);
+        if (Stations.Hit(new MeteorPath(point, point, 0)) is not { } loss)
+            return false;
+        LosePart(loss, secondary: false);
+        LossCause = "a solar flare";
+        return true;
+    }
+
+    void LosePart(StationLoss loss, bool secondary)
+    {
+        LastLoss = StationArt.NameOf(loss.Part);
+        Wreckage.Scatter(loss.Position, secondary || loss.Shielded ? null : .7f, loss.Station);
+    }
+
+    bool Strike(MeteorPath meteor, string cause, bool secondary = false, SpaceStation source = null)
+    {
         bool wasFull = Full;
         bool stationsWereFull = Stations.Full;
-        if (TryDestroy(satellites, meteor, out _))
+        if (TryDestroy(satellites, meteor, out _, out var position))
+        {
             LastLoss = "Satellite";
-        else if (TryDestroy(climbing, meteor, out var flight))
+            Wreckage.Scatter(position, secondary ? null : Satellite.Speed);
+        }
+        else if (TryDestroy(climbing, meteor, out var flight, out position))
         {
             LastLoss = "Rocket";
+            Wreckage.Scatter(position, secondary ? null : 1.8f);
             flight.Load.Lose();
         }
         else if (TryHitPlane(meteor))
             LastLoss = "Spaceplane";
-        else if (Stations.Hit(meteor) is { } part)
-            LastLoss = part;
+        else if (Stations.Hit(meteor, source) is { } loss)
+            LosePart(loss, secondary);
         else
             return false;
+        LossCause = cause;
         // Only when it frees a place: a refresh closes the panel the player is using.
         if (wasFull != Full || stationsWereFull != Stations.Full)
             RefreshSites();
@@ -226,14 +261,16 @@ internal sealed partial class OrbitFleet : IRocketLoad
         return false;
     }
 
-    static bool TryDestroy<T>(List<T> targets, MeteorPath meteor, out T destroyed) where T : class, IMeteorTarget
+    static bool TryDestroy<T>(List<T> targets, MeteorPath meteor, out T destroyed, out Vector2 position) where T : class, IMeteorTarget
     {
         destroyed = null;
+        position = default;
         for (int i = 0; i < targets.Count; i++)
         {
             if (!meteor.Meets(targets[i].Position, TargetRadius))
                 continue;
             destroyed = targets[i];
+            position = destroyed.Position;
             destroyed.Remove();
             targets.RemoveAt(i);
             return true;
@@ -245,6 +282,8 @@ internal sealed partial class OrbitFleet : IRocketLoad
     {
         Stations.CoreChanged -= RefreshSites;
         Stations.Abandoned -= BringDown;
+        Hazards.Dispose();
+        Wreckage.Dispose();
         Lasers.Dispose();
         Stations.Remove();
         RemoveAll(satellites);
@@ -278,7 +317,10 @@ internal sealed partial class OrbitFleet : IRocketLoad
         public void Release(PlanetCoord place)
         {
             if (!station.TryDock(dock))
+            {
                 fleet.LastLoss = "Core and wing";
+                fleet.LossCause = null;
+            }
         }
 
         public void Lose() => station.Cancel(dock);

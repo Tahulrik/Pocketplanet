@@ -29,7 +29,9 @@ internal sealed class Spaceport
     readonly Building_PublicService_MissileSilo silo;
     readonly OrbitFleet orbit;
     readonly PlanetFrame frame;
-    readonly SpaceplaneModel plane;
+    readonly int slot;
+    SpaceplaneModel plane;
+    SpaceplaneCrash crash;
     readonly SpaceLounge lounge;
     readonly List<BoardPlane> seated = new();
     readonly System.Predicate<BoardPlane> hasLeft;
@@ -42,6 +44,7 @@ internal sealed class Spaceport
     Vector2 place;
     float clock;
     float flight;
+    float glide;
     int boost;
     bool closed;
 
@@ -52,8 +55,11 @@ internal sealed class Spaceport
         hasLeft = booking => !booking.IsWaiting || !lounge.Expects(booking);
         this.orbit = orbit;
         this.frame = frame;
-        plane = new SpaceplaneModel(silo.Facade, silo.GetComponent<RowDepthStyle>(), slot);
+        this.slot = slot;
+        plane = NewPlane();
     }
+
+    SpaceplaneModel NewPlane() => new(silo.Facade, silo.GetComponent<RowDepthStyle>(), slot);
 
     internal IReadOnlyList<SpaceTrip> Passengers => passengers;
 
@@ -98,13 +104,13 @@ internal sealed class Spaceport
             MonsterWatch.Explode(plane.Centre);
             Wreck();
         }
-        ShowRiders();
+        if (stage != Stage.Wrecked)
+            ShowRiders();
     }
 
     // At the station and on its pad, the plane is as safe as they are.
     internal bool InTheAir => stage is Stage.Climbing or Stage.Landing;
 
-    /// <summary>Whether a falling meteor hits the plane, which then explodes.</summary>
     internal bool TryHit(MeteorPath meteor)
     {
         if (closed || !InTheAir || !meteor.Meets(plane.Centre, PlaneRadius))
@@ -115,27 +121,21 @@ internal sealed class Spaceport
 
     void Wreck()
     {
-        var people = new List<CitizenBehaviour>();
-        foreach (var passenger in passengers)
-        {
-            if (passenger.Exists)
-                people.Add(passenger.Self);
-            passenger.End(0);
-        }
-        passengers.Clear();
-        CrashLanding.Scatter(people, frame, frame.ToCoord(plane.Centre).Arc);
+        crash = orbit.Wreckage.BringDown(plane, passengers, glide);
         ReleaseBerth();
-        plane.Hide();
         clock = 0;
         stage = Stage.Wrecked;
     }
 
     void AwaitReplacement(float seconds)
     {
+        if (!crash.Landed)
+            return;
         clock += seconds;
         if (clock < ReplacementSeconds)
             return;
-        plane.Settle();
+        crash = null;
+        plane = NewPlane();
         clock = 0;
         stage = Stage.Home;
     }
@@ -195,6 +195,7 @@ internal sealed class Spaceport
         seated.Clear();
         course = new DockCourse(frame, frame.ToCoord(station.BerthPoint(berth)), frame.ToCoord(plane.PadCentre).Arc);
         plane.LiftOff();
+        glide = 0;
         AudioManager.Active?.At(Cue.Launch, plane.Centre, .49f);
         flight = 0;
         stage = Stage.Climbing;
@@ -272,7 +273,10 @@ internal sealed class Spaceport
         var pad = frame.ToCoord(plane.PadCentre);
         var below = frame.ToWorld(course.At(pad, Mathf.Max(0, flight - nearby)));
         var above = frame.ToWorld(course.At(pad, Mathf.Min(1, flight + nearby)));
-        plane.Fly(frame.ToWorld(course.At(pad, flight)), Quaternion.LookRotation(Vector3.forward, above - below), flight, burn, seconds);
+        var next = course.At(pad, flight);
+        if (seconds > 0)
+            glide = ArcRange.SignedDelta(frame.ToCoord(plane.Centre).Arc, next.Arc, frame.Circumference) / seconds;
+        plane.Fly(frame.ToWorld(next), Quaternion.LookRotation(Vector3.forward, above - below), flight, burn, seconds);
         if (burn > 0)
             AudioManager.Active?.Fly(plane.Centre, burn, rocket: true);
     }
@@ -312,6 +316,8 @@ internal sealed class Spaceport
             return;
         closed = true;
         seated.Clear();
+        if (stage == Stage.Wrecked)
+            return;
         Escape(stage switch
         {
             Stage.Docked => VisitBoost,
@@ -329,6 +335,7 @@ internal sealed class Spaceport
         Stage.Climbing => $"Spaceplane flying up · {Aboard} on board",
         Stage.Docked => $"Spaceplane at the station · {Aboard} visiting",
         Stage.Landing => "Spaceplane flying home",
+        Stage.Wrecked when !crash.Landed => "Spaceplane falling",
         Stage.Wrecked => $"New spaceplane in {Mathf.CeilToInt(ReplacementSeconds - clock)} s",
         _ => DescribeWait()
     };

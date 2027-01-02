@@ -8,7 +8,7 @@ Random events that hit aircraft. Meteors and Blockzilla can do it too.
 | Station helicopter in the air | crash | crash | no | no |
 | Fighter jet in the air | crash | crash | no | no |
 
-Blockzilla leaves helicopters and jets alone, or no medic could get near him and no jet could circle him. Spaceplanes, ships and trains have their own rules, see [the spaceport](districts.md#spaceport) and [harbors and airports](harbors-and-airports.md).
+Blockzilla leaves helicopters and jets alone, or no medic could get near him and no jet could circle him. [Spaceplanes](districts.md#spaceplane) can crash after a meteor, debris or Blockzilla hits them in flight. Ships and trains have their own rules, see [harbors and airports](harbors-and-airports.md).
 
 - **Damage.** 3 of 4 planes survive lightning or birds. The engine smokes and the plane flies on at 60% speed to the airport it was heading for. Everyone gets off. It is repaired for 15 seconds before its timer goes on. A second hit on the way is a crash.
 - **Crash.** The aircraft falls with its nose down, trailing fire, and explodes where it lands. Buildings within .8 units take 6 damage and catch fire (a meteor does 10). Everyone aboard lies fainted beside it or on the nearest shore. A suspect under arrest stays on their feet. Airports get a new plane after 20 seconds, stations a new helicopter or jet after 60. A pilot walks home after waking up, or is fetched unseen when no road leads there.

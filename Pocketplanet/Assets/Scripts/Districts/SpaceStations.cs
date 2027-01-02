@@ -99,10 +99,10 @@ internal sealed partial class SpaceStations
 
     internal SpaceStation At(GameObject target) => Array.Find(stations, station => station.Is(target));
 
-    internal string Hit(MeteorPath meteor)
+    internal StationLoss? Hit(MeteorPath meteor, SpaceStation except = null)
     {
         foreach (var station in stations)
-            if (station.Hit(meteor) is { } part)
+            if (station != except && station.Hit(meteor) is { } part)
                 return part;
         return null;
     }

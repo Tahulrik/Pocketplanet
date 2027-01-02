@@ -134,7 +134,7 @@ public class BuildingActionProvider : IContextActionProvider
 	{
 		StationPart.Core when PlanetDistricts.Current.Orbit.Stations is { Full: true } stations => $"Full · {stations.Count} / {SpaceStations.Limit}",
 		StationPart.Core => "To visit later",
-		StationPart.Shield => "1 meteor",
+		StationPart.Shield => "1 hit",
 		StationPart.Laser => $"Every {StationLaser.RechargeSeconds:0} s",
 		StationPart.Laboratory => $"+{PointRates.PerLaboratory} per day",
 		_ when !PlanetDistricts.Current.Orbit.HasSpaceport => "No plane yet",
@@ -156,7 +156,10 @@ public class BuildingActionProvider : IContextActionProvider
 		string state = $"\nSatellites {orbit.Count} / {OrbitFleet.Limit}{(orbit.Full ? " · Full" : "")}";
 		if (orbit.Stations is { Count: > 0 } stations)
 			state += $"\nSpace stations {stations.Count} / {SpaceStations.Limit}{(stations.Full ? " · Full" : "")} · Wings {stations.Wings}";
-		return orbit.LastLoss != null ? $"{state}\n{orbit.LastLoss} lost to a meteor" : state;
+		if (orbit.LastLoss == null)
+			return state;
+		string cause = orbit.LossCause == null ? "" : $" to {orbit.LossCause}";
+		return $"{state}\n{orbit.LastLoss} lost{cause}";
 	}
 
 	static ContextAction LaunchChoice(string label, string detail, Sprite icon,

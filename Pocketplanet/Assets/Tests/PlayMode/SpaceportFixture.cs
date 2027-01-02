@@ -15,8 +15,6 @@ namespace PocketPlanet.PlayTests
 		protected const int Boost = 30;
 		protected const float LongestFlight = 8.1f;
 		protected const float Timer = 40.1f;
-		static readonly int[] SidesFirst = { 1, 2, 3, 4 };
-		static readonly int[] TopFirst = { 3, 4, 1, 2 };
 		protected readonly List<Component> people = new();
 
 		protected static object Station => ((IEnumerable)Get<object>(Get<object>(Orbit, "Stations"), "All")).Cast<object>().First();
@@ -37,9 +35,9 @@ namespace PocketPlanet.PlayTests
 
 		protected void AddPart(StationPart part)
 		{
-			Call(Station, "TrySend", part, PlanetHost.Active.Planet.Frame.ToCoord(silo.transform.position).Arc, 0);
-			int dock = part == StationPart.Core ? 0 : (part is StationPart.Garden or StationPart.Laser ? TopFirst : SidesFirst).First(place => !IsDocked(place));
-			Assert.IsTrue((bool)Call(Station, "TryDock", dock));
+			object[] load = { part, PlanetHost.Active.Planet.Frame.ToCoord(silo.transform.position).Arc, 0 };
+			Assert.IsTrue((bool)Call(Station, "TrySend", load));
+			Assert.IsTrue((bool)Call(Station, "TryDock", load[2]));
 		}
 
 		protected static StationPlan Plan => (StationPlan)Get<object>(Station, "plan");

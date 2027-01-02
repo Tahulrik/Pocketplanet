@@ -293,7 +293,7 @@ namespace PocketPlanet.PlayTests
 		static Vector2 PlanePlace => GameObject.Find("Spaceplane 1").transform.TransformPoint(Vector3.up * .27f);
 
 		[UnityTest]
-		public IEnumerator AMeteorInTheAir_FlingsEveryoneOutFainted([Values("up", "down")] string way)
+		public IEnumerator AStruckPlaneFallsBeforeEveryoneIsFlungOutFainted([Values("up", "down")] string way)
 		{
 			yield return Board(3);
 			if (way == "down")
@@ -303,6 +303,11 @@ namespace PocketPlanet.PlayTests
 			}
 			Tick(1.5f);
 			Assert.IsTrue((bool)Call(Orbit, "Intercept", PlanePlace, PlanePlace, .1f));
+			Assert.IsFalse((bool)Call(Orbit, "Intercept", PlanePlace, PlanePlace, .1f));
+			Assert.IsTrue(people.All(Hidden));
+			StringAssert.Contains("falling", State);
+			Assert.IsTrue(FreeWing);
+			Move(3);
 			AssertEveryoneIsBack();
 			Assert.IsTrue(people.All(Fainted));
 			Assert.IsFalse(people.Any(Boosted));
@@ -314,9 +319,48 @@ namespace PocketPlanet.PlayTests
 			Assert.IsTrue(FreeWing);
 			StringAssert.Contains("New spaceplane in 20 s", State);
 			Tick(20.1f);
+			Call(silo, "StopFire");
 			Tick(.01f);
-			StringAssert.Contains("leaves in", State);
 			Assert.IsNotNull(GameObject.Find("Spaceplane 1"));
+			StringAssert.Contains("leaves in", State);
+		}
+
+		[UnityTest]
+		public IEnumerator TheCrashBurnsBuildingsOnlyWhenItReachesTheGround()
+		{
+			yield return Board(1);
+			Tick(.2f);
+			var frame = PlanetHost.Active.Planet.Frame;
+			var plane = GameObject.Find("Spaceplane 1").transform;
+			var arc = frame.ToCoord(silo.transform.position).Arc;
+			plane.position += (Vector3)(frame.ToWorld(new PlanetCoord(arc, 4f)) - PlanePlace);
+			Physics2D.SyncTransforms();
+			float health = Get<float>(silo, "Health");
+			Assert.IsTrue((bool)Call(Orbit, "Intercept", PlanePlace, PlanePlace, .1f));
+			Move(.3f);
+			Assert.AreEqual(health, Get<float>(silo, "Health"));
+			Assert.IsTrue(people.All(Hidden));
+			Move(2f);
+			Assert.Less(Get<float>(silo, "Health"), health);
+			Assert.IsTrue(Get<bool>(silo, "IsOnFire"));
+			AssertEveryoneIsBack();
+			float after = Get<float>(silo, "Health");
+			Move(2f);
+			Assert.AreEqual(after, Get<float>(silo, "Health"));
+		}
+
+		[UnityTest]
+		public IEnumerator LosingTheSiloDoesNotCancelTheCrash()
+		{
+			yield return Board(2);
+			Tick(2f);
+			Assert.IsTrue((bool)Call(Orbit, "Intercept", PlanePlace, PlanePlace, .1f));
+			Object.Destroy(silo.gameObject);
+			yield return null;
+			Move(3);
+			AssertEveryoneIsBack();
+			Assert.IsTrue(people.All(Fainted));
+			Assert.IsNull(GameObject.Find("Spaceplane 1"));
 		}
 
 		[UnityTest]

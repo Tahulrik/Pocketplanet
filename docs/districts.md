@@ -55,7 +55,18 @@ A silo with a free pad shows **Rocket** in its menu. A rocket costs 3 points and
 
 **Launch** is free. It is in the silo's menu, and asks what the rocket carries: a satellite, or a part of the space station. It needs power and water, no fire, no repair and room for the load. A satellite's rocket climbs for four seconds, releases a satellite and shrinks away. The satellite makes everybody 3 happier at that moment, and everybody who moves in later. Losing it costs them the same. Four satellites fit in orbit, counting rockets on their way up. At the limit the Launch menu greys the satellite out and says "Full · 4 / 4". A saved city with more keeps them. A fifth rocket can wait as a spare. A meteor that collides with a satellite or a climbing rocket destroys both. Its surface blast is skipped and the satellite bonus ends.
 
-The silo's **Info** shows how many satellites and station wings are up, and what the last meteor took.
+The silo's **Info** shows how many satellites and station wings are up and what was lost in the last strike.
+
+### Orbital hazards
+
+Every 30 seconds of play with a satellite or station in orbit there is a 3% chance of one event. With a station up, both events are equally likely. With only satellites up, it is always debris. The status line names the threat and then the outcome. A pulsing marker shows the expected point of impact four seconds ahead.
+
+- **Solar flare** sends a wave of plasma at one station. Lasers cannot stop it. A working shield takes the hit, otherwise the station loses its newest wing or its bare core.
+- **Space debris** crosses launch traffic on its way to where a satellite will be. Without satellites it heads for a station. A staffed station can shoot it down with a charged laser in sight and free of meteor duty. Like a meteor it hits at most one target, which can also be a climbing rocket or a flying spaceplane. Ground missiles still track only meteors.
+
+The **Events** menu in God mode can start either event. Each needs a target already in orbit. Warnings and incoming strikes pause inside buildings. Loading a city clears active events.
+
+**Falling wreckage.** Pieces fly out of the destroyed hardware, including after meteor hits. Small fragments burn up. A satellite, climbing rocket or station module also sheds one heavy piece unless a working shield took the hit. It can be shot down, hit other hardware or reach the surface. It cannot hit the same station it came from. A secondary hit scatters small fragments only. A heavy piece hitting the ground does 3 damage and starts fires within 0.5 units. A stricken spaceplane itself falls instead. Once released, wreckage keeps falling even if you open a building.
 
 ### Space station
 
@@ -63,9 +74,9 @@ The first station rocket builds the core. Its solar arrays and water tanks serve
 
 - **Habitation:** room for the four visitors of one spaceplane.
 - **Garden:** visitors come home 15 happier for each dome.
-- **Shield:** a bubble that stops one meteor and is then used up. It protects only the station.
+- **Shield:** a bubble that takes one hit from a meteor, debris or a solar flare and is then used up. It protects only the station.
 - **Laboratory:** 1 point more in every daily award.
-- **Defense laser:** burns one meteor on its side of the planet, then recharges for 120 seconds. A new one arrives empty. It fires before the silos do, so it saves missiles.
+- **Defense laser:** burns one meteor or piece of space debris on its side of the planet, then recharges for 120 seconds. A new one arrives empty. It fires before the silos do, so it saves missiles.
 - **Medical bay:** two beds. A visitor without a job who had bad events stays until they are forgotten, one point every 10 seconds.
 
 **Crew.** The core has two work slots, and nothing on the station works until somebody is there. One of the two is enough, however many wings there are. The slots belong to the nearest silo with a spaceplane pad that people can reach, and are in its **Mission control** room. The crew is hired, relieved and replaced like all other staff. They wait in the hall and fly with the spaceplane like visitors, but stay when it leaves, and come down with a later one when their shift is over. They get no extra happiness for the trip. A station without a habitation wing takes one plane below its core. Without a crew, shields are down, gardens don't count and visitors can't come. Spaceplanes need power and water at the silo to take off.
@@ -76,7 +87,7 @@ The rocket flies to its dock in four to eight seconds, also from the far side of
 
 At most two stations fit in orbit, counting a core on its way. At the limit the Launch menu greys the core out and says "Full · 2 / 2". A lost station can be replaced. Each stays above the pad its core was launched from, below the satellites; when the other one hangs there, the new one goes right beside it. Wings go to the nearest station that has room for them. Spaceplanes visit in turn the stations their silo has a crew for. The camera turns to it when a part is launched. Tap it for **Follow** and **Info**.
 
-A meteor that meets the station takes a shield that is up first, then the newest wing, or the core when there are no wings. Without a core, wings still on their way are lost too.
+A hit takes a shield that is up first, then the newest wing, or the core when there are no wings. Without a core, wings still on their way are lost too.
 
 [Core](superpowers/previews/station-core.png) · [Full station](superpowers/previews/station-full.png) · [Choosing a load](superpowers/previews/station-menu.png) · [Info](superpowers/previews/station-info.png) · [Garden and shield](superpowers/previews/station-shield-garden.png) · [Shield hit](superpowers/previews/station-shield-hit.png) · [Wings in the menu](superpowers/previews/station-wings-menu.png)
 
@@ -90,7 +101,7 @@ A meteor that meets the station takes a shield that is up first, then the newest
 - **Windows.** One for each of the four seats, with the passenger's face in a helmet.
 - **Happiness.** Back home, a traveller is 30 happier, even past 100, and 15 more for each garden dome that was there when they left the station. It lasts until they faint or are extorted. Later trips add only what is more than before. A star floats beside their head for two minutes.
 - **Wings.** A flying plane keeps one habitation wing. Two planes with one wing take turns.
-- **Crashes.** While it climbs or lands, a meteor or Blockzilla can hit it, as with airplanes. Everyone aboard lands on the ground below or the nearest shore, fainted and without the extra happiness. A new plane comes after 20 seconds.
+- **Crashes.** Meteors, debris and Blockzilla can hit a climbing or landing spaceplane. It frees its berth and falls trailing fire and smoke, even if its silo is destroyed. At impact it does 6 damage and starts fires within 0.8 units. Everyone aboard lands near the crash or on the nearest shore, fainted and without the extra happiness. The silo gets a new plane 20 seconds after impact.
 - **Escape.** When the wing they visit or the silo is destroyed, a capsule brings everyone down unharmed. The plane goes with its silo.
 
 [Plane on its pad](superpowers/previews/spaceplane-pad.png) · [Windows](superpowers/previews/spaceplane-windows.png) · [Waiting room](superpowers/previews/spaceplane-waiting-room.png) · [Liftoff](superpowers/previews/spaceplane-liftoff.png) · [At the station](superpowers/previews/spaceplane-docked.png) · [Crash](superpowers/previews/spaceplane-crash.png)

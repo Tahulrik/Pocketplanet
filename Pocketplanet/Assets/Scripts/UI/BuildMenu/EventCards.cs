@@ -34,9 +34,9 @@ internal sealed class EventCards : MonoBehaviour
 
 	void Begin(GodModeEvent happening, RectTransform card)
 	{
-		happening.Start();
+		string detail = happening.Start();
 		card.GetWorldCorners(corners);
-		tooltip.Show(happening.Name, happening.Detail, (corners[1] + corners[2]) / 2f);
+		tooltip.Show(happening.Name, detail, (corners[1] + corners[2]) / 2f);
 		hideAt = Time.unscaledTime + TooltipSeconds;
 	}
 
