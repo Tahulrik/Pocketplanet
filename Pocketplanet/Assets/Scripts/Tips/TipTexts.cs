@@ -33,7 +33,7 @@ internal static class TipTexts
 			? "You followed a resident into their disguise, so this secret is yours already. Sharp eyes! Whoever wears the cape returns to everyday life once the danger is gone."
 			: "One of your residents leads a double life. They slip into a costume when disaster strikes, and change back afterwards. Who could it be?", "Hero"),
 		TipKind.Villain => Answered("Block Luthor", "Hero", handled,
-			"This villain attacks jets, tanks and police officers, and his lair keeps him in business. Only a costumed hero can beat him, and those show up where everyone is very happy.",
+			"This villain attacks jets, tanks and police officers, and his lair keeps him in business. Only a costumed hero can beat him. Let's hope our city can attract a hero that will save the day.",
 			"He is out to ruin your hero's day, and the two will settle it in a duel. Luckily somebody brave already lives here, or nobody could stand up to him!"),
 		TipKind.Hideout => Answered("A secret address", "Police", handled,
 			"Criminals have taken over a room, and the people who live or work in there join them. Give police within range a level 3 Dispatch room, then tap this building and pay 1 point to clear it out.",
@@ -41,7 +41,7 @@ internal static class TipTexts
 		TipKind.Guest => Answered("A famous face", "Attraction", handled,
 			"Your guest suite has its first celebrity, who stays for a few minutes. Every one of them has a different effect on town, so tap them and pick Info. Attractions would keep them around longer.",
 			"A star has checked in at your resort! Most bring a talent and a few cause trouble, which Info tells you when you tap them. Your attractions give them a reason to stay longer. What a wonderful host!"),
-		TipKind.Character => new Tip("No reservation needed", "Some special characters never book a hotel. They turn up on their own and bring the place they live in, be it a circus tent, a time machine or a flying saucer. What they do is unlike anybody else, and their Info explains it."),
+		TipKind.Character => new Tip("No reservation needed", "Some special characters never book a hotel. They turn up on their own and bring the place they live in. What they do is unlike anybody else. I wonder what could happen here?"),
 		_ => Utilities(city.HasPlant(UtilityKind.Power), city.HasPlant(UtilityKind.Water))
 	};
 
