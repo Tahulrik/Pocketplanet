@@ -18,6 +18,8 @@ namespace Buildings
 		public GameObject Visitor { get; }
 		public float Time { get; private set; }
 		public bool IsOut => day != null;
+		public int Seat => seat;
+		public float Progress => IsOut ? Time / day.Duration : 0f;
 		public (Vector2 Position, bool FacingLeft, BeachMove Move) Now => day.At(Time);
 
 		public Outings(GameObject visitor, IReadOnlyList<BeachDay> days, OutdoorSeats seats)

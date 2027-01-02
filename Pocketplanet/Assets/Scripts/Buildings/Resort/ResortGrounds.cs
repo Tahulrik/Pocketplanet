@@ -9,7 +9,7 @@ namespace Buildings
 	{
 		protected const float Slack = 0.5f;
 		readonly List<IMiniGuest> guests = new();
-		Sprite painted;
+		readonly List<Sprite> painted = new();
 
 		private protected Resort Owner { get; private set; }
 		private protected RowDepthStyle Style { get; private set; }
@@ -36,17 +36,21 @@ namespace Buildings
 
 		private protected SpriteRenderer AddPainted(string part, Sprite sprite, int order)
 		{
-			painted = sprite;
+			painted.Add(sprite);
 			return Add(part, sprite, order, Vector2.zero);
 		}
 
 		void OnDestroy()
 		{
 			Building.OnDestroyed -= Collapse;
-			if (painted == null)
-				return;
-			Destroy(painted.texture);
-			Destroy(painted);
+			if (Style != null)
+				foreach (var part in GetComponentsInChildren<SpriteRenderer>(true))
+					Style.Forget(part);
+			foreach (var sprite in painted)
+			{
+				Destroy(sprite.texture);
+				Destroy(sprite);
+			}
 		}
 
 		void Collapse(GameObject building)

@@ -8,8 +8,8 @@ namespace Buildings
 	{
 		const float StepHeight = 0.012f, StepsPerSecond = 3f;
 
-		readonly Outings outings;
-		readonly TerraceFurniture furniture;
+		private protected readonly Outings outings;
+		private protected readonly TerraceFurniture furniture;
 		private protected readonly MiniFigure figure;
 
 		public GameObject Visitor => outings.Visitor;
@@ -43,10 +43,13 @@ namespace Buildings
 		private protected static Vector2 Step(float time) =>
 			Vector2.up * (StepHeight * Mathf.Abs(Mathf.Sin(time * StepsPerSecond * Mathf.PI)));
 
-		private protected void Place(Vector2 position, Vector2 offset, bool mirrored, float turn = 0f)
+		private protected void Place(Vector2 position, Vector2 offset, bool mirrored, float turn = 0f) =>
+			PlaceLocal(furniture.Local(position) + offset, mirrored, turn);
+
+		private protected void PlaceLocal(Vector2 position, bool mirrored, float turn = 0f)
 		{
 			var root = figure.Root;
-			root.localPosition = furniture.Local(position) + offset;
+			root.localPosition = position;
 			root.localRotation = Quaternion.Euler(0f, 0f, turn);
 			root.localScale = new Vector3(mirrored ? -1f : 1f, 1f, 1f) * MiniFigure.Size;
 		}

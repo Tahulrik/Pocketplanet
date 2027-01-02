@@ -51,6 +51,8 @@ namespace Buildings
 				SubwayStation => Panel(middle, small ? .32f : size.y - .55f, .20f, .14f),
 				Airport => Panel(small ? .39f : 1.185f, small ? .31f : size.y - .68f),
 				Harbor => Panel(small ? .275f : .405f, small ? .275f : size.y - .765f),
+				Resort when art is "CountryGrandHotel" or "SkiGrandHotel" => Panel(middle, .765f, .18f, .12f),
+				Resort when art is "CountryHouse" or "SkiLodge" => Panel(middle, .28f, .16f, .105f),
 				Resort when art.EndsWith("GrandHotel") => Panel(middle, .70f, .18f, .12f),
 				Resort when art.EndsWith("Hotel") => Panel(middle, .295f, .18f, .11f),
 				Resort => Panel(door.center.x, door.yMax, .16f, .105f),

@@ -8,7 +8,7 @@ One card, three resorts. On a mountain, in whichever layer that stands, it snaps
 
 ## Levels
 
-The Upgrade button in the building's menu turns the lodge into a hotel and then a grand hotel. The change is instant and keeps rooms, room levels and damage. It is unavailable during a fire or repair.
+The Upgrade button in the building's menu turns the lodge into a hotel and then a grand hotel. The work preserves rooms, room levels and damage. It is unavailable during a fire or repair.
 
 | Level | Price | Guests | Health | Rooms it adds |
 | --- | --- | --- | --- | --- |
@@ -36,6 +36,10 @@ When a resort is open and has a free place, a civilian picks it for about one er
 On a snowy mountain, a small copy of each visitor takes the lift up and skis down a smooth run that winds down the face of the mountain. Skiers lean with the slope, crouch and throw up snow. Guests who find no free place on the lift stay inside. The lift stands still when nobody is inside.
 
 On green land, the small copy walks to a free log by one of the two campfires, sits down with a marshmallow on a stick, strolls to the edge of the lawn and walks back. The fires burn only while someone is visiting.
+
+On a woodland mountain, the guest with the first log stops at the fire, walks up the stepped trail, pauses by the telescope and comes back down. This fits into the same outing. The lodge adds the deck, the hotel adds a shelter and the grand hotel flies a summit flag. The ski resort marks the turns with slalom flags. All this equipment belongs to the resort and disappears when it moves or closes for demolition.
+
+Run `AgentScripts/make-mountain-art.py` and `AgentScripts/make-resort-art.py` to redraw the terrain and resorts. Keep the middle 30% of the summit flat for the lift, lookout and volcano. The trail and its hiker use mountain-local coordinates. Only the lawn furniture and walkers on the lawn compensate for row scale.
 
 By the sea, the small copy walks to a free sun chair, lies down, goes for a swim and walks back. Guests without a chair wait inside.
 

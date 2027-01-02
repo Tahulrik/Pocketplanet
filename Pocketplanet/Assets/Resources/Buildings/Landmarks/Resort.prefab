@@ -80,6 +80,7 @@ MonoBehaviour:
   pylon: {fileID: 21300000, guid: 7b5676496a123b24b9dd0a6d0f1993c2, type: 3}
   station: {fileID: 21300000, guid: 14be515350a8f1d4da9e1f0be50a8277, type: 3}
   skis: {fileID: 21300000, guid: f402d9ba853e20345953f0c092a26ec0, type: 3}
+  flag: {fileID: 21300000, guid: 8b779d8f958b423a8702e51a25957999, type: 3}
 --- !u!1 &6120394857201938471
 GameObject:
   m_ObjectHideFlags: 0
@@ -180,6 +181,9 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 3a1dcd3a35cb41359fd97d5e15330d26, type: 3}
   tent: {fileID: 21300000, guid: 2e26102ad59a4783a23ac1d0b3ac9315, type: 3}
   marshmallow: {fileID: 21300000, guid: 4c3da6817cec4da2aebac4abf1a76544, type: 3}
+  deck: {fileID: 21300000, guid: f8062c250ac049bca87889e9aa5a920b, type: 3}
+  shelter: {fileID: 21300000, guid: fb5363cf6b8341bcb0286d7869e25bd1, type: 3}
+  flag: {fileID: 21300000, guid: 8b779d8f958b423a8702e51a25957999, type: 3}
   palm: {fileID: 21300000, guid: 044c2e9d810c480cbe61ba3a2a04014e, type: 3}
 --- !u!1 &3311017261830508113
 GameObject:
