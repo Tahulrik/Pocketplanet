@@ -30,15 +30,22 @@ internal sealed class ArrivalNotice : MonoBehaviour
         panel.rectTransform.anchorMin = panel.rectTransform.anchorMax = new Vector2(.5f, Screen.width > Screen.height ? .4f : .58f);
         panel.gameObject.AddComponent<Button>().onClick.AddListener(Visit);
         group = panel.gameObject.AddComponent<CanvasGroup>();
-        Line(panel.transform, title, 46, 36f, HudFrame.Gold);
-        Line(panel.transform, detail, 34, -32f, HudFrame.Cream);
+        Line(panel.transform, title, 46, 58f, 42f, HudFrame.Gold);
+        Line(panel.transform, detail, 34, 82f, -34f, HudFrame.Cream);
     }
 
-    static void Line(Transform panel, string text, int size, float height, Color color)
+    static void Line(Transform panel, string text, int size, float height, float middle, Color color)
     {
         var label = OverlayFactory.CreateText(panel, text, size);
         label.color = color;
-        label.rectTransform.anchoredPosition = Vector2.up * height;
+        label.horizontalOverflow = HorizontalWrapMode.Wrap;
+        label.verticalOverflow = VerticalWrapMode.Truncate;
+        label.resizeTextForBestFit = true;
+        label.resizeTextMinSize = 18;
+        label.resizeTextMaxSize = size;
+        label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(.5f, .5f);
+        label.rectTransform.sizeDelta = new Vector2(Size.x - 50f, height);
+        label.rectTransform.anchoredPosition = Vector2.up * middle;
     }
 
     void Visit()

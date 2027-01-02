@@ -46,6 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   type: 1
+  displayName: The Greatest business president
 --- !u!212 &212638017731810974
 SpriteRenderer:
   serializedVersion: 3

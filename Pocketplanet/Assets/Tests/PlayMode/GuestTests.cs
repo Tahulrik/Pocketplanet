@@ -97,6 +97,19 @@ namespace PocketPlanet.PlayTests
 			}
 		}
 
+		[UnityTest]
+		public IEnumerator BuyingAShopIsAnnouncedOnce_WithHowHeDidIt()
+		{
+			yield return BringTraveler();
+			yield return Build("Building_Normal_Store_Donut", ArcOf(Home) + 2f);
+			var buyer = Bring(Buyer);
+			Call(buyer, "Buy", Made);
+			Call(buyer, "Buy", Made);
+			yield return null;
+			Assert.AreEqual(1, Object.FindObjectsByType<UnityEngine.UI.Text>().Count(text =>
+				text.text == "The Greatest business president used \"The state of the art of the deal\""));
+		}
+
 		static int ShopLevel(Component shop) => Get<int>(Get<object>(shop, "Type"), "Level");
 
 		[UnityTest]

@@ -18,7 +18,7 @@ Special guests visit the city for a while, and the city gets something out of it
 | Goldie | 1 point on arrival, 2 at each attraction | Casino |
 | Bolt | Walks to the nearest damaged building and mends it | Star observatory |
 | Fern | 4 happiness for each person she meets, and factories and plants bother half as much | Zoo or garden pyramid |
-| Tronald Dump | Bad: buys every shop he drops in at. Two minutes later it loses a level for good, and a level 1 shop is abandoned. Its workers are then less wealthy, and so are their homes | |
+| The Greatest business president (key `Tronald Dump`, never shown) | Bad: uses "The state of the art of the deal" to buy every shop he drops in at, which a notice tells. Two minutes later it loses a level for good, and a level 1 shop is abandoned. Its workers are then less wealthy, and so are their homes | |
 | Archie Beam | Upgrades cost a fifth less | Garden pyramid or star observatory |
 | Pip Longway | 5 happiness for each person he meets, volcanoes stay quiet, walks from shore to shore | Anything |
 | Baroness Monologue | Explains her plan: the next attack of a bank day is called off. One more for each attraction, at most three waiting, and they stay after she has left | Casino |

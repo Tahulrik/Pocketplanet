@@ -29,6 +29,7 @@ namespace PocketPlanet.PlayTests
 				"Doctor Who 11.2" => "Doctor Who",
 				"Ninja_03" => "Ninja",
 				"Blockwoman_002" => "Blockwoman",
+				"Tronald Dump" => "The Greatest business president",
 				_ => key
 			};
 			var person = new GameObject(key);

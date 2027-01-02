@@ -136,11 +136,18 @@ namespace Citizens
 			if (!Stay.TrySee(building) || !IsStaying)
 				return;
 			if (Profile.BuysShops && building is Building_Normal_Service_Store shop)
-				shop.Sell();
+				Buy(shop);
 			if (Stay.Presents == 0 || !building.Wealth.CanRise)
 				return;
 			Stay.Presents--;
 			building.Wealth.Raise();
+		}
+
+		void Buy(Building_Normal_Service_Store shop)
+		{
+			if (shop.TrySell())
+				ArrivalNotice.Show(shop, $"Shop bought: {shop.DisplayName}",
+					$"{CharacterNames.Of(gameObject)} used \"The state of the art of the deal\"");
 		}
 
 		internal bool HasSearched(Building_Normal_Residence place) => searched.Contains(place);

@@ -70,7 +70,7 @@ internal sealed class GuestProfile
             "Circus_Acrobat", "Circus_Mime", "Circus_Magician") { Happiness = 3, MostMeetings = 8, Home = "Circus", IsGroup = true, IsTroupe = true },
         new GuestProfile("Cheers up residents and defends the city with a laser pistol", "Alien_Luma", "Alien_Orbi", "Alien_Vela", "Alien_Pico")
             { Happiness = 5, Home = "AlienShip", IsGroup = true, IsTroupe = true },
-        new GuestProfile("Buys shops he visits, and each of them loses a level", "Tronald Dump") { BuysShops = true }
+        new GuestProfile("Uses \"The state of the art of the deal\" to buy shops, which then lose a level", "Tronald Dump") { BuysShops = true }
     };
 
     internal static GuestProfile Of(string key)
