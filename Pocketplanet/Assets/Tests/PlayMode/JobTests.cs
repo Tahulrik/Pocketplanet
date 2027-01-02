@@ -126,6 +126,37 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator AFreeCitizenGoesToAnEmergencyStation_BeforeWorkOnAHigherLevel()
+		{
+			NeedNoStaff();
+			yield return Build("Office", Middle(Here) + 2);
+			var office = Made;
+			Call(office, "Grow");
+			Call(office, "Grow");
+			yield return Build(FireStation, Middle(Here) - 2);
+			var station = Made;
+			NeedStaff();
+			yield return Until(() => WorkerAt(station) != null || WorkerAt(office) != null, 30);
+			Assert.IsNotNull(WorkerAt(station));
+			Assert.IsNull(WorkerAt(office));
+		}
+
+		[UnityTest]
+		public IEnumerator AnEmergencyStationTakesNobodyFromAnotherJob()
+		{
+			yield return Build(Shop, Middle(Here) + 2);
+			var shop = Made;
+			yield return Staffed(shop);
+			var worker = WorkerAt(shop);
+			yield return Build(FireStation, Middle(Here) - 2);
+			var station = Made;
+			Call(station, "EnlargeCore");
+			yield return Until(() => Overwork(worker) == 20, 500);
+			Assert.AreSame(worker, WorkerAt(shop));
+			Assert.IsNull(WorkerAt(station));
+		}
+
+		[UnityTest]
 		public IEnumerator TheFirefighterHasTheWorkersFace_AndHandsOverAfterTheCall()
 		{
 			yield return Build(FireStation, Middle(Here) - 2);

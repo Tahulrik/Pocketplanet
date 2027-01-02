@@ -162,6 +162,21 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator WhoeverIsBelowTheirHome_GetsWorkOfItsLevel_BeforeALowEmergencyStation()
+		{
+			yield return GiveOfficeWork();
+			Call(office, "Grow");
+			Buy("People");
+			LoseTheJob();
+			yield return Build(FireStation, ArcOf(Home) - 2);
+			var market = Game.GetComponent(GameType("Citizens.Jobs.LabourMarket"));
+			Call(market, "FindPosts");
+			Call(market, "FindSeekers");
+			Assert.IsTrue((bool)Call(market, "Hire"));
+			Assert.AreSame(office, Get<Component>(resident, "LastWorkplace"));
+		}
+
+		[UnityTest]
 		public IEnumerator WhoeverIsBelowTheirHome_GetsWorkOfItsLevelFirst()
 		{
 			yield return GiveOfficeWork();

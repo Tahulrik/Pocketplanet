@@ -104,9 +104,16 @@ namespace Citizens.Jobs
 			if (!posts.Exists(post => post.IsOpen || post.NeedsRelief))
 				return false;
 			FindSeekers();
-			return TryHire(open: true, WouldSuitHome) || TryHire(open: false, WouldSuitHome)
+			bool emergenciesFirst = !posts.Exists(IsFirstElsewhere);
+			return emergenciesFirst && TryHire(open: true, WouldSuitEmergencies)
+				|| TryHire(open: true, WouldSuitHome) || TryHire(open: false, WouldSuitHome)
+				|| emergenciesFirst && TryHire(open: true, CanServeEmergencies)
 				|| TryHire(open: true, CanTake) || TryHire(open: false, CanTake);
 		}
+
+		// What the player wants filled first comes before the emergency stations.
+		bool IsFirstElsewhere(JobPost post) => post.Rule == SlotRule.First && !post.IsForEmergencies && post.IsOpen && post.Place.Ready
+			&& seekers.Exists(person => CanTake(person, post));
 
 		void FindSeekers()
 		{
@@ -142,8 +149,15 @@ namespace Citizens.Jobs
 		static bool WouldCloseForExtraHand(JobPost left, JobPost taken) => taken.Priority <= left.Priority
 			&& left.Place.Staff.Hired == 1 && taken.Place.Staff.AnyoneHired;
 
-		static bool ComesBefore(JobPost post, JobPost other) => post.Priority != other.Priority
-			? post.Priority > other.Priority : WorkLevel.Of(post.Place) > WorkLevel.Of(other.Place);
+		static bool ComesBefore(JobPost post, JobPost other) => post.Priority != other.Priority ? post.Priority > other.Priority
+			: post.IsForEmergencies != other.IsForEmergencies ? post.IsForEmergencies
+			: WorkLevel.Of(post.Place) > WorkLevel.Of(other.Place);
+
+		static bool CanServeEmergencies(Citizen_Civilian person, JobPost post) =>
+			post.IsForEmergencies && post.Priority >= 0 && CanTake(person, post);
+
+		static bool WouldSuitEmergencies(Citizen_Civilian person, JobPost post) =>
+			CanServeEmergencies(person, post) && person.Wealth.SuitsHome(post.Place);
 
 		static bool CanTake(Citizen_Civilian person, JobPost post) =>
 			person.Wealth.Accepts(post.Place) && Reach.Connected(person, post.Place);
@@ -156,7 +170,7 @@ namespace Citizens.Jobs
 			var worker = post.Worker;
 			if (!worker.AtWork || worker.IsCrewInSpace || !post.Place.CanRelease(worker.Person))
 				return;
-			if (!post.Place.IsVital && post.Rule != SlotRule.First && !post.IsKept(worker) && FindBetterPost(post, worker.Person) is { } better)
+			if (MayLeave(post, worker) && FindBetterPost(post, worker.Person) is { } better)
 			{
 				post.Dismiss(worker);
 				better.Hire(worker.Person);
@@ -165,6 +179,11 @@ namespace Citizens.Jobs
 				worker.StepOut();
 		}
 
+		// An emergency station only loses somebody whose home needs better work.
+		static bool MayLeave(JobPost post, Job worker) => !post.Place.IsVital && post.Rule != SlotRule.First && !post.IsKept(worker)
+			&& (!post.IsForEmergencies || worker.Person.Wealth.IsBelowHome);
+
+		// Moving somebody from their job to an emergency station is up to the player.
 		JobPost FindBetterPost(JobPost current, Citizen_Civilian person)
 		{
 			JobPost best = null;
@@ -172,7 +191,7 @@ namespace Citizens.Jobs
 			foreach (var post in posts)
 			{
 				int level = WorkLevel.Of(post.Place);
-				if (level <= bestLevel || !post.IsOpen || !post.Place.Ready || post.Priority < current.Priority || !CanTake(person, post)
+				if (level <= bestLevel || post.IsForEmergencies || !post.IsOpen || !post.Place.Ready || post.Priority < current.Priority || !CanTake(person, post)
 					|| WouldCloseForExtraHand(current, post))
 					continue;
 				best = post;

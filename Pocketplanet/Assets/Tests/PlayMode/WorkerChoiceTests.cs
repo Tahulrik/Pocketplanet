@@ -174,6 +174,31 @@ namespace PocketPlanet.PlayTests
 			yield return Until(() => WorkerAt(first) == worker, 20, "The first slot stayed empty");
 		}
 
+		static void SetEveryRule(Component place, string rule)
+		{
+			foreach (var post in Get<IEnumerable>(Get<object>(place, "Staff"), "Posts"))
+				Call(post, "SetRule", Enum.Parse(GameType("Citizens.Jobs.SlotRule"), rule));
+		}
+
+		[UnityTest]
+		public IEnumerator AFirstSlotInAShop_ComesBeforeAnEmergencyStation()
+		{
+			MovePlantsOutOfReach();
+			Component shop = null;
+			yield return ShopAt(town + 2, made => shop = made);
+			SetRule(shop, "Closed");
+			yield return Build(FireStation, town - 2);
+			var station = Made;
+			yield return Until(() => PostOf(station) != null, 5, "The station has no post");
+			SetEveryRule(station, "Closed");
+			yield return new WaitForSeconds(2);
+			SetRule(shop, "First");
+			SetEveryRule(station, "Automatic");
+			yield return Until(() => WorkerAt(shop) != null || WorkerAt(station) != null, 90);
+			Assert.IsNotNull(WorkerAt(shop));
+			Assert.IsNull(WorkerAt(station));
+		}
+
 		[UnityTest]
 		public IEnumerator ThePlayerIsWarned_WhenNobodyWouldBeLeftForAPlant()
 		{

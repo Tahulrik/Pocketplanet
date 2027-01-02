@@ -10,6 +10,7 @@ namespace Citizens.Jobs
 		public JobPost(Building place) => Place = place;
 
 		public Building Place { get; }
+		public bool IsForEmergencies => Place is EmergencyStation;
 		public Job Worker { get; private set; }
 		public Job Relief { get; private set; }
 		public int ExtraShifts { get; private set; }
