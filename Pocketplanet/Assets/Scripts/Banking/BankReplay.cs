@@ -1,7 +1,11 @@
 using System;
 using System.Collections.Generic;
 
-internal enum BudgetEvent { None, Home, Robber, Meteor, ShopUpgrade, NeededShop, Demotion, Abandonment }
+internal enum BudgetEvent
+{
+	None, Home, Robber, Meteor, ShopUpgrade, NeededShop, Demotion, Abandonment,
+	WealthGain, WealthLoss, Grant, Fee, Festival, CleanPlant
+}
 
 internal sealed class BankReplay
 {
@@ -20,6 +24,7 @@ internal sealed class BankReplay
 	public AccountLedger.Day Today { get; private set; }
 	public decimal Balance { get; private set; }
 	public decimal Remaining { get; private set; }
+	public decimal SavingsShare => Remaining / allowance;
 	public int Points { get; private set; }
 	public BudgetEvent Event { get; private set; }
 	public int Morale { get; private set; }

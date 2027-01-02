@@ -12,6 +12,7 @@ public sealed class BankEventHandler : MonoBehaviour
 	[SerializeField] float weeklyUsableAmount = 6000;
 
 	readonly BankNews news = new();
+	readonly EventDelivery delivery = new();
 	BankReplay replay;
 	DateTime loadedDate;
 	PlayedDay played;
@@ -20,6 +21,7 @@ public sealed class BankEventHandler : MonoBehaviour
 	bool processing;
 
 	internal BankReplay Current => replay != null && replay.Started ? replay : null;
+	internal DailyEvents Events => delivery.Today;
 	public int DayCount => replay?.DayCount ?? 0;
 	public int DayNumber => replay?.DayNumber ?? 0;
 	public string Outcome { get; private set; }
@@ -49,14 +51,39 @@ public sealed class BankEventHandler : MonoBehaviour
 			yield break;
 #endif
 		var interval = new WaitForSecondsRealtime(.5f);
+		float last = Time.time;
 		while (true)
 		{
-			if (IsCityInView && (loadedDate == default || Application.isFocused))
+			float elapsed = Time.time - last;
+			last = Time.time;
+			if (loadedDate == default ? IsCityInView || BankDialog.IsOpen : IsCityInView && Application.isFocused)
 				LoadToday(DateTime.Today);
 			if (IsCityInView && !news.IsEmpty && Time.time >= nextNews)
 				TellNext();
+			else if (CanPlayEvents && delivery.Due(elapsed))
+				DeliverEvent();
 			yield return interval;
 		}
+	}
+
+	bool CanPlayEvents => IsCityInView && news.IsEmpty && !Simulating && Application.isFocused
+		&& Time.timeScale > 0f && !GodMode.Enabled && !GodMode.ProtectCity;
+
+	void DeliverEvent()
+	{
+		string effect = delivery.Deliver(GameHandler.Instance, replay.SavingsShare);
+		if (effect == null)
+			return;
+		Outcome = effect;
+		DayChanged?.Invoke();
+	}
+
+	internal void SetLogin(bool login)
+	{
+		if (Current == null || Simulating || login == Events.LoggedIn)
+			return;
+		Events.SetLogin(login, replay.SavingsShare);
+		DayChanged?.Invoke();
 	}
 
 	void LoadToday(DateTime date)
@@ -66,7 +93,11 @@ public sealed class BankEventHandler : MonoBehaviour
 		loadedDate = date;
 		nextNews = Time.time + FirstNewsSeconds;
 		if (played.HasStarted && played.Covers(date))
+		{
 			replay.Seek(played.Number);
+			if (Events.Positive == 0)
+				delivery.Begin(replay.SavingsShare);
+		}
 		else
 			CatchUp(played.NumbersUntil(date, DayCount), played.Next(date, DayCount));
 		ShowDay();
@@ -92,7 +123,7 @@ public sealed class BankEventHandler : MonoBehaviour
 		DayChanged?.Invoke();
 	}
 
-	/// <summary>Finds the transactions since the last game. They change the city one after another.</summary>
+	/// <summary>Missed transactions still affect the economy. Only days played get an event allocation.</summary>
 	void CatchUp(IEnumerable<int> numbers, PlayedDay reached)
 	{
 		var days = new List<(int, BudgetEvent)>();
@@ -100,10 +131,11 @@ public sealed class BankEventHandler : MonoBehaviour
 		foreach (int day in numbers)
 			if (replay.Seek(day))
 			{
-				days.Add((replay.Points, replay.Event));
+				days.Add((replay.Points, BudgetEvent.None));
 				game.Mood.FeelBudget(replay.MoraleChange);
 			}
 		news.Add(days, AwardFor(game, replay.Morale, game.MeasureWealth()));
+		delivery.Begin(replay.SavingsShare);
 		played = reached;
 		pointsNote = null;
 		Outcome = BudgetEffects.StatusOf(replay);
@@ -130,9 +162,7 @@ public sealed class BankEventHandler : MonoBehaviour
 		DayChanged?.Invoke();
 	}
 
-	static string Play(BudgetEvent happening, GameHandler game) =>
-		BankNews.IsAttack(happening) && CityGuests.Current != null && CityGuests.Current.FoilAttack()
-			? "Attack called off" : BudgetEffects.Start(happening, game);
+	static string Play(BudgetEvent happening, GameHandler game) => BudgetEffects.Start(happening, game);
 
 	void GiveAward(GameHandler game)
 	{
@@ -160,6 +190,7 @@ public sealed class BankEventHandler : MonoBehaviour
 			return;
 		played.Save(to);
 		news.Save(to);
+		delivery.Save(to);
 		to.Set("outcome", Outcome);
 		to.Set("pointsNote", pointsNote);
 	}
@@ -168,6 +199,7 @@ public sealed class BankEventHandler : MonoBehaviour
 	{
 		played = PlayedDay.Load(from).Believable(DateTime.Today);
 		news.Load(from);
+		delivery.Load(from);
 		Outcome = from.Text("outcome");
 		pointsNote = from.Text("pointsNote");
 	}

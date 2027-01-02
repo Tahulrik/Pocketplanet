@@ -1,0 +1,49 @@
+# Daily events and the mock bank
+
+Open the bank and tap **Log in to mock bank** to see a statement and use its savings for events. Tap **Log out** to return to random events. No credentials or network connection are involved. A new city starts logged out. Older saves also start logged out and finish any news already queued.
+
+The choice affects daily events. The [daily award](daily-award.md), the budget's effect on [residents](city-vitals.md) and wealth recovery still follow the existing ledger in both modes.
+
+## How a day is scored
+
+Each day played adds four points of severity. Positive and negative scores are kept separately. A neutral day could bring two small rises in wealth against one robbery.
+
+| Base day | Positive | Negative | Random days per seven played | Logged in at a 6,000 kr. weekly budget |
+| --- | ---: | ---: | ---: | --- |
+| Good | +3 | −1 | 2 | At least +3,000 kr. left |
+| Neutral | +2 | −2 | 3 | Between −3,000 and +3,000 kr., excluding both ends |
+| Bad | +1 | −3 | 2 | At or below −3,000 kr. |
+
+- A shuffled week in random mode allocates **+14 and −14**. The bank replaces that day's draw with a result based on savings. A week using the bank can lean either way.
+- Savings are the weekly budget plus net transactions since Monday in the mock statement. The thresholds below scale with that budget. They do not use the account's closing balance, build points or city wealth.
+- Each unspent side rolls into the next day played, even across weeks. The bank shows the mood of the combined allocation and the scores still available. For example, carrying −2 into a good day makes +3 and −3, a neutral day. Closing and reopening on the same day keeps the same plan and timer. Days away add no new event scores.
+- Logging in or out before the first event replaces only the four new points. After an event, the allocation stays fixed and the new eligibility rules apply to the next draw. Switching never pays the award again.
+- The first draw comes after about 20 seconds of active city play after bank news. Further draws come every 45 seconds. Interiors, pauses, background time, God mode and Protect city pause the timer. Bigger events get proportionally more chances in each draw. A failed event spends nothing and another eligible event gets a turn. A guest who foils an attack uses up that attack.
+
+## Daily event table
+
+All rows require enough score remaining on the matching side. “Any” means that no savings test applies. The city requirements apply in both modes. Each named weekly limit allows one success across all rows sharing that name, over the same seven played days.
+
+| Event | Score | Random savings | Mock bank savings | City requirements and effect | Weekly limit |
+| --- | ---: | --- | --- | --- | --- |
+| Wealth gain | +1 | Any | Any | One ready building can rise one wealth level | — |
+| Grant | +1 | Any | ≥ +600 kr. | Room for one build point | — |
+| Shop upgrade | +2 | Any | ≥ +1,500 kr. | An open shop can upgrade for free | Upgrade |
+| City festival | +2 | Any | ≥ +1,500 kr. | Happiness and wealth both ≥ 40. Safe fireworks at an occupied home above ground, with no show already running | Festival |
+| New home | +3 | Any | ≥ +3,000 kr. | Room to start a free small home | Home |
+| Clean utility grant | +3 | Any | ≥ +3,000 kr. | Happiness and wealth both ≥ 60. A missing solar farm, wind farm or spring waterworks arrives or goes into reserve | Clean plant |
+| Targeted shop upgrade | +3 | Any | ≥ +6,000 kr. | An eligible shop. Prioritizes missing food, then cars | Upgrade |
+| Wealth loss | −1 | Any | Any | One ready building can fall one wealth level | — |
+| Fee | −1 | Any | ≤ −600 kr. | At least one resident and one build point to spend | — |
+| Robbery or extortion | −2 | Any | ≤ −1,500 kr. | A criminal can reach a victim or business | Attack |
+| Demotion | −2 | Any | ≤ −3,000 kr. | At least five residents. A shop loses a level or a larger home downsizes | Decline |
+| Meteor | −3 | Any | ≤ −3,000 kr. | At least five residents | Attack |
+| Abandonment | −3 | Any | ≤ −18,000 kr. | At least five residents. A home or shop closes | Decline |
+
+The festival and clean utility grant need residents. They give a thriving city extra chances at [fireworks](fireworks.md) and [clean plants](arrivals.md). Ordinary arrivals, fireworks, hero rewards, street incidents and other simulation events still have their own timing. They do not spend this daily score. Shop upgrades also lift one building's wealth. Demotion and abandonment lower wealth for a quarter and half of eligible buildings respectively.
+
+The separate [happiness events](blockman.md) work in both modes. Entering happiness of 80 or higher can bring heroes or a giant robot hangar. Entering −80 or lower can bring Block Luthor’s lair or Blockzilla. These draws have no savings or wealth requirement.
+
+In the editor, **Next bank day** advances the shared schedule. **Simulate** remains a separate developer shortcut for the original single transaction outcome and disables saving for that session.
+
+Adjust scores, thresholds and limits in [EventRule](../Pocketplanet/Assets/Scripts/Banking/EventRule.cs), day allocations in [DailyEvents](../Pocketplanet/Assets/Scripts/Banking/DailyEvents.cs) and timing in [EventDelivery](../Pocketplanet/Assets/Scripts/Banking/EventDelivery.cs).

@@ -59,7 +59,7 @@ Blockzilla, meteors, falling wreckage and crashing aircraft destroy every car th
 
 ## Events
 
-The existing budget replay can grant one free shop upgrade and one decline each week. Home, robbery and meteor events take precedence. In the editor, use the bank’s day simulator to try these examples from the bundled ledger.
+The [daily event table](daily-events.md) sets the scores and savings needed for an upgrade or decline. Each can happen once in seven played days. The editor’s day simulator keeps the original single-event replay for trying these examples from the bundled ledger.
 
 | Mock day | Effect | Rule |
 | --- | --- | --- |

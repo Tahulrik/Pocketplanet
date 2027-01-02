@@ -15,6 +15,6 @@ The player earns points in two ways, both stopped by the limit of the [vaults](v
 
 The line below the point counter (`PointsForecast`) shows the points per hour, or "Vaults full", and what a new day would bring if nothing changed.
 
-*Next bank day* in the debug menu plays the next day of the bank data on the same date, with its bonus and events. The next real day then brings the day after it.
+*Next bank day* in the debug menu plays the next day of the bank data on the same date, with its bonus and [daily event scores](daily-events.md). The next real day then brings the day after it. Logging in or out at the bank changes event selection and leaves the award alone.
 
 All numbers are in `Economy/PointRates`, the interest in `LevelRules`, the worth of each kind in `BuildingWorth`. A new kind of building is worth 1 unless it gets a line there. `BankEventHandler` starts the day, `BankNews` keeps the bonus until it is paid, `BuildingIncome` earns over time and notices time away.

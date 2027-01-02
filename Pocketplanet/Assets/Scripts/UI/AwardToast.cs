@@ -31,6 +31,9 @@ internal sealed class AwardToast : MonoBehaviour
     internal static void ShowTimeAway(Transform parent, string received) =>
         Create(parent, "Time away", "While you were away", received);
 
+    internal static void ShowEvent(Transform parent, string title, string effect) =>
+        Create(parent, "Daily event", title, effect.Split("  •  "));
+
     static string Part(string name, int points) => points > 0 ? $"{name} {points}" : null;
 
     static void Create(Transform parent, string name, string title, params string[] lines)

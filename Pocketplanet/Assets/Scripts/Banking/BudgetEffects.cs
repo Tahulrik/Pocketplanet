@@ -10,7 +10,7 @@ internal static class BudgetEffects
 	{
 		game.Mood.FeelBudget(replay.MoraleChange);
 		string points = GivePoints(game, replay.Points);
-		return Join(replay.Event == BudgetEvent.None ? StatusOf(replay) : Start(replay.Event, game), points);
+		return Join(replay.Event == BudgetEvent.None ? StatusOf(replay) : Start(replay.Event, game, true), points);
 	}
 
 	public static string StatusOf(BankReplay replay) =>
@@ -29,8 +29,14 @@ internal static class BudgetEffects
 		return Join(full ? "Vaults full" : null, change == 0 ? null : $"{change:+0;-0} pt");
 	}
 
-	public static string Start(BudgetEvent happening, GameHandler game) =>
-		Join(Trigger(happening, game, PlanetHost.Active), ChangeWealth(happening));
+	public static string Start(BudgetEvent happening, GameHandler game, bool simulation = false) =>
+		Join(Trigger(happening, game, PlanetHost.Active, simulation), ChangeWealth(happening)) ?? "No eligible target";
+
+	internal static string TryStart(BudgetEvent happening, GameHandler game)
+	{
+		string result = Trigger(happening, game, PlanetHost.Active, false);
+		return result == null ? null : Join(result, ChangeWealth(happening));
+	}
 
 	/// <summary>Puts the parts that say something behind each other.</summary>
 	public static string Join(params string[] parts)
@@ -47,10 +53,22 @@ internal static class BudgetEffects
 		_ => null
 	};
 
-	static string Trigger(BudgetEvent effect, GameHandler game, PlanetHost planet)
+	static string Trigger(BudgetEvent effect, GameHandler game, PlanetHost planet, bool simulation)
 	{
 		switch (effect)
 		{
+			case BudgetEvent.Grant:
+				return game.HasRoomForPoints && !game.UnlimitedFunds ? $"City grant  {GivePoints(game, 1)}" : null;
+			case BudgetEvent.Fee:
+				return game.gamePoints > 0 && !game.UnlimitedFunds ? $"City fee  {GivePoints(game, -1)}" : null;
+			case BudgetEvent.WealthGain:
+				return WealthEvents.RaiseOne();
+			case BudgetEvent.WealthLoss:
+				return WealthEvents.LowerShare(0);
+			case BudgetEvent.Festival:
+				return game.GetComponent<FireworkNights>().TryCelebrate() ? "City festival" : null;
+			case BudgetEvent.CleanPlant:
+				return BuildingArrival.TryArrive(ArrivalGroup.CleanPlants) ? "Clean utility grant" : null;
 			case BudgetEvent.ShopUpgrade:
 			case BudgetEvent.NeededShop:
 				return BuildingEvents.Promote(game.Finances.Services, effect == BudgetEvent.NeededShop);
@@ -60,19 +78,26 @@ internal static class BudgetEffects
 				return BuildingEvents.Abandon();
 			case BudgetEvent.Home:
 				if (planet == null || game.ConstructionHandler == null || game.SmallHouses.Length == 0)
-					return "Housing unavailable";
+					return null;
 				var prefab = game.SmallHouses[Random.Range(0, game.SmallHouses.Length)];
-				return game.ConstructionHandler.TryBuildAtRandom(prefab) ? "New home started" : "No room for a home";
+				return game.ConstructionHandler.TryBuildAtRandom(prefab) ? "New home started" : null;
 			case BudgetEvent.Robber:
-				return CrimeEvents.Start(game.Finances);
+				var crime = CrimeEvents.Plan(game.Finances);
+				if (crime == null)
+					return null;
+				return Foiled() ? "Attack called off" : crime();
 			case BudgetEvent.Meteor:
 				if (planet == null || game.MeteorHandler == null || game.MeteorHandler.meteor == null)
-					return "Meteor unavailable";
+					return null;
+				if (Foiled())
+					return "Attack called off";
 				game.MeteorHandler.SpawnMeteor(PlaceToHit(planet.Planet.Frame));
 				return "Meteor incoming";
 			default:
 				return null;
 		}
+
+		bool Foiled() => !simulation && CityGuests.Current != null && CityGuests.Current.FoilAttack();
 	}
 
 	/// <summary>A building, or anywhere in a city that has none.</summary>

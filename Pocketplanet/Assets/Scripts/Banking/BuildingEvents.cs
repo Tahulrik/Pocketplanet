@@ -34,7 +34,7 @@ internal static class BuildingEvents
 			}
 		}
 		if (selected == null || !selected.TryUpgrade(next))
-			return "No shop to upgrade";
+			return null;
 		return best > 0 ? $"Building a needed {next.Name}" : $"Free upgrade to {next.Name} started";
 	}
 
@@ -69,9 +69,9 @@ internal static class BuildingEvents
 				candidate.buildingSize is BuildingSize.Medium or BuildingSize.Large && Random.Range(0, ++count) == 0)
 				home = candidate;
 		if (home == null)
-			return "No upgrades to lose";
+			return null;
 		return game.ConstructionHandler.UpgradeSelectedBuilding(home, HomeCatalog.Below(home).gameObject)
-			? "House downsized" : "No room to downsize";
+			? "House downsized" : null;
 	}
 
 	public static string Abandon()
@@ -82,7 +82,7 @@ internal static class BuildingEvents
 			if (candidate.CanAbandon && Random.Range(0, ++count) == 0)
 				selected = candidate;
 		if (selected == null || !selected.TryAbandon())
-			return "No building to abandon";
+			return null;
 		return selected is Building_Normal_Residence ? "House abandoned" : "Shop abandoned";
 	}
 }

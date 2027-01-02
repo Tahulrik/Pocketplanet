@@ -44,7 +44,7 @@ public sealed class BankDialog : MonoBehaviour
 		if (handler != null)
 			handler.DayChanged += RefreshAccount;
 		view = new BankView(transform, facade?.sprite, handler,
-			Close, ShowCity, ShowAccount, () => Browse(-1), () => Browse(1));
+			Close, ShowCity, OpenAccount, LogOut, () => Browse(-1), () => Browse(1));
 		safeArea = Screen.safeArea;
 		ShowCity();
 	}
@@ -63,8 +63,26 @@ public sealed class BankDialog : MonoBehaviour
 	void RefreshAccount()
 	{
 		months = null;
-		if (showingAccount)
+		if (showingAccount && (handler.Events.LoggedIn || handler.Simulating))
 			ShowAccount();
+		else
+			ShowCity();
+	}
+
+	void OpenAccount()
+	{
+		if (handler != null && handler.Current != null && !handler.Simulating && !handler.Events.LoggedIn)
+		{
+			showingAccount = true;
+			handler.SetLogin(true);
+			return;
+		}
+		ShowAccount();
+	}
+
+	void LogOut()
+	{
+		handler.SetLogin(false);
 	}
 
 	void ShowAccount()

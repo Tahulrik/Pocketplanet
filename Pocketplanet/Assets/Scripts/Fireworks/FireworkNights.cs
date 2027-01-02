@@ -39,6 +39,19 @@ internal sealed class FireworkNights : MonoBehaviour
     internal void Summon(bool goesWrong) =>
         Begin(Frame.ToCoord(Frame.Center + (Vector2)Camera.main.transform.up).Arc, goesWrong);
 
+    internal bool TryCelebrate()
+    {
+        if (show != null || PlanetDistricts.IsUnderground)
+            return false;
+        foreach (var home in Building_Normal_Residence.All)
+            if (home != null && home.Ready && home.Inhabitants.Count > 0)
+            {
+                Begin(Frame.ToCoord(home.transform.position).Arc, false);
+                return true;
+            }
+        return false;
+    }
+
     void Begin(float arc, bool goesWrong)
     {
         if (show != null)

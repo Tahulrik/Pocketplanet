@@ -10,6 +10,8 @@ internal sealed class BankView
 	readonly RectTransform frame, header, cityTab, accountTab, details;
 	readonly Image city, account, branch, exit;
 	readonly Text heading, note, forecast, empty;
+	readonly BankEventStrip events;
+	readonly Text accountTitle;
 	readonly BankChart chart;
 	bool showSimulator;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -18,7 +20,7 @@ internal sealed class BankView
 	readonly Text[] labels = new Text[3], amounts = new Text[3];
 
 	public BankView(Transform canvas, Sprite sprite, BankEventHandler handler, UnityAction close, UnityAction showCity,
-		UnityAction showAccount, UnityAction older, UnityAction newer)
+		UnityAction showAccount, UnityAction logOut, UnityAction older, UnityAction newer)
 	{
 		var shade = Panel(canvas, "Shade", 0, 0, 0, 0, new Color32(11, 20, 45, 170));
 		shade.rectTransform.anchorMin = Vector2.zero;
@@ -44,7 +46,7 @@ internal sealed class BankView
 		cityTab = city.rectTransform;
 		accountTab = account.rectTransform;
 		Label(cityTab, "My city", 39, Ink, 5);
-		Label(accountTab, "Personal", 39, Ink, 5);
+		accountTitle = Label(accountTab, "Personal", 37, Ink, 5);
 		ClickButton(city, showCity);
 		ClickButton(account, showAccount);
 
@@ -64,7 +66,13 @@ internal sealed class BankView
 		status.offsetMax = new Vector2(432, -96);
 		note = Label(status, "", 31, Gold, 35);
 		forecast = Label(status, "", 35, Cream, -20);
+		forecast.resizeTextForBestFit = true;
+		forecast.resizeTextMinSize = 21;
+		forecast.resizeTextMaxSize = 35;
+		forecast.horizontalOverflow = HorizontalWrapMode.Wrap;
+		forecast.rectTransform.sizeDelta = new Vector2(-60, -74);
 		empty = Label(frame, "No mock transactions available", 38, Cream, -100);
+		events = new BankEventStrip(frame, handler, logOut);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 		if (handler != null && handler.DayCount > 0)
 			simulator = new ReplayReadout(frame, handler, close.Invoke);
@@ -75,7 +83,8 @@ internal sealed class BankView
 	{
 		bool wide = area.width > area.height * 1.25f;
 		float width = wide ? 1828 : 924;
-		float extra = showSimulator ? 148 : 0;
+		float simulatorHeight = showSimulator ? 148 : 0;
+		float extra = simulatorHeight + events.Layout(simulatorHeight, accountTitle);
 		float height = (wide ? 806 : 1336) + extra;
 		frame.sizeDelta = new Vector2(width, height);
 		frame.localScale = Vector3.one * Mathf.Min(area.width / (width + 60), area.height / (height + 60));
