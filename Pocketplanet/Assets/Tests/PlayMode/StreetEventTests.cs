@@ -25,6 +25,112 @@ namespace PocketPlanet.PlayTests
                 Put(person, Middle(Here));
         }
 
+        static object Emergency => District("Emergency");
+
+        static void Scan()
+        {
+            Set(Emergency, "nextScan", 0f);
+            Call(Emergency, "Tick");
+        }
+
+        static object[] Reservations(object bunker) => Get<IEnumerable>(bunker, "Beds").Cast<object>().ToArray();
+
+        [UnityTest]
+        public IEnumerator OutbreakSheltersCiviliansUntilTheLastWalkerIsSubdued([Values(false, true)] bool severe)
+        {
+            float arc = Middle(Here) + 2.5f;
+            yield return Build("BunkerEntrance", arc);
+            var bunker = Call(District("Network"), "Build", arc);
+            yield return Gather();
+            Assert.IsTrue(Infect(walkers[0], severe));
+            Assert.IsTrue(Infect(walkers[1], severe));
+            yield return Until(() => Get<int>(Emergency, "Count") > 0, 10);
+            Assert.IsFalse(Get<bool>(Emergency, "StopsTraffic"));
+            Assert.IsTrue(Reservations(bunker).All(stay => Infection(Get<Component>(stay, "Self")) == null));
+
+            Call(Infection(walkers[0]), "KnockOut");
+            Set(walkers[1], "isStunned", true);
+            Scan();
+            Assert.IsTrue(Get<bool>(Emergency, "Danger"));
+            Assert.Greater(Get<int>(Emergency, "Count"), 0);
+            Set(walkers[1], "isStunned", false);
+            Call(Infection(walkers[1]), "KnockOut");
+            Scan();
+            Assert.IsFalse(Get<bool>(Emergency, "Active"));
+            Assert.IsEmpty(Reservations(bunker));
+        }
+
+        [UnityTest]
+        public IEnumerator OutbreakKeepsRespondersWorkingAndReleasesNewHires()
+        {
+            yield return Build(Police, Middle(Here) - 2.5f);
+            var police = Made;
+            float arc = Middle(Here) + 2.5f;
+            yield return Build("BunkerEntrance", arc);
+            var bunker = Call(District("Network"), "Build", arc);
+            yield return Gather();
+            Assert.IsTrue(Infect(walkers[0]));
+            var post = Make("Citizens.Jobs.JobPost", police);
+            Call(post, "Hire", walkers[1]);
+            var commute = SetAction(walkers[1], "WorkVisit", Get<object>(walkers[1], "Job"));
+            Scan();
+            Assert.AreSame(commute, ActionOf(walkers[1]));
+
+            var stay = Reservations(bunker).First();
+            var resident = Get<Component>(stay, "Self");
+            resident.transform.position = Get<Component>(stay, "Entrance").transform.position;
+            Call(stay, "ExecuteAction");
+            Assert.IsTrue(Get<bool>(stay, "Inside"));
+            var shift = GameType("Citizens.Jobs.Shift");
+            Assert.IsTrue((bool)Call(post, "TryAssign", resident, System.Enum.Parse(shift, "Next")));
+            Scan();
+            Assert.IsTrue(Get<bool>(stay, "Inside"));
+            Assert.IsTrue((bool)Call(post, "TryAssign", resident, System.Enum.Parse(shift, "Now")));
+            Assert.IsFalse((bool)Call(GameType("SpaceLounge"), "MayFly", resident));
+            Call(Emergency, "Alert", 20f);
+            Scan();
+            Assert.IsFalse(Get<bool>(resident, "inBuilding"));
+            Assert.IsFalse(Reservations(bunker).Any(other => Get<Component>(other, "Self") == resident));
+            var posts = System.Array.CreateInstance(post.GetType(), 1);
+            posts.SetValue(post, 0);
+            Call(GameType("Citizens.Jobs.KeptWorkers"), "Arrange", posts);
+            Assert.IsTrue((bool)Call(post, "Employs", resident));
+            Assert.IsTrue((bool)Call(District("Transit"), "MayRide", resident));
+            Call(Infection(walkers[0]), "KnockOut");
+            Scan();
+            Assert.IsTrue(Get<bool>(Emergency, "Danger"), "The other alarm must continue");
+        }
+
+        [UnityTest]
+        public IEnumerator ManualDrillAndOutbreakCanEndIndependently()
+        {
+            float arc = Middle(Here) + 2.5f;
+            yield return Build("BunkerEntrance", arc);
+            var local = Call(District("Network"), "Build", arc);
+            yield return Build("BunkerEntrance", Middle(Here) - 2.5f);
+            var chosen = Call(District("Network"), "Build", Middle(Here) - 2.5f);
+            yield return Gather();
+            foreach (var walker in walkers)
+                Put(walker, arc);
+            Assert.IsTrue(Infect(walkers[0]));
+            Scan();
+            Assert.IsNotEmpty(Reservations(local));
+            Call(Emergency, "CallDrill", chosen);
+            Assert.IsTrue(Get<bool>(Emergency, "CanClear"));
+            Call(Emergency, "AllClear");
+            Assert.IsTrue(Get<bool>(Emergency, "Active"));
+            Assert.IsFalse(Get<bool>(Emergency, "CanClear"));
+            Assert.IsNotEmpty(Reservations(local));
+            Call(Emergency, "CallDrill", chosen);
+            Call(Infection(walkers[0]), "KnockOut");
+            Scan();
+            Assert.IsTrue(Get<bool>(Emergency, "Active"));
+            Assert.IsEmpty(Reservations(local));
+            Assert.IsNotEmpty(Reservations(chosen));
+            Call(Emergency, "AllClear");
+            Assert.IsFalse(Get<bool>(Emergency, "Active"));
+        }
+
         [UnityTest]
         public IEnumerator EvenSevereCasesCannotPassItOnImmediately([Values(false, true)] bool severe)
         {

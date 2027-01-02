@@ -33,7 +33,7 @@ internal sealed class Transit
     }
 
     // Crews are needed in an emergency, and criminals don't care about one.
-    internal bool MayRide(CitizenBehaviour person) => person is not (Citizen_Civilian or Citizen_Guest) || !emergency.StopsTraffic;
+    internal bool MayRide(CitizenBehaviour person) => person is not (Citizen_Civilian or Citizen_Guest) || !emergency.StopsTraffic || emergency.NeededOnDuty(person);
 
     internal bool Connects(float from, float to) => lands.Connected(from, to);
 

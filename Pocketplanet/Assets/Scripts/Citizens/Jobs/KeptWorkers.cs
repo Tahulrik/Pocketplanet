@@ -31,6 +31,11 @@ namespace Citizens.Jobs
 				post.Dismiss(worker);
 		}
 
+		// A sheltered worker must leave before CanStart can put them on the roster.
+		internal static bool CalledToDuty(Citizen_Civilian person) =>
+			person.KeptAt is { } post && post.Place != null && post.Place.StaffStaysOnDuty &&
+			Time.time >= person.RestedAt && IsWanted(post, person) && Reach.Connected(person, post.Place);
+
 		static bool IsWanted(JobPost post, Citizen_Civilian person)
 		{
 			if (!post.Place.Ready || post.Relief is { } relief && post.IsKept(relief))

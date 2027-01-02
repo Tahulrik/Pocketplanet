@@ -43,8 +43,12 @@ internal sealed class SpaceLounge
 
     bool IsOpen(CitizenBehaviour person) => CanFly && !silo.IsUnderRepair && Room.HasRoom(1) && MayFly(person);
 
-    // In an alarm residents stay off, as with every other way to travel.
-    static bool MayFly(CitizenBehaviour person) => PlanetDistricts.Current.Transit.MayRide(person);
+    // A responder can use city transit to reach a shift, but cannot leave the planet.
+    static bool MayFly(CitizenBehaviour person)
+    {
+        var emergency = PlanetDistricts.Current.Emergency;
+        return !emergency.StopsTraffic && !emergency.NeededOnDuty(person);
+    }
 
     /// <summary>Only for someone the lounge accepts.</summary>
     internal BoardPlane Book(Citizen_Civilian person, Job job = null)
