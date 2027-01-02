@@ -106,6 +106,8 @@ namespace PocketPlanet.PlayTests
 			yield return PlaceHome(Middle(Here) + 1);
 			yield return Until(() => Get<bool>(factory, "Running"), 120, "Nobody came to work");
 			Assert.IsTrue(Supplies(shop));
+			// The factory only notices its worker in its next update.
+			yield return new WaitForSeconds(1);
 			UnityEngine.Object.Destroy(Home.gameObject);
 			foreach (var person in People("Citizen_Civilian"))
 				UnityEngine.Object.Destroy(person.gameObject);
