@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Buildings
 {
 	/// <summary>Makes one kind of goods for the shops around it, and its smoke bothers the homes around it.</summary>
-	public partial class Factory : GrowingLandmark, IGoodsSource, IHasRange, IBadNeighbour
+	public partial class Factory : GrowingLandmark, IGoodsSource, IHasRange, IBadNeighbour, IBusiness
 	{
 		const int BasicStockBonus = 1;
 		const float SmokeNuisance = 10f;
@@ -63,7 +63,9 @@ namespace Buildings
 
 		void RunOn() => attendedUntil = Time.time + JobRules.UnattendedSeconds;
 
-		int Vans => LevelRules.At(LevelRules.FactoryVans, Level);
+		bool IBusiness.TryLoseLevel() => Growth.TryLower();
+
+		internal int Vans => LevelRules.At(LevelRules.FactoryVans, Level);
 
 		private protected override void Grow()
 		{

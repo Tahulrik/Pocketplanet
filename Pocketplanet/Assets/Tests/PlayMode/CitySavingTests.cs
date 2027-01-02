@@ -241,6 +241,20 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator ABusinessStaysSoldOrAbandoned()
+		{
+			yield return Build("Office", ArcOf(Home) + 2f);
+			Call(Get<object>(Made, "Sale"), "TrySell");
+			yield return Build("Factory", Middle(There));
+			Assert.IsTrue((bool)Call(Made, "TryAbandon"));
+			yield return SaveAndOpen();
+			yield return null;
+			var left = Get<object>(Get<object>(Reopened("Office"), "Sale"), "untilDecline");
+			Assert.That(left, Is.Not.Null.And.LessThan(120f).And.GreaterThan(60f));
+			Assert.IsTrue(Get<bool>(Reopened("Factory"), "IsAbandoned"));
+		}
+
+		[UnityTest]
 		public IEnumerator ABuildingKeepsItsRoomsHealthAndWealth()
 		{
 			foreach (var room in Get<IEnumerable>(Home, "InteriorRooms"))

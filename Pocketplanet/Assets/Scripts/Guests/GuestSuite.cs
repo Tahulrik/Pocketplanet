@@ -11,15 +11,16 @@ internal sealed class GuestSuite : IGuestHome
     internal const float WorkSeconds = 60f;
 
     readonly List<Citizen_Guest> guests = new();
+    bool isLost;
 
     internal Resort Resort { get; }
     public InteriorRoom Room { get; }
     internal IReadOnlyList<Citizen_Guest> Guests => guests;
     public Citizen_Guest Guest => guests.Count > 0 ? guests[0] : null;
     public Building Building => Resort;
-    public bool LetsIn => Resort.Open;
+    public bool LetsIn => !isLost && Resort.Open;
     internal bool IsReady { get; private set; }
-    public bool Stands => Resort != null && Resort.Ready;
+    public bool Stands => !isLost && Resort != null && Resort.Ready;
     internal bool IsFree => IsReady && Guest == null && Resort.Open;
 
     internal GuestSuite(Resort resort, InteriorRoom room)
@@ -29,6 +30,16 @@ internal sealed class GuestSuite : IGuestHome
     }
 
     internal void Open() => IsReady = true;
+
+    /// <summary>The room is gone, which ends the visit of whoever lives in it.</summary>
+    internal void Lose()
+    {
+        isLost = true;
+        foreach (var guest in guests)
+            if (guest != null && guest.CurrentAction is Citizens.Actions.HomeStay stay)
+                stay.StopAction();
+    }
+
     public void CheckIn(Citizen_Guest guest) => guests.Add(guest);
     public void CheckOut(Citizen_Guest guest) => guests.Remove(guest);
 

@@ -11,6 +11,7 @@ namespace Buildings
 			var grey = Resources.Load<Material>("Abandoned/Grey");
 			foreach (var part in facade.GetComponentsInChildren<SpriteRenderer>())
 				part.sharedMaterial = grey;
+			StandStill(building);
 
 			var openings = building.Openings;
 			if (openings == null)
@@ -28,6 +29,13 @@ namespace Buildings
 			var mask = damage.sprite.bounds.size;
 			damage.transform.localScale = new Vector3(size.x / mask.x, size.y / mask.y, 1f);
 			building.GetComponent<RowDepthStyle>().SetBaseColor(damage, Color.white);
+		}
+
+		static void StandStill(Building building)
+		{
+			foreach (var part in building.GetComponentsInChildren<MonoBehaviour>(true))
+				if (part is PictureLoop or Ride or ExhibitDisplay)
+					part.enabled = false;
 		}
 	}
 }

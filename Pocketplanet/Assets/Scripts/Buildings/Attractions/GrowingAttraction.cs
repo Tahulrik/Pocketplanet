@@ -33,6 +33,15 @@ namespace Buildings
 			ShowParts();
 		}
 
+		public override bool TryLoseLevel()
+		{
+			if (!Growth.TryLower())
+				return false;
+			Reduced();
+			ShowParts();
+			return true;
+		}
+
 		protected override void Start()
 		{
 			base.Start();
@@ -40,6 +49,7 @@ namespace Buildings
 		}
 
 		internal virtual void Expanded() { }
+		internal virtual void Reduced() { }
 
 		internal virtual void ShowParts()
 		{

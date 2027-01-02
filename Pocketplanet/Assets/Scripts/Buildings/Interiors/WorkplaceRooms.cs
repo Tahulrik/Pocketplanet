@@ -88,6 +88,7 @@ namespace Buildings
 
 	internal sealed partial class WorkplaceRooms
 	{
+		const int RoomsPerResortLevel = 2;
 		readonly List<WorkplaceRoom> rooms = new();
 		readonly Building building;
 		public IReadOnlyList<WorkplaceRoom> All => rooms;
@@ -223,6 +224,16 @@ namespace Buildings
 				Add(beach ? WorkplaceArt.BeachSuite : WorkplaceArt.Suite, "Suites", "Resting", RoomBenefit.Guests, "Sofa beds", 2, "Family suites", 4);
 				Add(beach ? WorkplaceArt.BeachSpa : WorkplaceArt.Spa, "Spa", "Bathing", RoomBenefit.Happiness, "Bubble bath", 1, "Sauna", 3);
 			}
+		}
+
+		/// <summary>Takes away the rooms that came with its level, and returns them.</summary>
+		internal IReadOnlyList<WorkplaceRoom> ShrinkResort()
+		{
+			var lost = rooms.GetRange(rooms.Count - RoomsPerResortLevel, RoomsPerResortLevel);
+			rooms.RemoveRange(rooms.Count - RoomsPerResortLevel, RoomsPerResortLevel);
+			foreach (var room in lost)
+				room.Close();
+			return lost;
 		}
 
 		void FurnishAttraction(string key)

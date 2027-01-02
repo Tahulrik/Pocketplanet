@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Buildings
 {
 	/// <summary>A place that special guests come for. Each one they see keeps them in the city longer.</summary>
-	public class AttractionBuilding : Building, ILandmark, IComesByItself
+	public class AttractionBuilding : Building, ILandmark, IComesByItself, IBusiness
 	{
 		const int MostVisitors = 12;
 		const int PlainFun = 4;
@@ -36,6 +36,8 @@ namespace Buildings
 		internal bool IsAttended => IsStaffed || Time.time < attendedUntil;
 		internal override int Posts => IsOpen ? 1 : 0;
 		internal override bool AdmitsStaff => IsOpen && IsOperational;
+
+		public virtual bool TryLoseLevel() => false;
 
 		protected override void Start()
 		{

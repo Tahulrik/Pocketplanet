@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Buildings
 {
-	public sealed partial class Resort : Building, ILandmark, IShapesItsGround, IPlacementPreview
+	public sealed partial class Resort : Building, ILandmark, IShapesItsGround, IPlacementPreview, IBusiness
 	{
 		const int BasicChairs = 4;
 		static readonly List<Resort> resorts = new();
@@ -183,6 +183,29 @@ namespace Buildings
 			MaxHealth += ResortLevel.ExtraHealth;
 			Health += ResortLevel.ExtraHealth;
 			ResortFront.Show(this, PictureOf(Level));
+		}
+
+		bool IBusiness.TryLoseLevel()
+		{
+			if (Level.Previous is not { } lower)
+				return false;
+			Evacuate();
+			if (Workplace != null)
+				foreach (var room in Workplace.ShrinkResort())
+					Lose(room);
+			Level = lower;
+			LoseStrength(ResortLevel.ExtraHealth);
+			ResortFront.Show(this, PictureOf(Level));
+			RefreshActions();
+			RefreshCondition();
+			return true;
+		}
+
+		void Lose(WorkplaceRoom room)
+		{
+			if (room.Benefit == RoomBenefit.Happiness)
+				HappinessBonus -= room.Bonus;
+			Suites.Lose(room);
 		}
 
 		int ExtraBeds

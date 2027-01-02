@@ -19,6 +19,7 @@ namespace Buildings
 			to.Set("repairing", IsUnderRepair);
 			to.Set("burning", IsOnFire);
 			to.Set("abandoned", IsAbandoned);
+			Sale?.Save(to);
 		}
 
 		// Before its first frame it is new, so it has nothing to remember yet.
@@ -50,6 +51,7 @@ namespace Buildings
 				repair = BuildingRepair.Begin(this);
 			if (from.Flag("burning"))
 				StartFire();
+			Sale?.Load(from);
 			if (from.Flag("abandoned"))
 				TryAbandon();
 			RefreshActions();

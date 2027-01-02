@@ -17,8 +17,8 @@ internal sealed class GuestProfile
     internal int PointsOnArrival { get; private set; }
     internal int PointsPerVisit { get; private set; }
     internal bool StopsCrimes { get; private set; }
-    /// <summary>Every shop they drop in at loses a level a while later, or closes for good at the first.</summary>
-    internal bool BuysShops { get; private set; }
+    /// <summary>Every business they drop in at loses a level a while later, or closes for good at the first.</summary>
+    internal bool BuysBusinesses { get; private set; }
     internal bool TurnsBackTime { get; private set; }
     internal bool Repairs { get; private set; }
     /// <summary>The prefab of the building they bring along and live in, or null for guests of a hotel.</summary>
@@ -41,7 +41,7 @@ internal sealed class GuestProfile
     internal bool ComesTogether => IsPair || IsTroupe;
     /// <summary>A building they drop in at gets wealthier, and one more for each attraction they saw.</summary>
     internal bool SpreadsWealth { get; private set; }
-    internal bool IsBad => BuysShops;
+    internal bool IsBad => BuysBusinesses;
 
     GuestProfile(string detail, params string[] keys)
     {
@@ -70,7 +70,7 @@ internal sealed class GuestProfile
             "Circus_Acrobat", "Circus_Mime", "Circus_Magician") { Happiness = 3, MostMeetings = 8, Home = "Circus", IsGroup = true, IsTroupe = true },
         new GuestProfile("Cheers up residents and defends the city with a laser pistol", "Alien_Luma", "Alien_Orbi", "Alien_Vela", "Alien_Pico")
             { Happiness = 5, Home = "AlienShip", IsGroup = true, IsTroupe = true },
-        new GuestProfile("Uses \"The state of the art of the deal\" to buy shops, which then lose a level", "Tronald Dump") { BuysShops = true }
+        new GuestProfile("Uses \"The state of the art of the deal\" to buy businesses, which then lose a level", "Tronald Dump") { BuysBusinesses = true }
     };
 
     internal static GuestProfile Of(string key)

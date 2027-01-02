@@ -81,7 +81,7 @@ namespace Buildings
 		PlanetOccupant occupant;
 		protected PlanetUtilities Utilities { get; private set; }
 		public bool IsAbandoned { get; private set; }
-		internal bool CanAbandon => Ready && !IsOnFire && this is Building_Normal_Residence or Building_Normal_Service_Store;
+		internal bool CanAbandon => Ready && !IsOnFire && (this is Building_Normal_Residence || Sale != null);
 		internal bool Ready => !IsAbandoned && isActiveAndEnabled && !fromConstruction && occupant != null && occupant.IsReserved;
 		public virtual bool IsOperational => Ready && Utilities != null && Utilities.Supplies(transform.position);
 		internal SpriteRenderer Facade => transform.Find("Graphics/Building")?.GetComponent<SpriteRenderer>()
@@ -129,7 +129,7 @@ namespace Buildings
 			CurrentFireHealth = MaxFireHealth;
 		}
 
-		protected virtual void Update() { }
+		protected virtual void Update() => sale?.Advance(Time.deltaTime);
 
 		public override void TakeDamage(float amount)
 		{
@@ -228,7 +228,7 @@ namespace Buildings
 			return true;
 		}
 
-		void Evacuate()
+		private protected void Evacuate()
 		{
 			while (PeopleInside.Count > 0)
 			{

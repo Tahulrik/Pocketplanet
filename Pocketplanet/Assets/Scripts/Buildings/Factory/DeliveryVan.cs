@@ -18,12 +18,15 @@ namespace Buildings
 		float height;
 		float pause;
 		bool isAway;
+		int number;
+		bool isSurplus;
 
 		/// <summary>It sets out behind the vans before it, so they don't drive on top of each other.</summary>
 		internal static void Park(Factory factory, int before)
 		{
 			var van = new GameObject("Delivery van").AddComponent<DeliveryVan>();
 			van.factory = factory;
+			van.number = before;
 			van.picture = van.gameObject.AddComponent<SpriteRenderer>();
 			van.picture.sprite = factory.Van;
 			van.picture.enabled = false;
@@ -33,7 +36,8 @@ namespace Buildings
 
 		void Update()
 		{
-			if (factory == null)
+			isSurplus |= factory != null && number >= factory.Vans;
+			if (factory == null || isSurplus && !isAway)
 			{
 				Destroy(gameObject);
 				return;

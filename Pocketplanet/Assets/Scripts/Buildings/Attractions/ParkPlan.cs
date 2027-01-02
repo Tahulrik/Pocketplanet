@@ -53,6 +53,15 @@ namespace Buildings
 			Revision++;
 		}
 
+		/// <summary>What stood on the slots that are gone is gone too, and can be bought again.</summary>
+		internal void Shrink(int level)
+		{
+			Count = level * 2;
+			Array.Clear(slots, Count, Capacity - Count);
+			Array.Clear(ranks, Count, Capacity - Count);
+			Revision++;
+		}
+
 		internal bool Contains(Exhibit choice) => Array.IndexOf(slots, choice) >= 0;
 
 		bool IsExhibit(Exhibit choice) => (uint)((int)choice - (int)First) < 8;

@@ -73,6 +73,7 @@ namespace Buildings
 		}
 
 		internal override void Expanded() => Plan.Expand(Growth.Level);
+		internal override void Reduced() => Plan.Shrink(Growth.Level);
 
 		internal override void ShowParts()
 		{

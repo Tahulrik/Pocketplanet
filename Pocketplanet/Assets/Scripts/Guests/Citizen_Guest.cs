@@ -104,6 +104,7 @@ namespace Citizens
 			if (!IsStaying || !Stay.Visited.Add(attraction.Key))
 				return;
 			Stay.SecondsLeft += SecondsPerVisit * attraction.Appeal;
+			Buy(attraction);
 			BringLuck();
 			Give(Profile.PointsPerVisit, attraction);
 		}
@@ -135,19 +136,20 @@ namespace Citizens
 		{
 			if (!Stay.TrySee(building) || !IsStaying)
 				return;
-			if (Profile.BuysShops && building is Building_Normal_Service_Store shop)
-				Buy(shop);
+			Buy(building);
 			if (Stay.Presents == 0 || !building.Wealth.CanRise)
 				return;
 			Stay.Presents--;
 			building.Wealth.Raise();
 		}
 
-		void Buy(Building_Normal_Service_Store shop)
+		void Buy(Building building)
 		{
-			if (shop.TrySell())
-				ArrivalNotice.Show(shop, $"Shop bought: {shop.DisplayName}",
-					$"{CharacterNames.Of(gameObject)} used \"The state of the art of the deal\"");
+			if (!Profile.BuysBusinesses || building.Sale is not { } sale || !sale.TrySell())
+				return;
+			string name = SelectionNameplate.BuildingName(building);
+			ArrivalNotice.Show(building, building is Building_Normal_Service_Store ? $"Shop bought: {name}" : $"{name} bought",
+				$"{CharacterNames.Of(gameObject)} used \"The state of the art of the deal\"");
 		}
 
 		internal bool HasSearched(Building_Normal_Residence place) => searched.Contains(place);

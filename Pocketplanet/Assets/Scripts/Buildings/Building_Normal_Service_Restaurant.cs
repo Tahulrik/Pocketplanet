@@ -5,8 +5,9 @@ using UnityEngine;
 
 namespace Buildings
 {
-	public class Building_Normal_Service_Restaurant : Building_Normal_Service, IHasRange {
+	public class Building_Normal_Service_Restaurant : Building_Normal_Service, IHasRange, IBusiness {
 		
+		bool IBusiness.TryLoseLevel() => false;
 		internal override Goods Products => Goods.Food;
 		internal override bool IsShop => true;
 		ArcRange IHasRange.ReachedFrom(float arc) => GroundServedFrom(arc);

@@ -54,6 +54,14 @@ internal sealed class GuestSuites
             room.Rebuild(game, GuestSuite.WorkSeconds, progress, suite.Open);
     }
 
+    internal void Lose(InteriorRoom room)
+    {
+        if (In(room.Index) is not { } suite)
+            return;
+        suites.Remove(suite);
+        suite.Lose();
+    }
+
     internal void Save(SavedValues to)
     {
         if (suites.Count == 0)

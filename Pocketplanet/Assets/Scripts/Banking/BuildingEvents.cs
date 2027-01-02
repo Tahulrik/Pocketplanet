@@ -79,7 +79,7 @@ internal static class BuildingEvents
 		Building selected = null;
 		int count = 0;
 		foreach (var candidate in Object.FindObjectsByType<Building>())
-			if (candidate.CanAbandon && Random.Range(0, ++count) == 0)
+			if (candidate is Building_Normal_Residence or Building_Normal_Service_Store && candidate.CanAbandon && Random.Range(0, ++count) == 0)
 				selected = candidate;
 		if (selected == null || !selected.TryAbandon())
 			return null;

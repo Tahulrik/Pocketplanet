@@ -10,6 +10,7 @@ namespace Buildings
 		readonly Building building;
 		readonly IGrows plan;
 		UpgradeWork work;
+		UnityEngine.Sprite firstFront;
 
 		internal BuildingGrowth(Building building)
 		{
@@ -64,10 +65,24 @@ namespace Buildings
 			Show(Level + 1);
 		}
 
+		/// <summary>The opposite of growing. False on the first level.</summary>
+		internal bool TryLower()
+		{
+			if (Level == 1)
+				return false;
+			if (building.TakesDamage)
+				building.LoseStrength(LevelRules.HealthPerLevel);
+			Show(Level - 1);
+			Announce();
+			return true;
+		}
+
 		void Show(int level)
 		{
+			if (Level == 1)
+				firstFront = building.Facade.sprite;
 			Level = level;
-			StationFront.Show(building, plan.FrontAt(level));
+			StationFront.Show(building, level == 1 ? firstFront : plan.FrontAt(level));
 		}
 
 		internal void Save(SavedValues to)

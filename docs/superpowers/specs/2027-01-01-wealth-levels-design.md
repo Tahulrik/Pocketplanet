@@ -27,7 +27,7 @@ Everything marked *default* was chosen by Claude or the coordinator and is not c
 ## Crime and Tronald Dump
 
 - Robbers only make people unhappier, in a shop everybody inside. The mafia takes the buffs of everybody in the building and pushes its look down. Neither changes a level.
-- Ulrik on Tronald Dump: "He buys shops, which makes them drop in wealth, so the shops downgrade. They may also lead to abandonment altogether. Let there be a little period before it happens though." Every shop he drops in at is sold. After 2 minutes (*default*) it loses its level and every type of that level it has been, or is abandoned at level 1. This is saved and goes on without him. He does nothing to people.
+- Ulrik on Tronald Dump: "He buys shops, which makes them drop in wealth, so the shops downgrade. They may also lead to abandonment altogether. Let there be a little period before it happens though." On 2027-01-02: "all businesses". Every business he drops in at is sold: shops, restaurants, offices, factories, hotels and attractions, but not the circus. After 2 minutes (*default*) it loses its level (a shop every type of that level it has been), or is abandoned at level 1 or without levels. This is saved and goes on without him. He does nothing to people.
 
 ## The city's wealth, -100 to 100
 
@@ -52,7 +52,7 @@ Everything marked *default* was chosen by Claude or the coordinator and is not c
 | Robber at a shop | Makes everybody inside unhappier |
 | Mobster takes a building's wealth and a tenth of the till | Only the building is pushed down |
 | Mobster takes money from a person | Only makes them unhappier |
-| Tronald Dump takes 25 money each | Buys shops, see above |
+| Tronald Dump takes 25 money each | Buys businesses, see above |
 | Bank view "Who holds the money?", "Money in circulation" | How many people are at level 3, 2, 1 and 0, and the city's wealth over the last minute |
 | Info "50 money", "Pays 30", "Till 100" | "Wealth level 2", "Workers reach wealth level 2" |
 

@@ -16,6 +16,7 @@ namespace Buildings
 		public int Guests { get; }
 		public int Price => UpgradePrice.Today(fullPrice);
 		public ResortLevel Next { get; }
+		public ResortLevel Previous => this == GrandHotel ? Hotel : this == Hotel ? Lodge : null;
 
 		ResortLevel(string skiName, string beachName, string countryName, int guests, int price, ResortLevel next)
 		{

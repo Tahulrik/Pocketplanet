@@ -89,7 +89,7 @@ namespace PocketPlanet.PlayTests
 				Call(Bring(Buyer), "See", shop);
 				yield return null;
 				Assert.AreEqual(level + 1, ShopLevel(shop), "It takes a while");
-				Set(shop, "untilDecline", .01f);
+				Set(Get<object>(shop, "Sale"), "untilDecline", .01f);
 				yield return new WaitForSeconds(.2f);
 				Assert.AreEqual(level == 0, Get<bool>(shop, "IsAbandoned"));
 				if (level > 0)
