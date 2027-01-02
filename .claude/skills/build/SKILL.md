@@ -19,7 +19,7 @@ Builds and versions always go through the scripts, never by hand and never throu
 
 A version is `major.minor.patch`: at the bottom left of the main screen, in the game's files (`bundleVersion`, read as `Application.version`) and as the tag `v…` on its merge into `master`. Only when Ulrik asks for a version or for a merge to `master`: `master` only changes this way.
 
-1. Ask Ulrik whether it is major, minor or patch, unless he said so. The first version takes no word: it is the number `Development` carries.
+1. Ask Ulrik whether it is major, minor or patch, unless he said so. The first version counts on from the number `Development` carries, or takes that number without a word.
 2. `tools/release start major|minor|patch` sets up `.superpowers/sdd/release` from the pushed `Development` with the version and an empty changelog section committed, and prints how the last full test run went. If that was not green on this commit (skill `full-tests`), tell Ulrik what fails and get his go before step 5.
 3. Write the version's section in `.superpowers/sdd/release/CHANGELOG.md` (below) and commit it there. Starting the same version again takes the newest `Development` and keeps the text already written: add what changed since.
 4. `.superpowers/sdd/release/tools/build` makes `Pocket Planet v….apk`. It refuses a version without a changelog section.
