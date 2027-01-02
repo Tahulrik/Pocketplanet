@@ -92,8 +92,9 @@ internal sealed class TipDialog : MonoBehaviour
 	{
 		for (int i = 0; i < tip.Signs.Count; i++)
 		{
-			var icon = NeedIcons.Create(panel, "Sign", IconSize);
-			NeedIcons.Show(icon, tip.Signs[i].sign, tip.Signs[i].level);
+			var icon = OverlayFactory.CreateImage(panel, "Sign", BuildingIcons.Load(tip.Signs[i]), Vector2.one * IconSize, Color.white);
+			icon.raycastTarget = false;
+			icon.preserveAspect = true;
 			HangAt(icon.rectTransform, top, (i - (tip.Signs.Count - 1) * .5f) * (IconSize + 30f));
 		}
 		return IconSize;

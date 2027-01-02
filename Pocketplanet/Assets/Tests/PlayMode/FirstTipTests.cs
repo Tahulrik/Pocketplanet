@@ -138,6 +138,17 @@ namespace PocketPlanet.PlayTests
 		}
 
 		[UnityTest]
+		public IEnumerator TheFirstGuest_IsIntroduced()
+		{
+			Begin();
+			yield return Build("TimeMachine", Middle(Here) + 2f);
+			yield return Opens();
+			StringAssert.Contains("Special guests drop by", Words);
+			yield return Close();
+			Assert.IsTrue(HasSeen("Guest"));
+		}
+
+		[UnityTest]
 		public IEnumerator WhatWasSeen_IsSaved()
 		{
 			yield return null;

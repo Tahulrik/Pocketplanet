@@ -31,18 +31,21 @@ internal static class TipTexts
 			"Without workers, a city full of fine buildings does nothing at all. No workplace of yours stands empty, so you clearly know how this works."),
 		TipKind.Hero => new Tip("Is it a bird?", handled
 			? "You followed a resident into their disguise, so this secret is yours already. Sharp eyes! Whoever wears the cape returns to everyday life once the danger is gone."
-			: "One of your residents leads a double life. They slip into a costume when disaster strikes, and change back afterwards. Who could it be?", ("Hero", NeedLevel.Supplied)),
+			: "One of your residents leads a double life. They slip into a costume when disaster strikes, and change back afterwards. Who could it be?", "Hero"),
 		TipKind.Villain => Answered("Block Luthor", "Hero", handled,
 			"This villain attacks jets, tanks and police officers, and his lair keeps him in business. Only a costumed hero can beat him, and those show up where everyone is very happy.",
 			"He is out to ruin your hero's day, and the two will settle it in a duel. Luckily somebody brave already lives here, or nobody could stand up to him!"),
 		TipKind.Hideout => Answered("A secret address", "Police", handled,
 			"Criminals have taken over a room, and the people who live or work in there join them. Give police within range a level 3 Dispatch room, then tap this building and pay 1 point to clear it out.",
 			"Crooks are recruiting behind this door. Your officers have the Radio room they need for a raid, so select the building and send them in. Excellent preparation!"),
+		TipKind.Guest => Answered("A famous face", "Attraction", handled,
+			"Special guests drop by for a few minutes, and each of them changes something in town. Tap them and pick Info to find out what. To invite more, turn a room of a bigger resort into a guest suite.",
+			"A celebrity is in town! Every one brings a talent, though a few cause trouble, and attractions make them stay longer. Since a suite is ready, you are a wonderful host."),
 		_ => Utilities(city.HasPlant(UtilityKind.Power), city.HasPlant(UtilityKind.Water))
 	};
 
 	static Tip Answered(string title, string sign, bool handled, string missing, string present) =>
-		new(title, handled ? present : missing, (sign, LevelOf(handled)));
+		new(title, handled ? present : missing, sign);
 
 	static Tip Utilities(bool power, bool water) => new(
 		power ? "The taps are dry" : water ? "Who turned off the lights?" : "Nothing is connected",
@@ -51,7 +54,5 @@ internal static class TipTexts
 			: "Your bank has neither power nor water.")
 		+ " Hardly any building works properly without both, so add "
 		+ (power ? "a water plant." : water ? "a power plant." : "a power plant and a water plant."),
-		("Power", LevelOf(power)), ("Water", LevelOf(water)));
-
-	static NeedLevel LevelOf(bool present) => present ? NeedLevel.Supplied : NeedLevel.Missing;
+		power ? new[] { "Water" } : water ? new[] { "Power" } : new[] { "Power", "Water" });
 }

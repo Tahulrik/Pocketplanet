@@ -19,6 +19,9 @@ namespace Citizens
 		const int MostHomes = 5;
 		const string SearchedHome = "home";
 
+		/// <summary>Somebody has just come to visit. Not raised for guests of a loaded city.</summary>
+		internal static event System.Action<Citizen_Guest> Arrived;
+
 		readonly HeldVictim held = new();
 		readonly HashSet<Building_Normal_Residence> searched = new();
 		float nextLook;
@@ -53,6 +56,7 @@ namespace Citizens
 
 		internal void BeginStay()
 		{
+			Arrived?.Invoke(this);
 			if (home is AlienShip ship)
 			{
 				if (ship.Flight.OverLand)

@@ -10,17 +10,19 @@ Ulrik, 2027-01-02: small tutorial tips. The first time something happens the gam
 | Meteor | A meteor is 15 units above the ground | It | A missile silo with a launcher |
 | Fainting | Anybody but a criminal faints outside | Them | A hospital |
 | Fire | A building burns | It | A fire station |
-| Utilities | 2 minutes of play in which a power or a water plant was neither standing nor being built | The bank, with the red needs icons | Never: with both plants there is no such moment |
+| Utilities | 2 minutes of play in which a power or a water plant was neither standing nor being built | The bank. The icons show only what is missing | Never: with both plants there is no such moment |
 | Shop | The player's first shop or restaurant is finished | It | A factory makes its goods and reaches it. Any factory for a general store |
 | Factory | The first factory is finished, 3 seconds later so that people can be hired | It | No workplace is without an employee, except where the player closed the work slots |
 | Hero | Blockman or Blockwoman takes off for the first time | Them | The player has found out who it is |
 | Villain | Block Luthor is out in costume for the first time | Him | The city has a hero |
 | Hideout | The first criminal den or family hideout appears | Its building | A police station in range with Dispatch at level 3 |
+| Guest | The first special guest is outside | Them | A resort has a finished guest suite |
 
-The last three were added later that day, after Ulrik: "I could imagine first time blockman is on screen, or block luthor perhaps. Perhaps the new criminal dens". The hero tip never says who it is.
+The guest tip came last ("Final element i would want is when the first guest appears"). The three before it were added later that day, after Ulrik: "I could imagine first time blockman is on screen, or block luthor perhaps. Perhaps the new criminal dens". The hero tip never says who it is.
 
 ## How it works
 
+- The icons carry no cross or plus (Ulrik: they "dont make much sense for the most part").
 - `FirstTips` (on the `GameHandler`) holds the kinds that were seen and a list of moments that wait. It shows a moment as soon as nothing is in the way: no loading, no open screen (`CityInterior.IsOpen`), nothing being placed, moved or picked, no finger on the glass, the camera at rest, the game not paused. At least 2 seconds lie between two tips.
 - A `TipMoment` knows its subject, when it can be shown (`IsReady`) and whether it is still going on. One that is over is dropped and the kind stays unseen, so the next one gets the tip.
 - `TipWatch` makes the moments from events that exist, plus `Citizen_Criminal.Arrived` and the finished building in `Building_ConstructionSite.Finished`.

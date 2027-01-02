@@ -37,6 +37,7 @@ internal sealed class TipWatch : MonoBehaviour
 		Building_ConstructionSite.Finished += NoticeFinished;
 		SecretIdentity.Appeared += NoticeCostume;
 		CriminalHideout.Appeared += NoticeHideout;
+		Citizen_Guest.Arrived += NoticeGuest;
 	}
 
 	void OnDisable()
@@ -51,6 +52,7 @@ internal sealed class TipWatch : MonoBehaviour
 		Building_ConstructionSite.Finished -= NoticeFinished;
 		SecretIdentity.Appeared -= NoticeCostume;
 		CriminalHideout.Appeared -= NoticeHideout;
+		Citizen_Guest.Arrived -= NoticeGuest;
 	}
 
 	void Update()
@@ -125,6 +127,9 @@ internal sealed class TipWatch : MonoBehaviour
 	}
 
 	void NoticeHideout(CriminalHideout site) => tips.Notice(new TipMoment(TipKind.Hideout, site.Place, () => site.Active));
+
+	void NoticeGuest(Citizen_Guest guest) =>
+		tips.Notice(new TipMoment(TipKind.Guest, guest, () => guest.IsStaying, () => IsOutside(guest)));
 
 	static bool IsOutside(CitizenBehaviour person) => !person.inBuilding && person.Travel.Ride == null;
 
